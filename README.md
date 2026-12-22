@@ -33,3 +33,7 @@ die dann der Apple Kalender anzeigt.
 node --test tests/logic.test.mjs tests/ics.test.mjs
 python -m unittest discover tests
 ```
+
+## Lizenz
+
+[MIT](LICENSE): kostenlos nutzen, ändern und weitergeben, auch kommerziell.
