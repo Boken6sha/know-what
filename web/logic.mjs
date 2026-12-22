@@ -53,9 +53,9 @@ export const IDEA_PROMPTS = {
 
 Idee: {idee}
 Notiz: {notiz}
-ID im Lernplaner: {id}
+ID in Know What: {id}
 
-1. Lies mit dem Lernplaner-Werkzeug „uebersicht“, was ich schon vorhabe und wann ich Zeit habe.
+1. Lies mit dem Know-What-Werkzeug „uebersicht“, was ich schon vorhabe und wann ich Zeit habe.
 2. Stell mir höchstens drei kurze Fragen, zum Beispiel zu Ziel, Zeit und Enddatum.
 3. Zeig mir einen kurzen Plan: Ergebnis, Schritte mit Dauer, und ein erster Schritt unter 30 Minuten.
 4. Wenn ich zustimme: Trag Deadlines, To-dos und Lerntermine ein und speichere den Plan mit „aendern“ bei der Idee.
@@ -65,9 +65,9 @@ Antworte auf Deutsch, kurz und einfach.`,
 
 Idea: {idee}
 Note: {notiz}
-ID in the Lernplaner: {id}
+ID in Know What: {id}
 
-1. Use the Lernplaner tool "uebersicht" to read what I already have planned and when I have time.
+1. Use the Know What tool "uebersicht" to read what I already have planned and when I have time.
 2. Ask me at most three short questions, for example about goal, time and end date.
 3. Show me a short plan: result, steps with their duration, and a first step under 30 minutes.
 4. If I agree: enter deadlines, to-dos and study sessions, and save the plan with the idea using "aendern".
@@ -77,16 +77,16 @@ Answer in English, short and simple.`,
 
 Idea: {idee}
 Nota: {notiz}
-ID en Lernplaner: {id}
+ID en Know What: {id}
 
-1. Con la herramienta de Lernplaner "uebersicht", lee lo que ya tengo previsto y cuándo tengo tiempo.
+1. Con la herramienta de Know What "uebersicht", lee lo que ya tengo previsto y cuándo tengo tiempo.
 2. Hazme como máximo tres preguntas cortas, por ejemplo sobre objetivo, tiempo y fecha final.
 3. Muéstrame un plan corto: resultado, pasos con duración y un primer paso de menos de 30 minutos.
 4. Si estoy de acuerdo: anota entregas, tareas y sesiones, y guarda el plan en la idea con "aendern".
 
 Responde en español, breve y sencillo.`,
 };
-const NOTE_WORDS = { de: ["keine", "steht im Lernplaner"], en: ["none", "see the Lernplaner"], es: ["ninguna", "está en Lernplaner"] };
+const NOTE_WORDS = { de: ["keine", "steht in Know What"], en: ["none", "see Know What"], es: ["ninguna", "está en Know What"] };
 const PROMPT_ROOM = 1900; // characters once encoded; Windows cuts links at about 2000
 
 /** The text for Claude. A long note is shortened; the agent finds all of it through the id. */

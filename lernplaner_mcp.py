@@ -1,4 +1,4 @@
-"""Lets AI agents (Claude, Antigravity, ...) read and fill the Lernplaner.
+"""Lets AI agents (Claude, Antigravity, ...) read and fill Know What.
 
 A local MCP server over stdin and stdout, standard library only. It adds and changes entries
 but deletes nothing. The app does not have to be open.
@@ -14,7 +14,7 @@ from pathlib import Path
 from store import DEFAULT_FOLDER, Store
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
-INSTRUCTIONS = """Lernplaner ist die Lern- und Aufgaben-App des Nutzers.
+INSTRUCTIONS = """Know What ist die Lern- und Aufgaben-App des Nutzers.
 Rufe zuerst „uebersicht“ auf: Dort stehen das heutige Datum, freie Zeiten und die IDs.
 Verteile Lernpläne auf mehrere Tage und bleib unter dem Tageslimit. Lege nichts doppelt an.
 Schreib Einträge und Antworten in der Sprache, die der Nutzer benutzt.
@@ -234,7 +234,7 @@ def answer(store, msg):
     if method == "initialize":
         asked = params.get("protocolVersion")
         return {"protocolVersion": asked if asked in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}},
-                "serverInfo": {"name": "lernplaner", "version": "1.0.0"}, "instructions": INSTRUCTIONS}
+                "serverInfo": {"name": "know-what", "version": "1.0.0"}, "instructions": INSTRUCTIONS}
     if method == "ping":
         return {}
     if method == "tools/list":
@@ -282,7 +282,7 @@ def serve(store, lines, out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lernplaner für KI-Agenten (MCP)")
+    parser = argparse.ArgumentParser(description="Know What für KI-Agenten (MCP)")
     parser.add_argument("--data", type=Path, default=DEFAULT_FOLDER)
     args = parser.parse_args()
     sys.stdin.reconfigure(encoding="utf-8")

@@ -1,4 +1,4 @@
-"""Lernplaner: local study app. Standard library only.
+"""Know What: local study app. Standard library only.
 
 Serves the window's files and one JSON data file on 127.0.0.1, opens the window in Edge or
 Chrome, and quits shortly after the window is closed.
@@ -21,7 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from store import DEFAULT_FOLDER, Store  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
-TYPES = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript"}
+TYPES = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".json": "application/json",
+         ".svg": "image/svg+xml", ".ico": "image/x-icon"}
 PORT = 47631
 MAX_BODY = 50_000_000
 MAX_CALENDAR = 20_000_000
@@ -101,7 +102,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; img-src data:; frame-ancestors 'none'")
+                         "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(body)
 
@@ -184,7 +185,7 @@ def open_window(url):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lernplaner")
+    parser = argparse.ArgumentParser(description="Know What")
     parser.add_argument("--data", type=Path, default=DEFAULT_FOLDER)
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--no-window", action="store_true", help="for testing: do not open a window")

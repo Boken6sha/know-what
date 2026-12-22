@@ -1,4 +1,6 @@
-# Lernplaner
+<img src="web/logo.svg" width="96" alt="">
+
+# Know What
 
 Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC, ohne Konto. Internet brauchen nur der iCloud-Link und die KI-Anbindung, wenn du sie einrichtest.
 
@@ -21,7 +23,7 @@ Die Oberfläche ist an Apples „Liquid Glass“ angelehnt und richtet sich nach
 
 ## Starten
 
-Doppelklick auf die Verknüpfung „Lernplaner“ oder auf `lernplaner.pyw`.
+Doppelklick auf die Verknüpfung „Know What“ oder auf `lernplaner.pyw`.
 Nötig sind Python 3.10 oder neuer und Edge oder Chrome, keine weiteren Pakete.
 
 ## KI-Agenten anbinden

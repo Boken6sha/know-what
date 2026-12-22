@@ -544,7 +544,7 @@ function calendarDialog() {
       h("p", { class: "soft small" }, tr("iPhone: Kalender öffnen, unten „Kalender“, beim gewünschten Kalender auf das i, „Öffentlicher Kalender“ einschalten und den Link kopieren. Wer den Link kennt, kann diesen Kalender lesen.")),
       h("div", { class: "line" }, h("button", null, tr("Vom Link laden")))),
     h("hr"), h("p", { class: "soft small" }, tr("Deine offenen Lerntermine und Deadlines als Kalenderdatei. Schick sie dir per Mail und öffne sie auf dem iPhone, oder öffne sie am Mac.")),
-    h("div", { class: "line" }, btn(tr("Für Apple Kalender speichern"), () => { download(`lernplaner-${today()}.ics`, exportIcs(state, today(), new Date(), tr), "text/calendar"); dlg.close(); }, "main")),
+    h("div", { class: "line" }, btn(tr("Für Apple Kalender speichern"), () => { download(`know-what-${today()}.ics`, exportIcs(state, today(), new Date(), tr), "text/calendar"); dlg.close(); }, "main")),
     h("div", { class: "foot" }, state.events.length > 0 && btn(tr("Geholte Termine entfernen"), () => ask(tr("Geholte Termine entfernen?"), tr("In deinem Apple Kalender bleiben sie."), tr("Entfernen"), () => { state.events = []; dlg.close(); commit(); }), "quiet danger"),
       h("span"), btn(tr("Schließen"), () => dlg.close())));
   dlg.showModal();
@@ -751,7 +751,7 @@ function download(name, text, type) {
   h("a", { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-const exportData = () => download(`lernplaner-${today()}.json`, JSON.stringify(state, null, 1), "application/json");
+const exportData = () => download(`know-what-${today()}.json`, JSON.stringify(state, null, 1), "application/json");
 async function restore(chosen) {
   try {
     const raw = JSON.parse(await chosen.text());
@@ -763,7 +763,7 @@ async function restore(chosen) {
       commit();
       toast(tr("Sicherung geladen."));
     });
-  } catch { toast(tr("Das ist keine Lernplaner-Sicherung.")); }
+  } catch { toast(tr("Das ist keine Know-What-Sicherung.")); }
 }
 
 // ---- Start ----

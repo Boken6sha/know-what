@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#ffd84d"/><stop offset="1" stop-color="#ff8f2e"/></linearGradient>
+<linearGradient id="stone" gradientUnits="userSpaceOnUse" x1="120" y1="60" x2="400" y2="500"><stop stop-color="#f4f1ea"/><stop offset="1" stop-color="#b9b6c4"/></linearGradient>
+<clipPath id="tile"><rect width="512" height="512" rx="116"/></clipPath>
+</defs>
+<g clip-path="url(#tile)">
+<rect width="512" height="512" fill="url(#bg)"/>
+<circle cx="250" cy="210" r="205" fill="#fff" opacity=".2"/>
+<path d="M62 530 L74 428 Q84 388 150 386 L262 396 Q300 402 304 440 L312 530Z" fill="#6a6f92" stroke="#1b2140" stroke-width="18" stroke-linejoin="round"/>
+<path d="M112 432 L160 448 M206 470 L250 456" stroke="#1b2140" stroke-width="10" stroke-linecap="round" opacity=".5"/>
+<path d="M330 474 L408 476" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1b2140" stroke-width="58"/>
+<path d="M330 474 L408 476" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#stone)" stroke-width="40"/>
+<path d="M180 382 L366 362 L340 470" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1b2140" stroke-width="84"/>
+<path d="M180 382 L366 362 L340 470" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#stone)" stroke-width="66"/>
+<path d="M122 398 C74 318 96 214 190 200 C250 194 292 232 286 292 C280 344 250 380 236 412 C196 424 150 420 122 398Z" fill="url(#stone)" stroke="#1b2140" stroke-width="18" stroke-linejoin="round"/>
+<g>
+<path d="M196 190 C172 104 214 40 296 36 C384 34 428 92 420 164 C414 226 372 262 308 262 C246 262 208 236 196 190Z" fill="url(#stone)" stroke="#1b2140" stroke-width="18"/>
+<path d="M196 178 C166 160 158 196 176 212 C188 224 204 218 208 206" fill="url(#stone)" stroke="#1b2140" stroke-width="16" stroke-linecap="round"/>
+<path d="M190 140 C160 116 182 78 210 84 C208 46 256 28 278 48 C296 14 352 16 362 46 C396 38 424 72 408 98 C392 112 372 98 366 88 C348 106 318 100 310 84 C292 108 262 104 254 90 C250 118 232 132 214 126 C212 138 202 146 190 140Z" fill="#8d8aa3" stroke="#1b2140" stroke-width="16" stroke-linejoin="round"/>
+<circle cx="286" cy="148" r="35" fill="#fff" stroke="#1b2140" stroke-width="13"/>
+<circle cx="370" cy="146" r="29" fill="#fff" stroke="#1b2140" stroke-width="13"/>
+<circle cx="273" cy="136" r="13" fill="#1b2140"/><circle cx="380" cy="157" r="12" fill="#1b2140"/>
+<path d="M334 168 C352 178 356 196 334 198" fill="none" stroke="#1b2140" stroke-width="12" stroke-linecap="round"/>
+<path d="M290 216 C318 208 356 212 376 222 C366 238 350 242 332 240 C312 242 298 232 290 216Z" fill="#7b2338" stroke="#1b2140" stroke-width="12" stroke-linejoin="round"/>
+<path d="M336 228 C356 224 368 228 370 236 C376 262 364 276 352 274 C338 272 336 250 336 228Z" fill="#ff7d92" stroke="#1b2140" stroke-width="10" stroke-linejoin="round"/>
+</g>
+<path d="M184 268 L338 346" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1b2140" stroke-width="72"/>
+<path d="M184 268 L338 346" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#stone)" stroke-width="54"/>
+<path d="M340 344 L300 282" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1b2140" stroke-width="64"/>
+<path d="M340 344 L300 282" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#stone)" stroke-width="46"/>
+<path d="M264 262 C262 240 290 236 300 246 C314 240 330 250 328 266 C334 288 316 304 294 302 C270 300 260 284 264 262Z" fill="url(#stone)" stroke="#1b2140" stroke-width="15" stroke-linejoin="round"/>
+<path d="M286 264 L290 280 M306 262 L309 278" stroke="#1b2140" stroke-width="8" stroke-linecap="round"/>
+</g></svg>
