@@ -93,8 +93,6 @@ button.round { display: grid; place-items: center; width: 32px; height: 32px; pa
 .segment { display: flex; background: light-dark(#ffffff80, #ffffff1f); box-shadow: var(--rim), 0 1px 4px light-dark(#28385f26, #00000040); border-radius: 980px; }
 .segment button { background: none; box-shadow: none; }
 .segment button[aria-pressed=true] { background: light-dark(#ffffff, #ffffff3d); box-shadow: 0 1px 4px #00000026; color: var(--text); }
-.langs { margin: 0 4px 8px; padding: 3px; }
-.langs button { flex: 1; padding: 4px 0; font-size: 13px; }
 .segment button:hover { background: var(--fill); }
 input, select, textarea { background: var(--fill); border-radius: 10px; padding: 9px 12px; width: 100%; }
 ::placeholder { color: var(--soft); opacity: 1; }
@@ -225,7 +223,7 @@ dialog .foot span { flex: 1; }
   .head h1 { flex-basis: 100%; }
   nav { grid-row: 2; margin: 0 8px 8px; padding: 6px; flex-direction: row; gap: 0; overflow: auto hidden; scrollbar-width: none; }
   nav > button { position: relative; flex: 1 0 74px; flex-direction: column; gap: 3px; padding: 5px 2px; font-size: 11px; white-space: nowrap; }
-  nav button .count, .langs { display: none; }
+  nav button .count { display: none; }
   nav .badge { position: absolute; top: 1px; left: calc(50% + 6px); }
   nav .gap { display: none; }
   #toast { bottom: 88px; }

@@ -338,8 +338,6 @@ function render() {
     ...Object.entries(views).map(([key, [name]]) => h("button", { type: "button", onclick: () => go(key), "aria-current": view === key ? "page" : null },
       tile(key), h("span", { class: "name" }, tr(name)), counts[key] ? h("span", { class: `num ${key === "deadlines" ? "badge" : "count soft"}` }, String(counts[key])) : null)),
     h("div", { class: "gap" }),
-    h("div", { class: "segment langs", role: "group", "aria-label": tr("Sprache der App") }, Object.entries(LANGUAGES).map(([code, name]) =>
-      btn(code.toUpperCase(), () => { state.settings.language = code; commit(); }, null, { title: name, "aria-label": name, "aria-pressed": String(code === language()) }))),
     h("button", { type: "button", onclick: settings }, tile("einstellungen"), h("span", { class: "name" }, tr("Einstellungen"))));
   $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
   $("main").replaceChildren(...(study ? viewStudy() : views[view][1]()).filter(Boolean));
