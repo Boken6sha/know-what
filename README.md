@@ -17,7 +17,7 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 
 Die App gibt es auf Deutsch, Englisch und Spanisch, umschaltbar unten in der Seitenleiste.
 
-Die Oberfläche ist an Apple angelehnt und richtet sich nach dem hellen oder dunklen Modus von Windows.
+Die Oberfläche ist an Apples „Liquid Glass“ angelehnt und richtet sich nach dem hellen oder dunklen Modus von Windows.
 
 ## Starten
 

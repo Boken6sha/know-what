@@ -1,5 +1,6 @@
 import * as L from "./logic.mjs";
 import { exportIcs, importIcs } from "./ics.mjs";
+import { glass } from "./glass.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -88,6 +89,7 @@ function bar(part, whole) {
 }
 
 const fmt = (day, opts) => new Intl.DateTimeFormat(locale(), { timeZone: "UTC", ...opts }).format(new Date(`${day}T00:00:00Z`));
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
 const shortDay = (day) => fmt(day, { weekday: "short", day: "numeric", month: "short" });
 const time = (min) => [min >= 60 && tr("{n} Std.", { n: Math.floor(min / 60) }), (min % 60 || !min) && tr("{n} Min.", { n: min % 60 })].filter(Boolean).join(" ");
 const short = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}\u00a0h`;
@@ -233,7 +235,7 @@ const editBlock = (b, date) => edit("blocks", b, b ? tr("Termin bearbeiten") : t
 function langName(code) {
   if (!code) return tr("Andere Sprache");
   const name = new Intl.DisplayNames([locale()], { type: "language" }).of(code.slice(0, 2));
-  return name[0].toUpperCase() + name.slice(1);
+  return capital(name);
 }
 const deckName = (d) => d.name || langName(d.lang);
 const editDeck = (d) => edit("decks", d, d ? tr("Sprache bearbeiten") : tr("Neue Sprache"), [
@@ -339,6 +341,7 @@ function render() {
     h("button", { type: "button", onclick: settings }, tile("einstellungen"), h("span", { class: "name" }, tr("Einstellungen"))));
   $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
   $("main").replaceChildren(...(study ? viewStudy() : views[view][1]()).filter(Boolean));
+  glass($("nav"), $("dialog"), $("ask"), $("toast"), $("main").querySelector(".head"));
   if (study && !document.querySelector("dialog[open]")) ($("answer") || $("next"))?.focus();
 }
 
@@ -393,7 +396,7 @@ function viewToday() {
   const reading = state.books.filter((b) => b.status === "lese");
   const todos = openTodos().filter((t) => !t.due || t.due <= today());
   return [
-    head(fmt(today(), { weekday: "long", day: "numeric", month: "long" }), btn(tr("Deadline"), () => editDeadline()), btn(tr("Lerntermin"), () => editBlock(), "main")),
+    head(capital(fmt(today(), { weekday: "long", day: "numeric", month: "long" })), btn(tr("Deadline"), () => editDeadline()), btn(tr("Lerntermin"), () => editBlock(), "main")),
     goalsPanel(),
     h("div", { class: "two" },
       panel(tr("Dein Plan"), events.map((e) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, e.title), h("p", { class: "soft" }, `${tr("Kalender")} · ${eventTime(e)}`)))),
