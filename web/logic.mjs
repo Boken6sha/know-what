@@ -139,6 +139,17 @@ export function ideaPrompt(idea, template, lang = "de") {
   return fits(text) ? text : null;
 }
 
+// ---- How the day is going ----
+
+/** What is known about today, and the mood that follows from it. goals: [part, whole] of everything that has a goal today. */
+export function dayMood({ late = 0, near = 0, week = 0, finished = 0, goals = [], openTodos = 0, hour = 12 }) {
+  const real = goals.filter(([, whole]) => whole > 0), sum = real.reduce((s, [part, whole]) => s + Math.min(1, part / whole), 0);
+  const parts = real.length + openTodos, share = parts ? sum / parts : 0;
+  const all = parts > 0 && share > 0.999;
+  const mood = late ? "alarm" : all ? "legende" : near || week >= 4 ? "druck" : share >= 0.5 ? "lauf" : hour >= 23 || hour < 5 ? "nacht" : parts ? "fokus" : "ruhe";
+  return { mood, share, finished };
+}
+
 // ---- Plans: notes {id, x, y, title, note, minutes, color, done} and links {from, to} ----
 
 export const NOTE_W = 230, STEP_X = 320, STICKY = 176; // width of a note, distance between two columns, size of a free sticky note

@@ -3,6 +3,7 @@ import { exportIcs, importIcs } from "./ics.mjs";
 import { board, boardBusy, boardWriting, leaveBoard, startWriting, thumbnail } from "./board.mjs";
 import { side } from "./side.mjs";
 import { btn, h, icon, iconBtn, svg, tile } from "./dom.mjs";
+import { figure } from "./figur.mjs";
 import { glass } from "./glass.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
@@ -420,6 +421,30 @@ function plan(d) {
   toast(rest ? `${done} ${tr("{x} passen nicht mehr vor die Deadline. Erhöhe das Tageslimit oder kürze den Aufwand.", { x: time(rest) })}`.trim() : done);
 }
 
+/** The thinker in the middle, with what makes his mood on both sides. */
+function stage() {
+  const t = today(), open = openDeadlines(), blocks = dayBlocks(t);
+  const late = open.filter((d) => d.due < t), near = open.filter((d) => d.due >= t && d.due <= L.addDays(t, 2)), week = open.filter((d) => d.due >= t && d.due <= L.addDays(t, 7));
+  const waiting = L.studyQueue(state, t).length, answered = state.reviews[t] || 0, played = practiceToday();
+  const finished = blocks.filter((b) => b.done).length + state.deadlines.filter((d) => d.done === t).length + (answered && !waiting ? 1 : 0) + (played && played >= state.settings.practiceGoal ? 1 : 0);
+  const day = L.dayMood({ late: late.length, near: near.length, week: week.length, finished, openTodos: openTodos().filter((x) => x.due && x.due <= t).length, hour: new Date().getHours(),
+    goals: [[sum(blocks.filter((b) => b.done), "minutes"), sum(blocks, "minutes")], [answered, answered + waiting], [played, state.pieces.length || played ? state.settings.practiceGoal : 0]] });
+  const first = late[0] || near[0] || week[0], next = blocks.find((b) => !b.done);
+  const [name, text] = {
+    legende: [tr("Legende"), tr("Alles für heute geschafft. Genieß es.")],
+    lauf: [tr("Im Lauf"), tr("Mehr als die Hälfte ist geschafft. Zieh durch.")],
+    fokus: [tr("Im Fokus"), next ? tr("Als Nächstes: {title}", { title: next.title }) : tr("Der Tag gehört dir. Fang klein an.")],
+    ruhe: [tr("Ruhe"), tr("Heute steht nichts an.")],
+    druck: [tr("Unter Druck"), first && tr("{title} ist {when}.", { title: first.title, when: dueText(first.due) })],
+    alarm: [tr("Alarm"), first && tr("{title} ist {when}.", { title: first.title, when: dueText(first.due) })],
+    nacht: [tr("Nachtwache"), tr("Es ist spät. Morgen geht es weiter.")],
+  }[day.mood];
+  const fact = (n, label, cls) => h("p", { class: cls }, h("b", { class: "num" }, String(n)), h("span", null, label));
+  return h("section", { class: `stage s-${day.mood}`, "aria-label": tr("So läuft dein Tag") },
+    h("div", { class: "say" }, h("h2", null, name), h("p", null, text), ["alarm", "druck"].includes(day.mood) && btn(tr("Deadlines ansehen"), () => go("deadlines")), day.mood === "fokus" && btn(tr("Wochenplan"), () => go("plan"))),
+    figure(day, [...late.map(() => "late"), ...near.map(() => "near"), ...week.slice(near.length).map(() => "far")], name),
+    h("div", { class: "facts" }, fact(`${Math.round(day.share * 100)} %`, tr("vom Tag geschafft")), fact(finished, tr("heute erledigt"), "good"), fact(week.length, tr("fällig in 7 Tagen")), late.length > 0 && fact(late.length, tr("überfällig"), "bad")));
+}
 function goalsPanel() {
   const t = today();
   const blocks = dayBlocks(t);
@@ -443,6 +468,7 @@ function viewToday() {
   const todos = openTodos().filter((t) => !t.due || t.due <= today());
   return [
     head(capital(fmt(today(), { weekday: "long", day: "numeric", month: "long" })), btn(tr("Deadline"), () => editDeadline()), btn(tr("Lerntermin"), () => editBlock(), "main")),
+    stage(),
     goalsPanel(),
     h("div", { class: "two" },
       panel(tr("Dein Plan"), events.map((e) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, e.title), h("p", { class: "soft" }, `${tr("Kalender")} · ${eventTime(e)}`)))),

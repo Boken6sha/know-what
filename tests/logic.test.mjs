@@ -239,6 +239,19 @@ test("plan: every form keeps notes apart and looks different", () => {
   L.arrange({ form: "baum", notes: [], links: [] });
 });
 
+test("the mood follows from the day", () => {
+  const mood = (x) => L.dayMood(x).mood;
+  assert.equal(mood({}), "ruhe");
+  assert.equal(mood({ hour: 2 }), "nacht");
+  assert.equal(mood({ goals: [[0, 60]] }), "fokus");
+  assert.equal(mood({ goals: [[40, 60], [0, 0]] }), "lauf");
+  assert.equal(mood({ goals: [[60, 60], [30, 20]], near: 1, hour: 23 }), "legende");
+  assert.equal(mood({ goals: [[60, 60]], openTodos: 1, near: 1 }), "druck");
+  assert.equal(mood({ week: 4 }), "druck");
+  assert.equal(mood({ goals: [[60, 60]], late: 1 }), "alarm");
+  assert.equal(L.dayMood({ goals: [[30, 60], [10, 10]] }).share, 0.75);
+});
+
 test("free sticky notes find a place and can become steps", () => {
   const p = { ...wall(["a", "b"], ["b", "c"]), stickies: [{ id: "s", text: "Idee\nmit Notiz", color: "rosa" }, { id: "t", text: "Noch eine", color: "blau" }] };
   assert.equal(L.placeNotes(p), true);
@@ -282,7 +295,7 @@ test("the Chinese course file is complete", () => {
 });
 
 test("the app files are valid code", () => {
-  for (const f of ["app", "glass", "board", "dom", "side"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
+  for (const f of ["app", "glass", "board", "dom", "side", "figur"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
 });
 
 test("only the reading shown: every word with that sound counts", () => {
