@@ -1,0 +1,76 @@
+零|null|zero
+星期一|Montag|Monday
+星期二|Dienstag|Tuesday
+星期三|Mittwoch|Wednesday
+星期四|Donnerstag|Thursday
+星期五|Freitag|Friday
+星期六|Samstag|Saturday
+星期天|Sonntag|Sunday
+前天|vorgestern|the day before yesterday
+后天|übermorgen|the day after tomorrow
+秋天|Herbst|autumn, fall
+右边|rechts, rechte Seite|right side
+左边|links, linke Seite|left side
+地铁|U-Bahn|underground, subway
+公交车|Bus|bus
+出租车|Taxi|taxi
+自行车|Fahrrad|bicycle
+车站|Haltestelle, Bahnhof|station, stop
+护照|Reisepass|passport
+行李|Gepäck|luggage
+地图|Landkarte, Stadtplan|map
+菜单|Speisekarte|menu
+点菜|Essen bestellen|to order food
+买单|bezahlen, die Rechnung bitte|to pay the bill
+服务员|Kellner, Bedienung|waiter, waitress
+餐厅|Restaurant|restaurant
+米饭|Reis (gekocht)|cooked rice
+面条|Nudeln|noodles
+饺子|Teigtaschen|dumplings
+鸡|Huhn|chicken
+鸡蛋|Hühnerei|chicken egg
+牛肉|Rindfleisch|beef
+猪肉|Schweinefleisch|pork
+蔬菜|Gemüse|vegetables
+豆腐|Tofu|tofu
+筷子|Stäbchen|chopsticks
+果汁|Saft|juice
+盐|Salz|salt
+洗手间|Toilette, WC|restroom
+超市|Supermarkt|supermarket
+商店|Geschäft, Laden|shop, store
+市场|Markt|market
+衬衫|Hemd|shirt
+绿色|Grün, grüne Farbe|green, green colour
+黄色|Gelb, gelbe Farbe|yellow, yellow colour
+信用卡|Kreditkarte|credit card
+现金|Bargeld|cash
+打折|Rabatt geben|to give a discount
+充电器|Ladegerät|charger
+密码|Passwort|password
+发烧|Fieber haben|to have a fever
+咳嗽|husten|to cough
+头疼|Kopfschmerzen haben|to have a headache
+药店|Apotheke|pharmacy
+护士|Krankenpfleger, Krankenschwester|nurse
+爷爷|Opa (väterlich)|grandpa (father's side)
+教室|Klassenzimmer|classroom
+作业|Hausaufgaben|homework
+中文|Chinesisch|Chinese (language)
+汉语|Chinesisch (gesprochen)|Chinese (spoken)
+汉字|chinesisches Schriftzeichen|Chinese character
+德语|Deutsch|German (language)
+德国人|Deutscher, Deutsche|German (person)
+中国人|Chinese, Chinesin|Chinese (person)
+再说一遍|sag es noch einmal|say it again
+听不懂|nicht verstehen (beim Hören)|to not understand (hearing)
+足球|Fußball|football, soccer
+吉他|Gitarre|guitar
+钢琴|Klavier|piano
+服务|Service, bedienen|service, to serve
+价格|Preis|price
+质量|Qualität|quality
+外卖|Essen zum Liefern|takeaway, food delivery
+难吃|schmeckt schlecht|bad-tasting
+预订|reservieren, buchen|to book, to reserve
+景点|Sehenswürdigkeit|tourist sight
