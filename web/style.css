@@ -290,6 +290,7 @@ main.full > .head { flex: none; margin-bottom: 10px; }
 .lines { position: absolute; width: 1px; height: 1px; overflow: visible; }
 .lines path { fill: none; stroke-linecap: round; }
 .line { stroke: var(--thread); stroke-width: 2.5; }
+.lines .tip-end { fill: var(--thread); } .lines .link.done .tip-end { fill: var(--ok); } .lines .link:hover .tip-end { fill: var(--alert); }
 .line.new { stroke: var(--accent); stroke-dasharray: 6 7; }
 .link { cursor: pointer; } .link.done .line { stroke: var(--ok); }
 .link .hit { stroke: transparent; stroke-width: 18; pointer-events: stroke; }
@@ -308,7 +309,6 @@ main.full > .head { flex: none; margin-bottom: 10px; }
 .note.ready .state { font-weight: 600; color: var(--text); }
 .note.done h3 { font-weight: 500; text-decoration: line-through; text-decoration-thickness: 1px; }
 .port { position: absolute; top: 19px; width: 22px; height: 22px; min-height: 0; border-radius: 50%; }
-.port.in { left: -5px; top: 25px; width: 10px; height: 10px; background: var(--thread); }
 .port.out, .port.out:hover { right: -12px; display: grid; place-items: center; padding: 0; background: var(--accent); color: #fff; cursor: crosshair; box-shadow: 0 1px 4px #0000004d; }
 .port.out .icon { width: 13px; height: 13px; stroke-width: 2.6; }
 .port.out:hover { transform: scale(1.18); }

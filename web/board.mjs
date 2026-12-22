@@ -13,7 +13,16 @@ export function startWriting(note) { Object.assign(ui, { writing: note.id, draft
 export function leaveBoard() { Object.assign(ui, { picked: null, writing: null, drag: false, focus: false }); }
 
 const curve = (x1, y1, x2, y2) => { const d = Math.max(46, Math.abs(x2 - x1) / 2); return `M${x1} ${y1}C${x1 + d} ${y1} ${x2 - d} ${y2} ${x2} ${y2}`; };
-const between = (a, b) => curve(a.x + L.NOTE_W, a.y + PORT, b.x, b.y + PORT);
+/** The line between two notes, from the sides that face each other: its path, arrow and middle. */
+function between(a, b, form, tallA = 90, tallB = 90) {
+  const W = L.NOTE_W, below = b.y > a.y + tallA + 20, above = b.y + tallB + 20 < a.y, right = b.x > a.x + W + 20, left = b.x + W + 20 < a.x;
+  if ((below || above) && (form === "baum" || (!right && !left))) {
+    const s = below ? 1 : -1, x1 = a.x + W / 2, y1 = below ? a.y + tallA : a.y, x2 = b.x + W / 2, y2 = (below ? b.y : b.y + tallB) - s * 3, bend = s * Math.max(30, Math.abs(y2 - y1) / 2);
+    return { d: `M${x1} ${y1}C${x1} ${y1 + bend} ${x2} ${y2 - s * 8 - bend} ${x2} ${y2 - s * 8}`, tip: `M${x2} ${y2}l-5 ${-s * 9}h10z`, x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+  }
+  const s = left ? -1 : 1, x1 = left ? a.x : a.x + W, x2 = left ? b.x + W + 14 : b.x - 3, y1 = a.y + PORT, y2 = b.y + PORT, bend = s * Math.max(46, Math.abs(x2 - x1) / 2);
+  return { d: `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - s * 8 - bend} ${y2} ${x2 - s * 8} ${y2}`, tip: `M${x2} ${y2}l${-s * 9} -5v10z`, x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+}
 
 /** A small picture of a plan for the overview. */
 export function thumbnail(plan) {
@@ -21,7 +30,7 @@ export function thumbnail(plan) {
   const x = Math.min(...notes.map((n) => n.x)), y = Math.min(...notes.map((n) => n.y));
   const w = Math.max(...notes.map((n) => n.x)) - x + L.NOTE_W, t = Math.max(...notes.map((n) => n.y)) - y + 90;
   return svg("svg", { class: "thumb", viewBox: `${x - 20} ${y - 20} ${Math.max(w, 700) + 40} ${Math.max(t, 260) + 40}`, "aria-hidden": "true" },
-    ...plan.links.filter((l) => at.has(l.from) && at.has(l.to)).map((l) => svg("path", { d: between(at.get(l.from), at.get(l.to)) })),
+    ...plan.links.filter((l) => at.has(l.from) && at.has(l.to)).map((l) => svg("path", { d: between(at.get(l.from), at.get(l.to), plan.form).d })),
     ...notes.map((n) => svg("rect", { x: n.x, y: n.y, width: L.NOTE_W, height: 90, rx: 18, class: `n-${n.color || "gelb"} ${n.done ? "done" : ""}` })));
 }
 
@@ -58,11 +67,12 @@ export function board(plan, { save, edit, remove, toast, uid }) {
   const onWall = (e) => { const { px, py } = spot(e); return { x: (px - cam.x) / cam.z, y: (py - cam.y) / cam.z }; };
 
   function drawLines() {
+    const tall = (n) => els.get(n.id)?.offsetHeight || 90;
     lines.replaceChildren(...plan.links.filter((l) => at.has(l.from) && at.has(l.to)).map((l) => {
-      const a = at.get(l.from), b = at.get(l.to), d = between(a, b);
-      const group = svg("g", { class: `link ${a.done ? "done" : ""}` }, svg("path", { d, class: "hit" }), svg("path", { d, class: "line" }),
-        svg("circle", { cx: (a.x + L.NOTE_W + b.x) / 2, cy: (a.y + b.y) / 2 + PORT, r: 11 }),
-        svg("path", { class: "cut", d: `M${(a.x + L.NOTE_W + b.x) / 2 - 3.5} ${(a.y + b.y) / 2 + PORT - 3.5}l7 7m0-7l-7 7` }));
+      const a = at.get(l.from), b = at.get(l.to), { d, tip, x, y } = between(a, b, plan.form, tall(a), tall(b));
+      const group = svg("g", { class: `link ${a.done ? "done" : ""}` }, svg("path", { d, class: "hit" }), svg("path", { d, class: "line" }), svg("path", { d: tip, class: "tip-end" }),
+        svg("circle", { cx: x, cy: y, r: 11 }),
+        svg("path", { class: "cut", d: `M${x - 3.5} ${y - 3.5}l7 7m0-7l-7 7` }));
       group.addEventListener("click", () => { plan.links = plan.links.filter((x) => x !== l); save(); toast(tr("Verbindung entfernt.")); });
       return group;
     }));
@@ -74,7 +84,7 @@ export function board(plan, { save, edit, remove, toast, uid }) {
     startWriting(note);
     save();
   }
-  const addNext = (from) => { const x = from.x + L.STEP_X; addNote(x, L.freeY(plan.notes, x, from.y), from); };
+  const addNext = (from) => { const { x, y } = L.nextSpot(plan, from); addNote(x, y, from); };
   function finish(next) {
     const note = at.get(ui.writing);
     if (!note) return;
@@ -117,7 +127,6 @@ export function board(plan, { save, edit, remove, toast, uid }) {
       !writing && iconBtn("info", tr("{name} bearbeiten", { name: n.title }), () => edit(n))),
     n.note && h("p", { class: "text" }, n.note),
     h("p", { class: "state" }, said, n.minutes > 0 && ` · ${tr("{n} Min.", { n: n.minutes })}`),
-    h("span", { class: "port in" }),
     btn(icon("plus"), null, "port out", { "aria-label": tr("Nächster Schritt nach {name}", { name: n.title }), title: tr("Klicken: nächster Schritt. Ziehen: verbinden."),
       onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); addNext(n); } } }));
     x.dataset.id = n.id;
@@ -202,6 +211,7 @@ export function board(plan, { save, edit, remove, toast, uid }) {
   queueMicrotask(() => { // the wall is on the page now, so sizes are known
     if (!el.isConnected) return;
     if (cam) look(); else fit();
+    drawLines(); // lines that leave below need the height
     const area = world.querySelector("textarea");
     if (area) {
       const box = els.get(ui.writing).getBoundingClientRect(), wall = el.getBoundingClientRect(); // a new note may lie outside the view

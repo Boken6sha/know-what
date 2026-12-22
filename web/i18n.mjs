@@ -182,6 +182,16 @@ export const TEXTS = [
   ["Abfrage", "Type answer", "Escribir"],
   ["Drück auf die Karte, um sie umzudrehen.", "Click the card to turn it over.", "Haz clic en la tarjeta para girarla."],
   // Planning
+  ["Anordnen", "Arrange", "Ordenar"],
+  ["Wie anordnen?", "How to arrange it?", "¿Cómo ordenarlo?"],
+  ["Fluss", "Flow", "Flujo"],
+  ["Von links nach rechts", "From left to right", "De izquierda a derecha"],
+  ["Baum", "Tree", "Árbol"],
+  ["Von oben nach unten", "From top to bottom", "De arriba abajo"],
+  ["Weg", "Path", "Camino"],
+  ["In Schlangenlinien, gut für lange Pläne", "Winding, good for long plans", "En zigzag, bueno para planes largos"],
+  ["Mindmap", "Mind map", "Mapa mental"],
+  ["Rund um die Mitte", "Around the middle", "Alrededor del centro"],
   ["Thema aussuchen", "Pick a topic", "Elegir tema"],
   ["Erledigte Schritte hakst du ab.", "Tick off steps that are done.", "Marca los pasos terminados."],
   ["Quellen suchen", "Find sources", "Buscar fuentes"],
@@ -229,7 +239,6 @@ export const TEXTS = [
   ["aus einer Idee", "from an idea", "desde una idea"],
   ["Hier planst du mit Notizzetteln an einer Tafel. Du verbindest Schritte nacheinander oder nebeneinander und siehst, was als Nächstes dran ist.", "Plan with sticky notes on a wall. Link steps one after another or side by side and see what is up next.", "Planifica con notas en un tablero. Conecta pasos en orden o en paralelo y mira qué toca ahora."],
   ["Alle Pläne", "All plans", "Todos los planes"],
-  ["Aufräumen", "Tidy up", "Ordenar"],
   ["Neuer Schritt", "New step", "Paso nuevo"],
 ];
 const TABLE = new Map(TEXTS.map(([de, en, es]) => [de, { de, en, es }]));

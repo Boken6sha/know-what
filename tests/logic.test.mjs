@@ -224,6 +224,25 @@ test("plan: tidy up puts steps in columns and parallel ones apart", () => {
   L.arrange(wall(["a", "b"], ["b", "a"])); // a damaged file with a circle must not hang
 });
 
+test("plan: every form keeps notes apart and looks different", () => {
+  const seen = new Set();
+  for (const form of ["fluss", "baum", "weg", "mindmap"]) {
+    const ids = "abcdefghijkl".split("");
+    const p = { form, notes: ids.map((id) => ({ id, done: false })), links: ["ab", "ac", "ad", "ae", "bf", "cf", "fg", "gh", "hi", "ij"].map(([from, to]) => ({ from, to })) };
+    L.placeNotes(p);
+    const spot = L.nextSpot(p, p.notes[5]);
+    for (const [i, m] of [...p.notes, spot].entries()) for (const n of p.notes.slice(i + 1)) assert.ok(Math.abs(m.x - n.x) >= L.NOTE_W || Math.abs(m.y - n.y) >= 116, `${form} ${m.id} ${n.id}`);
+    seen.add(JSON.stringify(p.notes.map((n) => [n.x, n.y])));
+  }
+  assert.equal(seen.size, 4);
+  assert.equal(L.suitableForm(wall(["a", "b"], ["b", "c"])), "fluss");
+  L.arrange({ form: "baum", notes: [], links: [] });
+});
+
+test("the prompt for an idea leaves room for a title and a note", () => {
+  for (const lang of ["de", "en", "es"]) assert.match(L.ideaPrompt({ id: "0".repeat(36), title: "Podcast über Ernährung", note: "Mit Gästen aus dem Studium" }, "", lang), /Gästen aus dem Studium\n/);
+});
+
 test("the prompt for a plan fits into the link", () => {
   for (const lang of ["de", "en", "es"]) assert.ok(encodeURIComponent(L.ideaPrompt({ id: "0".repeat(36), title: "Ä".repeat(30), note: "" }, L.PLAN_PROMPTS[lang], lang)).length <= 1900);
 });

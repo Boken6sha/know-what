@@ -576,6 +576,15 @@ function addExample() {
   dirty = true;
   setTimeout(flush);
 }
+const arrangeAs = (plan, wall) => choose(tr("Wie anordnen?"), [
+  ["fluss", tr("Fluss"), tr("Von links nach rechts")], ["baum", tr("Baum"), tr("Von oben nach unten")],
+  ["weg", tr("Weg"), tr("In Schlangenlinien, gut für lange Pläne")], ["mindmap", tr("Mindmap"), tr("Rund um die Mitte")],
+].map(([form, name, below]) => [name, below, () => {
+  plan.form = form;
+  L.arrange(plan, wall.heights());
+  wall.forgetView();
+  commit();
+}]));
 function viewPlanning() {
   const plan = byId(state.plans, openPlan);
   if (!plan) {
@@ -591,7 +600,7 @@ function viewPlanning() {
   const wall = board(plan, { save: commit, edit: (n) => editNote(plan, n), toast, uid,
     remove: (n) => ask(tr("Wirklich löschen?"), n.title, tr("Löschen"), () => { L.removeNote(plan, n.id); commit(); }) });
   return [head(plan.title, iconBtn("left", tr("Alle Pläne"), () => { leaveBoard(); openPage(() => { openPlan = null; }); }, "round"), btn(tr("Bearbeiten"), () => editPlan(plan)),
-    btn(tr("Aufräumen"), () => { L.arrange(plan, wall.heights()); wall.forgetView(); commit(); }), btn(tr("Mit Claude planen"), () => claudeForPlan(plan)), btn(tr("Neuer Schritt"), () => wall.addInView(), "main")), wall];
+    btn(tr("Anordnen"), () => arrangeAs(plan, wall)), btn(tr("Mit Claude planen"), () => claudeForPlan(plan)), btn(tr("Neuer Schritt"), () => wall.addInView(), "main")), wall];
 }
 
 function viewWeek() {

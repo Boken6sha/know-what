@@ -79,6 +79,9 @@ class McpTest(unittest.TestCase):
         self.assertEqual((plan["title"], plan["ideaId"], len(plan["notes"]), len(plan["links"])), ("Podcast", idea, 5, 4))
         self.assertEqual({**plan["notes"][1], "id": ""}, {"id": "", "title": "Mikrofon", "note": "", "minutes": 30, "color": "gelb", "done": True})
         self.assertEqual(self.call("uebersicht")["plaene"][0]["schritte"][1]["nach"], [a])
+        self.call("plan_zeichnen", idee_id=idea, form="mindmap", schritte=[{"schluessel": a, "title": "Thema"}])
+        plan, = self.data()["plans"]
+        self.assertEqual((plan["form"], len(plan["notes"])), ("mindmap", 5))
         for bad in ({"schritte": [{"schluessel": a, "title": "Thema", "nach": [b]}], "idee_id": idea}, {"schritte": [{"schluessel": "x", "title": "X", "nach": ["y"]}], "titel": "Z"},
                     {"schritte": [{"schluessel": "x", "title": "X"}]}, {"schritte": [{"schluessel": "x", "title": "X"}] * 2, "titel": "Z"}):
             with self.subTest(bad=bad), self.assertRaises(mcp.Bad):

@@ -58,9 +58,9 @@ Notiz: {notiz}
 ID in Know What: {id}
 
 1. Lies mit dem Know-What-Werkzeug „uebersicht“, was ich schon vorhabe und wann ich Zeit habe.
-2. Stell mir höchstens drei kurze Fragen, zum Beispiel zu Ziel, Zeit und Enddatum.
-3. Zeig mir einen kurzen Plan: Ergebnis, Schritte mit Dauer, und ein erster Schritt unter 30 Minuten.
-4. Wenn ich zustimme: Leg die Schritte mit „plan_zeichnen“ (idee_id) auf die Tafel, Paralleles nebeneinander. Trag Deadlines und Lerntermine ein.
+2. Frag mich erst aus, mit Antworten zum Anklicken: Ziel, Umfang, was es schon gibt. Frag auch immer: Will ich eine Deadline? Soll es in den Wochenplan?
+3. Schlag zwei verschiedene Wege vor, die zu dieser Idee passen, kein festes Schema.
+4. Leg meinen Weg mit „plan_zeichnen“ (idee_id) in passender Form auf die Tafel. Ohne mein Ja keine Deadlines und Termine, der Plan bleibt offen.
 
 Antworte auf Deutsch, kurz und einfach.`,
   en: `Help me turn this idea into a plan.
@@ -70,9 +70,9 @@ Note: {notiz}
 ID in Know What: {id}
 
 1. Use the Know What tool "uebersicht" to read what I already have planned and when I have time.
-2. Ask me at most three short questions, for example about goal, time and end date.
-3. Show me a short plan: result, steps with their duration, and a first step under 30 minutes.
-4. If I agree: put the steps on the wall with "plan_zeichnen" (idee_id), parallel ones side by side. Enter deadlines and study sessions.
+2. Interview me first, with answers I can click: goal, size, what exists already. Always ask too: do I want a deadline? Should it go into my week plan?
+3. Suggest two different ways that suit this idea, no fixed scheme.
+4. Put the way I pick on the wall with "plan_zeichnen" (idee_id), in a form that suits it. Without my yes no deadlines and no sessions, the plan stays open.
 
 Answer in English, short and simple.`,
   es: `Ayúdame a convertir esta idea en un plan.
@@ -82,9 +82,9 @@ Nota: {notiz}
 ID en Know What: {id}
 
 1. Con la herramienta de Know What "uebersicht", lee lo que ya tengo previsto y cuándo tengo tiempo.
-2. Hazme como máximo tres preguntas cortas, por ejemplo sobre objetivo, tiempo y fecha final.
-3. Muéstrame un plan corto: resultado, pasos con duración y un primer paso de menos de 30 minutos.
-4. Si estoy de acuerdo: pon los pasos en el tablero con "plan_zeichnen" (idee_id), los paralelos lado a lado. Anota entregas y sesiones.
+2. Primero hazme preguntas con respuestas para elegir: objetivo, alcance, qué existe ya. Pregunta siempre: ¿quiero una fecha límite? ¿Va en mi plan semanal?
+3. Propón dos caminos distintos que encajen con la idea, sin esquema fijo.
+4. Pon el que elija en el tablero con "plan_zeichnen" (idee_id), con una forma adecuada. Sin mi sí, nada de fechas ni sesiones: el plan queda abierto.
 
 Responde en español, breve y sencillo.`,
 };
@@ -95,9 +95,9 @@ Plan: {idee}
 ID in Know What: {id}
 
 1. Lies mit dem Know-What-Werkzeug „uebersicht“ den Plan mit seinen Schritten und wann ich Zeit habe.
-2. Stell mir höchstens drei kurze Fragen.
+2. Frag mich erst aus, mit Antworten zum Anklicken. Frag auch immer: Will ich eine Deadline? Soll es in den Wochenplan?
 3. Zeig mir kurz, welche Schritte fehlen, was nacheinander kommt und was parallel geht.
-4. Wenn ich zustimme: Ergänze die Tafel mit „plan_zeichnen“ (plan_id).
+4. Wenn ich zustimme: Ergänze die Tafel mit „plan_zeichnen“ (plan_id). Ohne mein Ja keine Deadlines und Termine.
 
 Antworte auf Deutsch, kurz und einfach.`,
   en: `Help me work out this plan.
@@ -106,9 +106,9 @@ Plan: {idee}
 ID in Know What: {id}
 
 1. Use the Know What tool "uebersicht" to read the plan with its steps and when I have time.
-2. Ask me at most three short questions.
+2. Interview me first, with answers I can click. Always ask too: do I want a deadline? Should it go into my week plan?
 3. Show me briefly which steps are missing, what comes one after another and what can run in parallel.
-4. If I agree: extend the wall with "plan_zeichnen" (plan_id).
+4. If I agree: extend the wall with "plan_zeichnen" (plan_id). Without my yes no deadlines and no sessions.
 
 Answer in English, short and simple.`,
   es: `Ayúdame a desarrollar este plan.
@@ -117,9 +117,9 @@ Plan: {idee}
 ID en Know What: {id}
 
 1. Con la herramienta de Know What "uebersicht", lee el plan con sus pasos y cuándo tengo tiempo.
-2. Hazme como máximo tres preguntas cortas.
+2. Primero hazme preguntas con respuestas para elegir. Pregunta siempre: ¿quiero una fecha límite? ¿Va en mi plan semanal?
 3. Muéstrame en breve qué pasos faltan, qué va en orden y qué puede ir en paralelo.
-4. Si estoy de acuerdo: completa el tablero con "plan_zeichnen" (plan_id).
+4. Si estoy de acuerdo: completa el tablero con "plan_zeichnen" (plan_id). Sin mi sí, nada de fechas ni sesiones.
 
 Responde en español, breve y sencillo.`,
 };
@@ -185,8 +185,63 @@ function columns(plan) {
   for (const id of ids) column(id);
   return out;
 }
-/** Tidy up: steps from left to right, parallel ones below each other, close to what comes before. */
+const box = (notes, heights) => ({ top: Math.min(...notes.map((n) => n.y)), end: Math.max(...notes.map((n) => n.y + (heights.get(n.id) || NOTE_H))) });
+/** A form that suits the steps: a long chain winds, one step with many followers gets them all around it. */
+export function suitableForm(plan) {
+  const most = Math.max(0, ...plan.notes.map((n) => plan.links.filter((l) => l.from === n.id).length));
+  return Math.max(0, ...columns(plan).values()) >= 5 ? "weg" : most >= 5 ? "mindmap" : "fluss";
+}
+/** Tidy up in the form of the plan: "fluss" to the right, "baum" downwards, "weg" winding, "mindmap" around the middle. */
 export function arrange(plan, heights = new Map()) {
+  if (!plan.notes.length) return;
+  ({ baum: tree, weg: winding, mindmap: around }[plan.form] || flow)(plan, heights);
+}
+function tree(plan, heights) {
+  const col = columns(plan), at = new Map(plan.notes.map((n) => [n.id, n])), step = NOTE_W + 40;
+  let y = 0;
+  for (let c = 0; c <= Math.max(...col.values()); c += 1) {
+    const wish = new Map(plan.notes.filter((n) => col.get(n.id) === c).map((n, i) => {
+      const from = before(plan, n.id).map((id) => at.get(id)).filter(Boolean);
+      return [n, from.length ? from.reduce((s, f) => s + f.x, 0) / from.length : i * step];
+    }));
+    const list = [...wish.keys()].sort((a, b) => wish.get(a) - wish.get(b));
+    let x = -Infinity;
+    for (const n of list) { n.y = y; n.x = Math.max(wish.get(n), x); x = n.x + step; }
+    const shift = list.reduce((s, n) => s + n.x - wish.get(n), 0) / list.length;
+    for (const n of list) n.x = Math.round(n.x - shift);
+    y = box(list, heights).end + 70;
+  }
+}
+function winding(plan, heights, wide = 4) {
+  flow(plan, heights);
+  const col = columns(plan);
+  let y = 0;
+  for (let row = 0; row * wide <= Math.max(...col.values()); row += 1) {
+    const list = plan.notes.filter((n) => Math.floor(col.get(n.id) / wide) === row), { top, end } = box(list, heights);
+    for (const n of list) { const c = col.get(n.id) % wide; n.x = (row % 2 ? wide - 1 - c : c) * STEP_X; n.y += y - top; }
+    y += end - top + 80;
+  }
+}
+function around(plan, heights) {
+  const after = (id) => plan.links.filter((l) => l.from === id).length;
+  const middle = plan.notes.reduce((best, n) => (after(n.id) > after(best.id) ? n : best)), col = columns(plan), side = new Map();
+  let turn = 0;
+  for (const n of plan.notes.filter((x) => x !== middle).sort((a, b) => col.get(a.id) - col.get(b.id))) {
+    const known = before(plan, n.id).find((id) => side.has(id));
+    side.set(n.id, known ? side.get(known) : turn++ % 2);
+  }
+  for (const s of [0, 1]) {
+    const mine = plan.notes.filter((n) => side.get(n.id) === s), ids = new Set(mine.map((n) => n.id));
+    const links = plan.links.filter((l) => ids.has(l.from) && ids.has(l.to));
+    for (const n of mine) if (!links.some((l) => l.to === n.id)) links.push({ from: middle.id, to: n.id });
+    flow({ notes: [middle, ...mine], links }, heights);
+    const { x, y } = middle;
+    for (const n of mine) { n.x = (n.x - x) * (s ? -1 : 1); n.y -= y; }
+    middle.x = middle.y = 0;
+  }
+}
+/** Steps from left to right, parallel ones below each other, close to what comes before. */
+function flow(plan, heights) {
   const col = columns(plan), at = new Map(plan.notes.map((n) => [n.id, n])), tall = (n) => heights.get(n.id) || NOTE_H;
   for (let c = 0; c <= Math.max(0, ...col.values()); c += 1) {
     const wish = new Map(plan.notes.filter((n) => col.get(n.id) === c).map((n, i) => {
@@ -200,16 +255,28 @@ export function arrange(plan, heights = new Map()) {
     for (const n of list) n.y = Math.round(n.y - shift);
   }
 }
+/** Where the next step after this one goes, in the direction the plan grows. */
+export function nextSpot(plan, from, others = plan.notes) {
+  if (plan.form === "baum") {
+    const y = from.y + NOTE_H + 70, near = others.filter((n) => Math.abs(n.y - y) < NOTE_H + 10);
+    let x = from.x;
+    while (near.some((n) => Math.abs(n.x - x) < NOTE_W + 10)) x += NOTE_W + 40;
+    return { x, y };
+  }
+  const came = others.find((n) => plan.links.some((l) => l.from === n.id && l.to === from.id));
+  const x = from.x + (came && came.x > from.x ? -STEP_X : STEP_X);
+  return { x, y: freeY(others, x, from.y) };
+}
 /** Give a place to notes that have none yet. Returns whether there were any. */
 export function placeNotes(plan) {
   const lost = plan.notes.filter((n) => !Number.isFinite(n.x) || !Number.isFinite(n.y));
   if (!lost.length) return false;
-  if (lost.length === plan.notes.length) { arrange(plan); return true; }
+  if (lost.length * 2 > plan.notes.length) { plan.form ||= suitableForm(plan); arrange(plan); return true; } // mostly new
   const col = columns(plan), placed = plan.notes.filter((n) => !lost.includes(n));
   for (const n of lost.sort((a, b) => col.get(a.id) - col.get(b.id))) {
     const from = before(plan, n.id).map((id) => placed.find((p) => p.id === id)).filter(Boolean);
-    n.x = from.length ? Math.max(...from.map((f) => f.x)) + STEP_X : Math.min(...placed.map((p) => p.x));
-    n.y = freeY(placed, n.x, from.length ? Math.min(...from.map((f) => f.y)) : Math.max(...placed.map((p) => p.y)));
+    const last = from.sort((a, b) => col.get(b.id) - col.get(a.id))[0], x = Math.min(...placed.map((p) => p.x));
+    Object.assign(n, last ? nextSpot(plan, last, placed) : { x, y: freeY(placed, x, Math.max(...placed.map((p) => p.y))) });
     placed.push(n);
   }
   return true;
