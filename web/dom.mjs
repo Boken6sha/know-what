@@ -1,0 +1,39 @@
+// ---- Building elements. Text is always set as text, never as HTML. ----
+export function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (k === "checked" || k === "value" || k === "disabled") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  return el;
+}
+export const btn = (text, onclick, cls, extra) => h("button", { type: "button", class: cls, onclick, ...extra }, text);
+const ICONS = {
+  heute: "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M12 2.5v1.5M12 20v1.5M2.5 12H4M20 12h1.5M5.3 5.3l1 1M17.7 17.7l1 1M5.3 18.7l1-1M17.7 6.3l1-1",
+  deadlines: "M6 21V4M6 4.5c4-2 7 2 12 0v9c-5 2-8-2-12 0",
+  todos: "M4 6.5l1.5 1.5L8 5M4 16.5l1.5 1.5L8 15M12 7h8M12 17h8",
+  plan: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M4 10h16M8 3v4M16 3v4",
+  sprachen: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18",
+  instrument: "M9 17.5V5.5l10-2v12M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
+  buecher: "M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5M12 6.5v13",
+  einkauf: "M3 4h2.5l2.5 11h10l2-8H6.3M9.5 19.5h.01M16.5 19.5h.01",
+  ideen: "M9.5 17.5h5M10.5 20.5h3M9.5 17.5c0-2.5-3-3.8-3-7.5a5.5 5.5 0 0 1 11 0c0 3.7-3 5-3 7.5",
+  einstellungen: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
+  sound: "M4.5 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11",
+  info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 7.8h.01",
+  left: "M14.5 6l-6 6 6 6", right: "M9.5 6l6 6-6 6", plus: "M12 5.5v13M5.5 12h13", minus: "M5.5 12h13",
+  planung: "M4 5h6v5H4zM14 3.5h6v5h-6zM14 15.5h6v5h-6zM10 7.5h2M14 6h-2v12h2",
+};
+export function svg(tag, attrs, ...kids) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  el.append(...kids);
+  return el;
+}
+export const icon = (name) => svg("svg", { class: "icon", viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: ICONS[name] }));
+export const tile = (name) => h("span", { class: `tile c-${name}` }, icon(name));
+export const iconBtn = (name, text, onclick, cls = "quiet round") => btn(icon(name), onclick, cls, { "aria-label": text, title: text });

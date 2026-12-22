@@ -188,6 +188,40 @@ test("the prompt for a new language is filled and asks for the columns the impor
   assert.ok(done.includes(L.COLUMNS.join(";")) && done.includes("# language: ja-JP"));
 });
 
+const wall = (...links) => ({ notes: ["a", "b", "c", "d", "e"].map((id) => ({ id, done: false })), links: links.map(([from, to]) => ({ from, to })) });
+
+test("plan: what is next, no circles, removing a step", () => {
+  const p = wall(["a", "b"], ["a", "c"], ["b", "d"], ["c", "d"]);
+  p.notes[0].done = p.notes[1].done = true;
+  assert.deepEqual([...L.noteStates(p).values()], ["done", "done", "ready", "waiting", "ready"]);
+  assert.equal(L.addLink(p, "d", "a"), false);
+  assert.equal(L.addLink(p, "a", "b"), false);
+  assert.equal(L.addLink(p, "a", "a"), false);
+  assert.equal(L.addLink(p, "d", "e"), true);
+  L.removeNote(p, "d");
+  assert.deepEqual([p.notes.length, p.links.length], [4, 2]);
+});
+
+test("plan: tidy up puts steps in columns and parallel ones apart", () => {
+  const p = wall(["a", "b"], ["a", "c"], ["b", "d"], ["c", "d"], ["a", "d"]), get = (id) => p.notes.find((n) => n.id === id);
+  assert.equal(L.placeNotes(p), true);
+  assert.deepEqual(["a", "b", "c", "d"].map((id) => get(id).x / L.STEP_X), [0, 1, 1, 2]);
+  assert.ok(Math.abs(get("b").y - get("c").y) >= 116);
+  assert.equal(L.placeNotes(p), false);
+  const was = JSON.stringify(p.notes);
+  p.notes.push({ id: "f" }, { id: "g" });
+  p.links.push({ from: "a", to: "f" }, { from: "f", to: "g" });
+  L.placeNotes(p);
+  assert.equal(JSON.stringify(p.notes.slice(0, 5)), was);
+  assert.equal(get("g").x, 2 * L.STEP_X);
+  for (const [i, m] of p.notes.entries()) for (const n of p.notes.slice(i + 1)) assert.ok(Math.abs(m.x - n.x) >= L.NOTE_W || Math.abs(m.y - n.y) >= 116, `${m.id} ${n.id}`);
+  L.arrange(wall(["a", "b"], ["b", "a"])); // a damaged file with a circle must not hang
+});
+
+test("the prompt for a plan fits into the link", () => {
+  for (const lang of ["de", "en", "es"]) assert.ok(encodeURIComponent(L.ideaPrompt({ id: "0".repeat(36), title: "Ä".repeat(30), note: "" }, L.PLAN_PROMPTS[lang], lang)).length <= 1900);
+});
+
 test("lessons are spread over the week", () => {
   assert.deepEqual(L.lessonDays(T, 3, 4), ["2026-12-22", "2026-12-24", "2026-12-26", "2026-12-29"]);
   assert.equal(new Set(L.lessonDays(T, 7, 14)).size, 14);
@@ -211,7 +245,7 @@ test("the Chinese course file is complete", () => {
 });
 
 test("the app files are valid code", () => {
-  for (const f of ["app", "glass"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
+  for (const f of ["app", "glass", "board", "dom"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
 });
 
 test("only the reading shown: every word with that sound counts", () => {

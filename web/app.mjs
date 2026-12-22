@@ -1,5 +1,7 @@
 import * as L from "./logic.mjs";
 import { exportIcs, importIcs } from "./ics.mjs";
+import { board, boardBusy, leaveBoard, startWriting, thumbnail } from "./board.mjs";
+import { btn, h, icon, iconBtn, svg, tile } from "./dom.mjs";
 import { glass } from "./glass.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
@@ -22,44 +24,6 @@ const label = (options, value) => tr(options.find(([v]) => v === value)?.[1] ?? 
 const choices = (options) => options.map(([v, text]) => [v, tr(text)]);
 const sum = (list, key) => list.reduce((s, x) => s + (x[key] || 0), 0);
 
-// ---- Building elements. Text is always set as text, never as HTML. ----
-function h(tag, props, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
-    else if (k === "class") el.className = v;
-    else if (k === "checked" || k === "value" || k === "disabled") el[k] = v;
-    else el.setAttribute(k, v === true ? "" : v);
-  }
-  el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
-  return el;
-}
-const btn = (text, onclick, cls, extra) => h("button", { type: "button", class: cls, onclick, ...extra }, text);
-const ICONS = {
-  heute: "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M12 2.5v1.5M12 20v1.5M2.5 12H4M20 12h1.5M5.3 5.3l1 1M17.7 17.7l1 1M5.3 18.7l1-1M17.7 6.3l1-1",
-  deadlines: "M6 21V4M6 4.5c4-2 7 2 12 0v9c-5 2-8-2-12 0",
-  todos: "M4 6.5l1.5 1.5L8 5M4 16.5l1.5 1.5L8 15M12 7h8M12 17h8",
-  plan: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M4 10h16M8 3v4M16 3v4",
-  sprachen: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18",
-  instrument: "M9 17.5V5.5l10-2v12M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
-  buecher: "M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5M12 6.5v13",
-  einkauf: "M3 4h2.5l2.5 11h10l2-8H6.3M9.5 19.5h.01M16.5 19.5h.01",
-  ideen: "M9.5 17.5h5M10.5 20.5h3M9.5 17.5c0-2.5-3-3.8-3-7.5a5.5 5.5 0 0 1 11 0c0 3.7-3 5-3 7.5",
-  einstellungen: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
-  sound: "M4.5 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11",
-  info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 7.8h.01",
-  left: "M14.5 6l-6 6 6 6", right: "M9.5 6l6 6-6 6", plus: "M12 5.5v13M5.5 12h13",
-};
-function svg(tag, attrs, ...kids) {
-  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  el.append(...kids);
-  return el;
-}
-const icon = (name) => svg("svg", { class: "icon", viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: ICONS[name] }));
-const tile = (name) => h("span", { class: `tile c-${name}` }, icon(name));
-const iconBtn = (name, text, onclick, cls = "quiet round") => btn(icon(name), onclick, cls, { "aria-label": text, title: text });
 const editBtn = (name, onclick) => iconBtn("info", tr("{name} bearbeiten", { name }), onclick);
 /** A whole area without entries yet. */
 const empty = (name, text) => h("div", { class: "empty" }, tile(name), h("p", null, text));
@@ -148,7 +112,7 @@ async function flush() {
 function commit() { dirty = true; render(); flush(); }
 /** Show what an agent has entered, but never while the user is typing. */
 async function refresh() {
-  const idle = () => !study && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !document.activeElement?.matches("main input[type=number]");
+  const idle = () => !study && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !document.activeElement?.matches("main input[type=number]");
   if (!idle()) return;
   try {
     const res = await fetch("api/rev");
@@ -366,6 +330,7 @@ const views = {
   todos: ["To-dos", viewTodos],
   plan: ["Wochenplan", viewWeek],
   ideen: ["Ideen", viewIdeas],
+  planung: ["Planung", viewPlanning],
   sprachen: ["Sprachen", viewLanguages],
   instrument: ["Instrument", viewPractice],
   buecher: ["Bücher", viewBooks],
@@ -384,8 +349,9 @@ function enter() {
 }
 $("main").addEventListener("animationend", () => $("main").classList.remove("enter"));
 function go(name) {
-  if (name === view) openDeck = openCourse = openLesson = openTopic = null; // a second click leads back to the start of the tab
+  if (name === view) openDeck = openCourse = openLesson = openTopic = openPlan = null; // a second click leads back to the start of the tab
   view = name;
+  leaveBoard();
   study = null;
   render();
   enter();
@@ -409,6 +375,7 @@ function render() {
     h("div", { class: "gap" }),
     h("button", { type: "button", onclick: settings }, tile("einstellungen"), h("span", { class: "name" }, tr("Einstellungen"))));
   $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
+  if (view === "planung" && byId(state.plans, openPlan)) $("main").classList.add("full");
   $("main").replaceChildren(...(study ? viewStudy() : views[view][1]()).filter(Boolean));
   glass($("nav"), $("dialog"), $("ask"), $("toast"), $("main").querySelector(".head"));
   if (study && !document.querySelector("dialog[open]")) ($("answer") || $("next"))?.focus();
@@ -542,11 +509,64 @@ function ideaRow(t) {
   return h("div", { class: `row ${t.done ? "done" : ""}` }, tick(t),
     h("div", { class: "grow" }, h("h3", null, t.title), t.note && h("p", { class: "soft text" }, t.note),
       t.plan && h("details", null, h("summary", null, tr("Plan ansehen")), h("p", { class: "text" }, t.plan))),
-    h("div", { class: "acts" }, !t.done && btn(t.plan ? tr("Plan mit Claude ändern") : tr("Mit Claude planen"), () => askClaude(t)), editBtn(t.title, () => editIdea(t))));
+    h("div", { class: "acts" }, !t.done && [btn(planOf(t) ? tr("Plan öffnen") : tr("Planen"), () => planIdea(t)), btn(planOf(t) || t.plan ? tr("Plan mit Claude ändern") : tr("Mit Claude planen"), () => askClaude(t))], editBtn(t.title, () => editIdea(t))));
 }
 function viewIdeas() {
   return checklist(tr("Ideen"), "ideas", state.ideas.filter((t) => !t.done), ideaRow, tr("Neue Idee"), false,
-    tr("Schreib eine Idee auf. Mit „Mit Claude planen“ öffnet sich ein Chat, der daraus einen Plan macht und ihn hier einträgt."));
+    tr("Schreib eine Idee auf. „Planen“ öffnet eine Tafel mit Notizzetteln, „Mit Claude planen“ einen Chat, der die Schritte für dich auf die Tafel legt."));
+}
+
+// ---- Planning: plans are walls of linked sticky notes ----
+let openPlan = null;
+const COLORS = () => [["gelb", tr("Gelb")], ["blau", tr("Blau")], ["gruen", tr("Grün")], ["rosa", tr("Rosa")], ["lila", tr("Lila")], ["grau", tr("Grau")]];
+const planOf = (idea) => state.plans.find((p) => p.ideaId === idea.id);
+const showPlan = (plan) => openPage(() => { leaveBoard(); view = "planung"; openPlan = plan.id; });
+function addPlan(title, ideaId, first) {
+  const note = { id: uid(), x: 0, y: 0, title: "", note: "", minutes: 0, color: "gelb", done: false, ...first };
+  const plan = { id: uid(), title, ideaId, style: "glas", notes: [note], links: [] };
+  state.plans.push(plan);
+  showPlan(plan);
+  if (!note.title) startWriting(note);
+  commit();
+}
+const newPlan = () => form(tr("Neuer Plan"), [{ key: "title", label: tr("Was hast du vor?"), required: true }], {}, ({ title }) => addPlan(title, "", {}), null, tr("Zur Tafel"));
+const planIdea = (idea) => { const plan = planOf(idea); if (plan) showPlan(plan); else addPlan(idea.title, idea.id, { title: idea.title, note: idea.note, color: "lila" }); };
+const planFromIdea = () => choose(tr("Plan aus Idee"), [
+  ...state.ideas.filter((t) => !t.done).map((t) => [t.title, planOf(t) ? tr("Plan öffnen") : t.note.slice(0, 80), () => planIdea(t)]),
+  [tr("Neue Idee"), tr("Erst aufschreiben, dann planen"), () => form(tr("Neue Idee"), [{ key: "title", label: tr("Idee"), required: true }, { key: "note", label: tr("Notiz"), type: "textarea" }], {}, (v) => {
+    const idea = { id: uid(), plan: "", done: false, ...v };
+    state.ideas.push(idea);
+    planIdea(idea);
+  }, null, tr("Zur Tafel"))]]);
+const editPlan = (plan) => form(tr("Plan bearbeiten"), [{ key: "title", label: tr("Titel"), required: true }], plan, ({ title }) => { plan.title = title; commit(); },
+  () => { state.plans = state.plans.filter((p) => p.id !== plan.id); openPage(() => { openPlan = null; }); commit(); });
+const editNote = (plan, note) => form(tr("Schritt bearbeiten"), [
+  { key: "title", label: tr("Schritt"), required: true },
+  { key: "note", label: tr("Notiz"), type: "textarea", rows: 4 },
+  { key: "minutes", label: tr("Dauer in Minuten"), type: "number", min: 0, max: 10000 },
+  { key: "color", label: tr("Farbe"), options: COLORS() },
+], note, (v) => { Object.assign(plan.notes.find((n) => n.id === note.id) || note, v); commit(); }, () => { L.removeNote(plan, note.id); commit(); });
+function claudeForPlan(plan) {
+  const idea = byId(state.ideas, plan.ideaId);
+  if (idea) { askClaude(idea); return; }
+  const prompt = L.ideaPrompt({ title: plan.title, id: plan.id, note: "" }, L.PLAN_PROMPTS[language()], language());
+  if (prompt) openClaude(prompt); else toast(tr("Der Titel ist zu lang für Claude."));
+}
+function viewPlanning() {
+  const plan = byId(state.plans, openPlan);
+  if (!plan) {
+    return [head(tr("Planung"), btn(tr("Plan aus Idee"), planFromIdea), btn(tr("Neuer Plan"), newPlan, "main")),
+      state.plans.length ? h("div", { class: "plans" }, [...state.plans].reverse().map((p) => {
+        L.placeNotes(p);
+        const done = p.notes.filter((n) => n.done).length;
+        return btn([p.notes.length ? thumbnail(p) : h("span", { class: "thumb" }), h("b", null, p.title), h("small", { class: "num" }, [tr("{a} von {b} Schritten", { a: done, b: p.notes.length }), byId(state.ideas, p.ideaId) && tr("aus einer Idee")].filter(Boolean).join(" · ")), bar(done, p.notes.length)], () => showPlan(p));
+      })) : panel(null, empty("planung", tr("Hier planst du mit Notizzetteln an einer Tafel. Du verbindest Schritte nacheinander oder nebeneinander und siehst, was als Nächstes dran ist.")))];
+  }
+  if (L.placeNotes(plan)) { dirty = true; setTimeout(flush); } // steps from an agent come without a place
+  const wall = board(plan, { save: commit, edit: (n) => editNote(plan, n), toast, uid,
+    remove: (n) => ask(tr("Wirklich löschen?"), n.title, tr("Löschen"), () => { L.removeNote(plan, n.id); commit(); }) });
+  return [head(plan.title, iconBtn("left", tr("Alle Pläne"), () => { leaveBoard(); openPage(() => { openPlan = null; }); }, "round"), btn(tr("Bearbeiten"), () => editPlan(plan)),
+    btn(tr("Aufräumen"), () => { L.arrange(plan, wall.heights()); wall.forgetView(); commit(); }), btn(tr("Mit Claude planen"), () => claudeForPlan(plan)), btn(tr("Neuer Schritt"), () => wall.addInView(), "main")), wall];
 }
 
 function viewWeek() {

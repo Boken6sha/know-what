@@ -14,7 +14,7 @@ export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 
 export const emptyState = () => ({
   settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15 },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], ideas: [], todos: [], shopping: [], events: [], calendarUrl: "", reviews: {}, newSeen: {}, timer: null,
+  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", reviews: {}, newSeen: {}, timer: null,
 });
 
 /** Fill missing parts, so older files and imports always open. */
@@ -60,7 +60,7 @@ ID in Know What: {id}
 1. Lies mit dem Know-What-Werkzeug „uebersicht“, was ich schon vorhabe und wann ich Zeit habe.
 2. Stell mir höchstens drei kurze Fragen, zum Beispiel zu Ziel, Zeit und Enddatum.
 3. Zeig mir einen kurzen Plan: Ergebnis, Schritte mit Dauer, und ein erster Schritt unter 30 Minuten.
-4. Wenn ich zustimme: Trag Deadlines, To-dos und Lerntermine ein und speichere den Plan mit „aendern“ bei der Idee.
+4. Wenn ich zustimme: Leg die Schritte mit „plan_zeichnen“ (idee_id) auf die Tafel, Paralleles nebeneinander. Trag Deadlines und Lerntermine ein.
 
 Antworte auf Deutsch, kurz und einfach.`,
   en: `Help me turn this idea into a plan.
@@ -72,7 +72,7 @@ ID in Know What: {id}
 1. Use the Know What tool "uebersicht" to read what I already have planned and when I have time.
 2. Ask me at most three short questions, for example about goal, time and end date.
 3. Show me a short plan: result, steps with their duration, and a first step under 30 minutes.
-4. If I agree: enter deadlines, to-dos and study sessions, and save the plan with the idea using "aendern".
+4. If I agree: put the steps on the wall with "plan_zeichnen" (idee_id), parallel ones side by side. Enter deadlines and study sessions.
 
 Answer in English, short and simple.`,
   es: `Ayúdame a convertir esta idea en un plan.
@@ -84,7 +84,42 @@ ID en Know What: {id}
 1. Con la herramienta de Know What "uebersicht", lee lo que ya tengo previsto y cuándo tengo tiempo.
 2. Hazme como máximo tres preguntas cortas, por ejemplo sobre objetivo, tiempo y fecha final.
 3. Muéstrame un plan corto: resultado, pasos con duración y un primer paso de menos de 30 minutos.
-4. Si estoy de acuerdo: anota entregas, tareas y sesiones, y guarda el plan en la idea con "aendern".
+4. Si estoy de acuerdo: pon los pasos en el tablero con "plan_zeichnen" (idee_id), los paralelos lado a lado. Anota entregas y sesiones.
+
+Responde en español, breve y sencillo.`,
+};
+export const PLAN_PROMPTS = {
+  de: `Hilf mir, diesen Plan auszuarbeiten.
+
+Plan: {idee}
+ID in Know What: {id}
+
+1. Lies mit dem Know-What-Werkzeug „uebersicht“ den Plan mit seinen Schritten und wann ich Zeit habe.
+2. Stell mir höchstens drei kurze Fragen.
+3. Zeig mir kurz, welche Schritte fehlen, was nacheinander kommt und was parallel geht.
+4. Wenn ich zustimme: Ergänze die Tafel mit „plan_zeichnen“ (plan_id).
+
+Antworte auf Deutsch, kurz und einfach.`,
+  en: `Help me work out this plan.
+
+Plan: {idee}
+ID in Know What: {id}
+
+1. Use the Know What tool "uebersicht" to read the plan with its steps and when I have time.
+2. Ask me at most three short questions.
+3. Show me briefly which steps are missing, what comes one after another and what can run in parallel.
+4. If I agree: extend the wall with "plan_zeichnen" (plan_id).
+
+Answer in English, short and simple.`,
+  es: `Ayúdame a desarrollar este plan.
+
+Plan: {idee}
+ID en Know What: {id}
+
+1. Con la herramienta de Know What "uebersicht", lee el plan con sus pasos y cuándo tengo tiempo.
+2. Hazme como máximo tres preguntas cortas.
+3. Muéstrame en breve qué pasos faltan, qué va en orden y qué puede ir en paralelo.
+4. Si estoy de acuerdo: completa el tablero con "plan_zeichnen" (plan_id).
 
 Responde en español, breve y sencillo.`,
 };
@@ -102,6 +137,82 @@ export function ideaPrompt(idea, template, lang = "de") {
   while (n > 0 && !fits(fill(`${note.slice(0, n).join("")} …`))) n = Math.floor(n * 0.9);
   const text = fill(n ? `${note.slice(0, n).join("")} …` : inside);
   return fits(text) ? text : null;
+}
+
+// ---- Plans: notes {id, x, y, title, note, minutes, color, done} and links {from, to} ----
+
+export const NOTE_W = 230, STEP_X = 320; // width of a note, distance between two columns
+const NOTE_H = 116, GAP = 26;
+const before = (plan, id) => plan.links.filter((l) => l.to === id).map((l) => l.from);
+
+/** "done", "ready" (everything before it is done) or "waiting" */
+export function noteStates(plan) {
+  const done = new Map(plan.notes.map((n) => [n.id, n.done]));
+  return new Map(plan.notes.map((n) => [n.id, n.done ? "done" : before(plan, n.id).some((id) => done.get(id) === false) ? "waiting" : "ready"]));
+}
+/** Link two notes; false if that is impossible, because it exists or would run in a circle. */
+export function addLink(plan, from, to) {
+  if (from === to || plan.links.some((l) => l.from === from && l.to === to)) return false;
+  const seen = new Set(), open = [from];
+  while (open.length) {
+    const id = open.pop();
+    if (id === to) return false;
+    if (!seen.has(id)) { seen.add(id); open.push(...before(plan, id)); }
+  }
+  plan.links.push({ from, to });
+  return true;
+}
+export function removeNote(plan, id) {
+  plan.notes = plan.notes.filter((n) => n.id !== id);
+  plan.links = plan.links.filter((l) => l.from !== id && l.to !== id);
+}
+/** The first height at or below y where a note in this column covers no other. */
+export function freeY(notes, x, y) {
+  const near = notes.filter((n) => Math.abs(n.x - x) < NOTE_W + 10).sort((a, b) => a.y - b.y);
+  for (const n of near) if (y < n.y + NOTE_H + GAP && y + NOTE_H + GAP > n.y) y = n.y + NOTE_H + GAP;
+  return Math.round(y);
+}
+/** Column of every note: one more than the furthest note before it. */
+function columns(plan) {
+  const out = new Map(), ids = new Set(plan.notes.map((n) => n.id));
+  const column = (id, path = new Set()) => {
+    if (out.has(id)) return out.get(id);
+    if (path.has(id)) return 0; // a circle in a damaged file
+    const inner = new Set(path).add(id);
+    out.set(id, Math.max(-1, ...before(plan, id).filter((x) => ids.has(x)).map((x) => column(x, inner))) + 1);
+    return out.get(id);
+  };
+  for (const id of ids) column(id);
+  return out;
+}
+/** Tidy up: steps from left to right, parallel ones below each other, close to what comes before. */
+export function arrange(plan, heights = new Map()) {
+  const col = columns(plan), at = new Map(plan.notes.map((n) => [n.id, n])), tall = (n) => heights.get(n.id) || NOTE_H;
+  for (let c = 0; c <= Math.max(0, ...col.values()); c += 1) {
+    const wish = new Map(plan.notes.filter((n) => col.get(n.id) === c).map((n, i) => {
+      const from = before(plan, n.id).map((id) => at.get(id)).filter(Boolean);
+      return [n, from.length ? from.reduce((s, f) => s + f.y, 0) / from.length : i * (NOTE_H + GAP)];
+    }));
+    const list = [...wish.keys()].sort((a, b) => wish.get(a) - wish.get(b));
+    let y = -Infinity;
+    for (const n of list) { n.x = c * STEP_X; n.y = Math.max(wish.get(n), y); y = n.y + tall(n) + GAP; }
+    const shift = list.reduce((s, n) => s + n.y - wish.get(n), 0) / list.length; // parallel steps spread up and down
+    for (const n of list) n.y = Math.round(n.y - shift);
+  }
+}
+/** Give a place to notes that have none yet. Returns whether there were any. */
+export function placeNotes(plan) {
+  const lost = plan.notes.filter((n) => !Number.isFinite(n.x) || !Number.isFinite(n.y));
+  if (!lost.length) return false;
+  if (lost.length === plan.notes.length) { arrange(plan); return true; }
+  const col = columns(plan), placed = plan.notes.filter((n) => !lost.includes(n));
+  for (const n of lost.sort((a, b) => col.get(a.id) - col.get(b.id))) {
+    const from = before(plan, n.id).map((id) => placed.find((p) => p.id === id)).filter(Boolean);
+    n.x = from.length ? Math.max(...from.map((f) => f.x)) + STEP_X : Math.min(...placed.map((p) => p.x));
+    n.y = freeY(placed, n.x, from.length ? Math.min(...from.map((f) => f.y)) : Math.max(...placed.map((p) => p.y)));
+    placed.push(n);
+  }
+  return true;
 }
 
 // ---- Flashcards: spaced repetition, a simplified SM-2 ----

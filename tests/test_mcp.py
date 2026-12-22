@@ -68,6 +68,23 @@ class McpTest(unittest.TestCase):
                 self.call(name, **args)
         self.assertEqual(self.store.load()["rev"], 0)
 
+    def test_plan_on_the_wall(self):
+        idea = self.call("ideen_eintragen", ideen=[{"title": "Podcast"}])[0]["id"]
+        first = self.call("plan_zeichnen", idee_id=idea, schritte=[
+            {"schluessel": "a", "title": "Thema"}, {"schluessel": "b", "title": "Mikro", "nach": ["a"], "minutes": 30}, {"schluessel": "c", "title": "Gast", "nach": ["a"]}])
+        a, b, _ = (s["id"] for s in first["schritte"])
+        again = self.call("plan_zeichnen", idee_id=idea, schritte=[{"schluessel": b, "title": "Mikrofon", "done": True}, {"schluessel": "d", "title": "Aufnahme", "nach": [b, "c2"]}, {"schluessel": "c2", "title": "Raum"}])
+        self.assertEqual(again["plan_id"], first["plan_id"])
+        plan, = self.data()["plans"]
+        self.assertEqual((plan["title"], plan["ideaId"], len(plan["notes"]), len(plan["links"])), ("Podcast", idea, 5, 4))
+        self.assertEqual({**plan["notes"][1], "id": ""}, {"id": "", "title": "Mikrofon", "note": "", "minutes": 30, "color": "gelb", "done": True})
+        self.assertEqual(self.call("uebersicht")["plaene"][0]["schritte"][1]["nach"], [a])
+        for bad in ({"schritte": [{"schluessel": a, "title": "Thema", "nach": [b]}], "idee_id": idea}, {"schritte": [{"schluessel": "x", "title": "X", "nach": ["y"]}], "titel": "Z"},
+                    {"schritte": [{"schluessel": "x", "title": "X"}]}, {"schritte": [{"schluessel": "x", "title": "X"}] * 2, "titel": "Z"}):
+            with self.subTest(bad=bad), self.assertRaises(mcp.Bad):
+                self.call("plan_zeichnen", **bad)
+        self.assertEqual(self.data()["plans"], [plan])
+
     def test_change(self):
         d = self.call("deadlines_eintragen", deadlines=[{"title": "Mathe", "due": day(3)}])[0]["id"]
         i = self.call("ideen_eintragen", ideen=[{"title": "Podcast"}])[0]["id"]

@@ -154,6 +154,9 @@ def overview(store, tage=14):
                             "title", "date", "time", "minutes", "deadlineId", "done"),
         "kalender": rows("events", lambda x: days[0] <= x["date"] <= days[-1], "title", "date", "time", "minutes"),
         "ideen": rows("ideas", lambda x: not x.get("done"), "title", "note", "plan"),
+        "plaene": [{"id": p["id"], "title": p["title"], **({"idee_id": p["ideaId"]} if p.get("ideaId") else {}),
+                    "schritte": [{**{k: n[k] for k in ("id", "title", "note", "minutes", "done") if n.get(k)},
+                                  "nach": [x["from"] for x in p["links"] if x["to"] == n["id"]]} for n in p["notes"]]} for p in data.get("plans") or []],
     }
 
 
@@ -185,6 +188,50 @@ def add_ideas(store, ideen):
     return store.update(lambda d: add(d, "ideas", ideen, {"note": "", "plan": "", "done": False}))
 
 
+def draw_plan(store, schritte, titel="", plan_id="", idee_id=""):
+    """Put steps on a planning wall. The app gives new steps their place."""
+    def change(data):
+        plans = data["plans"] = data.get("plans") or []
+        plan = find(data, "plans", plan_id) if plan_id else None
+        if idee_id and not plan:
+            idea = find(data, "ideas", idee_id)
+            plan = next((p for p in plans if p.get("ideaId") == idee_id), None)
+        if not plan:
+            name = titel.strip() or (idea["title"] if idee_id else "")
+            if not name:
+                raise Bad("Ein neuer Plan braucht „titel“ oder „idee_id“.")
+            plan = {"id": str(uuid.uuid4()), "title": name, "ideaId": idee_id, "style": "glas", "notes": [], "links": []}
+            plans.append(plan)
+        elif titel.strip():
+            plan["title"] = titel.strip()
+        notes = {n["id"]: n for n in plan["notes"]}
+        keys = [s["schluessel"] for s in schritte]
+        if len(set(keys)) < len(keys):
+            raise Bad("Jeder Schritt braucht einen eigenen Schlüssel.")
+        ids = {**{k: k for k in notes}, **{k: k if k in notes else str(uuid.uuid4()) for k in keys}}
+        for step in schritte:
+            check_fields("notes", step)
+            fields = {k: v for k, v in step.items() if k not in ("schluessel", "nach")}
+            if step["schluessel"] in notes:
+                notes[step["schluessel"]].update(fields)
+            else:
+                plan["notes"].append({"id": ids[step["schluessel"]], "title": "", "note": "", "minutes": 0, "color": "gelb", "done": False, **fields})
+            for other in step.get("nach", []):
+                if other not in ids:
+                    raise Bad(f"„nach“ nennt einen unbekannten Schritt: {other!r}.")
+                link = {"from": ids[other], "to": ids[step["schluessel"]]}
+                if link not in plan["links"]:
+                    plan["links"].append(link)
+        # steps without anything open before them are taken away until none is left; a circle stays
+        rest = {n["id"] for n in plan["notes"]}
+        while free := {i for i in rest if not any(x["to"] == i and x["from"] in rest for x in plan["links"])}:
+            rest -= free
+        if rest:
+            raise Bad("Die Schritte laufen im Kreis: " + ", ".join(n["title"] for n in plan["notes"] if n["id"] in rest))
+        return {"plan_id": plan["id"], "titel": plan["title"], "schritte": [{"id": n["id"], "title": n["title"]} for n in plan["notes"]]}
+    return store.update(change)
+
+
 def change_entry(store, art, id, felder):
     listname, fields = KINDS[art]
     if not felder:
@@ -203,7 +250,7 @@ def change_entry(store, art, id, felder):
 
 ALL_FIELDS = {k: v for _, fields in KINDS.values() for k, v in fields.items()}
 TOOLS = {
-    "uebersicht": (overview, True, "Zeigt heutiges Datum, freie Zeit pro Tag, offene Deadlines, To-dos, Lerntermine, Kalender und Ideen mit IDs.",
+    "uebersicht": (overview, True, "Zeigt heutiges Datum, freie Zeit pro Tag, offene Deadlines, To-dos, Lerntermine, Kalender, Ideen und Pläne mit IDs.",
                    obj([], tage={"type": "integer", "minimum": 1, "maximum": 120, "description": "Wie viele Tage ab heute, sonst 14"})),
     "todos_eintragen": (add_todos, False, "Trägt ein oder mehrere To-dos ein.",
                         obj(["todos"], todos=many(obj(["title"], title=TITLE, due=DAY)))),
@@ -214,6 +261,13 @@ TOOLS = {
                                deadline_id=text("ID der Deadline, zu der die Termine gehören, optional"))),
     "ideen_eintragen": (add_ideas, False, "Trägt eine oder mehrere Ideen ein.",
                         obj(["ideen"], ideen=many(obj(["title"], title=TITLE, note=NOTE, plan=PLAN)))),
+    "plan_zeichnen": (draw_plan, False, "Legt Schritte als verbundene Notizzettel auf eine Planungstafel. Ohne plan_id entsteht ein neuer Plan, mit idee_id gehört er zu dieser Idee "
+                      "und ergänzt ihre Tafel, falls es sie schon gibt. Schritte mit demselben „nach“ laufen parallel. Löscht nichts.",
+                      obj(["schritte"], titel=text("Titel des Plans"), plan_id=text("ID eines vorhandenen Plans, optional"), idee_id=text("ID der Idee, optional"),
+                          schritte=many(obj(["schluessel", "title"], schluessel=text("Eigener kurzer Name wie s1, oder die ID eines vorhandenen Schritts, um ihn zu ändern"),
+                                            title=text("Was zu tun ist, kurz"), note=NOTE, minutes={"type": "integer", "minimum": 0, "maximum": 10000, "description": "Dauer in Minuten"}, done=DONE,
+                                            color=text("Farbe des Zettels", enum=["gelb", "blau", "gruen", "rosa", "lila", "grau"]),
+                                            nach={"type": "array", "items": text("Schlüssel oder ID"), "minItems": 0, "maxItems": 20, "description": "Schritte, die vorher fertig sein müssen"})))),
     "aendern": (change_entry, False, "Ändert einen Eintrag, hakt ihn ab oder verschiebt ihn. Speichert auch den Plan zu einer Idee (Feld plan). "
                 + " ".join(f"{kind}: {', '.join(fields)}." for kind, (_, fields) in KINDS.items()),
                 obj(["art", "id", "felder"], art=text("Art des Eintrags", enum=list(KINDS)), id=text("ID aus der Übersicht"), felder=obj([], **ALL_FIELDS))),
