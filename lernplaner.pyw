@@ -22,7 +22,7 @@ from store import DEFAULT_FOLDER, Store  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".json": "application/json",
-         ".svg": "image/svg+xml", ".ico": "image/x-icon"}
+         ".png": "image/png", ".ico": "image/x-icon"}
 PORT = 47631
 MAX_BODY = 50_000_000
 MAX_CALENDAR = 20_000_000
