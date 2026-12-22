@@ -198,6 +198,8 @@ details .text { margin-top: 6px; }
 .cardbox:not(.seen) .rates, .cardbox.seen .below > p { visibility: hidden; }
 .rates button { min-width: 150px; min-height: 44px; font-size: 15px; font-weight: 600; color: #fff; }
 .rates .no, .rates .no:hover { background: light-dark(#d70015, #c9302a); } .rates .yes, .rates .yes:hover { background: light-dark(#1c7a34, #1f8a3d); }
+.rates .skip, .rates .skip:hover { background: light-dark(#6b7080, #5a5e6b); }
+.study > .rates { margin: 14px 0; }
 .rates button:hover { filter: brightness(1.1); }
 .reading { color: var(--link); font-size: 13.5px; }
 .peek, .peek:hover { min-height: 0; background: none; box-shadow: none; padding: 0; color: var(--link); font-size: 13px; font-weight: 400; }

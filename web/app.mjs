@@ -878,7 +878,7 @@ function viewDeck(deck) {
 const newTurn = () => ({ shown: false, seen: false, typed: "", result: null, flip: Math.random() < 0.5 });
 /** more() says whether there is another round to offer, again() starts it. */
 function begin(cards, more, again) {
-  study = { queue: cards.map((c) => c.id), whole: cards.length, first: new Map(), last: new Map(), met: new Set(), more, again, ...newTurn() };
+  study = { queue: cards.map((c) => c.id), whole: cards.length, first: new Map(), last: new Map(), more, again, ...newTurn() };
   render();
 }
 const startStudy = (deckId) => begin(L.studyQueue(state, today(), deckId));
@@ -934,7 +934,7 @@ function viewStudy() {
   // Characters only: always show the character, so nobody needs a Chinese keyboard.
   const pinyin = deck.script === "pinyin" && card.reading, signs = deck.script === "zeichen" && card.reading;
   const cards = state.settings.studyMode !== "abfrage";
-  const flip = !signs && !(cards && !card.due) && (deck.mode === "rueck" || (deck.mode === "mix" && study.flip));
+  const flip = !signs && card.due && (deck.mode === "rueck" || (deck.mode === "mix" && study.flip));
   const word = pinyin ? card.reading : card.front;
   const example = card.example && h("p", { class: "example" }, h("span", { lang: deck.lang || null }, card.example), card.exampleBack && h("small", null, card.exampleBack));
   const mode = (key, name) => btn(name, () => { state.settings.studyMode = key; Object.assign(study, { ...newTurn(), flip: study.flip }); commit(); }, null, { "aria-pressed": String(cards === (key === "karte")) });
@@ -949,31 +949,25 @@ function viewStudy() {
       deck.lang && iconBtn("sound", tr("Vorlesen"), () => speak(card.front, deck.lang), `round listen ${flip ? "late" : ""}`)),
     h("div", { class: "line" }, btn(tr("Beenden"), end, "quiet")))];
   }
-  if (!card.due && !study.met.has(card.id)) { // nobody can guess a word they have never seen
-    const seen = (later) => { study.met.add(card.id); if (later) study.queue.splice(Math.min(3, study.queue.length - 1), 0, study.queue.shift()); render(); };
-    return [h("div", { class: "study" }, top,
-      h("div", { class: "face" }, h("p", { class: "ask" }, tr("Neues Wort")), h("div", { class: "word" }, word, deck.lang && iconBtn("sound", tr("Vorlesen"), () => speak(card.front, deck.lang), "round")),
-        card.reading && !pinyin && h("p", { class: "reading" }, card.reading), h("div", { class: "back" }, card.back), example),
-      h("div", { class: "line" }, btn(tr("Kenne ich schon"), () => seen(false)), btn(tr("Weiter"), () => seen(true), "main", { id: "next" })),
-      h("div", { class: "line" }, btn(tr("Beenden"), end, "quiet")))];
-  }
   const [asked, wanted] = flip ? [card.back, word] : [word, card.back];
   const check = (typed) => (flip ? L.checkWord(typed, card, state.cards) : pinyin ? L.checkHeard(typed, card, state.cards) : L.checkAnswer(typed, wanted));
   const show = (typed, result) => { Object.assign(study, { shown: true, typed, result }); render(); };
+  const skip = () => { study.queue.shift(); Object.assign(study, newTurn()); render(); }; // not rated, so it stays grey
   const answer = h("input", { id: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false", lang: flip ? deck.lang : null, placeholder: flip && pinyin ? tr("Pinyin, Töne kannst du weglassen") : flip && card.reading ? tr("Wort oder Pinyin, Töne kannst du weglassen") : tr("Deine Antwort"), "aria-label": tr("Deine Antwort") });
   const listen = deck.lang && (!flip || study.shown) && iconBtn("sound", tr("Vorlesen"), () => speak(card.front, deck.lang), "round");
   const verdict = { right: tr("Richtig"), almost: tr("Fast richtig"), wrong: study.typed ? tr("Leider falsch") : tr("Kein Problem, das kommt gleich noch mal") }[study.result];
   return [h("div", { class: "study" },
     top,
     h("div", { class: `face ${study.result || ""}` },
-      h("p", { class: "ask" }, flip ? tr("Wie heißt das Wort?") : tr("Was bedeutet das?")), h("div", { class: "word" }, asked, listen),
+      h("p", { class: "ask" }, [!card.due && tr("Neues Wort"), flip ? tr("Wie heißt das Wort?") : tr("Was bedeutet das?")].filter(Boolean).join(" · ")), h("div", { class: "word" }, asked, listen),
       study.shown && h("div", { class: "back", role: "status" }, h("p", { class: "verdict" }, verdict), h("div", null, wanted), card.reading && !pinyin && h("p", { class: "reading" }, card.reading),
         study.typed && study.result !== "right" && h("p", { class: "ask" }, tr("Deine Antwort: {x}", { x: study.typed })), example)),
     study.shown
       ? h("div", { class: "line" }, btn(tr("Weiter"), () => finishWord(card, study.result), "main", { id: "next" }),
         study.result !== "right" && study.typed && btn(tr("Meine Antwort stimmt auch"), () => finishWord(card, "right")))
       : h("form", { class: "quick", onsubmit: (e) => { e.preventDefault(); const typed = answer.value.trim(); if (typed) show(typed, check(typed)); } }, answer, h("button", { class: "main" }, tr("Prüfen"))),
-    h("div", { class: "line" }, !study.shown && btn(tr("Weiß ich nicht"), () => show("", "wrong"), "quiet"), btn(tr("Beenden"), end, "quiet")))];
+    !study.shown && h("div", { class: "line rates" }, btn(tr("Weiß ich nicht"), () => show("", "wrong"), "no"), btn(tr("Überspringen"), skip, "skip")),
+    h("div", { class: "line" }, btn(tr("Beenden"), end, "quiet")))];
 }
 
 // ---- Metronome: beats are scheduled ahead on the audio clock, so they stay even. ----

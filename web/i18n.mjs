@@ -170,9 +170,10 @@ export const TEXTS = [
   ["Die häufigsten Wörter zuerst, mit Satzbau und Beispielen.", "The most common words first, with sentence patterns and examples.", "Primero las palabras más frecuentes, con estructura y ejemplos."],
   ["Aus Filmen, Chats und Alltagssätzen ausgezählt. In Alltags-Chats decken die Wörter rund 79 % ab.", "Counted from films, chats and everyday sentences. In everyday chats these words cover about 79%.", "Contadas en películas, chats y frases cotidianas. En chats cotidianos cubren cerca del 79 %."],
   ["Noch eine Runde", "Another round", "Otra ronda"],
-  ["Kenne ich schon", "I know this one", "Ya la conozco"],
+ 
   ["Noch keine Wörter. Importiere eine Liste oder leg einzelne Wörter an.", "No words yet. Import a list or add single words.", "Todavía no hay palabras. Importa una lista o añade palabras sueltas."],
   // Flashcards
+  ["Überspringen", "Skip", "Saltar"],
   ["{a} richtig, {b} falsch, {c} offen", "{a} correct, {b} wrong, {c} open", "{a} bien, {b} mal, {c} pendientes"],
   ["Beim ersten Versuch: {a} richtig, {b} falsch", "On the first try: {a} correct, {b} wrong", "Al primer intento: {a} bien, {b} mal"],
   ["Falsch", "Wrong", "Mal"],
