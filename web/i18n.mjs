@@ -69,10 +69,8 @@ export const TEXTS = [
   // Courses
   ["Der Kurs lässt sich nicht öffnen.", "The course cannot be opened.", "No se puede abrir el curso."],
   ["Lektion {n}", "Lesson {n}", "Lección {n}"],
-  ["Alle Lektionen sind schon eingeplant.", "All lessons are already planned.", "Todas las lecciones ya están planificadas."],
   ["Lektionen einplanen", "Plan lessons", "Planificar lecciones"],
   ["Ab wann?", "Starting when?", "¿Desde cuándo?"],
-  ["Lektionen pro Woche", "Lessons per week", "Lecciones por semana"],
   ["Wie viele Lektionen?", "How many lessons?", "¿Cuántas lecciones?"],
   ["im Trainer", "in the trainer", "en práctica"],
   ["sitzt", "known", "aprendida"],
@@ -101,6 +99,21 @@ export const TEXTS = [
   ["Kurs öffnen", "Open course", "Abrir curso"],
   ["Aussprache (optional)", "Pronunciation (optional)", "Pronunciación (opcional)"],
   ["Wort oder Pinyin, Töne kannst du weglassen", "Word or pinyin, tones optional", "Palabra o pinyin, sin tonos vale"],
+  ["Du hast schon alle Lektionen angefangen.", "You have already started every lesson.", "Ya has empezado todas las lecciones."],
+  ["Beides", "Both", "Ambos"],
+  ["Pinyin", "Pinyin", "Pinyin"],
+  ["Zeichen", "Characters", "Caracteres"],
+  ["Was willst du lernen?", "What do you want to learn?", "¿Qué quieres aprender?"],
+  ["Wie willst du lernen?", "How do you want to learn?", "¿Cómo quieres aprender?"],
+  ["Wie oft pro Woche?", "How often per week?", "¿Cuántas veces por semana?"],
+  ["{n}-mal", "{n}×", "{n} ×"],
+  ["{n}-mal pro Woche", "{n}× per week", "{n} × por semana"],
+  ["Offene Kurs-Termine ab heute werden durch den neuen Plan ersetzt.", "Open course sessions from today on will be replaced by the new plan.", "Las sesiones pendientes del curso desde hoy se sustituirán por el nuevo plan."],
+  ["Lektion", "lesson", "lección"],
+  ["Lektionen", "lessons", "lecciones"],
+  ["Noch {x}. In diesem Tempo bist du etwa im {month} durch.", "{x} to go. At this pace you will finish around {month}.", "Faltan {x}. A este ritmo terminarás hacia {month}."],
+  ["Pinyin zeigen", "Show pinyin", "Mostrar pinyin"],
+  ["Pinyin, Töne kannst du weglassen", "Pinyin, tones optional", "Pinyin, sin tonos vale"],
 ];
 const TABLE = new Map(TEXTS.map(([de, en, es]) => [de, { de, en, es }]));
 

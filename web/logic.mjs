@@ -158,6 +158,13 @@ export function checkWord(typed, card, cards = []) {
   return twin ? "right" : "wrong";
 }
 
+/** Only the reading was shown: words that sound the same (他, 她, 它) are all right. */
+export function checkHeard(typed, card, cards = []) {
+  const same = cards.filter((c) => c.deckId === card.deckId && c.reading === card.reading && c.id !== card.id);
+  const results = [card, ...same].map((c) => checkAnswer(typed, c.back));
+  return ["right", "almost"].find((r) => results.includes(r)) || "wrong";
+}
+
 // ---- Ready-made courses. A word is [word, reading, German, English]. ----
 
 /** The words of a lesson that are not in the trainer yet, as new cards. */
@@ -185,6 +192,20 @@ export function wordFamilies(course, lesson, max = 4) {
     if (words.length >= 3) out.push([char, soFar.find(([w]) => w === char) || null, words.slice(-6)]);
   }
   return out.sort((a, b) => b[2].length - a[2].length).slice(0, max);
+}
+/** Course words inside a text written by their reading: "太 … 了" becomes "tài … le". */
+export function inPinyin(course, text) {
+  const reading = new Map(course.woerter.map(([w, r]) => [w, r]));
+  return text.replace(/[\u4e00-\u9fff]+/g, (part) => {
+    const out = [];
+    for (let i = 0; i < part.length;) {
+      let n = Math.min(5, part.length - i);
+      while (n > 1 && !reading.has(part.slice(i, i + n))) n -= 1;
+      out.push(reading.get(part.slice(i, i + n)) || part.slice(i, i + n));
+      i += n;
+    }
+    return out.join(" ");
+  });
 }
 /** Dates for the next lessons, spread evenly over the week from start on. */
 export function lessonDays(start, perWeek, count) {

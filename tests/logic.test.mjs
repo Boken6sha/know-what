@@ -180,3 +180,14 @@ test("the Chinese course file is complete", () => {
 test("the app files are valid code", () => {
   for (const f of ["app", "glass"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
 });
+
+test("only the reading shown: every word with that sound counts", () => {
+  const he = { id: 1, deckId: "z", front: "他", back: "er, ihn", reading: "tā" };
+  const cards = [he, { id: 2, deckId: "z", front: "她", back: "sie", reading: "tā" }, { id: 3, deckId: "z", front: "大", back: "groß", reading: "dà" }];
+  assert.deepEqual(["er", "sie", "groß"].map((x) => L.checkHeard(x, he, cards)), ["right", "right", "wrong"]);
+});
+
+test("patterns can be written in pinyin", () => {
+  assert.equal(L.inPinyin(COURSE, "A 学生 … 学"), "A xuésheng … xué");
+  assert.equal(L.inPinyin(COURSE, "大学学"), "dàxué xué");
+});

@@ -175,6 +175,9 @@ details .text { margin-top: 6px; }
 .study > .tile .icon { width: 46px; height: 46px; stroke-width: 1.5; }
 .study .quick { margin-bottom: 0; }
 .reading { color: var(--link); font-size: 14px; }
+.peek { background: none; box-shadow: none; padding: 0; font-size: 13px; font-weight: 400; }
+.hintline { margin-top: 10px; }
+.segment.script button { padding: 6px 14px; }
 .face .reading { font-size: 20px; font-weight: 400; }
 .pattern { font-weight: 600; margin-top: 10px; }
 .stack > .panel:last-child { margin-bottom: 0; }
