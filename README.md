@@ -33,8 +33,8 @@ Claude, Antigravity und andere Programme mit MCP können To-dos, Deadlines, Idee
 Löschen können sie nichts. Die App muss dafür nicht offen sein. Den Pfad bitte anpassen:
 
 ```
-claude mcp add --scope user lernplaner -- python C:\Pfad\zu\lernplaner\lernplaner_mcp.py
-agy mcp add lernplaner python C:\Pfad\zu\lernplaner\lernplaner_mcp.py
+claude mcp add --scope user lernplaner -- python C:\Pfad\zu\know-what\lernplaner_mcp.py
+agy mcp add lernplaner python C:\Pfad\zu\know-what\lernplaner_mcp.py
 ```
 
 Danach reicht ein Satz wie „Trag die Matheklausur am 12. Februar ein und mach mir einen Lernplan“.
