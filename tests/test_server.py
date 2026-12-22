@@ -1,0 +1,85 @@
+import importlib.machinery
+import importlib.util
+import json
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+loader = importlib.machinery.SourceFileLoader(
+    "lernplaner", str(Path(__file__).resolve().parents[1] / "lernplaner.pyw"))
+app = importlib.util.module_from_spec(importlib.util.spec_from_loader("lernplaner", loader))
+loader.exec_module(app)
+
+
+class ServerTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.store = app.Store(tmp.name)
+        self.server = app.Server(0, self.store, "secret")
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def call(self, path, body=None, base=None):
+        data = None if body is None else json.dumps(body).encode()
+        try:
+            with urllib.request.urlopen((base or self.server.url) + path, data, timeout=5) as res:
+                return res.status, res.read()
+        except urllib.error.HTTPError as exc:
+            with exc:
+                return exc.code, exc.read()
+
+    def test_save_and_load(self):
+        self.assertEqual(json.loads(self.call("api/data")[1]), {"rev": 0, "data": None})
+        self.assertEqual(self.call("api/data", {"rev": 0, "data": {"x": "Übung"}})[0], 200)
+        self.assertEqual(json.loads(self.call("api/data")[1]), {"rev": 1, "data": {"x": "Übung"}})
+
+    def test_second_window_cannot_overwrite(self):
+        self.call("api/data", {"rev": 0, "data": {"x": 1}})
+        self.assertEqual(self.call("api/data", {"rev": 0, "data": {"x": 2}})[0], 409)
+        self.assertEqual(self.store.load()["data"], {"x": 1})
+
+    def test_bad_data_is_refused(self):
+        for body in ({}, {"rev": 0, "data": []}, [1]):
+            self.assertEqual(self.call("api/data", body)[0], 400)
+
+    def test_damaged_file_is_reported_and_kept(self):
+        self.store.file.write_text("{kaputt", encoding="utf-8")
+        self.assertEqual(self.call("api/data")[0], 500)
+        self.assertEqual(self.call("api/data", {"rev": 0, "data": {}})[0], 400)
+        self.assertEqual(self.store.file.read_text(encoding="utf-8"), "{kaputt")
+
+    def test_needs_token_and_serves_only_web_files(self):
+        base = self.server.url.replace("secret/", "")
+        self.assertEqual(self.call("api/data", base=base)[0], 404)
+        self.assertEqual(self.call("")[0], 200)
+        for path in ("../lernplaner.pyw", "..%2flernplaner.pyw", "nix.html"):
+            self.assertEqual(self.call(path)[0], 404)
+
+    def test_backups_are_limited(self):
+        folder = self.store.folder / "sicherungen"
+        folder.mkdir()
+        for day in range(1, 21):
+            (folder / f"daten-2020-01-{day:02}.json").write_text("{}")
+        self.store.save(0, {})
+        self.store.save(1, {})
+        self.assertEqual(len(list(folder.iterdir())), app.KEEP_BACKUPS)
+
+    def test_calendar_link_only_from_apple(self):
+        self.assertEqual(app.apple_link("webcal://p01-caldav.icloud.com/published/2/x"),
+                         "https://p01-caldav.icloud.com/published/2/x")
+        for url in ("http://a.icloud.com/x", "https://evil.com/.icloud.com", "file:///C:/x",
+                    "https://icloud.com.evil.com/", "https://x@127.0.0.1/", "https://a.icloud.com:81/", ""):
+            self.assertEqual(self.call("api/calendar", {"url": url})[0], 400, url)
+
+    def test_port_is_not_shared(self):
+        with self.assertRaises(OSError):
+            app.Server(self.server.server_address[1], self.store, "other")
+
+
+if __name__ == "__main__":
+    unittest.main()

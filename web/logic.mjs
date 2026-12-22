@@ -1,0 +1,117 @@
+// Pure rules without any screen code, so they can be tested with node.
+// Dates are local calendar days written as YYYY-MM-DD.
+
+export const isoDay = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+const utc = (day) => Date.parse(`${day}T00:00:00Z`);
+export const addDays = (day, n) => new Date(utc(day) + n * 86400000).toISOString().slice(0, 10);
+export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
+export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
+
+export const emptyState = () => ({
+  settings: { dailyCap: 120, practiceGoal: 20, newPerDay: 15 },
+  deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
+  reading: [], todos: [], shopping: [], events: [], calendarUrl: "", reviews: {}, newSeen: {}, timer: null,
+});
+
+/** Fill missing parts, so older files and imports always open. */
+export function normalise(data) {
+  const base = emptyState();
+  if (!data || typeof data !== "object" || Array.isArray(data)) return base;
+  const out = { ...base, ...data, settings: { ...base.settings, ...data.settings } };
+  for (const key of Object.keys(base)) if (Array.isArray(base[key]) && !Array.isArray(out[key])) out[key] = [];
+  return out;
+}
+
+// ---- Flashcards: spaced repetition, a simplified SM-2 ----
+
+export const newCard = (front, back) => ({ front, back, due: null, interval: 0, ease: 2.5, reps: 0, lapses: 0 });
+
+/** grade: 0 again, 1 hard, 2 good, 3 easy */
+export function rate(card, grade, today) {
+  const { interval: i, reps } = card;
+  const ease = Math.max(1.3, card.ease + [-0.2, -0.15, 0, 0.15][grade]);
+  if (grade === 0) return { ...card, ease, reps: 0, interval: 0, due: today, lapses: card.lapses + (reps > 0 ? 1 : 0) };
+  let next;
+  if (reps === 0) next = [0, 1, 2, 4][grade];
+  else {
+    const hard = Math.max(i + 1, Math.round(i * 1.2));
+    const good = Math.max(hard + 1, Math.round(i * ease));
+    next = [0, hard, good, Math.max(good + 1, Math.round(i * ease * 1.3))][grade];
+  }
+  next = Math.min(next, 365);
+  return { ...card, ease, reps: reps + 1, interval: next, due: addDays(today, next) };
+}
+
+/** Cards to study today: due ones first, then new ones up to the daily limit. */
+export function studyQueue(state, today, deckId = null) {
+  const mine = state.cards.filter((c) => !deckId || c.deckId === deckId);
+  const due = mine.filter((c) => c.due && c.due <= today).sort((a, b) => a.due.localeCompare(b.due));
+  const left = Math.max(0, state.settings.newPerDay - (state.newSeen[today] || 0));
+  return [...due, ...mine.filter((c) => !c.due).slice(0, left)];
+}
+
+/** One card per line; the sides are split by a tab, a semicolon, " = " or " - ". */
+export function parseCards(text) {
+  const cards = [], bad = [];
+  for (const line of text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) {
+    const sep = ["\t", ";", " = ", " - "].find((s) => line.includes(s));
+    const at = sep ? line.indexOf(sep) : -1;
+    const front = at > 0 ? line.slice(0, at).trim() : "";
+    const back = at > 0 ? line.slice(at + sep.length).trim() : "";
+    if (front && back) cards.push({ front, back });
+    else bad.push(line);
+  }
+  return { cards, bad };
+}
+
+// ---- Planning ----
+
+/** Minutes of a deadline that are neither done nor planned from today on. */
+export function openMinutes(state, deadline, today) {
+  const used = state.blocks
+    .filter((b) => b.deadlineId === deadline.id && (b.done || b.date >= today))
+    .reduce((sum, b) => sum + b.minutes, 0);
+  return Math.max(0, Math.round((deadline.effort || 0) * 60) - used);
+}
+
+/**
+ * Spread the open work evenly over the days before the deadline, within the daily limit.
+ * Returns the new blocks and the minutes that did not fit.
+ */
+export function planDeadline(state, deadline, today) {
+  let rest = openMinutes(state, deadline, today);
+  if (!rest || deadline.due < today) return { blocks: [], rest };
+  const count = Math.max(1, daysBetween(today, deadline.due));
+  const days = Array.from({ length: count }, (_, i) => addDays(today, i));
+  const free = days.map((day) => Math.max(0, state.settings.dailyCap
+    - state.blocks.filter((b) => b.date === day).reduce((s, b) => s + b.minutes, 0)));
+  const share = days.map(() => 0);
+  const take = (i, want) => {
+    const got = Math.min(want, free[i] - share[i], rest);
+    if (got > 0) { share[i] += got; rest -= got; }
+  };
+  days.forEach((_, i) => take(i, Math.max(30, Math.ceil(rest / (count - i) / 15) * 15)));
+  days.forEach((_, i) => take(i, rest)); // use what is still free earlier on
+  const blocks = days.map((date, i) => ({ date, minutes: share[i] })).filter((b) => b.minutes > 0);
+  return { blocks, rest };
+}
+
+// ---- Instrument and books ----
+
+/** Days in a row with practice, counting from today or, if today is still open, yesterday. */
+export function streak(dates, today) {
+  const set = new Set(dates);
+  let day = set.has(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (set.has(day)) { n += 1; day = addDays(day, -1); }
+  return n;
+}
+
+/** Pages per day needed to finish by the target day, today included. */
+export function pagesPerDay(book, today) {
+  if (!book.target || book.status !== "lese") return null;
+  const left = Math.max(0, (book.pages || 0) - (book.page || 0));
+  return Math.ceil(left / Math.max(1, daysBetween(today, book.target) + 1));
+}
