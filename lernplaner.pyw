@@ -4,12 +4,11 @@ Serves the window's files and one JSON data file on 127.0.0.1, opens the window 
 Chrome, and quits shortly after the window is closed.
 """
 import argparse
-import datetime
 import json
 import os
 import secrets
-import shutil
 import subprocess
+import sys
 import threading
 import time
 import urllib.parse
@@ -18,52 +17,15 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from store import DEFAULT_FOLDER, Store  # noqa: E402
+
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript"}
 PORT = 47631
 MAX_BODY = 50_000_000
-KEEP_BACKUPS = 14
 MAX_CALENDAR = 20_000_000
-
-
-class Store:
-    """One JSON file, replaced atomically, with one backup per day."""
-
-    def __init__(self, folder):
-        self.folder = Path(folder)
-        self.file = self.folder / "daten.json"
-        self.lock = threading.Lock()
-        self.folder.mkdir(parents=True, exist_ok=True)
-
-    def load(self):
-        if not self.file.exists():
-            return {"rev": 0, "data": None}
-        return json.loads(self.file.read_text(encoding="utf-8"))
-
-    def save(self, rev, data):
-        """Return the new revision, or None if another window saved in between."""
-        with self.lock:
-            if self.load()["rev"] != rev:
-                return None
-            self.backup()
-            tmp = self.file.with_suffix(".tmp")
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"rev": rev + 1, "data": data}, f, ensure_ascii=False)
-                f.flush()
-                os.fsync(f.fileno())
-            os.replace(tmp, self.file)
-            return rev + 1
-
-    def backup(self):
-        if not self.file.exists():
-            return
-        folder = self.folder / "sicherungen"
-        folder.mkdir(exist_ok=True)
-        target = folder / f"daten-{datetime.date.today().isoformat()}.json"
-        if not target.exists():
-            shutil.copy2(self.file, target)
-            for old in sorted(folder.glob("daten-*.json"))[:-KEEP_BACKUPS]:
-                old.unlink()
+MAX_LINK = 2000  # Windows does not open longer links
 
 
 def apple_link(url):
@@ -86,6 +48,14 @@ def fetch_calendar(url):
     if len(body) > MAX_CALENDAR:
         raise ValueError("calendar too large")
     return body.decode("utf-8", "replace")
+
+
+def open_claude(prompt):
+    """Open a new Claude Code chat in the Claude app. The user reads the text and sends it."""
+    link = "claude://code/new?q=" + urllib.parse.quote(prompt, safe="")
+    if not prompt.strip() or len(link) > MAX_LINK:
+        raise ValueError("prompt is empty or too long")
+    os.startfile(link)
 
 
 class Server(ThreadingHTTPServer):
@@ -150,6 +120,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, self.server.store.load())
             except (OSError, ValueError) as exc:
                 return self.reply(500, {"error": str(exc)})
+        if name == "api/rev":
+            try:
+                return self.reply(200, {"rev": self.server.store.load()["rev"]})
+            except (OSError, ValueError) as exc:
+                return self.reply(500, {"error": str(exc)})
         files = {p.name: p for p in WEB.iterdir() if p.suffix in TYPES}
         file = files.get(name or "index.html")
         if not file:
@@ -174,6 +149,14 @@ class Handler(BaseHTTPRequestHandler):
             except (KeyError, TypeError, AttributeError, ValueError) as exc:
                 return self.reply(400, {"error": str(exc)})
             except OSError as exc:
+                return self.reply(502, {"error": str(exc)})
+        if name == "api/claude":
+            try:
+                open_claude(json.loads(body)["prompt"])
+                return self.reply(200, {})
+            except (KeyError, TypeError, AttributeError, ValueError) as exc:
+                return self.reply(400, {"error": str(exc)})
+            except OSError as exc:  # no Claude app
                 return self.reply(502, {"error": str(exc)})
         if name != "api/data":
             return self.reply(404)
@@ -202,7 +185,7 @@ def open_window(url):
 
 def main():
     parser = argparse.ArgumentParser(description="Lernplaner")
-    parser.add_argument("--data", type=Path, default=Path.home() / "Lernplaner")
+    parser.add_argument("--data", type=Path, default=DEFAULT_FOLDER)
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--no-window", action="store_true", help="for testing: do not open a window")
     args = parser.parse_args()

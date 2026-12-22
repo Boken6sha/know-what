@@ -5,13 +5,16 @@ import tempfile
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 loader = importlib.machinery.SourceFileLoader(
     "lernplaner", str(Path(__file__).resolve().parents[1] / "lernplaner.pyw"))
 app = importlib.util.module_from_spec(importlib.util.spec_from_loader("lernplaner", loader))
 loader.exec_module(app)
+import store  # noqa: E402  (the app puts its folder on the path)
 
 
 class ServerTest(unittest.TestCase):
@@ -67,7 +70,7 @@ class ServerTest(unittest.TestCase):
             (folder / f"daten-2020-01-{day:02}.json").write_text("{}")
         self.store.save(0, {})
         self.store.save(1, {})
-        self.assertEqual(len(list(folder.iterdir())), app.KEEP_BACKUPS)
+        self.assertEqual(len(list(folder.iterdir())), store.KEEP_BACKUPS)
 
     def test_calendar_link_only_from_apple(self):
         self.assertEqual(app.apple_link("webcal://p01-caldav.icloud.com/published/2/x"),
@@ -75,6 +78,18 @@ class ServerTest(unittest.TestCase):
         for url in ("http://a.icloud.com/x", "https://evil.com/.icloud.com", "file:///C:/x",
                     "https://icloud.com.evil.com/", "https://x@127.0.0.1/", "https://a.icloud.com:81/", ""):
             self.assertEqual(self.call("api/calendar", {"url": url})[0], 400, url)
+
+    def test_claude_gets_the_prompt_and_nothing_else(self):
+        with mock.patch.object(app.os, "startfile", create=True) as start:
+            self.assertEqual(self.call("api/claude", {"prompt": "Idee: „Ä&folder=C“\nZeile"})[0], 200)
+            link = urllib.parse.urlsplit(start.call_args.args[0])
+            self.assertEqual((link.scheme, link.netloc, link.path), ("claude", "code", "/new"))
+            self.assertEqual(urllib.parse.parse_qs(link.query), {"q": ["Idee: „Ä&folder=C“\nZeile"]})
+            for body in ({}, {"prompt": " "}, {"prompt": "x" * 3000}, {"prompt": 1}, []):
+                self.assertEqual(self.call("api/claude", body)[0], 400)
+            start.side_effect = OSError("no app")
+            self.assertEqual(self.call("api/claude", {"prompt": "x"})[0], 502)
+            self.assertEqual(start.call_count, 2)
 
     def test_port_is_not_shared(self):
         with self.assertRaises(OSError):

@@ -1,0 +1,118 @@
+import datetime
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import lernplaner_mcp as mcp  # noqa: E402
+from store import Store  # noqa: E402
+
+
+def day(n):
+    return (datetime.date.today() + datetime.timedelta(n)).isoformat()
+
+
+class McpTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.store = Store(tmp.name)
+
+    def call(self, name, **args):
+        return mcp.call_tool(self.store, name, args)
+
+    def data(self):
+        return self.store.load()["data"]
+
+    def test_entries_have_all_fields_the_app_needs(self):
+        self.call("todos_eintragen", todos=[{"title": "Mail"}, {"title": "Buch", "due": day(2)}])
+        self.call("deadlines_eintragen", deadlines=[{"title": "Mathe", "due": day(5), "effort": 3}])
+        self.call("ideen_eintragen", ideen=[{"title": "Podcast"}])
+        d = self.data()
+        self.assertEqual({**d["todos"][0], "id": ""}, {"id": "", "title": "Mail", "due": "", "done": False})
+        self.assertEqual({**d["deadlines"][0], "id": ""},
+                         {"id": "", "title": "Mathe", "due": day(5), "effort": 3, "area": "", "note": "", "done": None})
+        self.assertEqual({**d["ideas"][0], "id": ""}, {"id": "", "title": "Podcast", "note": "", "plan": "", "done": False})
+
+    def test_plan_belongs_to_deadline_and_reports_full_days(self):
+        ident = self.call("deadlines_eintragen", deadlines=[{"title": "Mathe", "due": day(3)}])[0]["id"]
+        out = self.call("lernplan_erstellen", deadline_id=ident, termine=[
+            {"title": "Kapitel 1", "date": day(1), "minutes": 60}, {"title": "Kapitel 2", "date": day(2), "minutes": 150, "time": "14:00"}])
+        self.assertEqual(out["ueber_dem_tageslimit"], [f"{day(2)}: 150 Min."])
+        self.assertEqual([b["deadlineId"] for b in self.data()["blocks"]], [ident, ident])
+        view = self.call("uebersicht", tage=3)
+        self.assertEqual([t["frei"] for t in view["tage"]], [120, 60, 0])
+
+    def test_mistakes_are_refused_and_nothing_is_saved(self):
+        good = {"title": "x", "date": day(1), "minutes": 30}
+        for name, args in (
+            ("lernplan_erstellen", {"termine": [good, {**good, "date": day(-1)}]}),
+            ("lernplan_erstellen", {"termine": [good, {**good, "time": "25:00"}]}),
+            ("lernplan_erstellen", {"termine": [{**good, "minutes": 1}]}),
+            ("lernplan_erstellen", {"termine": [good], "deadline_id": "nix"}),
+            ("todos_eintragen", {"todos": [{"title": " "}]}),
+            ("todos_eintragen", {"todos": []}),
+            ("deadlines_eintragen", {"deadlines": [{"title": "x", "due": "2026-02-30"}]}),
+            ("deadlines_eintragen", {"deadlines": [{"title": "x", "due": "20260203"}]}),
+            ("aendern", {"art": "todo", "id": "x", "felder": {"minutes": 5}}),
+            ("aendern", {"art": "nix", "id": "x", "felder": {"title": "y"}}),
+            ("uebersicht", {"tage": True}), ("nix", {}),
+        ):
+            with self.subTest(name=name, args=args), self.assertRaises(mcp.Bad):
+                self.call(name, **args)
+        self.assertEqual(self.store.load()["rev"], 0)
+
+    def test_change(self):
+        d = self.call("deadlines_eintragen", deadlines=[{"title": "Mathe", "due": day(3)}])[0]["id"]
+        i = self.call("ideen_eintragen", ideen=[{"title": "Podcast"}])[0]["id"]
+        self.call("aendern", art="deadline", id=d, felder={"done": True})
+        self.call("aendern", art="idee", id=i, felder={"plan": "1. Mikro"})
+        self.assertEqual(self.data()["deadlines"][0]["done"], day(0))
+        self.assertEqual(self.data()["ideas"][0]["plan"], "1. Mikro")
+        with self.assertRaises(mcp.Bad):
+            self.call("aendern", art="deadline", id=d, felder={"due": ""})
+
+    def test_many_writers_lose_nothing(self):
+        def work():
+            other = Store(self.store.folder)  # like a second program
+            for _ in range(5):
+                mcp.add_todos(other, [{"title": "x"}])
+        threads = [threading.Thread(target=work) for _ in range(3)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(len(self.data()["todos"]), 15)
+
+    def test_real_process(self):
+        lines = [
+            {"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+            {"method": "notifications/initialized"},
+            {"id": 2, "method": "tools/list"},
+            {"id": 3, "method": "tools/call", "params": {"name": "todos_eintragen", "arguments": {"todos": [{"title": "Übung ✓"}]}}},
+            {"id": 4, "method": "tools/call", "params": {"name": "todos_eintragen", "arguments": {}}},
+            {"id": 5, "method": "nix"},
+        ]
+        text = "".join(json.dumps({"jsonrpc": "2.0", **m}, ensure_ascii=False) + "\n" for m in lines) + "kaputt\n"
+        run = subprocess.run([sys.executable, str(ROOT / "lernplaner_mcp.py"), "--data", str(self.store.folder)],
+                             input=text.encode(), capture_output=True, timeout=30)
+        out = [json.loads(x) for x in run.stdout.decode("utf-8").splitlines()]
+        self.assertEqual([m["id"] for m in out], [1, 2, 3, 4, 5, None], run.stderr)
+        self.assertEqual(out[0]["result"]["protocolVersion"], "2025-06-18")
+        self.assertEqual(len(out[1]["result"]["tools"]), len(mcp.TOOLS))
+        self.assertEqual([out[2]["result"]["isError"], out[3]["result"]["isError"]], [False, True])
+        self.assertEqual(self.data()["todos"][0]["title"], "Übung ✓")
+
+    def test_damaged_file_is_reported(self):
+        self.store.file.write_text("{kaputt", encoding="utf-8")
+        out = io.StringIO()
+        mcp.serve(self.store, ['{"id":1,"method":"tools/call","params":{"name":"uebersicht"}}'], out)
+        self.assertTrue(json.loads(out.getvalue())["result"]["isError"])
+
+
+if __name__ == "__main__":
+    unittest.main()
