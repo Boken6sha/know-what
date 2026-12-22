@@ -1,4 +1,4 @@
-<img src="web/logo.png" width="128" alt="">
+<img src="logo/schriftzug.png" width="420" alt="know what: ein offenes Buch mit Haken und Stern">
 
 # Know What
 
