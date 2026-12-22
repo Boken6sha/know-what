@@ -94,6 +94,27 @@ export function rate(card, grade, today) {
   return { ...card, ease, reps: reps + 1, interval: next, due: addDays(today, next) };
 }
 
+/** A word counts as known once it is asked this rarely. */
+export const KNOWN_DAYS = 21;
+
+const plain = (s) => s.normalize("NFC").toLowerCase().replace(/[’`´]/g, "'").replace(/[.!?¡¿…„“”"«»]/g, "").replace(/\s+/g, " ").trim();
+const bare = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/ß/g, "ss");
+function typos(a, b) { // edit distance
+  let row = [...b, ""].map((_, i) => i);
+  for (const [i, x] of [...a].entries()) row = [...b].reduce((next, y, j) => [...next, Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (x !== y))], [i + 1]);
+  return row.at(-1);
+}
+/** Compare a typed answer with the wanted one, which may list several, as in "car, auto (colloquial)". */
+export function checkAnswer(typed, wanted) {
+  const full = plain(wanted), noNote = plain(wanted.replace(/\([^)]*\)/g, " "));
+  const options = [full, noNote, ...noNote.split(/[,;/]/).map((x) => x.trim())].filter(Boolean);
+  const mine = plain(typed);
+  if (!mine) return "wrong";
+  if (options.includes(mine)) return "right";
+  const near = (o) => bare(o) === bare(mine) || ([...o].length >= 6 && typos(bare(mine), bare(o)) === 1);
+  return options.some(near) ? "almost" : "wrong";
+}
+
 /** Cards to study today: due ones first, then new ones up to the daily limit. */
 export function studyQueue(state, today, deckId = null) {
   const mine = state.cards.filter((c) => !deckId || c.deckId === deckId);

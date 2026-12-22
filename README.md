@@ -4,13 +4,13 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 
 ## Was sie kann
 
-- **Heute:** Plan, To-dos, nahe Deadlines, fällige Karten, Übungszeit und aktuelles Buch auf einen Blick
+- **Heute:** Plan, To-dos, nahe Deadlines, fällige Wörter, Übungszeit und aktuelles Buch auf einen Blick
 - **Deadlines:** Aufwand schätzen und mit „Einplanen“ auf die Tage davor verteilen
 - **To-dos:** Aufgabe tippen, Enter, abhaken; Datum optional
 - **Wochenplan:** Lerntermine pro Tag, Verpasstes auf heute verschieben
 - **Ideen:** aufschreiben und mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der daraus einen Plan macht
 - **Apple Kalender:** Termine aus einer .ics-Datei oder einem iCloud-Link holen, eigenen Plan als .ics speichern
-- **Karteikarten:** Wiederholung in wachsenden Abständen, ganze Vokabellisten einfügen, Wörter vorlesen lassen
+- **Sprachen:** Vokabeln eintippen statt nur anschauen, Wiederholung in wachsenden Abständen, ganze Wortlisten einfügen, Wörter vorlesen lassen
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Bücher:** Lesefortschritt und nötige Seiten pro Tag bis zum Zieldatum
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma

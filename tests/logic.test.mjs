@@ -121,3 +121,16 @@ test("the idea prompt is filled and always fits into a link", () => {
   assert.equal(L.ideaPrompt({ id, title: "x", note: "y" }, "Kurz: {idee}"), "Kurz: x");
   assert.equal(L.ideaPrompt({ id, title: "x" }, "z".repeat(3000)), null);
 });
+
+test("typed answers", () => {
+  const all = (want, wanted, ...typed) => typed.forEach((x) => assert.equal(L.checkAnswer(x, wanted), want, `${x} / ${wanted}`));
+  all("right", "das Auto, der Wagen (ugs.)", "das auto", "Der Wagen", " das Auto,  der Wagen (ugs.) ");
+  all("right", "¿Qué tal?", "qué tal");
+  all("right", "l'école", "l’école");
+  all("almost", "l'école", "l'ecole");
+  all("almost", "die Straße", "die strasse", "die Strase");
+  all("wrong", "das Haus", "", "?", "die Maus", "Garten");
+  all("wrong", "rot", "tot");
+  all("right", "家", "家");
+  all("wrong", "家", "車");
+});

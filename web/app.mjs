@@ -2,8 +2,8 @@ import * as L from "./logic.mjs";
 import { exportIcs, importIcs } from "./ics.mjs";
 
 const $ = (id) => document.getElementById(id);
-const LANGS = [["", "Keine (kein Sprachfach)"], ["en-GB", "Englisch"], ["es-ES", "Spanisch"], ["fr-FR", "Französisch"],
-  ["pl-PL", "Polnisch"], ["it-IT", "Italienisch"], ["zh-CN", "Chinesisch"], ["ja-JP", "Japanisch"], ["de-DE", "Deutsch"]];
+const LANGS = ["en-GB", "es-ES", "fr-FR", "it-IT", "pt-PT", "de-DE", "nl-NL", "sv-SE", "pl-PL", "tr-TR", "ru-RU", "uk-UA", "el-GR", "ar-SA", "zh-CN", "ja-JP", "ko-KR"];
+const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const PIECE = [["neu", "Neu"], ["uebe", "Übe ich"], ["kann", "Kann ich"]];
 const BOOK = [["lese", "Lese ich"], ["will", "Will ich lesen"], ["fertig", "Gelesen"]];
 
@@ -38,12 +38,13 @@ const ICONS = {
   deadlines: "M6 21V4M6 4.5c4-2 7 2 12 0v9c-5 2-8-2-12 0",
   todos: "M4 6.5l1.5 1.5L8 5M4 16.5l1.5 1.5L8 15M12 7h8M12 17h8",
   plan: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M4 10h16M8 3v4M16 3v4",
-  karten: "M5 9h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 9M5.5 6h13M7.5 3h9",
+  sprachen: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18",
   instrument: "M9 17.5V5.5l10-2v12M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
   buecher: "M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5M12 6.5v13",
   einkauf: "M3 4h2.5l2.5 11h10l2-8H6.3M9.5 19.5h.01M16.5 19.5h.01",
   ideen: "M9.5 17.5h5M10.5 20.5h3M9.5 17.5c0-2.5-3-3.8-3-7.5a5.5 5.5 0 0 1 11 0c0 3.7-3 5-3 7.5",
   einstellungen: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
+  sound: "M4.5 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11",
   info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 7.8h.01",
   left: "M14.5 6l-6 6 6 6", right: "M9.5 6l6 6-6 6", plus: "M12 5.5v13M5.5 12h13",
 };
@@ -143,7 +144,7 @@ async function flush() {
 function commit() { dirty = true; render(); flush(); }
 /** Show what an agent has entered, but never while the user is typing. */
 async function refresh() {
-  const idle = () => !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !document.activeElement?.matches("main input[type=number]");
+  const idle = () => !study && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !document.activeElement?.matches("main input[type=number]");
   if (!idle()) return;
   try {
     const res = await fetch("api/rev");
@@ -223,19 +224,27 @@ const editBlock = (b, date) => edit("blocks", b, b ? "Termin bearbeiten" : "Neue
     ...state.deadlines.filter((d) => !d.done || d.id === b?.deadlineId).map((d) => [d.id, d.title])] },
 ], { title: "", date: date || today(), time: "", minutes: 45, deadlineId: "", done: false });
 
-const editDeck = (d) => edit("decks", d, d ? "Stapel bearbeiten" : "Neuer Stapel", [
-  { key: "name", label: "Name", required: true, placeholder: "z. B. Französisch A2" },
-  { key: "lang", label: "Sprache der Vorderseite (zum Vorlesen)", options: LANGS },
-  { key: "mode", label: "Abfragen", options: [["vor", "Vorderseite zeigen"], ["rueck", "Rückseite zeigen"], ["mix", "Gemischt"]] },
-], { name: "", lang: "", mode: "vor" }, () => { state.cards = state.cards.filter((c) => c.deckId !== d.id); });
+// A language is a "deck" and a word a "card" in the data, so older files still open.
+function langName(code) {
+  if (!code) return "Andere Sprache";
+  const name = new Intl.DisplayNames(["de-DE"], { type: "language" }).of(code.slice(0, 2));
+  return name[0].toUpperCase() + name.slice(1);
+}
+const deckName = (d) => d.name || langName(d.lang);
+const editDeck = (d) => edit("decks", d, d ? "Sprache bearbeiten" : "Neue Sprache", [
+  { key: "lang", label: "Sprache", options: [...LANGS.map((c) => [c, langName(c)]), ["", "Andere Sprache"]] },
+  { key: "level", label: "Niveau", options: [["", "Keine Angabe"], ...LEVELS.map((x) => [x, x])] },
+  { key: "mode", label: "Abfragen", options: [["mix", "Gemischt"], ["vor", "Fremdwort zeigen"], ["rueck", "Bedeutung zeigen"]] },
+  { key: "name", label: "Eigener Name (optional)" },
+], { name: "", lang: "en-GB", level: "", mode: "mix" }, () => { state.cards = state.cards.filter((c) => c.deckId !== d.id); });
 
-const editCard = (c, deckId) => edit("cards", c, c ? "Karte bearbeiten" : "Neue Karte", [
-  { key: "front", label: "Vorderseite", type: "textarea", rows: 2, required: true },
-  { key: "back", label: "Rückseite", type: "textarea", rows: 2, required: true },
+const editCard = (c, deckId) => edit("cards", c, c ? "Wort bearbeiten" : "Neues Wort", [
+  { key: "front", label: "Wort oder Satz", required: true },
+  { key: "back", label: "Bedeutung (mehrere mit Komma trennen)", required: true },
 ], { ...L.newCard("", ""), deckId });
 
-const importCards = (deck) => form(`Karten in „${deck.name}“ einfügen`, [
-  { key: "text", label: "Eine Karte pro Zeile: Vorderseite; Rückseite", type: "textarea", rows: 10, required: true,
+const importCards = (deck) => form("Wortliste einfügen", [
+  { key: "text", label: "Ein Wort pro Zeile: Wort; Bedeutung", type: "textarea", rows: 10, required: true,
     placeholder: "la maison; das Haus\nle livre; das Buch" },
 ], {}, ({ text }) => {
   const { cards, bad } = L.parseCards(text);
@@ -249,7 +258,7 @@ const importCards = (deck) => form(`Karten in „${deck.name}“ einfügen`, [
   }
   commit();
   const skipped = cards.length - added;
-  toast([many(added, "Karte", "Karten") + " hinzugefügt", skipped && `${skipped} schon vorhanden`,
+  toast([`${many(added, "Wort", "Wörter")} hinzugefügt`, skipped && `${skipped} schon vorhanden`,
     bad.length && `${many(bad.length, "Zeile", "Zeilen")} nicht erkannt: „${bad[0].slice(0, 40)}“`].filter(Boolean).join(", "));
 });
 
@@ -280,7 +289,7 @@ const views = {
   todos: ["To-dos", viewTodos],
   plan: ["Wochenplan", viewWeek],
   ideen: ["Ideen", viewIdeas],
-  karten: ["Karteikarten", viewDecks],
+  sprachen: ["Sprachen", viewLanguages],
   instrument: ["Instrument", viewPractice],
   buecher: ["Bücher", viewBooks],
   einkauf: ["Einkaufsliste", viewShopping],
@@ -308,7 +317,7 @@ function go(name) {
 function render() {
   const counts = {
     deadlines: state.deadlines.filter((d) => !d.done && d.due <= today()).length,
-    karten: L.studyQueue(state, today()).length,
+    sprachen: L.studyQueue(state, today()).length,
     todos: state.todos.filter((t) => !t.done).length,
     ideen: state.ideas.filter((t) => !t.done).length,
     einkauf: state.shopping.filter((t) => !t.done).length,
@@ -319,6 +328,7 @@ function render() {
     h("div", { class: "gap" }), h("button", { type: "button", onclick: settings }, tile("einstellungen"), h("span", { class: "name" }, "Einstellungen")));
   $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
   $("main").replaceChildren(...(study ? viewStudy() : views[view][1]()).filter(Boolean));
+  if (study && !document.querySelector("dialog[open]")) ($("answer") || $("next"))?.focus();
 }
 
 function blockRow(b) {
@@ -358,11 +368,11 @@ function goalsPanel() {
   const played = practiceToday(), goal = state.settings.practiceGoal;
   const line = (name, title, text, action) => h("div", { class: `row c-${name}` }, h("div", { class: "grow" }, h("b", null, title), h("p", { class: "num" }, text)), action);
   return h("section", { class: "panel goals", "aria-label": "Tagesziele" },
-    rings([["plan", learned, planned], ["karten", answered, answered + waiting], ["instrument", played, goal]]),
+    rings([["plan", learned, planned], ["sprachen", answered, answered + waiting], ["instrument", played, goal]]),
     h("div", { class: "list" },
       line("plan", "Lernzeit", planned ? `${learned} von ${planned} Min.` : "Nichts eingeplant", btn("Wochenplan", () => go("plan"))),
-      line("karten", "Karteikarten", waiting ? `${many(waiting, "Karte wartet", "Karten warten")}` : state.cards.length ? "Alles gelernt" : "Noch keine Karten",
-        waiting ? btn("Lernen", () => startStudy(null), "main") : btn("Stapel", () => go("karten"))),
+      line("sprachen", "Sprachen", waiting ? many(waiting, "Wort wartet", "Wörter warten") : state.cards.length ? "Alles geübt" : "Noch keine Wörter",
+        waiting ? btn("Üben", () => startStudy(null), "main") : btn("Öffnen", () => go("sprachen"))),
       line("instrument", "Instrument", `${played} von ${goal} Min.`, btn(state.timer ? "Übung läuft" : "Üben", () => go("instrument")))));
 }
 function viewToday() {
@@ -526,32 +536,37 @@ function calendarDialog() {
   dlg.showModal();
 }
 
+// ---- Languages: words come back in growing intervals, and the answer is typed ----
 let openDeck = null;
-function viewDecks() {
+function viewLanguages() {
   const deck = byId(state.decks, openDeck);
   if (deck) return viewDeck(deck);
   const queue = L.studyQueue(state, today()).length;
-  return [head("Karteikarten", btn("Neuer Stapel", () => editDeck()), queue > 0 && btn(`Alle lernen (${queue})`, () => startStudy(null), "main")),
-    panel(null, state.decks.length ? state.decks.map((d) => {
+  return [head("Sprachen", btn("Neue Sprache", () => editDeck()), queue > 0 && btn(`Alle üben (${queue})`, () => startStudy(null), "main")),
+    state.decks.length ? h("div", { class: "two" }, state.decks.map((d) => {
       const all = state.cards.filter((c) => c.deckId === d.id);
+      const known = all.filter((c) => c.interval >= L.KNOWN_DAYS).length;
       const n = L.studyQueue(state, today(), d.id).length;
-      return h("div", { class: "row" },
-        h("div", { class: "grow" }, h("h3", null, d.name), h("p", { class: "soft" }, [d.lang && label(LANGS, d.lang), many(all.length, "Karte", "Karten"), n ? `${n} heute` : "heute fertig"].filter(Boolean).join(" · "))),
-        h("div", { class: "acts" }, btn("Öffnen", () => { openDeck = d.id; render(); }), n > 0 && btn("Lernen", () => startStudy(d.id), "main")));
-    }) : empty("karten", "Leg einen Stapel an, zum Beispiel für eine Sprache oder ein Prüfungsfach. Du kannst danach ganze Vokabellisten auf einmal einfügen."))];
+      return h("section", { class: "panel lang" },
+        h("div", { class: "top" }, h("h2", null, deckName(d)), d.level && h("span", { class: "level" }, d.level)),
+        h("p", { class: "soft" }, `${many(all.length, "Wort", "Wörter")}, ${known} davon sitzen`), bar(known, all.length),
+        h("div", { class: "line" }, n > 0 && btn(`Üben (${n})`, () => startStudy(d.id), "main"), btn("Wörter", () => { openDeck = d.id; render(); enter(); })));
+    })) : panel(null, empty("sprachen", "Leg eine Sprache an und füg Wörter hinzu, einzeln oder als ganze Liste. Beim Üben tippst du die Antwort ein. Was du kannst, kommt immer seltener dran."))];
 }
 function viewDeck(deck) {
   const cards = state.cards.filter((c) => c.deckId === deck.id);
-  return [head(deck.name, btn("Alle Stapel", () => { openDeck = null; render(); }), btn("Stapel bearbeiten", () => editDeck(deck)),
-    btn("Liste einfügen", () => importCards(deck)), btn("Neue Karte", () => editCard(null, deck.id), "main")),
+  const n = L.studyQueue(state, today(), deck.id).length;
+  return [head(deckName(deck), iconBtn("left", "Alle Sprachen", () => { openDeck = null; render(); enter(); }, "round"), btn("Bearbeiten", () => editDeck(deck)),
+    btn("Liste einfügen", () => importCards(deck)), btn("Neues Wort", () => editCard(null, deck.id), n ? null : "main"), n > 0 && btn(`Üben (${n})`, () => startStudy(deck.id), "main")),
   panel(null, cards.length ? cards.map((c) => h("div", { class: "row" },
-    h("div", { class: "grow" }, h("h3", null, c.front), h("p", null, c.back)),
+    h("div", { class: "grow" }, h("h3", null, c.front), h("p", { class: "soft" }, c.back)),
     h("span", { class: "soft" }, !c.due ? "neu" : c.due <= today() ? "heute" : shortDay(c.due)),
-    editBtn(c.front, () => editCard(c)))) : empty("karten", "Noch keine Karten. Füge eine Liste ein oder leg einzelne Karten an."))];
+    deck.lang && iconBtn("sound", `${c.front} vorlesen`, () => speak(c.front, deck.lang)), editBtn(c.front, () => editCard(c)))) : empty("sprachen", "Noch keine Wörter. Füg eine Liste ein oder leg einzelne Wörter an."))];
 }
 
+const newTurn = () => ({ shown: false, typed: "", result: null, flip: Math.random() < 0.5 });
 function startStudy(deckId) {
-  study = { queue: L.studyQueue(state, today(), deckId).map((c) => c.id), shown: false, count: 0, flip: Math.random() < 0.5 };
+  study = { queue: L.studyQueue(state, today(), deckId).map((c) => c.id), count: 0, right: 0, ...newTurn() };
   render();
 }
 function speak(text, lang) {
@@ -559,48 +574,47 @@ function speak(text, lang) {
   u.lang = lang;
   const voices = speechSynthesis.getVoices();
   const voice = voices.find((v) => v.lang === lang) || voices.find((v) => v.lang.slice(0, 2) === lang.slice(0, 2));
-  if (!voice) { toast(`Für ${label(LANGS, lang)} fehlt eine Stimme. Du kannst sie in den Windows-Einstellungen unter „Sprache“ hinzufügen.`); return; }
+  if (!voice) { toast(`Für ${langName(lang)} fehlt eine Stimme. Du kannst sie in den Windows-Einstellungen unter „Sprache“ hinzufügen.`); return; }
   u.voice = voice;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
 }
-function grade(card, g) {
+/** result: "right", "almost" (accents or small typos) or "wrong" */
+function finishWord(card, result) {
   if (!card.due) state.newSeen[today()] = (state.newSeen[today()] || 0) + 1;
   state.reviews[today()] = (state.reviews[today()] || 0) + 1;
-  Object.assign(card, L.rate(card, g, today()));
+  Object.assign(card, L.rate(card, { right: 2, almost: 1, wrong: 0 }[result], today()));
   study.queue.shift();
-  if (g === 0) study.queue.push(card.id);
-  study.count += 1;
-  study.shown = false;
-  study.flip = Math.random() < 0.5;
+  if (result === "wrong") study.queue.push(card.id);
+  else study.right += 1;
+  study = { ...study, count: study.count + 1, ...newTurn() };
   commit();
 }
 function viewStudy() {
   while (study.queue.length && !byId(state.cards, study.queue[0])) study.queue.shift();
   const card = byId(state.cards, study.queue[0]);
   const end = () => { study = null; render(); };
-  if (!card) return [h("div", { class: "study" }, h("h1", null, "Geschafft"), h("p", { class: "soft" }, `${many(study.count, "Antwort", "Antworten")} in dieser Runde.`),
-    h("div", { class: "grades line" }, btn("Fertig", end, "main")))];
+  if (!card) return [h("div", { class: "study" }, tile("sprachen"), h("h1", null, "Geschafft"), h("p", { class: "soft" }, `${study.right} von ${study.count} Antworten waren richtig.`),
+    h("div", { class: "line" }, btn("Fertig", end, "main", { id: "next" })))];
   const deck = byId(state.decks, card.deckId) || {};
   const flip = deck.mode === "rueck" || (deck.mode === "mix" && study.flip);
-  const [ask, answer] = flip ? [card.back, card.front] : [card.front, card.back];
-  const next = (g) => { const c = L.rate(card, g, today()); return c.interval ? many(c.interval, "Tag", "Tage") : "gleich noch mal"; };
+  const [asked, wanted] = flip ? [card.back, card.front] : [card.front, card.back];
+  const show = (typed, result) => { Object.assign(study, { shown: true, typed, result }); render(); };
+  const answer = h("input", { id: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false", lang: flip ? deck.lang : null, placeholder: "Deine Antwort", "aria-label": "Deine Antwort" });
+  const listen = deck.lang && (!flip || study.shown) && iconBtn("sound", "Vorlesen", () => speak(card.front, deck.lang), "round");
+  const verdict = { right: "Richtig", almost: "Fast richtig", wrong: study.typed ? "Leider falsch" : "Kein Problem, das kommt gleich noch mal" }[study.result];
   return [h("div", { class: "study" },
-    h("p", { class: "soft" }, `${deck.name || ""} · noch ${study.queue.length}`),
-    h("div", { class: "face" }, h("div", null, ask), study.shown && h("div", { class: "back" }, answer)),
+    h("p", { class: "soft" }, `${deckName(deck)} · noch ${study.queue.length}`),
+    h("div", { class: `face ${study.result || ""}` },
+      h("p", { class: "ask" }, flip ? "Wie heißt das Wort?" : "Was bedeutet das?"), h("div", { class: "word" }, asked, listen),
+      study.shown && h("div", { class: "back", role: "status" }, h("p", { class: "verdict" }, verdict), h("div", null, wanted),
+        study.typed && study.result !== "right" && h("p", { class: "ask" }, `Deine Antwort: ${study.typed}`))),
     study.shown
-      ? h("div", { class: "grades" }, ["Nochmal", "Schwer", "Gut", "Leicht"].map((name, g) => h("button", { type: "button", class: `grade g${g}`, onclick: () => grade(card, g) }, name, h("small", null, next(g)))))
-      : h("div", { class: "grades" }, btn("Antwort zeigen", () => { study.shown = true; render(); }, "main")),
-    h("div", { class: "grades line" }, deck.lang && (!flip || study.shown) && btn("Vorlesen", () => speak(card.front, deck.lang), "quiet"), btn("Beenden", end, "quiet")),
-    h("p", { class: "soft" }, "Leertaste zeigt die Antwort, 1 bis 4 bewertet."))];
+      ? h("div", { class: "line" }, btn("Weiter", () => finishWord(card, study.result), "main", { id: "next" }),
+        study.result !== "right" && study.typed && btn("Meine Antwort stimmt auch", () => finishWord(card, "right")))
+      : h("form", { class: "quick", onsubmit: (e) => { e.preventDefault(); const typed = answer.value.trim(); if (typed) show(typed, L.checkAnswer(typed, wanted)); } }, answer, h("button", { class: "main" }, "Prüfen")),
+    h("div", { class: "line" }, !study.shown && btn("Weiß ich nicht", () => show("", "wrong"), "quiet"), btn("Beenden", end, "quiet")))];
 }
-document.addEventListener("keydown", (e) => {
-  if (!study || $("dialog").open || e.ctrlKey || e.altKey || e.metaKey) return;
-  const card = byId(state.cards, study.queue[0]);
-  if (!card) return;
-  if (!study.shown && e.key === " ") { e.preventDefault(); study.shown = true; render(); }
-  else if (study.shown && "1234".includes(e.key)) grade(card, Number(e.key) - 1);
-});
 
 // ---- Metronome: beats are scheduled ahead on the audio clock, so they stay even. ----
 const metro = { bpm: 80, timer: null, next: 0, ctx: null };
@@ -706,7 +720,7 @@ function viewBooks() {
 function settings() {
   form("Einstellungen", [
     { key: "dailyCap", label: "Lernzeit pro Tag, höchstens (Minuten)", type: "number", min: 15, max: 960, required: true },
-    { key: "newPerDay", label: "Neue Karteikarten pro Tag", type: "number", min: 0, max: 500, required: true },
+    { key: "newPerDay", label: "Neue Wörter pro Tag", type: "number", min: 0, max: 500, required: true },
     { key: "practiceGoal", label: "Übungsziel Instrument (Minuten pro Tag)", type: "number", min: 1, max: 600, required: true },
     { key: "ideaPrompt", label: "Vorgabe für Claude bei Ideen ({idee}, {notiz} und {id} werden ersetzt; leer lassen für den Standard)", type: "textarea", rows: 5 },
   ], { ...state.settings, ideaPrompt: state.settings.ideaPrompt || L.IDEA_PROMPT }, (v) => {
