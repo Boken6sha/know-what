@@ -145,7 +145,6 @@ export function checkAnswer(typed, wanted) {
   return options.some(near) ? "almost" : "wrong";
 }
 
-/** Cards to study today: due ones first, then new ones up to the daily limit. */
 const meanings = (text) => plain(text.replace(/\([^)]*\)/g, " ")).split(/[,;/]/).map((x) => x.trim()).filter(Boolean);
 /** Pinyin as people type it: without tones and spaces, v for ü. */
 const typedReading = (s) => bare(plain(s).replace(/ü/g, "v").normalize("NFD").replace(/u(\p{M}*)\u0308/gu, "v$1")).replace(/[\s'0-9]/g, "");
@@ -169,18 +168,21 @@ export function checkHeard(typed, card, cards = []) {
 
 // ---- Ready-made courses. A word is [word, reading, German, English]. ----
 
-/** The words of a lesson that are not in the trainer yet, as new cards. */
-export function lessonCards(course, lesson, cards, deckId, lang) {
-  const { von, bis } = course.lektionen[lesson];
+export const lessonWords = (course, n) => course.woerter.slice(course.lektionen[n].von, course.lektionen[n].bis);
+/** Topics are [German, English, Spanish, places in the word list]. */
+export const topicWords = (course, n) => course.themen[n][3].map((i) => course.woerter[i]);
+/** The words that are not among the learner's cards yet, as new cards. */
+export function newCards(course, words, cards, deckId, lang) {
   const known = new Set(cards.filter((c) => c.deckId === deckId).map((c) => c.front));
-  return course.woerter.slice(von, bis).filter(([w]) => !known.has(w))
-    .map(([w, reading, de, en]) => ({ deckId, ...newCard(w, lang === "de" ? de : en), reading }));
+  const topic = new Map(course.themen.flatMap(([de, en, es, list]) => list.map((i) => [course.woerter[i][0], { de, en, es }[lang]])));
+  return words.filter(([w]) => !known.has(w))
+    .map(([w, reading, de, en]) => ({ deckId, ...newCard(w, lang === "de" ? de : en), reading, group: topic.get(w) || "" }));
 }
-/** "neu", "dabei" (in the trainer) or "sitzt" (every word known for weeks) */
-export function lessonState(course, lesson, byWord) {
-  const mine = course.woerter.slice(course.lektionen[lesson].von, course.lektionen[lesson].bis).map(([w]) => byWord.get(w));
-  if (mine.some((c) => !c)) return "neu";
-  return mine.every((c) => c.interval >= KNOWN_DAYS) ? "sitzt" : "dabei";
+/** "neu", "dabei" (at least one word started) or "sitzt" (every word known for weeks) */
+export function wordsState(words, byWord) {
+  const mine = words.map(([w]) => byWord.get(w));
+  if (mine.every((c) => !c)) return "neu";
+  return mine.every((c) => c?.interval >= KNOWN_DAYS) ? "sitzt" : "dabei";
 }
 /** Characters of this lesson that also build other words learned so far: [character, meaning word or null, words]. */
 export function wordFamilies(course, lesson, max = 4) {
@@ -214,6 +216,7 @@ export function lessonDays(start, perWeek, count) {
   return Array.from({ length: count }, (_, i) => addDays(start, Math.floor(i / perWeek) * 7 + Math.floor((i % perWeek) * 7 / perWeek)));
 }
 
+/** Cards to study today: due ones first, then new ones up to the daily limit. */
 export function studyQueue(state, today, deckId = null) {
   const mine = state.cards.filter((c) => !deckId || c.deckId === deckId);
   const due = mine.filter((c) => c.due && c.due <= today).sort((a, b) => a.due.localeCompare(b.due));
@@ -221,19 +224,85 @@ export function studyQueue(state, today, deckId = null) {
   return [...due, ...mine.filter((c) => !c.due).slice(0, left)];
 }
 
-/** One card per line; the sides are split by a tab, a semicolon, " = " or " - ". */
+export const BATCH = 10; // new words in one go
+/** What to learn when the learner picked something: what is due there, then a handful of new cards. */
+export function pickedQueue(cards, today, max = BATCH) {
+  const due = cards.filter((c) => c.due && c.due <= today).sort((a, b) => a.due.localeCompare(b.due));
+  return [...due, ...cards.filter((c) => !c.due).slice(0, max)];
+}
+
+// ---- Word lists: the format is shown in the import window and in prompt-sprache.md ----
+
+export const COLUMNS = ["word", "meaning", "reading", "group", "example", "example_meaning"];
+const HEADINGS = {
+  word: ["word", "front", "wort", "palabra"], meaning: ["meaning", "back", "translation", "bedeutung", "übersetzung", "significado", "traducción"],
+  reading: ["reading", "pronunciation", "aussprache", "lesung", "pronunciación"], group: ["group", "topic", "gruppe", "thema", "grupo", "tema"],
+  example: ["example", "beispiel", "ejemplo"], example_meaning: ["example_meaning", "example meaning", "beispiel_bedeutung", "beispiel bedeutung", "ejemplo_significado", "ejemplo significado"],
+};
+const heading = (cell) => COLUMNS.find((c) => HEADINGS[c].includes(cell.trim().toLowerCase()));
+function cells(line, sep) {
+  const out = [""];
+  let quoted = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const at = out.length - 1;
+    if (quoted) {
+      if (line[i] !== '"') out[at] += line[i];
+      else if (line[i + 1] === '"') { out[at] += '"'; i += 1; } else quoted = false;
+    } else if (line[i] === '"' && !out[at].trim()) { out[at] = ""; quoted = true; }
+    else if (line.startsWith(sep, i)) { out.push(""); i += sep.length - 1; }
+    else out[at] += line[i];
+  }
+  return out.map((x) => x.trim());
+}
+/**
+ * One word per line: word; meaning; reading; group; example; meaning of the example. Only the first two are needed.
+ * A tab works too, as do " = " and " - " between just a word and its meaning. A first line with column names may change
+ * the order. "# language: ja-JP" says which language it is; other lines with # are notes.
+ */
 export function parseCards(text) {
   const cards = [], bad = [];
-  for (const line of text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) {
-    const sep = ["\t", ";", " = ", " - "].find((s) => line.includes(s));
-    const at = sep ? line.indexOf(sep) : -1;
-    const front = at > 0 ? line.slice(0, at).trim() : "";
-    const back = at > 0 ? line.slice(at + sep.length).trim() : "";
-    if (front && back) cards.push({ front, back });
+  let order = COLUMNS, fixed = null, language = "", first = true;
+  for (const line of text.replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim() && l.replace(/^ +| +$/g, "")).filter(Boolean)) {
+    if (line.startsWith("#")) {
+      language = /^#\s*(?:language|sprache|idioma)\s*:\s*([a-z]{2,3}(?:-[a-z0-9]+)*)/i.exec(line)?.[1] || language;
+      continue;
+    }
+    if (first) {
+      first = false;
+      const sep = ["\t", ";", ","].find((s) => { const names = cells(line, s).map(heading); return names.includes("word") && names.includes("meaning"); });
+      if (sep) { order = cells(line, sep).map(heading); fixed = sep; continue; }
+    }
+    const sep = fixed || ["\t", ";", " = ", " - "].find((s) => line.includes(s));
+    const pair = sep === " = " || sep === " - "; // a meaning may contain the same sign again
+    const parts = !sep ? [] : pair ? [line.slice(0, line.indexOf(sep)).trim(), line.slice(line.indexOf(sep) + 3).trim()] : cells(line, sep);
+    const row = Object.fromEntries(order.map((name, i) => [name, parts[i] || ""]));
+    if (row.word && row.meaning) cards.push({ front: row.word, back: row.meaning, reading: row.reading || "", group: row.group || "", example: row.example || "", exampleBack: row.example_meaning || "" });
     else bad.push(line);
   }
-  return { cards, bad };
+  return { cards, bad, language };
 }
+/** Add the words to a language. Words that are there already keep their progress and only get what they lack. */
+export function addCards(list, cards, deckId) {
+  const have = new Map(list.filter((c) => c.deckId === deckId).map((c) => [c.front, c]));
+  const fresh = [];
+  for (const c of cards) {
+    const old = have.get(c.front);
+    if (old) { for (const key of ["reading", "group", "example", "exampleBack"]) if (!old[key] && c[key]) old[key] = c[key]; continue; }
+    const card = { deckId, ...newCard(c.front, c.back), ...c };
+    have.set(c.front, card);
+    fresh.push(card);
+  }
+  return fresh;
+}
+/** Words by topic, in the order they first appear; words without one come last under "". */
+export function byGroup(cards) {
+  const out = new Map();
+  for (const c of cards) out.set(c.group || "", [...(out.get(c.group || "") || []), c]);
+  const rest = out.get("");
+  if (rest) { out.delete(""); out.set("", rest); }
+  return out;
+}
+export const fillPrompt = (text, values) => text.replace(/\{(language|code|meanings|size|goal)\}/g, (_, key) => values[key]);
 
 // ---- Planning ----
 

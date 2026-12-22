@@ -1,0 +1,33 @@
+Begrüßung und Höflichkeit|Greetings and manners|Saludos y cortesía|你好 谢谢 对不起 没关系 再见 请问 听不懂 再说一遍 请 喂 嗨 早上好 晚安 欢迎 抱歉 不好意思 感谢 没事 没什么 恭喜 祝 拜托 客气 打扰 介绍 姓 叫 名字 认识 见面 原谅 道歉 加油 太好了 好久 先生 小姐 太太 女士 您
+Ich, du, wir|I, you, we|Yo, tú, nosotros|你 我 他 她 它 我们 你们 他们 她们 它们 咱们 自己 大家 别人 人家 有人 所有人 对方 俩 人 人们 个人 这位 们
+Fragen|Questions|Preguntas|哪里 多少 吗 什么 怎么 谁 为什么 哪 哪个 哪儿 几 怎么样 如何 怎样 啥 多久 几点 干嘛 干什么 怎么办 怎么回事 为何 是不是 有没有 好不好 是否 呢 难道 多么
+Dies und das|This and that|Esto y aquello|这 那 这个 那个 这些 那些 这种 那种 这样 那样 这么 如此 每 每个 其他 别的 另外 各种 一切 所有 全部 整个 任何 其中 之一 同样 一样 不同
+Zahlen und Mengen|Numbers and amounts|Números y cantidades|零 一 二 两 三 四 五 六 七 八 九 十 二十 三十 百 千 万 半 一半 第 第一 第二 第一次 多 少 好多 许多 不少 一些 有些 几个 一点 够 不够 足够 至少 超过 大部分 部分 唯一 左右 大概 差不多 几乎 满 度 号码 号
+Zählwörter|Measure words|Clasificadores|个 一个 件 本 张 条 位 份 片 块 段 句 首 班 辆 双 杯 瓶 步 次 一次 一种 只 岁 包
+Uhrzeit, Tage, Jahre|Time, days, years|Hora, días y años|今天 明天 昨天 前天 后天 今晚 昨晚 早上 上午 中午 下午 晚上 白天 夜 天 每天 天天 整天 那天 几天 日子 星期 星期一 星期二 星期三 星期四 星期五 星期六 星期天 周末 月 年 今年 去年 明年 每年 几年 春天 夏天 秋天 冬天 时间 时候 时 小时 分钟 分 点 一会儿 早 晚 早点 生日 时代
+Wann und wie oft|When and how often|Cuándo y con qué frecuencia|现在 已经 才 就 再 又 还 刚 刚刚 刚才 正在 一直 总是 总 经常 常常 有时 有时候 偶尔 从来 再也 永远 以前 以后 之前 之后 后来 然后 最后 最近 目前 当时 那时 过去 未来 曾经 本来 马上 立刻 赶紧 赶快 快点 突然 终于 早就 随时 每次 上次 下次 再次 重新 首先 先 同时 直到 自从 久 小时候 不再 通常 一般 到底
+Familie und Menschen|Family and people|Familia y personas|孩子 小孩 宝宝 家人 家庭 爸爸 妈妈 爸 父亲 母亲 父母 儿子 女儿 哥 哥哥 姐姐 弟弟 妹妹 兄弟 爷爷 奶奶 叔叔 阿姨 老公 老婆 丈夫 妻子 朋友 男人 女人 男 女 男孩 女孩 男生 女生 姑娘 老人 大人 家伙 客人 好人 英雄 人物 年轻 年纪 年龄 出生 长大 生
+Liebe und Freundschaft|Love and friendship|Amor y amistad|爱 喜欢 爱情 男朋友 女朋友 宝贝 亲爱 约 约会 结婚 婚礼 嫁 分手 抱 想念 陪 关系 感情 信任 互相 礼物 送 邀请 照顾 关心
+Essen und Trinken|Food and drink|Comida y bebida|吃 喝 吃饭 饭 早餐 晚饭 晚餐 菜 菜单 点菜 米 米饭 面条 饺子 面包 肉 牛肉 猪肉 鸡 鸡蛋 蛋 鱼 豆腐 蔬菜 水果 苹果 汤 糖 盐 蛋糕 巧克力 水 茶 咖啡 牛奶 果汁 酒 啤酒 喝酒 食物 味道 好吃 难吃 尝 甜 辣 苦 香 臭 饿 煮 烧 碗 筷子 刀 餐厅 服务员 外卖 冰 烟
+Einkaufen und Geld|Shopping and money|Compras y dinero|买 卖 钱 贵 便宜 价格 打折 付 买单 现金 信用卡 免费 有钱 欠 省 借 店 商店 超市 市场 换 选 选择 质量 服务 银行 浪费 收 取
+Unterwegs und Reisen|Getting around and travel|Transporte y viajes|车 汽车 开车 公交车 地铁 出租车 自行车 骑 火车 飞机 机场 车站 船 票 护照 行李 箱子 地图 旅行 酒店 预订 景点 路 路上 街 走路 出发 出门 迟到 接 地址 距离 速度 停
+Orte und Richtungen|Places and directions|Lugares y direcciones|在 这里 那里 这儿 那儿 这边 那边 里 里面 外面 上 上面 下 下面 前 前面 后 后面 中 中间 内 旁边 附近 周围 面前 身边 之间 左 右 左边 右边 东 南 西 北 方向 位置 地方 到处 地上 一边 从 到 离 向 往 远 近 中心 公园 城市 岛 山 河 海
+Zuhause und Dinge|Home and things|Casa y objetos|家 家里 在家 房子 房间 厨房 厕所 洗手间 门 床 桌子 墙 灯 楼 钥匙 东西 电视 纸 笔 花 机器 垃圾 起床 睡觉 睡 睡着 醒 洗 洗澡 收拾 干净 住 搬 休息 回家
+Kleidung und Farben|Clothes and colours|Ropa y colores|衣服 穿 戴 脱 衬衫 裤子 裙子 外套 鞋 帽子 眼镜 颜色 黑 黑色 白 白色 红 红色 蓝 蓝色 绿色 黄 黄色
+Körper und Gesundheit|Body and health|Cuerpo y salud|身体 身上 头 头发 脸 面 眼睛 耳朵 鼻子 嘴 口 手 腿 脚 背 肚子 心 脑子 皮肤 血 病 生病 感冒 发烧 咳嗽 头疼 疼 痛 受伤 伤害 药 药店 医院 医生 护士 健康 恢复 呼吸 累 困 活 活着 死 死亡 生命 力 力量
+Gefühle|Feelings|Sentimientos|高兴 开心 快乐 幸福 愉快 感觉 感到 感受 心情 心里 难过 伤心 哭 笑 微笑 生气 烦 害怕 怕 不怕 吓 担心 放心 放松 轻松 紧张 激动 兴奋 失望 遗憾 可惜 后悔 孤独 羡慕 骄傲 满意 满足 惊喜 期待 希望 讨厌 恨 受不了 痛苦 压力 无聊 好奇 冷静 享受 舒服 骂 勇气
+Aussehen und Charakter|Looks and character|Aspecto y carácter|漂亮 好看 帅 美 美丽 可爱 样子 看起来 看上去 胖 瘦 高 聪明 傻 呆 认真 努力 勇敢 优秀 伟大 可怜 疯 疯狂 态度 表现 行为 习惯 敢 辛苦 忙 能力 老
+Natur, Wetter und Tiere|Nature, weather and animals|Naturaleza, tiempo y animales|天气 太阳 阳光 月亮 天空 地球 自然 环境 空气 气 风 雨 下雨 雪 冷 热 火 树 石头 动物 狗 猫 马 牛 猪 鸟 飞
+Lernen und Sprache|Learning and language|Aprender e idiomas|学 学习 学会 学校 大学 高中 上学 上课 课 教室 老师 教授 学生 同学 教 教育 考 考试 毕业 作业 专业 书 读 读书 念 写 字 词 汉字 文章 图书馆 语言 中文 汉语 英语 英文 德语 翻译 意思 懂 明白 清楚 科学 历史 研究
+Arbeit und Technik|Work and technology|Trabajo y tecnología|工作 上班 公司 办公室 老板 同事 职业 生意 任务 负责 合作 计划 安排 报告 经验 成功 失败 完成 设计 技术 系统 电脑 手机 电话 打电话 充电器 密码 信息 消息 广告 关注 演员 目标 发展 调查
+Freizeit und Medien|Free time and media|Ocio y medios|玩 好玩 游戏 运动 比赛 赢 足球 球 游泳 跳舞 音乐 歌 唱 唱歌 吉他 钢琴 画 电影 照片 拍 故事 小说 新闻 节目 表演 作品 艺术 有趣 有意思 兴趣 活动 参加 玩笑 开玩笑 精彩 有空
+Land und Gesellschaft|Country and society|País y sociedad|国家 中国 中国人 德国 德国人 美国 英国 法国 日本 北京 上海 世界 社会 人类 政府 政治 法律 警察 战争 和平 自由 文化 组织 安全 危险 小心 公平 代表 事件 偷 抢 杀 责任 神 鬼
+Sprechen und Kontakt|Talking and contact|Hablar y comunicarse|说 说话 话 讲 谈 聊 聊天 问 回答 答案 告诉 解释 说明 表示 声音 听 听到 听见 听说 信 寄 发 联系 通知 回复 提醒 提 讨论 建议 意见 推荐 答应 同意 拒绝 反对 承认 要求 求 允许 保证 吵 骗 秘密 安静 大声 介意 取消
+Denken und Wissen|Thinking and knowing|Pensar y saber|知道 觉得 认为 以为 相信 想到 想起 想法 主意 想象 思想 思考 考虑 记得 记住 记忆 忘 忘记 了解 理解 发现 注意 决定 打算 怀疑 猜 估计 算 确定 比较 没想到 梦 梦想 印象 事实 真相 现实 原因 理由 道理 意义 目的 关键 结果 问题 错误 证明 熟悉 尊重 精神 心理 检查 查
+Wollen, können, müssen|Want, can, must|Querer, poder, deber|想 要 会 能 可以 不要 不能 不会 不想 想要 能够 可能 应该 不该 必须 需要 不用 不必 不得不 别 愿意 只能 才能 无法 没法 不行 行 必要 值得
+Bewegung|Movement|Movimiento|去 来 走 跑 跳 爬 坐 坐下 站 躺 出 进 起 回 起来 上去 下来 下去 出来 出去 进来 进去 进入 过来 回来 回去 回到 来到 来自 离开 经过 通过 动 转 翻 掉 追 撞 踢 推 拉 靠 留 留下 倒 碰 摸
+Etwas tun|Doing things|Hacer cosas|做 做到 弄 搞 办 用 使用 利用 给 拿 带 放 放下 找 找到 寻找 看 看到 看见 看看 见 见到 遇到 碰到 等 等待 试 尝试 开 打开 关 开始 继续 停止 结束 帮 帮忙 帮助 准备 打 抓 按 挂 装 剪 扔 丢 吹 咬 修 改 改变 变 变成 变得 变化 成为 加 加入 收到 得到 受 受到 接受 指 交 派 定 养 管 救 保护 保持 坚持 放弃 解决 处理 控制 失去 错过 支持 实现 进行 提供 行动 反应 影响 完
+Leben und Ereignisse|Life and events|Vida y sucesos|生活 人生 一生 事 事情 有事 发生 出现 消失 存在 经历 情况 机会 办法 方法 方式 方面 困难 麻烦 意外 运气 幸运 恐怖 可怕 条件 效果 剩下 拥有 属于 充满 包括
+Eigenschaften|Describing things|Describir cosas|好 大 小 长 短 低 新 快 慢 慢慢 重 深 亮 空 不错 坏 差 不好 对 错 没错 正确 真 真的 真正 真实 真是 假 重要 主要 简单 容易 难 复杂 方便 特别 普通 正常 奇怪 怪 棒 超级 厉害 完美 美好 糟糕 严重 破 乱 急 有用 没用 合适 适合 正好 顺利 仔细 明显 基本 好好 随便 直接 强
+Kleine Wörter|Small words|Palabras pequeñas|是 不是 有 没有 不 没 的 地 得 了 着 过 吧 啊 呀 啦 嘛 哦 嗯 哎 哇 哈 哈哈 而已 算了 原来 等等 很 太 非常 十分 更 更加 最 挺 相当 比 越 越来越 有点 都 也 只是 只有 完全 绝对 根本 简直 实在 确实 的确 当然 一定 肯定 也许 或许 好像 似乎 看来 恐怕 其实 居然 竟然 尤其 甚至 超 差点 故意 顺便 一起 一块 一下 还好 最好 不如 像 仍然 毕竟
+Sätze verbinden|Linking sentences|Unir frases|和 跟 而 或 或者 还是 但 但是 可是 不过 然而 却 因为 所以 因此 于是 如果 要是 的话 只要 除非 虽然 即使 就算 不管 无论 既然 否则 不然 而且 并且 还有 再说 以及 而是 为了 为 对于 关于 有关 根据 除了 反正 就是 那么 把 被 让 以 当 作为 替 连

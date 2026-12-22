@@ -22,7 +22,7 @@ from store import DEFAULT_FOLDER, Store  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".json": "application/json",
-         ".png": "image/png", ".ico": "image/x-icon"}
+         ".md": "text/markdown", ".png": "image/png", ".ico": "image/x-icon"}
 PORT = 47631
 MAX_BODY = 50_000_000
 MAX_CALENDAR = 20_000_000
@@ -153,7 +153,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(502, {"error": str(exc)})
         if name == "api/claude":
             try:
-                open_claude(json.loads(body)["prompt"])
+                open_claude(json.loads(body)["prompt"].replace("{ordner}", str(WEB)))
                 return self.reply(200, {})
             except (KeyError, TypeError, AttributeError, ValueError) as exc:
                 return self.reply(400, {"error": str(exc)})

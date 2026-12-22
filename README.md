@@ -12,8 +12,9 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 - **Wochenplan:** Lerntermine pro Tag, Verpasstes auf heute verschieben
 - **Ideen:** aufschreiben und mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der daraus einen Plan macht
 - **Apple Kalender:** Termine aus einer .ics-Datei oder einem iCloud-Link holen, eigenen Plan als .ics speichern
-- **Sprachen:** Vokabeln eintippen statt nur anschauen, Wiederholung in wachsenden Abständen, ganze Wortlisten einfügen, Wörter vorlesen lassen
-- **Chinesisch-Kurs:** 1.419 Wörter in 95 Lektionen, aus 48 Millionen Wörtern freier Texte ausgezählt und [statistisch geprüft](sprachen/chinesisch/TEST.md), mit Aussprache, Satzbau, Beispielsätzen und Terminen für den Wochenplan
+- **Sprachen:** Sprache und Thema wählen und loslernen. Neue Wörter werden erst gezeigt, dann tippst du sie ein. Wiederholung in wachsenden Abständen, Vorlesen
+- **Neue Sprachen:** ein fertiger Prompt lässt eine KI den Grundwortschatz aus freien Texten auszählen, statistisch prüfen und nach Themen sortieren; das Ergebnis importierst du
+- **Chinesisch-Kurs:** 1.419 Wörter, nach 33 Themen oder in 95 Lektionen, aus 48 Millionen Wörtern freier Texte ausgezählt und [statistisch geprüft](sprachen/chinesisch/TEST.md), mit Aussprache, Satzbau, Beispielsätzen und Terminen für den Wochenplan
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Bücher:** Lesefortschritt und nötige Seiten pro Tag bis zum Zieldatum
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma
@@ -26,6 +27,18 @@ Die Oberfläche ist an Apples „Liquid Glass“ angelehnt und richtet sich nach
 
 Doppelklick auf die Verknüpfung „Know What“ oder auf `lernplaner.pyw`.
 Nötig sind Python 3.10 oder neuer und Edge oder Chrome, keine weiteren Pakete.
+
+## Wörter importieren
+
+Eine Textdatei (UTF-8) oder kopierte Liste, ein Wort pro Zeile. Nur die ersten zwei Spalten sind nötig:
+
+```
+# language: es-ES
+word;meaning;reading;group;example;example_meaning
+hola;hallo;;Begrüßung;¡Hola, Ana!;Hallo, Ana!
+```
+
+Die Kopfzeile darf fehlen oder die Spalten anders ordnen. Beim erneuten Import bleibt dein Lernstand erhalten.
 
 ## KI-Agenten anbinden
 

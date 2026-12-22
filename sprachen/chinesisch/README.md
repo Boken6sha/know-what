@@ -18,7 +18,8 @@ Klassische Bücher sind nicht dabei, weil ihre Sprache stark vom heutigen Chines
 2. `2_rangliste.py` macht daraus `rangliste.tsv`. Ein Wort muss überall häufig sein, nicht nur in einer Quelle.
 3. `bedeutungen.txt`: von Claude durchgesehen und mit Bedeutungen versehen. Namensteile, Wortreste und Schimpfwörter sind raus. `alltag_extra.txt` ist von Hand ergänzt.
 4. `3_test.py` prüft die Liste an fremden Online-Texten: [TEST.md](TEST.md).
-5. `4_kurs.py` baut `web/kurs-chinesisch.json`.
+5. `themen.txt` ordnet jedes Wort genau einem von 33 Themen zu, von Claude sortiert.
+6. `4_kurs.py` baut `web/kurs-chinesisch.json`.
 
 Die Skripte brauchen `jieba` und `pypinyin`. Die Quellen müssen vorher in `quellen/` liegen, die Testtexte in `quellen/test/`.
 

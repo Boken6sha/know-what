@@ -138,21 +138,54 @@ test("typed answers", () => {
   all("wrong", "家", "車");
 });
 
-const COURSE = { woerter: [["学", "xué", "lernen", "to learn"], ["学生", "xuésheng", "Schüler", "student"], ["学校", "xuéxiào", "Schule", "school"], ["大学", "dàxué", "Universität", "university"]],
+const COURSE = {
+  themen: [["Schule", "School", "Escuela", [0, 1, 2, 3]]], woerter: [["学", "xué", "lernen", "to learn"], ["学生", "xuésheng", "Schüler", "student"], ["学校", "xuéxiào", "Schule", "school"], ["大学", "dàxué", "Universität", "university"]],
   lektionen: [{ von: 0, bis: 2 }, { von: 2, bis: 4 }] };
 
 test("a lesson adds only words that are not there yet, in the right language", () => {
-  const cards = L.lessonCards(COURSE, 0, [{ deckId: "z", front: "学" }, { deckId: "other", front: "学生" }], "z", "es");
-  assert.deepEqual(cards.map((c) => [c.front, c.back, c.reading, c.deckId, c.due]), [["学生", "student", "xuésheng", "z", null]]);
+  const cards = L.newCards(COURSE, L.lessonWords(COURSE, 0), [{ deckId: "z", front: "学" }, { deckId: "other", front: "学生" }], "z", "es");
+  assert.deepEqual(cards.map((c) => [c.front, c.back, c.reading, c.deckId, c.due, c.group]), [["学生", "student", "xuésheng", "z", null, "Escuela"]]);
 });
 
 test("lesson state and word families", () => {
   const known = (n) => new Map(["学", "学生"].map((w) => [w, { interval: n }]));
-  assert.equal(L.lessonState(COURSE, 0, new Map()), "neu");
-  assert.equal(L.lessonState(COURSE, 0, known(3)), "dabei");
-  assert.equal(L.lessonState(COURSE, 0, known(L.KNOWN_DAYS)), "sitzt");
+  assert.equal(L.wordsState(L.lessonWords(COURSE, 0), new Map()), "neu");
+  assert.equal(L.wordsState(L.lessonWords(COURSE, 0), known(3)), "dabei");
+  assert.equal(L.wordsState(L.lessonWords(COURSE, 0), known(L.KNOWN_DAYS)), "sitzt");
   assert.deepEqual(L.wordFamilies(COURSE, 0), []);
   assert.deepEqual(L.wordFamilies(COURSE, 1).map(([c, own, w]) => [c, own[2], w.length]), [["学", "lernen", 3]]);
+});
+
+test("a word list with all columns, a heading in any order, notes and quotes", () => {
+  const full = L.parseCards('# language: ja-JP\n# a note\nword;meaning;reading;group;example;example_meaning\n犬;Hund;いぬ;Tiere;犬です。;"Das ist ""ein"" Hund; ja."\n猫;Katze;;Tiere;;');
+  assert.equal(full.language, "ja-JP");
+  assert.deepEqual(full.bad, []);
+  assert.deepEqual(full.cards[0], { front: "犬", back: "Hund", reading: "いぬ", group: "Tiere", example: "犬です。", exampleBack: 'Das ist "ein" Hund; ja.' });
+  assert.equal(full.cards[1].reading, "");
+  const turned = L.parseCards("\uFEFFBedeutung,Wort,Thema\nHallo,hola,Begrüßung");
+  assert.deepEqual([turned.cards[0].front, turned.cards[0].back, turned.cards[0].group], ["hola", "Hallo", "Begrüßung"]);
+  assert.equal(L.parseCards("Tuer\tdoor\t\tHome").cards[0].group, "Home");
+});
+
+test("importing again keeps progress and fills gaps; topics keep their order", () => {
+  const list = [{ id: "1", deckId: "a", ...L.newCard("hola", "hallo"), reps: 4, group: "" }];
+  const { cards } = L.parseCards("hola; anders; ; Gruß\npan; Brot\nadiós; tschüss; ; Gruß\npan; Brot");
+  const fresh = L.addCards(list, cards, "a");
+  assert.deepEqual(fresh.map((c) => c.front), ["pan", "adiós"]);
+  assert.deepEqual([list[0].back, list[0].reps, list[0].group], ["hallo", 4, "Gruß"]);
+  assert.deepEqual([...L.byGroup([...list, ...fresh])].map(([g, c]) => [g, c.length]), [["Gruß", 2], ["", 1]]);
+});
+
+test("picked words: due ones first, then a handful of new ones", () => {
+  const cards = [...Array.from({ length: 14 }, (_, i) => ({ id: i, due: null })), { id: "due", due: T }, { id: "later", due: "2999-01-01" }];
+  assert.deepEqual(L.pickedQueue(cards, T).map((c) => c.id), ["due", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test("the prompt for a new language is filled and asks for the columns the import reads", () => {
+  const text = readFileSync(new URL("../web/prompt-sprache.md", import.meta.url), "utf8");
+  const done = L.fillPrompt(text, { language: "Japanese", code: "ja-JP", meanings: "German", size: "1000", goal: "travel" });
+  assert.doesNotMatch(done, /\{\w+\}/);
+  assert.ok(done.includes(L.COLUMNS.join(";")) && done.includes("# language: ja-JP"));
 });
 
 test("lessons are spread over the week", () => {

@@ -74,6 +74,17 @@ def reading(word, words):
     return pinyin(found[0], found[0][0].isupper() and not word.startswith("星期")), found[0]
 
 
+def topics(entries):
+    """themen.txt: every word belongs to exactly one topic. Words are kept as their place in the list."""
+    at = {e[0]: i for i, e in enumerate(entries)}
+    out, seen = [], Counter()
+    for de, en, es, words in (l.split("|") for l in (HERE / "themen.txt").read_text(encoding="utf-8").splitlines() if l):
+        seen.update(words.split())
+        out.append([de, en, es, [at[w] for w in words.split()]])
+    assert set(seen) == set(at) and max(seen.values()) == 1, (set(at) - set(seen), [w for w in seen if seen[w] > 1])
+    return out
+
+
 def main():
     one.setup()
     words = two.words
@@ -175,7 +186,7 @@ def main():
             cands.remove(best)
             used.update(set(best[0]))
             les["saetze"].append(best[1])
-    out = {"id": "chinesisch", "sprache": "zh-CN", "grund": len(cuts), "woerter": [[w, py, de, en] for w, py, _, de, en in entries], "lektionen": lessons}
+    out = {"id": "chinesisch", "sprache": "zh-CN", "grund": len(cuts), "woerter": [[w, py, de, en] for w, py, _, de, en in entries], "themen": topics(entries), "lektionen": lessons}
     target = HERE.parents[1] / "web/kurs-chinesisch.json"
     target.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
     print(len(entries), "Wörter,", len(cuts), "+", len(extra_cuts), "Lektionen,", sum(len(l["saetze"]) for l in lessons), "Sätze,", target.stat().st_size // 1024, "KB")
