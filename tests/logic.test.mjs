@@ -93,3 +93,31 @@ test("broken or old data still opens", () => {
   assert.deepEqual(L.normalise(null), L.emptyState());
   assert.deepEqual(L.normalise({ cards: "x" }).cards, []);
 });
+
+test("changes from the window and from an agent are combined", () => {
+  const base = state({ todos: [{ id: "a", title: "A" }, { id: "b", title: "B" }, { id: "c", title: "C" }, { id: "d", title: "D" }], reviews: { x: 1 } });
+  const mine = structuredClone(base), theirs = structuredClone(base);
+  mine.todos = [{ id: "a", title: "A mine" }, ...base.todos.slice(2), { id: "m", title: "new mine" }]; // b deleted
+  mine.reviews = { x: 2 };
+  theirs.todos = [{ id: "a", title: "A" }, { id: "b", title: "B" }, { id: "c", title: "C theirs" }, { id: "t", title: "new theirs" }]; // d deleted
+  theirs.ideas = [{ id: "i", title: "Idea" }];
+  const out = L.merge(base, mine, theirs);
+  assert.deepEqual(out.todos.map((t) => t.title), ["A mine", "C theirs", "new theirs", "new mine"]);
+  assert.deepEqual(out.ideas, theirs.ideas);
+  assert.deepEqual(out.reviews, { x: 2 });
+  assert.deepEqual(L.merge(base, base, theirs), theirs);
+  assert.deepEqual(L.merge(base, mine, base), mine);
+});
+
+test("the idea prompt is filled and always fits into a link", () => {
+  const id = "3f0c8f6e-6d0a-4c39-9f0e-2f6f5b0a1c11";
+  const text = L.ideaPrompt({ id, title: "App für {notiz} $&", note: "Mit Fotos" });
+  assert.match(text, /Idee: App für \{notiz\} \$&\nNotiz: Mit Fotos\n/);
+  assert.ok(text.includes(id) && !/\{(idee|id)\}/.test(text));
+  assert.ok(encodeURIComponent(text).length <= 1900);
+  const long = L.ideaPrompt({ id, title: "Ä".repeat(20), note: "ö😀".repeat(3000) });
+  assert.ok(encodeURIComponent(long).length <= 1900);
+  assert.match(L.ideaPrompt({ id, title: "x", note: "" }), /Notiz: keine/);
+  assert.equal(L.ideaPrompt({ id, title: "x", note: "y" }, "Kurz: {idee}"), "Kurz: x");
+  assert.equal(L.ideaPrompt({ id, title: "x" }, "z".repeat(3000)), null);
+});

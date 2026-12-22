@@ -1,6 +1,6 @@
 # Lernplaner
 
-Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC, ohne Konto. Internet braucht nur der iCloud-Link.
+Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC, ohne Konto. Internet brauchen nur der iCloud-Link und die KI-Anbindung, wenn du sie einrichtest.
 
 ## Was sie kann
 
@@ -8,16 +8,35 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 - **Deadlines:** Aufwand schätzen und mit „Einplanen“ auf die Tage davor verteilen
 - **To-dos:** Aufgabe tippen, Enter, abhaken; Datum optional
 - **Wochenplan:** Lerntermine pro Tag, Verpasstes auf heute verschieben
+- **Ideen:** aufschreiben und mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der daraus einen Plan macht
 - **Apple Kalender:** Termine aus einer .ics-Datei oder einem iCloud-Link holen, eigenen Plan als .ics speichern
 - **Karteikarten:** Wiederholung in wachsenden Abständen, ganze Vokabellisten einfügen, Wörter vorlesen lassen
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Bücher:** Lesefortschritt und nötige Seiten pro Tag bis zum Zieldatum
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma
 
+Die Oberfläche ist an Apple angelehnt und richtet sich nach dem hellen oder dunklen Modus von Windows.
+
 ## Starten
 
 Doppelklick auf die Verknüpfung „Lernplaner“ oder auf `lernplaner.pyw`.
 Nötig sind Python 3.10 oder neuer und Edge oder Chrome, keine weiteren Pakete.
+
+## KI-Agenten anbinden
+
+Claude, Antigravity und andere Programme mit MCP können To-dos, Deadlines, Ideen und Lernpläne eintragen und ändern.
+Löschen können sie nichts. Die App muss dafür nicht offen sein. Den Pfad bitte anpassen:
+
+```
+claude mcp add --scope user lernplaner -- python C:\Pfad\zu\lernplaner\lernplaner_mcp.py
+agy mcp add lernplaner python C:\Pfad\zu\lernplaner\lernplaner_mcp.py
+```
+
+Danach reicht ein Satz wie „Trag die Matheklausur am 12. Februar ein und mach mir einen Lernplan“.
+Was der Agent liest (Termine, To-dos, Ideen), geht dabei an den Anbieter der KI.
+
+Der Knopf bei den Ideen braucht die Claude-App für Windows. Der Text steht dort bereit und wird erst abgeschickt, wenn du es tust.
+Die Vorgabe lässt sich in den Einstellungen ändern.
 
 ## Daten
 

@@ -12,7 +12,7 @@ export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 
 export const emptyState = () => ({
   settings: { dailyCap: 120, practiceGoal: 20, newPerDay: 15 },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], todos: [], shopping: [], events: [], calendarUrl: "", reviews: {}, newSeen: {}, timer: null,
+  reading: [], ideas: [], todos: [], shopping: [], events: [], calendarUrl: "", reviews: {}, newSeen: {}, timer: null,
 });
 
 /** Fill missing parts, so older files and imports always open. */
@@ -22,6 +22,56 @@ export function normalise(data) {
   const out = { ...base, ...data, settings: { ...base.settings, ...data.settings } };
   for (const key of Object.keys(base)) if (Array.isArray(base[key]) && !Array.isArray(out[key])) out[key] = [];
   return out;
+}
+
+// ---- Two writers: this window and an AI agent (or a second window) ----
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Combine two versions that both come from base. If both changed the same entry, mine wins. */
+export function merge(base, mine, theirs) {
+  const out = { ...theirs };
+  for (const key of Object.keys(mine)) {
+    if (same(base[key], mine[key])) continue;
+    out[key] = mine[key];
+    const lists = [base[key], mine[key], theirs[key]];
+    if (!lists.every((l) => Array.isArray(l) && l.every((x) => x.id))) continue;
+    const [was, own] = lists.map((l) => new Map(l.map((x) => [x.id, x])));
+    const there = new Set(theirs[key].map((x) => x.id));
+    out[key] = [
+      ...theirs[key].filter((x) => own.has(x.id) || !was.has(x.id))
+        .map((x) => (own.has(x.id) && !same(own.get(x.id), was.get(x.id)) ? own.get(x.id) : x)),
+      ...mine[key].filter((x) => !there.has(x.id) && !same(x, was.get(x.id))),
+    ];
+  }
+  return out;
+}
+
+// ---- Ideas ----
+
+export const IDEA_PROMPT = `Hilf mir, aus dieser Idee einen Plan zu machen.
+
+Idee: {idee}
+Notiz: {notiz}
+ID im Lernplaner: {id}
+
+1. Lies mit dem Lernplaner-Werkzeug „uebersicht“, was ich schon vorhabe und wann ich Zeit habe.
+2. Stell mir höchstens drei kurze Fragen, zum Beispiel zu Ziel, Zeit und Enddatum.
+3. Zeig mir einen kurzen Plan: Ergebnis, Schritte mit Dauer, und ein erster Schritt unter 30 Minuten.
+4. Wenn ich zustimme: Trag Deadlines, To-dos und Lerntermine ein und speichere den Plan mit „aendern“ bei der Idee.
+
+Antworte auf Deutsch, kurz und einfach.`;
+const PROMPT_ROOM = 1900; // characters once encoded; Windows cuts links at about 2000
+
+/** The text for Claude. A long note is shortened; the agent finds all of it through the id. */
+export function ideaPrompt(idea, template) {
+  const fill = (note) => (template || IDEA_PROMPT).replace(/\{(idee|notiz|id)\}/g, (_, k) => ({ idee: idea.title, notiz: note || "keine", id: idea.id })[k]);
+  const fits = (text) => encodeURIComponent(text).length <= PROMPT_ROOM;
+  const note = [...(idea.note || "")];
+  if (fits(fill(note.join("")))) return fill(note.join(""));
+  let n = note.length;
+  while (n > 0 && !fits(fill(`${note.slice(0, n).join("")} …`))) n = Math.floor(n * 0.9);
+  const text = fill(n ? `${note.slice(0, n).join("")} …` : "steht im Lernplaner");
+  return fits(text) ? text : null;
 }
 
 // ---- Flashcards: spaced repetition, a simplified SM-2 ----

@@ -9,6 +9,7 @@ const BOOK = [["lese", "Lese ich"], ["will", "Will ich lesen"], ["fertig", "Gele
 
 let state = L.emptyState();
 let rev = 0;
+let synced = ""; // the data as last read from or written to the file
 let view = "heute";
 let week = L.monday(L.isoDay());
 let study = null;
@@ -32,6 +33,48 @@ function h(tag, props, ...kids) {
   return el;
 }
 const btn = (text, onclick, cls, extra) => h("button", { type: "button", class: cls, onclick, ...extra }, text);
+const ICONS = {
+  heute: "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M12 2.5v1.5M12 20v1.5M2.5 12H4M20 12h1.5M5.3 5.3l1 1M17.7 17.7l1 1M5.3 18.7l1-1M17.7 6.3l1-1",
+  deadlines: "M6 21V4M6 4.5c4-2 7 2 12 0v9c-5 2-8-2-12 0",
+  todos: "M4 6.5l1.5 1.5L8 5M4 16.5l1.5 1.5L8 15M12 7h8M12 17h8",
+  plan: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M4 10h16M8 3v4M16 3v4",
+  karten: "M5 9h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 9M5.5 6h13M7.5 3h9",
+  instrument: "M9 17.5V5.5l10-2v12M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
+  buecher: "M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5M12 6.5v13",
+  einkauf: "M3 4h2.5l2.5 11h10l2-8H6.3M9.5 19.5h.01M16.5 19.5h.01",
+  ideen: "M9.5 17.5h5M10.5 20.5h3M9.5 17.5c0-2.5-3-3.8-3-7.5a5.5 5.5 0 0 1 11 0c0 3.7-3 5-3 7.5",
+  einstellungen: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
+  info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 7.8h.01",
+  left: "M14.5 6l-6 6 6 6", right: "M9.5 6l6 6-6 6", plus: "M12 5.5v13M5.5 12h13",
+};
+function svg(tag, attrs, ...kids) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  el.append(...kids);
+  return el;
+}
+const icon = (name) => svg("svg", { class: "icon", viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: ICONS[name] }));
+const tile = (name) => h("span", { class: `tile c-${name}` }, icon(name));
+const iconBtn = (name, text, onclick, cls = "quiet round") => btn(icon(name), onclick, cls, { "aria-label": text, title: text });
+const editBtn = (name, onclick) => iconBtn("info", `${name} bearbeiten`, onclick);
+/** A whole area without entries yet. */
+const empty = (name, text) => h("div", { class: "empty" }, tile(name), h("p", null, text));
+/** Nested progress rings, outermost first: [area, part, whole]. */
+function rings(list) {
+  return svg("svg", { class: "rings", viewBox: "0 0 120 120", "aria-hidden": "true" }, ...list.flatMap(([name, part, whole], i) => {
+    const share = whole ? Math.min(1, part / whole) : 0;
+    const circle = { cx: 60, cy: 60, r: 52 - i * 15, pathLength: 100 };
+    return [svg("circle", { ...circle, class: `track c-${name}` }),
+      ...(share ? [svg("circle", { ...circle, class: `c-${name}`, "stroke-dasharray": `${share * 100} 200` })] : [])];
+  }));
+}
+/** Asks before something is deleted or replaced. */
+function ask(title, text, action, onYes) {
+  const dlg = $("ask");
+  dlg.replaceChildren(h("h2", { id: "ask-title" }, title), h("p", { class: "soft" }, text),
+    h("div", { class: "foot" }, btn("Abbrechen", () => dlg.close()), btn(action, () => { dlg.close(); onYes(); }, "main danger")));
+  dlg.showModal();
+}
 const panel = (title, ...kids) => h("section", { class: "panel" }, title && h("h2", null, title), ...kids);
 const head = (title, ...acts) => h("div", { class: "head" }, h("h1", null, title), ...acts);
 const hint = (text) => h("p", { class: "soft" }, text);
@@ -44,7 +87,7 @@ function bar(part, whole) {
 const fmt = (day, opts) => new Intl.DateTimeFormat("de-DE", { timeZone: "UTC", ...opts }).format(new Date(`${day}T00:00:00Z`));
 const shortDay = (day) => fmt(day, { weekday: "short", day: "numeric", month: "short" });
 const time = (min) => (min < 60 ? `${min} Min.` : `${Math.floor(min / 60)} Std.${min % 60 ? ` ${min % 60} Min.` : ""}`);
-const short = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")} h`;
+const short = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}\u00a0h`;
 const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
 function dueText(due) {
   const n = L.daysBetween(today(), due);
@@ -67,6 +110,7 @@ async function load() {
   if (!res.ok) throw new Error(body.error);
   rev = body.rev;
   state = L.normalise(body.data);
+  synced = JSON.stringify(state);
 }
 async function flush() {
   if (busy) return;
@@ -74,14 +118,19 @@ async function flush() {
   while (dirty) {
     dirty = false;
     try {
-      const res = await fetch("api/data", { method: "POST", body: JSON.stringify({ rev, data: state }) });
-      if (res.status === 409) {
+      const sent = JSON.stringify(state);
+      const res = await fetch("api/data", { method: "POST", body: `{"rev":${rev},"data":${sent}}` });
+      if (res.status === 409) { // an agent or another window saved first: keep both changes
+        const base = JSON.parse(synced), mine = state;
         await load();
-        dirty = false;
+        state = L.merge(base, mine, state);
+        dirty = true;
         render();
-        toast("In einem anderen Fenster wurde etwas geändert. Der neue Stand ist geladen, bitte die letzte Eingabe wiederholen.");
       } else if (!res.ok) throw new Error((await res.json()).error);
-      else rev = (await res.json()).rev;
+      else {
+        rev = (await res.json()).rev;
+        synced = sent;
+      }
     } catch {
       dirty = true;
       toast("Speichern hat nicht geklappt. Lass das Fenster offen, ich versuche es weiter.");
@@ -92,6 +141,22 @@ async function flush() {
   busy = false;
 }
 function commit() { dirty = true; render(); flush(); }
+/** Show what an agent has entered, but never while the user is typing. */
+async function refresh() {
+  const idle = () => !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !document.activeElement?.matches("main input[type=number]");
+  if (!idle()) return;
+  try {
+    const res = await fetch("api/rev");
+    if (!res.ok || (await res.json()).rev === rev || !idle()) return;
+    busy = true;
+    try { await load(); } finally { busy = false; }
+    const typing = document.activeElement === $("quick");
+    render();
+    if (typing) $("quick")?.focus();
+    flush();
+  } catch { /* the next try is in a few seconds */ }
+}
+setInterval(refresh, 3000);
 
 // ---- Forms ----
 /** fields: {key, label, type, options, required, min, max}. onSave gets the typed values. */
@@ -109,7 +174,8 @@ function form(title, fields, values, onSave, onDelete) {
     } else if (f.type === "textarea") el = h("textarea", { ...common, rows: f.rows || 3, value });
     else el = h("input", { ...common, type: f.type || "text", value });
     inputs[f.key] = el;
-    return h("label", null, f.label, el);
+    const side = f.options || ["number", "date", "time"].includes(f.type);
+    return h("label", { class: side ? "side" : null }, h("span", null, f.label), el);
   });
   const submit = (e) => {
     e.preventDefault();
@@ -122,19 +188,19 @@ function form(title, fields, values, onSave, onDelete) {
     dlg.close();
     onSave(out);
   };
-  dlg.replaceChildren(h("form", { onsubmit: submit }, h("h2", null, title), body,
+  dlg.replaceChildren(h("form", { onsubmit: submit }, h("h2", null, title), h("div", { class: "fields" }, body),
     h("div", { class: "foot" },
-      onDelete && btn("Löschen", () => { if (confirm("Wirklich löschen?")) { dlg.close(); onDelete(); } }),
+      onDelete && btn("Löschen", () => ask("Wirklich löschen?", "Das lässt sich nicht rückgängig machen.", "Löschen", () => { dlg.close(); onDelete(); }), "danger"),
       h("span"), btn("Abbrechen", () => dlg.close()), h("button", { class: "main" }, "Speichern"))));
   dlg.showModal();
 }
 /** Add to or change an entry in one of the lists. */
 function edit(list, item, title, fields, defaults, onDelete) {
   form(title, fields, item || defaults, (v) => {
-    if (item) Object.assign(item, v);
+    if (item) Object.assign(byId(state[list], item.id) || item, v);
     else state[list].push({ id: uid(), ...defaults, ...v });
     commit();
-  }, item && (() => { state[list] = state[list].filter((x) => x !== item); onDelete?.(); commit(); }));
+  }, item && (() => { state[list] = state[list].filter((x) => x.id !== item.id); onDelete?.(); commit(); }));
 }
 
 const editDeadline = (d) => edit("deadlines", d, d ? "Deadline bearbeiten" : "Neue Deadline", [
@@ -213,6 +279,7 @@ const views = {
   deadlines: ["Deadlines", viewDeadlines],
   todos: ["To-dos", viewTodos],
   plan: ["Wochenplan", viewWeek],
+  ideen: ["Ideen", viewIdeas],
   karten: ["Karteikarten", viewDecks],
   instrument: ["Instrument", viewPractice],
   buecher: ["Bücher", viewBooks],
@@ -222,19 +289,35 @@ const openDeadlines = () => state.deadlines.filter((d) => !d.done).sort((a, b) =
 const dayBlocks = (day) => state.blocks.filter((b) => b.date === day)
   .sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
 const practiceToday = () => sum(state.practice.filter((p) => p.date === today()), "minutes");
-const go = (name) => { view = name; study = null; render(); $("main").scrollTop = 0; };
+function enter() {
+  const main = $("main");
+  main.scrollTop = 0;
+  main.classList.remove("enter");
+  void main.offsetWidth; // restarts the animation
+  main.classList.add("enter");
+}
+$("main").addEventListener("animationend", () => $("main").classList.remove("enter"));
+function go(name) {
+  view = name;
+  study = null;
+  render();
+  enter();
+  $("nav").querySelector("[aria-current]").scrollIntoView({ block: "nearest", inline: "nearest" });
+}
 
 function render() {
   const counts = {
     deadlines: state.deadlines.filter((d) => !d.done && d.due <= today()).length,
     karten: L.studyQueue(state, today()).length,
     todos: state.todos.filter((t) => !t.done).length,
+    ideen: state.ideas.filter((t) => !t.done).length,
     einkauf: state.shopping.filter((t) => !t.done).length,
   };
   $("nav").replaceChildren(
     ...Object.entries(views).map(([key, [name]]) => h("button", { type: "button", onclick: () => go(key), "aria-current": view === key ? "page" : null },
-      name, counts[key] ? h("span", { class: `num ${key === "deadlines" ? "alert" : "soft"}` }, String(counts[key])) : null)),
-    h("div", { class: "gap" }), btn("Einstellungen", settings, "quiet"));
+      tile(key), h("span", { class: "name" }, name), counts[key] ? h("span", { class: `num ${key === "deadlines" ? "badge" : "count soft"}` }, String(counts[key])) : null)),
+    h("div", { class: "gap" }), h("button", { type: "button", onclick: settings }, tile("einstellungen"), h("span", { class: "name" }, "Einstellungen")));
+  $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
   $("main").replaceChildren(...(study ? viewStudy() : views[view][1]()).filter(Boolean));
 }
 
@@ -242,7 +325,7 @@ function blockRow(b) {
   return h("div", { class: `row ${b.done ? "done" : ""}` },
     h("input", { type: "checkbox", checked: b.done, "aria-label": `${b.title} erledigt`, onchange: (e) => { b.done = e.target.checked; commit(); } }),
     h("div", { class: "grow" }, h("h3", null, b.title), h("p", { class: "soft" }, [b.time, time(b.minutes)].filter(Boolean).join(" · "))),
-    btn("Bearbeiten", () => editBlock(b), "quiet"));
+    editBtn(b.title, () => editBlock(b)));
 }
 function deadlineRow(d, full) {
   const spent = sum(state.blocks.filter((b) => b.deadlineId === d.id && b.done), "minutes");
@@ -257,7 +340,7 @@ function deadlineRow(d, full) {
       full && d.note && h("p", null, d.note)),
     full && h("div", { class: "acts" },
       !d.done && open > 0 && d.due >= today() && btn("Einplanen", () => plan(d)),
-      btn("Bearbeiten", () => editDeadline(d), "quiet")));
+      editBtn(d.title, () => editDeadline(d))));
 }
 function plan(d) {
   const { blocks, rest } = L.planDeadline(state, d, today());
@@ -267,28 +350,37 @@ function plan(d) {
   toast(rest ? `${done} ${time(rest)} passen nicht mehr vor die Deadline. Erhöhe das Tageslimit oder kürze den Aufwand.`.trim() : done);
 }
 
+function goalsPanel() {
+  const t = today();
+  const blocks = dayBlocks(t);
+  const planned = sum(blocks, "minutes"), learned = sum(blocks.filter((b) => b.done), "minutes");
+  const waiting = L.studyQueue(state, t).length, answered = state.reviews[t] || 0;
+  const played = practiceToday(), goal = state.settings.practiceGoal;
+  const line = (name, title, text, action) => h("div", { class: `row c-${name}` }, h("div", { class: "grow" }, h("b", null, title), h("p", { class: "num" }, text)), action);
+  return h("section", { class: "panel goals", "aria-label": "Tagesziele" },
+    rings([["plan", learned, planned], ["karten", answered, answered + waiting], ["instrument", played, goal]]),
+    h("div", { class: "list" },
+      line("plan", "Lernzeit", planned ? `${learned} von ${planned} Min.` : "Nichts eingeplant", btn("Wochenplan", () => go("plan"))),
+      line("karten", "Karteikarten", waiting ? `${many(waiting, "Karte wartet", "Karten warten")}` : state.cards.length ? "Alles gelernt" : "Noch keine Karten",
+        waiting ? btn("Lernen", () => startStudy(null), "main") : btn("Stapel", () => go("karten"))),
+      line("instrument", "Instrument", `${played} von ${goal} Min.`, btn(state.timer ? "Übung läuft" : "Üben", () => go("instrument")))));
+}
 function viewToday() {
   const blocks = dayBlocks(today());
+  const events = dayEvents(today());
   const soon = openDeadlines().filter((d) => d.due <= L.addDays(today(), 7));
-  const cards = L.studyQueue(state, today()).length;
-  const played = practiceToday();
-  const goal = state.settings.practiceGoal;
   const reading = state.books.filter((b) => b.status === "lese");
   const todos = openTodos().filter((t) => !t.due || t.due <= today());
   return [
     head(fmt(today(), { weekday: "long", day: "numeric", month: "long" }), btn("Deadline", () => editDeadline()), btn("Lerntermin", () => editBlock(), "main")),
+    goalsPanel(),
     h("div", { class: "two" },
-      panel("Dein Plan", dayEvents(today()).map((e) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, e.title), h("p", { class: "soft" }, `Kalender · ${eventTime(e)}`)))),
-        blocks.map(blockRow), !blocks.length && !dayEvents(today()).length && hint("Für heute ist nichts eingeplant.")),
+      panel("Dein Plan", events.map((e) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, e.title), h("p", { class: "soft" }, `Kalender · ${eventTime(e)}`)))),
+        blocks.map(blockRow), !blocks.length && !events.length && hint("Für heute ist nichts eingeplant.")),
       panel("To-dos", todos.length ? todos.slice(0, 6).map(todoRow) : hint("Nichts offen."),
         todos.length > 6 && h("div", { class: "line" }, btn(`Alle ${todos.length} zeigen`, () => go("todos")))),
       panel("Nächste 7 Tage", soon.length ? soon.map((d) => deadlineRow(d)) : hint("Keine Deadline in den nächsten 7 Tagen.")),
-      panel("Karteikarten",
-        h("p", null, cards ? `${many(cards, "Karte wartet", "Karten warten")} auf dich.` : state.cards.length ? "Für heute ist alles gelernt." : "Leg deinen ersten Stapel an."),
-        h("div", { class: "line" }, cards ? btn("Jetzt lernen", () => startStudy(null), "main") : btn("Zu den Stapeln", () => go("karten")))),
-      panel("Instrument", h("p", null, `${played} von ${goal} Minuten geübt`), bar(played, goal),
-        h("div", { class: "line" }, btn(state.timer ? "Übung läuft" : "Üben", () => go("instrument")))),
-      panel("Bücher", reading.length ? reading.map(bookRow) : hint("Du liest gerade kein Buch."))),
+      h("section", { class: "panel c-buecher" }, h("h2", null, "Bücher"), reading.length ? reading.map(bookRow) : hint("Du liest gerade kein Buch."))),
   ];
 }
 
@@ -297,7 +389,7 @@ function viewDeadlines() {
   const open = openDeadlines();
   return [head("Deadlines", btn("Neue Deadline", () => editDeadline(), "main")),
     panel(null, open.length ? open.map((d) => deadlineRow(d, true))
-      : hint("Trag ein, was wann fertig sein muss. Mit einem geschätzten Aufwand verteilt „Einplanen“ die Arbeit auf die Tage davor.")),
+      : empty("deadlines", "Trag ein, was wann fertig sein muss. Mit einem geschätzten Aufwand verteilt „Einplanen“ die Arbeit auf die Tage davor.")),
     done.length > 0 && panel("Erledigt", done.map((d) => deadlineRow(d, true)))];
 }
 
@@ -312,9 +404,9 @@ const tick = (t) => h("input", { type: "checkbox", checked: t.done, "aria-label"
 function todoRow(t) {
   return h("div", { class: `row ${t.done ? "done" : ""}` }, tick(t),
     h("div", { class: "grow" }, h("h3", null, t.title), t.due && !t.done && h("p", { class: t.due <= today() ? "alert" : "soft" }, `${shortDay(t.due)}, ${dueText(t.due)}`)),
-    btn("Bearbeiten", () => editTodo(t), "quiet"));
+    editBtn(t.title, () => editTodo(t)));
 }
-const itemRow = (t) => h("div", { class: `row ${t.done ? "done" : ""}` }, tick(t), h("h3", { class: "grow" }, t.title), btn("Bearbeiten", () => editItem(t), "quiet"));
+const itemRow = (t) => h("div", { class: `row ${t.done ? "done" : ""}` }, tick(t), h("h3", { class: "grow" }, t.title), editBtn(t.title, () => editItem(t)));
 /** split: a comma separates several entries, as in "Milch, Brot". */
 function quickAdd(list, placeholder, split) {
   const input = h("input", { id: "quick", placeholder, "aria-label": placeholder });
@@ -322,20 +414,44 @@ function quickAdd(list, placeholder, split) {
     e.preventDefault();
     const titles = (split ? input.value.split(/,(?!\d)/) : [input.value]).map((x) => x.trim()).filter(Boolean);
     if (!titles.length) return;
-    state[list].push(...titles.map((title) => ({ id: uid(), title, done: false, ...(list === "todos" && { due: "" }) })));
+    state[list].push(...titles.map((title) => ({ id: uid(), title, done: false, ...(list === "todos" && { due: "" }), ...(list === "ideas" && { note: "", plan: "" }) })));
     commit();
     $("quick").focus();
   } }, input, h("button", { class: "main" }, "Hinzufügen"));
 }
-function checklist(title, list, open, row, placeholder, split) {
+function checklist(title, list, open, row, placeholder, split, nothing = "Die Liste ist leer.") {
   const done = state[list].filter((t) => t.done);
   return [head(title), quickAdd(list, placeholder, split),
-    panel(null, open.length ? open.map(row) : hint("Die Liste ist leer.")),
+    panel(null, open.length ? open.map(row) : empty(view, nothing)),
     done.length > 0 && panel("Erledigt", done.map(row),
       h("div", { class: "line" }, btn("Erledigte entfernen", () => { state[list] = state[list].filter((t) => !t.done); commit(); })))];
 }
 function viewTodos() { return checklist("To-dos", "todos", openTodos(), todoRow, "Neue Aufgabe", false); }
 function viewShopping() { return checklist("Einkaufsliste", "shopping", state.shopping.filter((t) => !t.done), itemRow, "Milch, Brot, Äpfel", true); }
+
+// ---- Ideas: Claude turns them into a plan ----
+const editIdea = (t) => edit("ideas", t, "Idee bearbeiten", [
+  { key: "title", label: "Idee", required: true },
+  { key: "note", label: "Notiz", type: "textarea", rows: 4 },
+  { key: "plan", label: "Plan", type: "textarea", rows: 8, placeholder: "Schreibt Claude hier hinein, wenn du zustimmst." },
+], {});
+async function askClaude(idea) {
+  const prompt = L.ideaPrompt(idea, state.settings.ideaPrompt);
+  if (!prompt) { toast("Titel oder Vorgabe für Claude ist zu lang. Die Vorgabe kürzt du in den Einstellungen."); return; }
+  toast("Claude wird geöffnet. Lies den Text dort und schick ihn ab.");
+  const res = await fetch("api/claude", { method: "POST", body: JSON.stringify({ prompt }) }).catch(() => null);
+  if (!res?.ok) toast("Claude ließ sich nicht öffnen. Ist die Claude-App installiert?");
+}
+function ideaRow(t) {
+  return h("div", { class: `row ${t.done ? "done" : ""}` }, tick(t),
+    h("div", { class: "grow" }, h("h3", null, t.title), t.note && h("p", { class: "soft text" }, t.note),
+      t.plan && h("details", null, h("summary", null, "Plan ansehen"), h("p", { class: "text" }, t.plan))),
+    h("div", { class: "acts" }, !t.done && btn(t.plan ? "Plan mit Claude ändern" : "Mit Claude planen", () => askClaude(t)), editBtn(t.title, () => editIdea(t))));
+}
+function viewIdeas() {
+  return checklist("Ideen", "ideas", state.ideas.filter((t) => !t.done), ideaRow, "Neue Idee", false,
+    "Schreib eine Idee auf. Mit „Mit Claude planen“ öffnet sich ein Chat, der daraus einen Plan macht und ihn hier einträgt.");
+}
 
 function viewWeek() {
   const days = Array.from({ length: 7 }, (_, i) => L.addDays(week, i));
@@ -343,21 +459,22 @@ function viewWeek() {
   const move = (n) => () => { week = L.addDays(week, n); render(); };
   return [
     head(`${fmt(days[0], { day: "numeric", month: "short" })} bis ${fmt(days[6], { day: "numeric", month: "short", year: "numeric" })}`,
-      btn("Zurück", move(-7)), btn("Diese Woche", () => { week = L.monday(today()); render(); }), btn("Weiter", move(7)), btn("Kalender", calendarDialog),
+      h("div", { class: "segment" }, iconBtn("left", "Vorige Woche", move(-7), "round"), btn("Diese Woche", () => { week = L.monday(today()); render(); }), iconBtn("right", "Nächste Woche", move(7), "round")),
+      btn("Kalender", calendarDialog),
       btn("Lerntermin", () => editBlock(null, days.includes(today()) ? today() : days[0]), "main")),
     late.length > 0 && h("div", { class: "panel row" }, h("p", { class: "grow" }, `${many(late.length, "alter Termin ist", "alte Termine sind")} noch offen.`),
       btn("Auf heute verschieben", () => { late.forEach((b) => { b.date = today(); }); commit(); })),
     h("div", { class: "week" }, days.map((day) => {
       const blocks = dayBlocks(day);
       return h("section", { class: `day ${day === today() ? "today" : ""}` },
-        h("header", null, h("h2", null, fmt(day, { weekday: "short", day: "numeric" })), h("span", { class: "soft" }, blocks.length ? short(sum(blocks, "minutes")) : "")),
+        h("header", null, h("span", { class: "soft" }, fmt(day, { weekday: "short" })), h("h2", { class: "num" }, String(Number(day.slice(8)))), h("span", { class: "soft sum num" }, blocks.length ? short(sum(blocks, "minutes")) : "")),
         state.deadlines.filter((d) => d.due === day && !d.done).map((d) => h("div", { class: "block due" }, h("button", { type: "button", onclick: () => editDeadline(d) }, `Fällig: ${d.title}`))),
         dayEvents(day).map((e) => h("div", { class: "block event" }, h("button", { type: "button", onclick: () => removeEvent(e) }, e.title), h("div", { class: "soft" }, eventTime(e)))),
         blocks.map((b) => h("div", { class: `block ${b.done ? "done" : ""}` },
           h("button", { type: "button", onclick: () => editBlock(b) }, b.title),
           h("label", { class: "soft" }, h("input", { type: "checkbox", checked: b.done, "aria-label": `${b.title} erledigt`, onchange: (e) => { b.done = e.target.checked; commit(); } }),
             [b.time, short(b.minutes)].filter(Boolean).join(" · ")))),
-        btn("+", () => editBlock(null, day), "quiet", { "aria-label": `Lerntermin am ${shortDay(day)}` }));
+        iconBtn("plus", `Lerntermin am ${shortDay(day)}`, () => editBlock(null, day)));
     })),
   ];
 }
@@ -366,9 +483,10 @@ function viewWeek() {
 const dayEvents = (day) => state.events.filter((e) => e.date === day).sort((a, b) => a.time.localeCompare(b.time));
 const eventTime = (e) => (e.time ? [e.time, e.minutes && short(e.minutes)].filter(Boolean).join(" · ") : "ganztägig");
 function removeEvent(e) {
-  if (!confirm(`„${e.title}“ nur hier im Lernplaner entfernen? In deinem Apple Kalender bleibt der Termin.`)) return;
-  state.events = state.events.filter((x) => x !== e);
-  commit();
+  ask(`„${e.title}“ entfernen?`, "Der Termin verschwindet nur hier. In deinem Apple Kalender bleibt er.", "Entfernen", () => {
+    state.events = state.events.filter((x) => x !== e);
+    commit();
+  });
 }
 /** source "link" replaces everything read from the link before; a file replaces events it contains. */
 function takeCalendar(text, source) {
@@ -403,7 +521,7 @@ function calendarDialog() {
       h("div", { class: "line" }, h("button", null, "Vom Link laden"))),
     h("hr"), h("p", { class: "soft small" }, "Deine offenen Lerntermine und Deadlines als Kalenderdatei. Schick sie dir per Mail und öffne sie auf dem iPhone, oder öffne sie am Mac."),
     h("div", { class: "line" }, btn("Für Apple Kalender speichern", () => { download(`lernplaner-${today()}.ics`, exportIcs(state, today()), "text/calendar"); dlg.close(); }, "main")),
-    h("div", { class: "foot" }, state.events.length > 0 && btn("Geholte Termine entfernen", () => { if (confirm("Alle geholten Termine aus dem Lernplaner entfernen?")) { state.events = []; dlg.close(); commit(); } }, "quiet"),
+    h("div", { class: "foot" }, state.events.length > 0 && btn("Geholte Termine entfernen", () => ask("Geholte Termine entfernen?", "In deinem Apple Kalender bleiben sie.", "Entfernen", () => { state.events = []; dlg.close(); commit(); }), "quiet danger"),
       h("span"), btn("Schließen", () => dlg.close())));
   dlg.showModal();
 }
@@ -420,7 +538,7 @@ function viewDecks() {
       return h("div", { class: "row" },
         h("div", { class: "grow" }, h("h3", null, d.name), h("p", { class: "soft" }, [d.lang && label(LANGS, d.lang), many(all.length, "Karte", "Karten"), n ? `${n} heute` : "heute fertig"].filter(Boolean).join(" · "))),
         h("div", { class: "acts" }, btn("Öffnen", () => { openDeck = d.id; render(); }), n > 0 && btn("Lernen", () => startStudy(d.id), "main")));
-    }) : hint("Leg einen Stapel an, zum Beispiel für eine Sprache oder ein Prüfungsfach. Du kannst danach ganze Vokabellisten auf einmal einfügen."))];
+    }) : empty("karten", "Leg einen Stapel an, zum Beispiel für eine Sprache oder ein Prüfungsfach. Du kannst danach ganze Vokabellisten auf einmal einfügen."))];
 }
 function viewDeck(deck) {
   const cards = state.cards.filter((c) => c.deckId === deck.id);
@@ -429,7 +547,7 @@ function viewDeck(deck) {
   panel(null, cards.length ? cards.map((c) => h("div", { class: "row" },
     h("div", { class: "grow" }, h("h3", null, c.front), h("p", null, c.back)),
     h("span", { class: "soft" }, !c.due ? "neu" : c.due <= today() ? "heute" : shortDay(c.due)),
-    btn("Bearbeiten", () => editCard(c), "quiet"))) : hint("Noch keine Karten. Füge eine Liste ein oder leg einzelne Karten an."))];
+    editBtn(c.front, () => editCard(c)))) : empty("karten", "Noch keine Karten. Füge eine Liste ein oder leg einzelne Karten an."))];
 }
 
 function startStudy(deckId) {
@@ -471,7 +589,7 @@ function viewStudy() {
     h("p", { class: "soft" }, `${deck.name || ""} · noch ${study.queue.length}`),
     h("div", { class: "face" }, h("div", null, ask), study.shown && h("div", { class: "back" }, answer)),
     study.shown
-      ? h("div", { class: "grades" }, ["Nochmal", "Schwer", "Gut", "Leicht"].map((name, g) => h("button", { type: "button", class: g === 2 ? "main" : null, onclick: () => grade(card, g) }, name, h("small", null, next(g)))))
+      ? h("div", { class: "grades" }, ["Nochmal", "Schwer", "Gut", "Leicht"].map((name, g) => h("button", { type: "button", class: `grade g${g}`, onclick: () => grade(card, g) }, name, h("small", null, next(g)))))
       : h("div", { class: "grades" }, btn("Antwort zeigen", () => { study.shown = true; render(); }, "main")),
     h("div", { class: "grades line" }, deck.lang && (!flip || study.shown) && btn("Vorlesen", () => speak(card.front, deck.lang), "quiet"), btn("Beenden", end, "quiet")),
     h("p", { class: "soft" }, "Leertaste zeigt die Antwort, 1 bis 4 bewertet."))];
@@ -531,8 +649,9 @@ function viewPractice() {
   const weekMin = sum(state.practice.filter((p) => p.date >= L.monday(today()) && p.date <= today()), "minutes");
   const log = [...state.practice].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15);
   const start = (pieceId) => { state.timer = { start: Date.now(), pieceId }; commit(); };
-  const bpm = h("input", { type: "number", min: 30, max: 300, value: metro.bpm, "aria-label": "Tempo in BPM",
+  const bpm = h("input", { type: "number", min: 30, max: 300, value: metro.bpm, class: "tempo num", "aria-label": "Tempo in BPM",
     onchange: (e) => { metro.bpm = Math.min(300, Math.max(30, Number(e.target.value) || 80)); e.target.value = metro.bpm; } });
+  const bpmLine = h("div", { class: "line" }, bpm, h("span", { class: "soft" }, "BPM"));
   return [head("Instrument", btn("Übung eintragen", () => logPractice(goal, "")), btn("Neues Stück", () => editPiece(), "main")),
     h("div", { class: "two" },
       panel(state.timer ? `Du übst: ${byId(state.pieces, state.timer.pieceId)?.title || "Allgemein"}` : "Übungszeit",
@@ -542,23 +661,24 @@ function viewPractice() {
           ? [btn("Stopp und eintragen", () => logPractice(Math.min(720, Math.max(1, Math.round(elapsed() / 60))), state.timer.pieceId), "main"),
             btn("Verwerfen", () => { state.timer = null; commit(); }, "quiet")]
           : btn("Start", () => start(""), "main"))),
-      panel("Metronom", h("div", { class: "line" }, bpm, h("span", { class: "soft" }, "BPM"), btn(metro.timer ? "Stopp" : "Start", metroToggle)))),
+      panel("Metronom", bpmLine, h("p", { class: "soft" }, "Tippe auf die Zahl, um das Tempo zu ändern."), h("div", { class: "line" }, btn(metro.timer ? "Stopp" : "Start", metroToggle, "main")))),
     panel("Stücke", state.pieces.length ? state.pieces.map((p) => h("div", { class: "row" },
       h("div", { class: "grow" }, h("h3", null, p.title),
         h("p", { class: "soft" }, [p.instrument, label(PIECE, p.status), p.bpm ? `${p.bpm}${p.target ? ` von ${p.target}` : ""} BPM` : "",
           time(sum(state.practice.filter((x) => x.pieceId === p.id), "minutes"))].filter(Boolean).join(" · ")),
         p.target > 0 && bar(p.bpm, p.target), p.note && h("p", null, p.note)),
-      h("div", { class: "acts" }, !state.timer && btn("Üben", () => { if (p.bpm >= 30) metro.bpm = p.bpm; start(p.id); }), btn("Bearbeiten", () => editPiece(p), "quiet"))))
-      : hint("Trag Stücke, Tonleitern oder Übungen ein und verfolge dein Tempo.")),
+      h("div", { class: "acts" }, !state.timer && btn("Üben", () => { if (p.bpm >= 30) metro.bpm = p.bpm; start(p.id); }), editBtn(p.title, () => editPiece(p)))))
+      : empty("instrument", "Trag Stücke, Tonleitern oder Übungen ein und verfolge dein Tempo.")),
     log.length > 0 && panel("Zuletzt geübt", log.map((p) => h("div", { class: "row" },
       h("div", { class: "grow" }, h("h3", null, byId(state.pieces, p.pieceId)?.title || "Allgemein"),
         h("p", { class: "soft" }, [shortDay(p.date), time(p.minutes), p.bpm && `${p.bpm} BPM`].filter(Boolean).join(" · ")), p.note && h("p", null, p.note)),
-      btn("Löschen", () => { if (confirm("Diesen Eintrag löschen?")) { state.practice = state.practice.filter((x) => x !== p); commit(); } }, "quiet"))))];
+      btn("Löschen", () => ask("Eintrag löschen?", "Das lässt sich nicht rückgängig machen.", "Löschen", () => { state.practice = state.practice.filter((x) => x !== p); commit(); }), "quiet danger"))))];
 }
 
 function readTo(b) {
   form(b.title, [{ key: "page", label: `Auf welcher Seite bist du?${b.pages ? ` (von ${b.pages})` : ""}`, type: "number", min: 0, max: b.pages || 20000, required: true }],
     { page: b.page }, ({ page }) => {
+      b = byId(state.books, b.id) || b;
       if (page > b.page) state.reading.push({ date: today(), bookId: b.id, pages: page - b.page });
       b.page = page;
       if (b.pages && page >= b.pages) { b.status = "fertig"; toast("Buch fertig gelesen."); }
@@ -573,12 +693,12 @@ function bookRow(b) {
     daily > 0 && h("p", { class: b.target < today() ? "alert" : "soft" }, b.target < today() ? `Ziel war ${shortDay(b.target)}` : `${many(daily, "Seite", "Seiten")} pro Tag bis ${shortDay(b.target)}`),
     b.note && view === "buecher" && h("p", null, b.note)),
   h("div", { class: "acts" }, b.status === "lese" ? btn("Seite eintragen", () => readTo(b))
-    : b.status === "will" && btn("Anfangen", () => { b.status = "lese"; commit(); }), view === "buecher" && btn("Bearbeiten", () => editBook(b), "quiet")));
+    : b.status === "will" && btn("Anfangen", () => { b.status = "lese"; commit(); }), view === "buecher" && editBtn(b.title, () => editBook(b))));
 }
 function viewBooks() {
   const pages = sum(state.reading.filter((r) => r.date >= L.addDays(today(), -29)), "pages");
   return [head("Bücher", btn("Neues Buch", () => editBook(), "main")),
-    state.books.length === 0 && panel(null, hint("Trag ein, was du liest oder lesen willst. Mit Zieldatum siehst du, wie viele Seiten pro Tag nötig sind.")),
+    state.books.length === 0 && panel(null, empty("buecher", "Trag ein, was du liest oder lesen willst. Mit Zieldatum siehst du, wie viele Seiten pro Tag nötig sind.")),
     pages > 0 && h("p", { class: "soft below" }, `${many(pages, "Seite", "Seiten")} in den letzten 30 Tagen`),
     ...BOOK.map(([key, name]) => { const list = state.books.filter((b) => b.status === key); return list.length > 0 && panel(name, list.map(bookRow)); })];
 }
@@ -588,9 +708,14 @@ function settings() {
     { key: "dailyCap", label: "Lernzeit pro Tag, höchstens (Minuten)", type: "number", min: 15, max: 960, required: true },
     { key: "newPerDay", label: "Neue Karteikarten pro Tag", type: "number", min: 0, max: 500, required: true },
     { key: "practiceGoal", label: "Übungsziel Instrument (Minuten pro Tag)", type: "number", min: 1, max: 600, required: true },
-  ], state.settings, (v) => { state.settings = { ...state.settings, ...v }; commit(); });
+    { key: "ideaPrompt", label: "Vorgabe für Claude bei Ideen ({idee}, {notiz} und {id} werden ersetzt; leer lassen für den Standard)", type: "textarea", rows: 5 },
+  ], { ...state.settings, ideaPrompt: state.settings.ideaPrompt || L.IDEA_PROMPT }, (v) => {
+    if (v.ideaPrompt.replace(/\r/g, "") === L.IDEA_PROMPT) v.ideaPrompt = ""; // follow later improvements of the standard text
+    state.settings = { ...state.settings, ...v };
+    commit();
+  });
   const file = h("input", { type: "file", accept: ".json", onchange: restore, "aria-label": "Sicherung laden" });
-  $("dialog").firstChild.append(h("hr"), h("p", { class: "soft" }, "Deine Daten liegen nur auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt."),
+  $("dialog").querySelector(".foot").before(h("hr"), h("p", { class: "soft" }, "Deine Daten liegen nur auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt. Nur wenn du Claude oder Antigravity anbindest und fragst, bekommen sie deine Einträge zu sehen."),
     h("div", { class: "line" }, btn("Sicherung speichern", exportData)), h("label", null, "Sicherung laden", file));
 }
 function download(name, text, type) {
@@ -604,11 +729,12 @@ async function restore(e) {
     const raw = JSON.parse(await e.target.files[0].text());
     const data = raw.data && raw.rev !== undefined ? raw.data : raw; // also accepts the daily backups
     if (!Array.isArray(data.deadlines) || !Array.isArray(data.cards)) throw new Error();
-    if (!confirm("Alle jetzigen Daten durch diese Sicherung ersetzen?")) return;
-    state = L.normalise(data);
-    $("dialog").close();
-    commit();
-    toast("Sicherung geladen.");
+    ask("Sicherung laden?", "Alle jetzigen Daten werden durch diese Sicherung ersetzt.", "Ersetzen", () => {
+      state = L.normalise(data);
+      $("dialog").close();
+      commit();
+      toast("Sicherung geladen.");
+    });
   } catch { toast("Das ist keine Lernplaner-Sicherung."); }
 }
 
