@@ -182,6 +182,23 @@ details .text { margin-top: 6px; }
 .study > .tile { width: 72px; height: 72px; border-radius: 17px; margin: 8vh auto 18px; }
 .study > .tile .icon { width: 46px; height: 46px; stroke-width: 1.5; }
 .study .quick { margin-bottom: 0; }
+.bar.score { display: flex; gap: 2px; height: 8px; border-radius: 4px; }
+.bar.score i { border-radius: 0; transition: width .35s; } .bar.score i[style*="width: 0%"] { display: none; }
+.score .right { background: light-dark(#34c759, #30d158); } .score .wrong { background: light-dark(#ff3b30, #ff453a); }
+.study .score { width: 100%; margin: 12px 0 18px; }
+.studytop { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+.scene { position: relative; perspective: 1400px; }
+.turn { display: grid; transform-style: preserve-3d; cursor: pointer; border-radius: 26px; }
+.turn .face { grid-area: 1 / 1; min-height: 300px; margin: 0; backface-visibility: hidden; user-select: none; }
+.turn:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 3px; }
+.turned .turn, .turn .behind { transform: rotateY(180deg); }
+.scene .listen { position: absolute; right: 14px; top: 14px; }
+.cardbox:not(.seen) .late { visibility: hidden; }
+.below { display: grid; align-items: center; margin: 18px 0; } .below > * { grid-area: 1 / 1; margin: 0; }
+.cardbox:not(.seen) .rates, .cardbox.seen .below > p { visibility: hidden; }
+.rates button { min-width: 150px; min-height: 44px; font-size: 15px; font-weight: 600; color: #fff; }
+.rates .no, .rates .no:hover { background: light-dark(#d70015, #c9302a); } .rates .yes, .rates .yes:hover { background: light-dark(#1c7a34, #1f8a3d); }
+.rates button:hover { filter: brightness(1.1); }
 .reading { color: var(--link); font-size: 13.5px; }
 .peek, .peek:hover { min-height: 0; background: none; box-shadow: none; padding: 0; color: var(--link); font-size: 13px; font-weight: 400; }
 .hintline { margin-top: 10px; }
@@ -325,6 +342,8 @@ main.full > .head { flex: none; margin-bottom: 10px; }
   .panel, .quick input, .week, .face { background: var(--glass-solid); }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .turn { transition: transform .55s cubic-bezier(.3, .8, .3, 1); }
+  .cardbox { animation: enter .3s cubic-bezier(.2, .8, .2, 1); }
   main.enter > * { animation: enter .35s cubic-bezier(.2, .8, .2, 1); }
   dialog[open] { animation: pop .28s cubic-bezier(.2, .9, .3, 1.1); }
   dialog[open]::backdrop { animation: fade .2s; }

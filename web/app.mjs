@@ -46,6 +46,12 @@ function ask(title, text, action, onYes) {
 const panel = (title, ...kids) => h("section", { class: "panel" }, title && h("h2", null, title), ...kids);
 const head = (title, ...acts) => h("div", { class: "head" }, h("h1", null, title), ...acts);
 const hint = (text) => h("p", { class: "soft" }, text);
+/** Words by their last answer: green right, red wrong, the grey rest is not answered yet. */
+function scoreBar({ right, wrong }, whole) {
+  const text = tr("{a} richtig, {b} falsch, {c} offen", { a: right, b: wrong, c: Math.max(0, whole - right - wrong) });
+  const part = (n, cls) => { const i = h("i", { class: cls }); i.style.width = `${(n / Math.max(1, whole)) * 100}%`; return i; };
+  return h("div", { class: "bar score", role: "img", "aria-label": text, title: text }, part(right, "right"), part(wrong, "wrong"));
+}
 function bar(part, whole) {
   const fill = h("i");
   fill.style.width = `${Math.min(100, whole ? (100 * part) / whole : 0)}%`;
@@ -552,9 +558,28 @@ function claudeForPlan(plan) {
   const prompt = L.ideaPrompt({ title: plan.title, id: plan.id, note: "" }, L.PLAN_PROMPTS[language()], language());
   if (prompt) openClaude(prompt); else toast(tr("Der Titel ist zu lang für Claude."));
 }
+/** One finished plan to look at. It comes only once, so it stays away after deleting it. */
+function addExample() {
+  const step = (id, title, note, minutes, color, done = false) => ({ id, title, note, minutes, color, done });
+  const plan = { id: "example", title: "Example plan", ideaId: "", style: "glas", notes: [
+    step("thema", tr("Thema aussuchen"), tr("Erledigte Schritte hakst du ab."), 30, "lila", true),
+    step("quellen", tr("Quellen suchen"), tr("Diese drei Schritte gehen parallel."), 90, "blau", true),
+    step("gliederung", tr("Gliederung schreiben"), "", 60, "gelb"),
+    step("termin", tr("Sprechstunde ausmachen"), "", 10, "rosa"),
+    step("text", tr("Ersten Entwurf schreiben"), tr("Wartet, bis alles davor fertig ist."), 240, "gelb"),
+    step("lesen", tr("Gegenlesen lassen"), "", 45, "rosa"),
+    step("abgabe", tr("Abgeben"), "", 15, "gruen"),
+  ], links: [["thema", "quellen"], ["thema", "gliederung"], ["thema", "termin"], ["quellen", "text"], ["gliederung", "text"], ["termin", "text"], ["text", "lesen"], ["lesen", "abgabe"]].map(([from, to]) => ({ from, to })) };
+  L.placeNotes(plan);
+  state.plans.unshift(plan);
+  state.settings.exampleShown = true;
+  dirty = true;
+  setTimeout(flush);
+}
 function viewPlanning() {
   const plan = byId(state.plans, openPlan);
   if (!plan) {
+    if (!state.settings.exampleShown) addExample();
     return [head(tr("Planung"), btn(tr("Plan aus Idee"), planFromIdea), btn(tr("Neuer Plan"), newPlan, "main")),
       state.plans.length ? h("div", { class: "plans" }, [...state.plans].reverse().map((p) => {
         L.placeNotes(p);
@@ -714,7 +739,7 @@ function learnWords(course, words) {
 }
 const learnCards = (deckId, group) => learn(() => state.cards.filter((c) => c.deckId === deckId && (group === undefined || (c.group || "") === group)));
 const topicName = (topic) => topic[{ de: 0, en: 1, es: 2 }[language()]];
-const progress = (words, byWord) => [words.length, words.filter(([w]) => byWord.has(w)).length];
+const cardsOf = (words, byWord) => words.map(([w]) => byWord.get(w)).filter(Boolean);
 const nextLesson = (course, byWord) => course.lektionen.findIndex((_, n) => L.lessonWords(course, n).some(([w]) => !byWord.has(w)));
 /** Every language there is something for: own ones and ready-made courses not started yet. */
 const allLanguages = () => [...state.decks.map((deck) => ({ deck, course: deck.course, name: deckName(deck) })),
@@ -734,7 +759,7 @@ async function learnWhat({ deck, course: id }) {
     const byWord = wordsOf(id), next = nextLesson(course, byWord);
     choose(tr("Was willst du lernen?"), [repeat,
       next >= 0 && [lessonTitle(next), tr("Die häufigsten Wörter zuerst"), () => learnWords(course, L.lessonWords(course, next))],
-      ...course.themen.map((topic, n) => { const [all, begun] = progress(L.topicWords(course, n), byWord); return [topicName(topic), tr("{a} von {b}", { a: begun, b: all }), () => learnWords(course, L.topicWords(course, n))]; })]);
+      ...course.themen.map((topic, n) => { const words = L.topicWords(course, n); return [topicName(topic), scoreBar(L.score(cardsOf(words, byWord)), words.length), () => learnWords(course, L.topicWords(course, n))]; })]);
     return;
   }
   const groups = [...L.byGroup(cards)];
@@ -743,9 +768,9 @@ async function learnWhat({ deck, course: id }) {
   choose(tr("Was willst du lernen?"), [repeat, [tr("Alles der Reihe nach"), many(cards.length, "Wort", "Wörter"), () => learnCards(deck.id)],
     ...groups.map(([name, list]) => [name || tr("Ohne Thema"), many(list.length, "Wort", "Wörter"), () => learnCards(deck.id, name)])]);
 }
-/** Tiles for topics: [name, all words, begun words, what a click opens]. */
-const topicGrid = (list) => h("div", { class: "topics" }, list.map(([name, all, begun, onopen]) =>
-  btn([h("b", null, name), h("small", { class: "num" }, tr("{a} von {b}", { a: begun, b: all })), bar(begun, all)], onopen)));
+/** Tiles for topics: [name, number of words, their cards, what a click opens]. */
+const topicGrid = (list) => h("div", { class: "topics" }, list.map(([name, all, cards, onopen]) =>
+  btn([h("b", null, name), scoreBar(L.score(cards), all)], onopen)));
 
 const planCourse = (course) => {
   const byWord = wordsOf(course.id), name = langName(course.sprache);
@@ -781,12 +806,12 @@ function viewCourse(course) {
   return [head(langName(course.sprache), iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openCourse = null; }), "round"), btn(tr("Einplanen"), () => planCourse(course)),
     btn(tr("Lernen"), () => learnWhat({ deck, course: course.id }), "main")),
   panel(null, h("div", { class: "facts" }, [[known, tr("sitzen")], [byWord.size, tr("begonnen")], [course.woerter.length, tr("insgesamt")]].map(([n, name]) => h("p", null, h("b", { class: "num" }, n.toLocaleString(locale())), h("span", { class: "soft" }, name)))),
-    bar(byWord.size, course.woerter.length),
+    scoreBar(L.score([...byWord.values()]), course.woerter.length),
     h("div", { class: "line" }, scriptPicker(course), btn(tr("{n}-mal pro Woche", { n: perWeek }), () => courseSetup(course)), deck && btn(tr("Meine Wörter"), () => openPage(() => { openDeck = deck.id; openCourse = null; }))),
     left > 0 && h("p", { class: "soft hintline" }, tr("Noch {x}. In diesem Tempo bist du etwa im {month} durch.", { x: many(left, "Lektion", "Lektionen"), month: fmt(L.lessonDays(today(), perWeek, left).at(-1), { month: "long", year: "numeric" }) })),
     language() === "es" && h("p", { class: "soft" }, tr("Die Bedeutungen gibt es auf Deutsch und Englisch."))),
   h("div", { class: "tabline" }, tabs, h("p", { class: "soft" }, courseTab === "themen" ? tr("Nach Lebensbereichen sortiert, such dir etwas aus.") : tr("Die häufigsten Wörter zuerst, mit Satzbau und Beispielen."))),
-  ...(courseTab === "themen" ? [topicGrid(course.themen.map((topic, n) => [topicName(topic), ...progress(L.topicWords(course, n), byWord), () => openPage(() => { openTopic = n; })]))]
+  ...(courseTab === "themen" ? [topicGrid(course.themen.map((topic, n) => { const words = L.topicWords(course, n); return [topicName(topic), words.length, cardsOf(words, byWord), () => openPage(() => { openTopic = n; })]; }))]
     : [panel(tr("Grundwortschatz"), list(0, course.grund)), panel(tr("Extra für Alltag und Reise"), list(course.grund, states.length))]),
   h("p", { class: "soft sources" }, tr("Aus Filmen, Chats und Alltagssätzen ausgezählt. In Alltags-Chats decken die Wörter rund 79 % ab."), " ", tr("Quellen: OpenSubtitles, LCCC, Tatoeba (CC BY 2.0), TED, Project Gutenberg und CC-CEDICT (CC BY-SA 4.0)."))];
 }
@@ -833,7 +858,7 @@ function viewLanguages() {
       return h("section", { class: "panel lang" },
         h("div", { class: "top" }, h("h2", null, x.name), x.deck?.level && h("span", { class: "level" }, x.deck.level)),
         h("p", { class: "soft" }, x.deck ? [tr("{x}, {n} davon sitzen", { x: many(cards.length, "Wort", "Wörter"), n: known }), due > 0 && tr("{n} heute dran", { n: due })].filter(Boolean).join(" · ") : tr("Fertiger Kurs mit Themen, Aussprache und Satzbau")),
-        x.deck && bar(known, cards.length),
+        x.deck && scoreBar(L.score(cards), cards.length),
         h("div", { class: "line" }, btn(tr("Lernen"), () => learnWhat(x)), btn(tr("Öffnen"), () => (x.course ? startCourse(x.course) : openPage(() => { openDeck = x.deck.id; openTopic = null; })))));
     }))];
 }
@@ -843,17 +868,17 @@ function viewDeck(deck) {
   const back = inside ? iconBtn("left", tr("Alle Themen"), () => openPage(() => { openTopic = null; }), "round") : iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openDeck = openTopic = null; }), "round");
   return [head(inside ? openTopic || tr("Ohne Thema") : deckName(deck), back, !inside && btn(tr("Bearbeiten"), () => editDeck(deck)), !inside && btn(tr("Importieren"), () => importCards(deck)),
     btn(tr("Neues Wort"), () => editCard(null, deck.id), all.length ? null : "main"), all.length > 0 && btn(tr("Lernen"), () => (inside ? learnCards(deck.id, openTopic) : learnWhat({ deck })), "main")),
-  tiles ? topicGrid([...groups].map(([name, list]) => [name || tr("Ohne Thema"), list.length, list.filter((c) => c.due).length, () => openPage(() => { openTopic = name; })]))
+  tiles ? topicGrid([...groups].map(([name, list]) => [name || tr("Ohne Thema"), list.length, list, () => openPage(() => { openTopic = name; })]))
     : h("section", { class: `panel ${cards.length ? "words" : ""}` }, cards.length ? cards.map((c) => h("div", { class: "row" },
       h("div", { class: "grow" }, h("h3", { lang: deck.lang || null }, c.front), c.reading && h("p", { class: "reading" }, c.reading), h("p", { class: "soft" }, c.back)),
       h("span", { class: "tag" }, !c.due ? tr("neu") : c.due <= today() ? tr("heute") : shortDay(c.due)),
       deck.lang && iconBtn("sound", tr("{name} vorlesen", { name: c.front }), () => speak(c.front, deck.lang)), editBtn(c.front, () => editCard(c)))) : empty("sprachen", tr("Noch keine Wörter. Importiere eine Liste oder leg einzelne Wörter an.")))];
 }
 
-const newTurn = () => ({ shown: false, typed: "", result: null, flip: Math.random() < 0.5 });
+const newTurn = () => ({ shown: false, seen: false, typed: "", result: null, flip: Math.random() < 0.5 });
 /** more() says whether there is another round to offer, again() starts it. */
 function begin(cards, more, again) {
-  study = { queue: cards.map((c) => c.id), count: 0, right: 0, met: new Set(), more, again, ...newTurn() };
+  study = { queue: cards.map((c) => c.id), whole: cards.length, first: new Map(), last: new Map(), met: new Set(), more, again, ...newTurn() };
   render();
 }
 const startStudy = (deckId) => begin(L.studyQueue(state, today(), deckId));
@@ -874,25 +899,59 @@ function finishWord(card, result) {
   Object.assign(card, L.rate(card, { right: 2, almost: 1, wrong: 0 }[result], today()));
   study.queue.shift();
   if (result === "wrong") study.queue.push(card.id);
-  else study.right += 1;
-  study = { ...study, count: study.count + 1, ...newTurn() };
+  if (!study.first.has(card.id)) study.first.set(card.id, result);
+  study.last.set(card.id, result);
+  study = { ...study, ...newTurn() };
   commit();
+}
+const roundScore = (answers) => { const wrong = [...answers.values()].filter((x) => x === "wrong").length; return { right: answers.size - wrong, wrong }; };
+/** Turn the card over on the page, so that the movement can be seen. */
+function studyCard(card, front, back, listen) {
+  const sides = [h("div", { class: "face" }, front), h("div", { class: "face behind" }, back)];
+  const turn = () => { study.shown = !study.shown; look(); };
+  const rate = (result) => () => finishWord(card, result);
+  const flat = h("div", { class: "turn", id: "next", role: "button", tabindex: 0, onclick: turn, onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn(); } } }, sides);
+  const rates = h("div", { class: "line rates" }, btn(tr("Falsch"), rate("wrong"), "no"), btn(tr("Richtig"), rate("right"), "yes"));
+  const el = h("div", { class: "cardbox", onkeydown: (e) => { if (study.seen && e.key === "ArrowLeft") rate("wrong")(); if (study.seen && e.key === "ArrowRight") rate("right")(); } },
+    h("div", { class: "scene" }, flat, listen), h("div", { class: "below" }, h("p", { class: "soft" }, tr("Drück auf die Karte, um sie umzudrehen.")), rates));
+  function look() {
+    study.seen ||= study.shown; // once the answer was seen, it can be rated from both sides
+    el.classList.toggle("turned", study.shown);
+    el.classList.toggle("seen", study.seen);
+    sides[0].inert = study.shown;
+    sides[1].inert = !study.shown;
+  }
+  look();
+  return el;
 }
 function viewStudy() {
   while (study.queue.length && !byId(state.cards, study.queue[0])) study.queue.shift();
   const card = byId(state.cards, study.queue[0]);
   const end = () => { study = null; render(); };
-  if (!card) return [h("div", { class: "study" }, tile("sprachen"), h("h1", null, tr("Geschafft")), h("p", { class: "soft" }, tr("{a} von {b} Antworten waren richtig.", { a: study.right, b: study.count })),
+  if (!card) return [h("div", { class: "study" }, tile("sprachen"), h("h1", null, tr("Geschafft")), h("p", { class: "soft" }, tr("Beim ersten Versuch: {a} richtig, {b} falsch", { a: roundScore(study.first).right, b: roundScore(study.first).wrong })), scoreBar(roundScore(study.first), study.first.size),
     h("div", { class: "line" }, study.again && study.more() && btn(tr("Noch eine Runde"), study.again), btn(tr("Fertig"), end, "main", { id: "next" })))];
   const deck = byId(state.decks, card.deckId) || {};
   // Characters only: always show the character, so nobody needs a Chinese keyboard.
   const pinyin = deck.script === "pinyin" && card.reading, signs = deck.script === "zeichen" && card.reading;
-  const flip = !signs && (deck.mode === "rueck" || (deck.mode === "mix" && study.flip));
+  const cards = state.settings.studyMode !== "abfrage";
+  const flip = !signs && !(cards && !card.due) && (deck.mode === "rueck" || (deck.mode === "mix" && study.flip));
   const word = pinyin ? card.reading : card.front;
   const example = card.example && h("p", { class: "example" }, h("span", { lang: deck.lang || null }, card.example), card.exampleBack && h("small", null, card.exampleBack));
+  const mode = (key, name) => btn(name, () => { state.settings.studyMode = key; Object.assign(study, { ...newTurn(), flip: study.flip }); commit(); }, null, { "aria-pressed": String(cards === (key === "karte")) });
+  const top = [h("div", { class: "studytop" }, h("h2", null, deckName(deck)), h("div", { class: "segment", role: "group", "aria-label": tr("Lernart") }, mode("karte", tr("Umdrehen")), mode("abfrage", tr("Abfrage")))),
+    scoreBar(roundScore(study.last), study.whole)];
+  if (cards) {
+    const reading = card.reading && !pinyin && h("p", { class: "reading" }, card.reading);
+    const own = [h("div", { class: "word" }, word), reading], other = h("div", { class: "word" }, card.back);
+    return [h("div", { class: "study" }, top, studyCard(card,
+      [!card.due && h("p", { class: "ask" }, tr("Neues Wort")), flip ? other : h("div", { class: "word" }, word)],
+      [...(flip ? own : [other, reading]), example],
+      deck.lang && iconBtn("sound", tr("Vorlesen"), () => speak(card.front, deck.lang), `round listen ${flip ? "late" : ""}`)),
+    h("div", { class: "line" }, btn(tr("Beenden"), end, "quiet")))];
+  }
   if (!card.due && !study.met.has(card.id)) { // nobody can guess a word they have never seen
     const seen = (later) => { study.met.add(card.id); if (later) study.queue.splice(Math.min(3, study.queue.length - 1), 0, study.queue.shift()); render(); };
-    return [h("div", { class: "study" }, h("p", { class: "soft" }, tr("{name} · noch {n}", { name: deckName(deck), n: study.queue.length })),
+    return [h("div", { class: "study" }, top,
       h("div", { class: "face" }, h("p", { class: "ask" }, tr("Neues Wort")), h("div", { class: "word" }, word, deck.lang && iconBtn("sound", tr("Vorlesen"), () => speak(card.front, deck.lang), "round")),
         card.reading && !pinyin && h("p", { class: "reading" }, card.reading), h("div", { class: "back" }, card.back), example),
       h("div", { class: "line" }, btn(tr("Kenne ich schon"), () => seen(false)), btn(tr("Weiter"), () => seen(true), "main", { id: "next" })),
@@ -905,7 +964,7 @@ function viewStudy() {
   const listen = deck.lang && (!flip || study.shown) && iconBtn("sound", tr("Vorlesen"), () => speak(card.front, deck.lang), "round");
   const verdict = { right: tr("Richtig"), almost: tr("Fast richtig"), wrong: study.typed ? tr("Leider falsch") : tr("Kein Problem, das kommt gleich noch mal") }[study.result];
   return [h("div", { class: "study" },
-    h("p", { class: "soft" }, tr("{name} · noch {n}", { name: deckName(deck), n: study.queue.length })),
+    top,
     h("div", { class: `face ${study.result || ""}` },
       h("p", { class: "ask" }, flip ? tr("Wie heißt das Wort?") : tr("Was bedeutet das?")), h("div", { class: "word" }, asked, listen),
       study.shown && h("div", { class: "back", role: "status" }, h("p", { class: "verdict" }, verdict), h("div", null, wanted), card.reading && !pinyin && h("p", { class: "reading" }, card.reading),

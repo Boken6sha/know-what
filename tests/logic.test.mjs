@@ -188,6 +188,12 @@ test("the prompt for a new language is filled and asks for the columns the impor
   assert.ok(done.includes(L.COLUMNS.join(";")) && done.includes("# language: ja-JP"));
 });
 
+test("the bar counts words by their last answer", () => {
+  const fresh = L.newCard("a", "b"), right = L.rate(fresh, 2, T), wrong = L.rate(right, 0, T);
+  assert.deepEqual(L.score([fresh, right, L.rate(fresh, 1, T), wrong]), { right: 2, wrong: 1 });
+  assert.deepEqual(L.score([L.rate(wrong, 2, T)]), { right: 1, wrong: 0 });
+});
+
 const wall = (...links) => ({ notes: ["a", "b", "c", "d", "e"].map((id) => ({ id, done: false })), links: links.map(([from, to]) => ({ from, to })) });
 
 test("plan: what is next, no circles, removing a step", () => {

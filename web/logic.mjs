@@ -12,7 +12,7 @@ export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
 export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
 
 export const emptyState = () => ({
-  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15 },
+  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte" },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
   reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", reviews: {}, newSeen: {}, timer: null,
 });
@@ -234,6 +234,9 @@ export function rate(card, grade, today) {
   next = Math.min(next, 365);
   return { ...card, ease, reps: reps + 1, interval: next, due: addDays(today, next) };
 }
+
+/** How many of these cards were right or wrong the last time; a wrong answer is what sets the interval to 0. */
+export const score = (cards) => ({ right: cards.filter((c) => c.due && c.interval > 0).length, wrong: cards.filter((c) => c.due && !c.interval).length });
 
 /** A word counts as known once it is asked this rarely. */
 export const KNOWN_DAYS = 21;
