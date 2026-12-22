@@ -1,4 +1,4 @@
-<img src="logo/schriftzug.png" width="420" alt="know what: ein offenes Buch mit Haken und Stern">
+<img src="logo/schriftzug.png" width="420" alt="know what: der Denker mit leuchtender Uhr">
 
 # Know What
 
