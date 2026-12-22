@@ -11,7 +11,7 @@ import sys
 import uuid
 from pathlib import Path
 
-from store import DEFAULT_FOLDER, Store
+from store import DEFAULT_FOLDER, Store, VERSION
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 INSTRUCTIONS = """Know What ist die Lern- und Aufgaben-App des Nutzers.
@@ -234,7 +234,7 @@ def answer(store, msg):
     if method == "initialize":
         asked = params.get("protocolVersion")
         return {"protocolVersion": asked if asked in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}},
-                "serverInfo": {"name": "know-what", "version": "1.0.0"}, "instructions": INSTRUCTIONS}
+                "serverInfo": {"name": "know-what", "version": VERSION}, "instructions": INSTRUCTIONS}
     if method == "ping":
         return {}
     if method == "tools/list":

@@ -54,7 +54,7 @@ die dann der Apple Kalender anzeigt.
 ## Tests
 
 ```
-node --test tests/logic.test.mjs tests/ics.test.mjs
+node --test tests/*.mjs
 python -m unittest discover tests
 ```
 

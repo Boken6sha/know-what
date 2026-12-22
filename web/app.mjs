@@ -859,7 +859,7 @@ function settings() {
     commit();
   });
   $("dialog").querySelector(".foot").before(h("hr"), h("p", { class: "soft" }, tr("Deine Daten liegen nur auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt. Nur wenn du Claude oder Antigravity anbindest und fragst, bekommen sie deine Einträge zu sehen.")),
-    h("div", { class: "line" }, btn(tr("Sicherung speichern"), exportData), fileBtn(tr("Sicherung laden"), ".json", restore)));
+    h("div", { class: "line" }, btn(tr("Sicherung speichern"), exportData), fileBtn(tr("Sicherung laden"), ".json", restore)), h("p", { class: "soft" }, `Know What ${L.VERSION}`));
 }
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));

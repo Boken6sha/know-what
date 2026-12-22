@@ -14,6 +14,7 @@ except ImportError:  # not Windows
     import fcntl
 
 KEEP_BACKUPS = 14
+VERSION = "0.6"  # also in web/logic.mjs
 DEFAULT_FOLDER = Path.home() / "Lernplaner"
 
 

@@ -191,3 +191,7 @@ test("patterns can be written in pinyin", () => {
   assert.equal(L.inPinyin(COURSE, "A 学生 … 学"), "A xuésheng … xué");
   assert.equal(L.inPinyin(COURSE, "大学学"), "dàxué xué");
 });
+
+test("the version is the same everywhere", () => {
+  assert.ok(readFileSync(new URL("../store.py", import.meta.url), "utf8").includes(`VERSION = "${L.VERSION}"`));
+});

@@ -1,6 +1,8 @@
 // Pure rules without any screen code, so they can be tested with node.
 // Dates are local calendar days written as YYYY-MM-DD.
 
+export const VERSION = "0.6"; // also in store.py
+
 export const isoDay = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
