@@ -144,6 +144,53 @@ export function checkAnswer(typed, wanted) {
 }
 
 /** Cards to study today: due ones first, then new ones up to the daily limit. */
+const meanings = (text) => plain(text.replace(/\([^)]*\)/g, " ")).split(/[,;/]/).map((x) => x.trim()).filter(Boolean);
+/** Pinyin as people type it: without tones and spaces, v for ü. */
+const typedReading = (s) => bare(plain(s).replace(/ü/g, "v").normalize("NFD").replace(/u(\p{M}*)\u0308/gu, "v$1")).replace(/[\s'0-9]/g, "");
+/** Asked for the foreign word: the word, its reading or another word of this language with the same meaning is right. */
+export function checkWord(typed, card, cards = []) {
+  const reads = (c) => c.reading && typedReading(typed) !== "" && typedReading(typed) === typedReading(c.reading);
+  if (reads(card)) return "right";
+  const direct = checkAnswer(typed, card.front);
+  if (direct !== "wrong") return direct;
+  const wanted = meanings(card.back);
+  const twin = cards.some((c) => c.deckId === card.deckId && c.id !== card.id && (plain(c.front) === plain(typed) || reads(c)) && meanings(c.back).some((m) => wanted.includes(m)));
+  return twin ? "right" : "wrong";
+}
+
+// ---- Ready-made courses. A word is [word, reading, German, English]. ----
+
+/** The words of a lesson that are not in the trainer yet, as new cards. */
+export function lessonCards(course, lesson, cards, deckId, lang) {
+  const { von, bis } = course.lektionen[lesson];
+  const known = new Set(cards.filter((c) => c.deckId === deckId).map((c) => c.front));
+  return course.woerter.slice(von, bis).filter(([w]) => !known.has(w))
+    .map(([w, reading, de, en]) => ({ deckId, ...newCard(w, lang === "de" ? de : en), reading }));
+}
+/** "neu", "dabei" (in the trainer) or "sitzt" (every word known for weeks) */
+export function lessonState(course, lesson, byWord) {
+  const mine = course.woerter.slice(course.lektionen[lesson].von, course.lektionen[lesson].bis).map(([w]) => byWord.get(w));
+  if (mine.some((c) => !c)) return "neu";
+  return mine.every((c) => c.interval >= KNOWN_DAYS) ? "sitzt" : "dabei";
+}
+/** Characters of this lesson that also build other words learned so far: [character, meaning word or null, words]. */
+export function wordFamilies(course, lesson, max = 4) {
+  const { von, bis } = course.lektionen[lesson];
+  const soFar = course.woerter.slice(0, bis);
+  const fresh = course.woerter.slice(von, bis);
+  const out = [];
+  for (const char of new Set(fresh.flatMap(([w]) => ([...w].length > 1 ? [...w] : [])))) {
+    if ("不一的了是有个子么们".includes(char)) continue;
+    const words = soFar.filter(([w]) => w.includes(char) && w !== char);
+    if (words.length >= 3) out.push([char, soFar.find(([w]) => w === char) || null, words.slice(-6)]);
+  }
+  return out.sort((a, b) => b[2].length - a[2].length).slice(0, max);
+}
+/** Dates for the next lessons, spread evenly over the week from start on. */
+export function lessonDays(start, perWeek, count) {
+  return Array.from({ length: count }, (_, i) => addDays(start, Math.floor(i / perWeek) * 7 + Math.floor((i % perWeek) * 7 / perWeek)));
+}
+
 export function studyQueue(state, today, deckId = null) {
   const mine = state.cards.filter((c) => !deckId || c.deckId === deckId);
   const due = mine.filter((c) => c.due && c.due <= today).sort((a, b) => a.due.localeCompare(b.due));

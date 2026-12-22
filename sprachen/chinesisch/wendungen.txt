@@ -1,0 +1,127 @@
+你好！|Hallo!|Hello!
+你好吗？|Wie geht es dir?|How are you?
+我很好。|Mir geht es gut.|I'm fine.
+你呢？|Und du?|And you?
+谢谢你。|Danke dir.|Thank you.
+不客气。|Gern geschehen.|You're welcome.
+没问题。|Kein Problem.|No problem.
+没关系。|Macht nichts.|It doesn't matter.
+对不起。|Entschuldigung.|I'm sorry.
+不好意思。|Entschuldige bitte. / Wie peinlich.|Excuse me. / How embarrassing.
+我不知道。|Ich weiß es nicht.|I don't know.
+我知道了。|Alles klar, verstanden.|Got it.
+我也是。|Ich auch.|Me too.
+是的。|Ja, genau.|Yes.
+是吗？|Ach ja?|Really?
+真的吗？|Wirklich?|Really?
+好的。|Okay.|Okay.
+好吧。|Na gut.|All right then.
+好不好？|Einverstanden?|Okay?
+怎么了？|Was ist los?|What's wrong?
+怎么办？|Was machen wir jetzt?|What should we do?
+怎么可能？|Wie kann das sein?|How is that possible?
+为什么？|Warum?|Why?
+为什么不呢？|Warum nicht?|Why not?
+什么意思？|Was bedeutet das?|What does that mean?
+是什么？|Was ist es?|What is it?
+这是什么？|Was ist das?|What is this?
+你是谁？|Wer bist du?|Who are you?
+你叫什么名字？|Wie heißt du?|What's your name?
+我叫……|Ich heiße …|My name is …
+很高兴认识你。|Freut mich, dich kennenzulernen.|Nice to meet you.
+你是哪里人？|Woher kommst du?|Where are you from?
+我是德国人。|Ich komme aus Deutschland.|I'm German.
+你多大了？|Wie alt bist du?|How old are you?
+你在哪里？|Wo bist du?|Where are you?
+你去哪儿？|Wohin gehst du?|Where are you going?
+你在干嘛？|Was machst du gerade?|What are you doing?
+你想吃什么？|Was möchtest du essen?|What do you want to eat?
+多少钱？|Wie viel kostet das?|How much is it?
+太贵了。|Das ist zu teuer.|That's too expensive.
+太好了！|Super!|Great!
+太多了。|Das ist zu viel.|That's too much.
+太晚了。|Es ist zu spät.|It's too late.
+很好吃。|Das schmeckt sehr gut.|It's delicious.
+我想你。|Ich vermisse dich.|I miss you.
+我爱你。|Ich liebe dich.|I love you.
+我喜欢你。|Ich mag dich.|I like you.
+我喜欢这个。|Das gefällt mir.|I like this one.
+我觉得很好。|Ich finde es gut.|I think it's good.
+我也不知道。|Ich weiß es auch nicht.|I don't know either.
+我不想去。|Ich will nicht hingehen.|I don't want to go.
+我听不懂。|Ich verstehe es nicht (beim Hören).|I don't understand (what I hear).
+我不明白。|Ich verstehe das nicht.|I don't understand.
+你明白吗？|Verstehst du?|Do you understand?
+请再说一遍。|Bitte sag es noch einmal.|Please say it again.
+请说慢一点。|Bitte sprich etwas langsamer.|Please speak a bit slower.
+等一下。|Warte kurz.|Wait a moment.
+等等我。|Warte auf mich.|Wait for me.
+快点！|Beeil dich!|Hurry up!
+走吧。|Gehen wir.|Let's go.
+来吧。|Komm schon.|Come on.
+看看吧。|Schauen wir mal.|Let's have a look.
+我看看。|Lass mich mal sehen.|Let me see.
+我想想。|Lass mich überlegen.|Let me think.
+让我来。|Lass mich das machen.|Let me do it.
+告诉我。|Sag es mir.|Tell me.
+帮帮我。|Hilf mir.|Help me.
+你能帮我吗？|Kannst du mir helfen?|Can you help me?
+可以吗？|Geht das? Darf ich?|Is that okay?
+当然可以。|Natürlich geht das.|Of course you can.
+不可以。|Das darf man nicht.|You may not.
+不可能。|Unmöglich.|Impossible.
+不一定。|Nicht unbedingt.|Not necessarily.
+不用了，谢谢。|Nein danke, nicht nötig.|No, thank you.
+不要这样。|Lass das.|Don't be like that.
+别担心。|Mach dir keine Sorgen.|Don't worry.
+别怕。|Hab keine Angst.|Don't be afraid.
+别走。|Geh nicht weg.|Don't go.
+别说话。|Sei still.|Don't talk.
+小心点。|Sei vorsichtig.|Be careful.
+没事了。|Alles wieder gut.|It's all right now.
+算了吧。|Vergiss es.|Forget it.
+有可能。|Kann sein.|It's possible.
+有意思。|Interessant.|Interesting.
+有什么事吗？|Was gibt es?|What's up?
+我有事。|Ich habe etwas vor.|I have something to do.
+我没有时间。|Ich habe keine Zeit.|I don't have time.
+你有空吗？|Hast du Zeit?|Are you free?
+我准备好了。|Ich bin bereit.|I'm ready.
+我回来了。|Ich bin wieder da.|I'm back.
+我到了。|Ich bin da.|I've arrived.
+我走了。|Ich gehe jetzt.|I'm leaving.
+我饿了。|Ich habe Hunger.|I'm hungry.
+我累了。|Ich bin müde.|I'm tired.
+我忘了。|Ich habe es vergessen.|I forgot.
+我错了。|Ich habe mich geirrt.|I was wrong.
+你说得对。|Du hast recht.|You're right.
+没错，就是这样。|Stimmt, genau so ist es.|That's right, that's how it is.
+原来是这样。|Ach so ist das.|So that's how it is.
+我的天！|Mein Gott!|My goodness!
+生日快乐！|Alles Gute zum Geburtstag!|Happy birthday!
+加油！|Du schaffst das!|You can do it!
+辛苦了。|Danke für deine Mühe.|Thanks for your hard work.
+恭喜你！|Herzlichen Glückwunsch!|Congratulations!
+早上好！|Guten Morgen!|Good morning!
+晚安。|Gute Nacht.|Good night.
+再见！|Auf Wiedersehen!|Goodbye!
+明天见。|Bis morgen.|See you tomorrow.
+一会儿见。|Bis gleich.|See you in a bit.
+下次见。|Bis zum nächsten Mal.|See you next time.
+好久不见。|Lange nicht gesehen.|Long time no see.
+给我打电话。|Ruf mich an.|Call me.
+现在几点？|Wie spät ist es?|What time is it?
+今天天气很好。|Heute ist schönes Wetter.|The weather is nice today.
+你是认真的吗？|Meinst du das ernst?|Are you serious?
+开玩笑的。|War nur ein Scherz.|Just kidding.
+你看起来很累。|Du siehst müde aus.|You look tired.
+听起来不错。|Klingt gut.|Sounds good.
+随便你。|Wie du willst.|It's up to you.
+我不在乎。|Ist mir egal.|I don't care.
+那就好。|Dann ist ja gut.|That's good then.
+对我来说很重要。|Für mich ist das wichtig.|It's important to me.
+洗手间在哪里？|Wo ist die Toilette?|Where is the restroom?
+我要这个。|Ich nehme das hier.|I'll take this one.
+买单！|Die Rechnung bitte!|The bill, please!
+可以便宜一点吗？|Geht es etwas billiger?|Can it be a bit cheaper?
+可以用信用卡吗？|Kann ich mit Karte zahlen?|Can I pay by credit card?

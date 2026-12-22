@@ -1,0 +1,34 @@
+A 是 B|A ist B|A is B|我是学生。|Ich bin Student.|I am a student.
+… 吗？|Ja-Nein-Frage: einfach 吗 anhängen|Yes-no question: just add 吗|你是老师吗？|Bist du Lehrer?|Are you a teacher?
+A 的 B|B gehört A|B belongs to A|这是我的书。|Das ist mein Buch.|This is my book.
+很 + Eigenschaft|Eigenschaften stehen mit 很, ohne 是|Adjectives take 很, not 是|他很高。|Er ist groß.|He is tall.
+不 + Verb|Verneinung für jetzt und später|Negation for now and later|我不去。|Ich gehe nicht hin.|I'm not going.
+没(有) + Verb|Verneinung für früher|Negation for the past|我没有看。|Ich habe nicht hingeschaut.|I didn't look.
+Verb + 了|Etwas ist passiert|Something has happened|他走了。|Er ist gegangen.|He has left.
+Verb + 过|Schon einmal erlebt|Have done before|我去过中国。|Ich war schon einmal in China.|I have been to China.
+在 + Verb|Gerade dabei|Doing right now|我在吃饭。|Ich esse gerade.|I am eating.
+Verb + 着|Zustand dauert an|Ongoing state|门开着。|Die Tür ist offen.|The door is open.
+想 + Verb|möchte etwas tun|would like to do|我想喝水。|Ich möchte Wasser trinken.|I'd like to drink water.
+要 + Verb|will etwas tun, wird|want to, going to|我要回家。|Ich will nach Hause.|I want to go home.
+会 + Verb|können (gelernt)|can (learned skill)|我会说英语。|Ich kann Englisch.|I can speak English.
+能 / 可以 + Verb|können, dürfen|can, may|我可以坐这里吗？|Darf ich hier sitzen?|May I sit here?
+Zahl + Zählwort + Ding|Zwischen Zahl und Ding steht ein Zählwort|A measure word goes between number and noun|三本书|drei Bücher|three books
+在 + Ort + Verb|Der Ort steht vor dem Verb|The place comes before the verb|他在家工作。|Er arbeitet zu Hause.|He works at home.
+Zeit + Verb|Die Zeit steht vor dem Verb|The time comes before the verb|我明天去。|Ich gehe morgen.|I'm going tomorrow.
+A 比 B + Eigenschaft|A ist mehr als B|A is more than B|他比我高。|Er ist größer als ich.|He is taller than me.
+A 跟 B 一样|A ist genauso wie B|A is the same as B|你跟我一样。|Du bist wie ich.|You are the same as me.
+最 + Eigenschaft|am meisten|the most|这个最好。|Das hier ist am besten.|This one is the best.
+太 … 了|viel zu, so sehr|too, so very|太大了！|Das ist zu groß!|It's too big!
+因为 … 所以 …|weil …, deshalb …|because …, so …|因为我累了，所以我不去。|Weil ich müde bin, gehe ich nicht hin.|I'm not going because I'm tired.
+虽然 … 但是 …|obwohl …, trotzdem …|although …|虽然很贵，但是很好。|Es ist zwar teuer, aber gut.|Although it's expensive, it's good.
+如果 … 就 …|wenn …, dann …|if …, then …|如果你去，我就去。|Wenn du gehst, gehe ich auch.|If you go, I'll go.
+A 还是 B？|A oder B? (Frage)|A or B? (question)|你喝茶还是咖啡？|Trinkst du Tee oder Kaffee?|Do you drink tea or coffee?
+Verb + 得 + wie|Wie gut man etwas tut|How well something is done|你说得很好。|Du sprichst sehr gut.|You speak very well.
+Verb + 不 + Verb|Ja-Nein-Frage ohne 吗|Yes-no question without 吗|你去不去？|Gehst du oder nicht?|Are you going or not?
+把 + Ding + Verb|Etwas mit einem Ding machen|Do something with a thing|把门关上。|Mach die Tür zu.|Close the door.
+被 + wer + Verb|wird von jemandem …|passive: done by|他被狗咬了。|Er wurde vom Hund gebissen.|He was bitten by a dog.
+给 + wem + Verb|etwas für jemanden tun|do something for someone|我给你打电话。|Ich rufe dich an.|I'll call you.
+从 A 到 B|von A bis B|from A to B|从这里到学校|von hier bis zur Schule|from here to the school
+一边 … 一边 …|zwei Dinge gleichzeitig|two things at once|他一边吃饭一边看电视。|Er isst und sieht dabei fern.|He eats while watching TV.
+越来越 + Eigenschaft|immer mehr|more and more|天气越来越冷。|Es wird immer kälter.|It's getting colder and colder.
+除了 … 还 …|außer … auch noch|besides … also|除了英语，他还会说德语。|Außer Englisch kann er auch Deutsch.|Besides English, he also speaks German.

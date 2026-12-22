@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import * as L from "../web/logic.mjs";
 
 const T = "2026-12-22";
@@ -133,4 +136,47 @@ test("typed answers", () => {
   all("wrong", "rot", "tot");
   all("right", "家", "家");
   all("wrong", "家", "車");
+});
+
+const COURSE = { woerter: [["学", "xué", "lernen", "to learn"], ["学生", "xuésheng", "Schüler", "student"], ["学校", "xuéxiào", "Schule", "school"], ["大学", "dàxué", "Universität", "university"]],
+  lektionen: [{ von: 0, bis: 2 }, { von: 2, bis: 4 }] };
+
+test("a lesson adds only words that are not there yet, in the right language", () => {
+  const cards = L.lessonCards(COURSE, 0, [{ deckId: "z", front: "学" }, { deckId: "other", front: "学生" }], "z", "es");
+  assert.deepEqual(cards.map((c) => [c.front, c.back, c.reading, c.deckId, c.due]), [["学生", "student", "xuésheng", "z", null]]);
+});
+
+test("lesson state and word families", () => {
+  const known = (n) => new Map(["学", "学生"].map((w) => [w, { interval: n }]));
+  assert.equal(L.lessonState(COURSE, 0, new Map()), "neu");
+  assert.equal(L.lessonState(COURSE, 0, known(3)), "dabei");
+  assert.equal(L.lessonState(COURSE, 0, known(L.KNOWN_DAYS)), "sitzt");
+  assert.deepEqual(L.wordFamilies(COURSE, 0), []);
+  assert.deepEqual(L.wordFamilies(COURSE, 1).map(([c, own, w]) => [c, own[2], w.length]), [["学", "lernen", 3]]);
+});
+
+test("lessons are spread over the week", () => {
+  assert.deepEqual(L.lessonDays(T, 3, 4), ["2026-12-22", "2026-12-24", "2026-12-26", "2026-12-29"]);
+  assert.equal(new Set(L.lessonDays(T, 7, 14)).size, 14);
+});
+
+test("asked for the word: pinyin counts, and so does a word with the same meaning", () => {
+  const but = { id: 1, deckId: "z", front: "但是", back: "aber", reading: "dànshì" };
+  const cards = [but, { id: 2, deckId: "z", front: "可是", back: "aber", reading: "kěshì" }, { id: 3, deckId: "z", front: "女儿", back: "Tochter", reading: "nǚ'ér" }];
+  for (const x of ["但是", "danshi", "dàn shì", "keshi", "可是"]) assert.equal(L.checkWord(x, but, cards), "right", x);
+  for (const x of ["", "nver", "shi"]) assert.equal(L.checkWord(x, but, cards), "wrong", x);
+  for (const x of ["nver", "nü er", "nǚ'ér"]) assert.equal(L.checkWord(x, cards[2], cards), "right", x);
+});
+
+test("the Chinese course file is complete", () => {
+  const c = JSON.parse(readFileSync(new URL("../web/kurs-chinesisch.json", import.meta.url), "utf8"));
+  assert.equal(new Set(c.woerter.map(([w]) => w)).size, c.woerter.length);
+  assert.ok(c.woerter.every((w) => w.length === 4 && w.every((x) => x.trim())));
+  assert.equal(c.lektionen.at(-1).bis, c.woerter.length);
+  c.lektionen.forEach((l, i) => assert.equal(l.von, i ? c.lektionen[i - 1].bis : 0));
+  for (const l of c.lektionen) for (const [zh, py, de, en] of [...l.wendungen, ...l.saetze]) assert.ok(zh && !/[\u4e00-\u9fff]/.test(py) && de && en, zh);
+});
+
+test("the app files are valid code", () => {
+  for (const f of ["app", "glass"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
 });

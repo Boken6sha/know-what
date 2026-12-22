@@ -13,6 +13,7 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 - **Ideen:** aufschreiben und mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der daraus einen Plan macht
 - **Apple Kalender:** Termine aus einer .ics-Datei oder einem iCloud-Link holen, eigenen Plan als .ics speichern
 - **Sprachen:** Vokabeln eintippen statt nur anschauen, Wiederholung in wachsenden Abständen, ganze Wortlisten einfügen, Wörter vorlesen lassen
+- **Chinesisch-Kurs:** 1.419 Wörter in 95 Lektionen, aus 48 Millionen Wörtern freier Texte ausgezählt und [statistisch geprüft](sprachen/chinesisch/TEST.md), mit Aussprache, Satzbau, Beispielsätzen und Terminen für den Wochenplan
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Bücher:** Lesefortschritt und nötige Seiten pro Tag bis zum Zieldatum
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma
@@ -59,4 +60,4 @@ python -m unittest discover tests
 
 ## Lizenz
 
-[MIT](LICENSE): kostenlos nutzen, ändern und weitergeben, auch kommerziell.
+[MIT](LICENSE): kostenlos nutzen, ändern und weitergeben, auch kommerziell. Ausnahme ist der Chinesisch-Kurs (`web/kurs-chinesisch.json`): Er enthält Daten aus CC-CEDICT und steht unter CC BY-SA 4.0, die Beispielsätze sind von Tatoeba (CC BY 2.0 FR). Mehr dazu in [sprachen/chinesisch](sprachen/chinesisch).
