@@ -314,7 +314,6 @@ main.full > .head { flex: none; margin-bottom: 10px; }
 .port.out:hover { transform: scale(1.18); }
 .tools { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 980px; background: var(--glass-solid); box-shadow: var(--rim), var(--drop); font-size: 13px; cursor: default; }
 .tools .num { min-width: 46px; text-align: center; }
-.tip { position: absolute; right: 18px; bottom: 19px; max-width: calc(100% - 260px); font-size: 12.5px; pointer-events: none; }
 .style-glas { --thread: light-dark(#6d7690, #9aa3bd); background-color: var(--panel); background-image: radial-gradient(circle, light-dark(#28385f2e, #ffffff24) 1px, transparent 1.4px); box-shadow: var(--shadow); }
 .style-glas .note { border-radius: 16px; box-shadow: inset 0 0 0 1px light-dark(#ffffff99, #ffffff1f), 0 5px 16px light-dark(#28385f26, #00000059); }
 .style-glas .note.waiting { background: color-mix(in srgb, var(--note) 55%, light-dark(#ffffff, #1b1d2a)); }
@@ -323,7 +322,6 @@ main.full > .head { flex: none; margin-bottom: 10px; }
 .style-glas .note:is(.picked, .target) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent), 0 8px 22px light-dark(#28385f33, #00000073); }
 
 @media (max-width: 760px) {
-  .tip { display: none; }
   main.full { padding: 8px; }
 }
 

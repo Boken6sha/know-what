@@ -1,6 +1,7 @@
 import * as L from "./logic.mjs";
 import { exportIcs, importIcs } from "./ics.mjs";
-import { board, boardBusy, leaveBoard, startWriting, thumbnail } from "./board.mjs";
+import { board, boardBusy, boardWriting, leaveBoard, startWriting, thumbnail } from "./board.mjs";
+import { side } from "./side.mjs";
 import { btn, h, icon, iconBtn, svg, tile } from "./dom.mjs";
 import { glass } from "./glass.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
@@ -201,14 +202,14 @@ const editDeadline = (d) => edit("deadlines", d, d ? tr("Deadline bearbeiten") :
   state.blocks = state.blocks.filter((b) => b.deadlineId !== d.id || b.done);
 });
 
-const editBlock = (b, date) => edit("blocks", b, b ? tr("Termin bearbeiten") : tr("Neuer Lerntermin"), [
+const editBlock = (b, date, more) => edit("blocks", b, b ? tr("Termin bearbeiten") : tr("Neuer Lerntermin"), [
   { key: "title", label: tr("Was machst du?"), required: true },
   { key: "date", label: tr("Datum"), type: "date", required: true },
   { key: "time", label: tr("Uhrzeit (optional)"), type: "time" },
   { key: "minutes", label: tr("Dauer in Minuten"), type: "number", min: 5, max: 720, required: true },
   { key: "deadlineId", label: tr("Gehört zu"), options: [["", tr("Keiner Deadline")],
     ...state.deadlines.filter((d) => !d.done || d.id === b?.deadlineId).map((d) => [d.id, d.title])] },
-], { title: "", date: date || today(), time: "", minutes: 45, deadlineId: "", done: false });
+], { title: "", date: date || today(), time: "", minutes: 45, deadlineId: "", done: false, ...more });
 
 // A language is a "deck" and a word a "card" in the data, so older files still open.
 function langName(code) {
@@ -380,9 +381,12 @@ function render() {
       tile(key), h("span", { class: "name" }, tr(name)), counts[key] ? h("span", { class: `num ${key === "deadlines" ? "badge" : "count soft"}` }, String(counts[key])) : null)),
     h("div", { class: "gap" }),
     h("button", { type: "button", onclick: settings }, tile("einstellungen"), h("span", { class: "name" }, tr("Einstellungen"))));
+  const onWall = !study && view === "planung" && byId(state.plans, openPlan), typing = document.activeElement?.id === "pad" && [$("pad").selectionStart, $("pad").selectionEnd, $("pad").scrollTop];
+  if (!onWall && wide) setWide(false);
   $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
-  if (view === "planung" && byId(state.plans, openPlan)) $("main").classList.add("full");
+  if (onWall) $("main").classList.add("full");
   $("main").replaceChildren(...(study ? viewStudy() : views[view][1]()).filter(Boolean));
+  if (typing && $("pad")) { $("pad").focus(); $("pad").setSelectionRange(typing[0], typing[1]); $("pad").scrollTop = typing[2]; }
   glass($("nav"), $("dialog"), $("ask"), $("toast"), $("main").querySelector(".head"));
   if (study && !document.querySelector("dialog[open]")) ($("answer") || $("next"))?.focus();
 }
@@ -529,7 +533,7 @@ const planOf = (idea) => state.plans.find((p) => p.ideaId === idea.id);
 const showPlan = (plan) => openPage(() => { leaveBoard(); view = "planung"; openPlan = plan.id; });
 function addPlan(title, ideaId, first) {
   const note = { id: uid(), x: 0, y: 0, title: "", note: "", minutes: 0, color: "gelb", done: false, ...first };
-  const plan = { id: uid(), title, ideaId, style: "glas", notes: [note], links: [] };
+  const plan = { id: uid(), title, ideaId, style: "glas", notes: [note], links: [], stickies: [], pad: "" };
   state.plans.push(plan);
   showPlan(plan);
   if (!note.title) startWriting(note);
@@ -576,15 +580,39 @@ function addExample() {
   dirty = true;
   setTimeout(flush);
 }
-const arrangeAs = (plan, wall) => choose(tr("Wie anordnen?"), [
-  ["fluss", tr("Fluss"), tr("Von links nach rechts")], ["baum", tr("Baum"), tr("Von oben nach unten")],
-  ["weg", tr("Weg"), tr("In Schlangenlinien, gut für lange Pläne")], ["mindmap", tr("Mindmap"), tr("Rund um die Mitte")],
-].map(([form, name, below]) => [name, below, () => {
-  plan.form = form;
-  L.arrange(plan, wall.heights());
-  wall.forgetView();
+// Undo: what the wall looked like before, for as long as the app is open.
+const pasts = new Map();
+const wallOf = ({ notes, links, stickies, form }) => JSON.stringify({ notes, links, stickies, form });
+function track(plan) {
+  if (boardWriting()) return; // an empty note that is just being written is no state to return to
+  const now = wallOf(plan), past = pasts.get(plan.id);
+  if (!past) pasts.set(plan.id, { now, undo: [], redo: [] });
+  else if (past.now !== now) { past.undo = [...past.undo.slice(-80), past.now]; past.redo = []; past.now = now; }
+}
+function step(plan, from, to) {
+  const past = pasts.get(plan.id);
+  if (!past?.[from].length) { toast(tr("Hier geht es nicht weiter.")); return; }
+  past[to].push(past.now);
+  past.now = past[from].pop();
+  Object.assign(plan, { form: undefined, ...JSON.parse(past.now) });
   commit();
-}]));
+}
+document.addEventListener("keydown", (e) => {
+  const key = e.key.toLowerCase(), plan = view === "planung" && !study && byId(state?.plans || [], openPlan);
+  if (!plan || !(e.ctrlKey || e.metaKey) || !["z", "y"].includes(key) || document.querySelector("dialog[open]") || document.activeElement?.matches("textarea, input:not([type=checkbox])")) return;
+  e.preventDefault();
+  if (key === "y" || e.shiftKey) step(plan, "redo", "undo"); else step(plan, "undo", "redo");
+});
+let wide = false, padTimer;
+/** Only the wall on the whole screen. Without permission for that it at least fills the window. */
+function setWide(on) {
+  wide = on;
+  document.body.classList.toggle("wide", on);
+  if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (on || view === "planung") setTimeout(() => { if (!boardBusy() && !document.querySelector("dialog[open]")) render(); });
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && wide) setWide(false); });
 function viewPlanning() {
   const plan = byId(state.plans, openPlan);
   if (!plan) {
@@ -593,14 +621,19 @@ function viewPlanning() {
       state.plans.length ? h("div", { class: "plans" }, [...state.plans].reverse().map((p) => {
         L.placeNotes(p);
         const done = p.notes.filter((n) => n.done).length;
-        return btn([p.notes.length ? thumbnail(p) : h("span", { class: "thumb" }), h("b", null, p.title), h("small", { class: "num" }, [tr("{a} von {b} Schritten", { a: done, b: p.notes.length }), byId(state.ideas, p.ideaId) && tr("aus einer Idee")].filter(Boolean).join(" · ")), bar(done, p.notes.length)], () => showPlan(p));
+        return btn([p.notes.length + p.stickies.length ? thumbnail(p) : h("span", { class: "thumb" }), h("b", null, p.title), h("small", { class: "num" }, [tr("{a} von {b} Schritten", { a: done, b: p.notes.length }), byId(state.ideas, p.ideaId) && tr("aus einer Idee")].filter(Boolean).join(" · ")), bar(done, p.notes.length)], () => showPlan(p));
       })) : panel(null, empty("planung", tr("Hier planst du mit Notizzetteln an einer Tafel. Du verbindest Schritte nacheinander oder nebeneinander und siehst, was als Nächstes dran ist.")))];
   }
   if (L.placeNotes(plan)) { dirty = true; setTimeout(flush); } // steps from an agent come without a place
-  const wall = board(plan, { save: commit, edit: (n) => editNote(plan, n), toast, uid,
+  track(plan);
+  const wall = board(plan, { save: commit, undo: () => step(plan, "undo", "redo"), redo: () => step(plan, "redo", "undo"), edit: (n) => editNote(plan, n), toast, uid,
     remove: (n) => ask(tr("Wirklich löschen?"), n.title, tr("Löschen"), () => { L.removeNote(plan, n.id); commit(); }) });
+  const panel = side(plan, wall, { save: commit, toast, colors: COLORS(),
+    keep: () => { dirty = true; clearTimeout(padTimer); padTimer = setTimeout(flush, 700); },
+    schedule: (n) => editBlock(null, today(), { title: n.title, minutes: Math.min(720, Math.max(5, n.minutes || 45)) }) });
   return [head(plan.title, iconBtn("left", tr("Alle Pläne"), () => { leaveBoard(); openPage(() => { openPlan = null; }); }, "round"), btn(tr("Bearbeiten"), () => editPlan(plan)),
-    btn(tr("Anordnen"), () => arrangeAs(plan, wall)), btn(tr("Mit Claude planen"), () => claudeForPlan(plan)), btn(tr("Neuer Schritt"), () => wall.addInView(), "main")), wall];
+    btn(tr("Mit Claude planen"), () => claudeForPlan(plan)), btn(tr("Neuer Schritt"), () => wall.addInView(), "main"), panel.button,
+    iconBtn("full", wide ? tr("Vollbild beenden") : tr("Vollbild"), () => setWide(!wide), "round end")), h("div", { class: "wallrow" }, wall, panel.el)];
 }
 
 function viewWeek() {

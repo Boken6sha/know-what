@@ -6,10 +6,11 @@ import { btn, h, icon, iconBtn, svg } from "./dom.mjs";
 
 const PORT = 30; // height of the link points, from the top of a note
 const cams = new Map(); // where the learner looks, per plan
-const ui = { picked: null, writing: null, draft: "", drag: false, focus: false };
+const ui = { picked: null, writing: null, draft: "", drag: false, focus: false, fresh: null, landed: null, color: "gelb" };
 /** While this is true, nothing from outside may redraw the wall. */
-export const boardBusy = () => ui.drag || ui.writing !== null;
-export function startWriting(note) { Object.assign(ui, { writing: note.id, draft: note.title, picked: note.id }); }
+export const boardBusy = () => ui.drag || ui.writing !== null || document.activeElement?.id === "pad";
+export const boardWriting = () => ui.writing !== null;
+export function startWriting(note) { Object.assign(ui, { writing: note.id, draft: note.title ?? note.text, picked: note.id }); }
 export function leaveBoard() { Object.assign(ui, { picked: null, writing: null, drag: false, focus: false }); }
 
 const curve = (x1, y1, x2, y2) => { const d = Math.max(46, Math.abs(x2 - x1) / 2); return `M${x1} ${y1}C${x1 + d} ${y1} ${x2 - d} ${y2} ${x2} ${y2}`; };
@@ -24,20 +25,32 @@ function between(a, b, form, tallA = 90, tallB = 90) {
   return { d: `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - s * 8 - bend} ${y2} ${x2 - s * 8} ${y2}`, tip: `M${x2} ${y2}l${-s * 9} -5v10z`, x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
 }
 
+/** A thread hangs a little between two pins; it leaves a note at the bottom when the next one is below. */
+function thread(a, b, tallA, tallB) {
+  const W = L.NOTE_W, below = b.y > a.y + tallA + 20, above = b.y + tallB + 20 < a.y;
+  const from = [a.x + W / 2, below ? a.y + tallA - 7 : a.y + 8], to = [b.x + W / 2, above ? b.y + tallB - 7 : b.y + 8];
+  const far = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + Math.min(18, far * 0.05)];
+  const t = 0.6, spot = [0, 1].map((i) => (1 - t) ** 2 * from[i] + 2 * t * (1 - t) * mid[i] + t * t * to[i]);
+  const angle = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
+  return { d: `M${from}Q${mid} ${to}`, tip: "M7 0L-6 -6L-3 0L-6 6z", turn: `translate(${spot}) rotate(${angle})`, x: (from[0] + to[0]) / 2, y: (from[1] + to[1]) / 2 + Math.min(9, far * 0.025), pins: [below && from, above && to].filter(Boolean) };
+}
+const tiltOf = (id) => ([...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 997, 7) / 997 - 0.5) * 2; // -1 to 1, always the same for a note
+
 /** A small picture of a plan for the overview. */
 export function thumbnail(plan) {
-  const notes = plan.notes, at = new Map(notes.map((n) => [n.id, n]));
+  const steps = plan.notes, notes = [...steps, ...plan.stickies], at = new Map(notes.map((n) => [n.id, n]));
   const x = Math.min(...notes.map((n) => n.x)), y = Math.min(...notes.map((n) => n.y));
-  const w = Math.max(...notes.map((n) => n.x)) - x + L.NOTE_W, t = Math.max(...notes.map((n) => n.y)) - y + 90;
-  return svg("svg", { class: "thumb", viewBox: `${x - 20} ${y - 20} ${Math.max(w, 700) + 40} ${Math.max(t, 260) + 40}`, "aria-hidden": "true" },
+  const w = Math.max(...notes.map((n) => n.x)) - x + L.NOTE_W, t = Math.max(...steps.map((n) => n.y + 90), ...plan.stickies.map((n) => n.y + L.STICKY)) - y;
+  return svg("svg", { class: `thumb s-${plan.style || "glas"}`, viewBox: `${x - 20} ${y - 20} ${Math.max(w, 700) + 40} ${Math.max(t, 260) + 40}`, "aria-hidden": "true" },
     ...plan.links.filter((l) => at.has(l.from) && at.has(l.to)).map((l) => svg("path", { d: between(at.get(l.from), at.get(l.to), plan.form).d })),
-    ...notes.map((n) => svg("rect", { x: n.x, y: n.y, width: L.NOTE_W, height: 90, rx: 18, class: `n-${n.color || "gelb"} ${n.done ? "done" : ""}` })));
+    ...plan.stickies.map((n) => svg("rect", { x: n.x, y: n.y, width: L.STICKY, height: L.STICKY, class: `n-${n.color}` })),
+    ...steps.map((n) => svg("rect", { x: n.x, y: n.y, width: L.NOTE_W, height: 90, rx: plan.style === "detektiv" ? 3 : 18, class: `n-${n.color || "gelb"} ${n.done ? "done" : ""}` })));
 }
 
 /** save() stores and redraws, edit(note) opens its form, remove(note) asks first. */
-export function board(plan, { save, edit, remove, toast, uid }) {
-  const at = new Map(plan.notes.map((n) => [n.id, n])), states = L.noteStates(plan);
-  const world = h("div", { class: "world" }), lines = svg("svg", { class: "lines", "aria-hidden": "true" });
+export function board(plan, { save, edit, remove, toast, uid, undo, redo }) {
+  const at = new Map([...plan.notes, ...plan.stickies].map((n) => [n.id, n])), ropes = plan.style === "detektiv", states = L.noteStates(plan);
+  const world = h("div", { class: "world" }), lines = svg("svg", { class: "lines", "aria-hidden": "true" }), threads = svg("svg", { class: "lines threads", "aria-hidden": "true" });
   const zoomText = h("span", { class: "num" });
   const el = h("div", { class: `board style-${plan.style || "glas"}`, role: "group", "aria-label": tr("Tafel") }, world);
   const els = new Map();
@@ -47,7 +60,8 @@ export function board(plan, { save, edit, remove, toast, uid }) {
     cams.set(plan.id, cam);
     world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.z})`;
     el.style.setProperty("--grid", `${24 * cam.z}px`);
-    el.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
+    el.style.setProperty("--x", `${cam.x}px`);
+    el.style.setProperty("--y", `${cam.y}px`);
     zoomText.textContent = `${Math.round(cam.z * 100)} %`;
   }
   function zoom(factor, px = el.clientWidth / 2, py = el.clientHeight / 2) {
@@ -56,9 +70,10 @@ export function board(plan, { save, edit, remove, toast, uid }) {
     look();
   }
   function fit() {
-    if (!plan.notes.length) { cam = { x: 60, y: 60, z: 1 }; look(); return; }
-    const x = Math.min(...plan.notes.map((n) => n.x)), y = Math.min(...plan.notes.map((n) => n.y));
-    const w = Math.max(...plan.notes.map((n) => n.x)) + L.NOTE_W - x, t = Math.max(...plan.notes.map((n) => n.y + els.get(n.id).offsetHeight)) - y;
+    const all = [...at.values()], wide = (n) => (plan.notes.includes(n) ? L.NOTE_W : L.STICKY);
+    if (!all.length) { cam = { x: 60, y: 60, z: 1 }; look(); return; }
+    const x = Math.min(...all.map((n) => n.x)), y = Math.min(...all.map((n) => n.y));
+    const w = Math.max(...all.map((n) => n.x + wide(n))) - x, t = Math.max(...all.map((n) => n.y + els.get(n.id).offsetHeight)) - y;
     const z = Math.min(1, Math.max(0.25, Math.min((el.clientWidth - 90) / w, (el.clientHeight - 110) / t)));
     cam = { x: (el.clientWidth - w * z) / 2 - x * z, y: Math.max(30, (el.clientHeight - 40 - t * z) / 2) - y * z, z };
     look();
@@ -68,9 +83,11 @@ export function board(plan, { save, edit, remove, toast, uid }) {
 
   function drawLines() {
     const tall = (n) => els.get(n.id)?.offsetHeight || 90;
+    threads.replaceChildren();
     lines.replaceChildren(...plan.links.filter((l) => at.has(l.from) && at.has(l.to)).map((l) => {
-      const a = at.get(l.from), b = at.get(l.to), { d, tip, x, y } = between(a, b, plan.form, tall(a), tall(b));
-      const group = svg("g", { class: `link ${a.done ? "done" : ""}` }, svg("path", { d, class: "hit" }), svg("path", { d, class: "line" }), svg("path", { d: tip, class: "tip-end" }),
+      const a = at.get(l.from), b = at.get(l.to), { d, tip, x, y, turn, pins } = ropes ? thread(a, b, tall(a), tall(b)) : between(a, b, plan.form, tall(a), tall(b));
+      if (ropes) threads.append(svg("path", { d, class: "shade" }), svg("path", { d, class: "rope" }), svg("path", { d: tip, class: "tip-end", transform: turn }), ...pins.map(([cx, cy]) => svg("circle", { cx, cy, r: 5 })));
+      const group = svg("g", { class: `link ${a.done ? "done" : ""}` }, svg("path", { d, class: "hit" }), svg("path", { d, class: "line" }), !ropes && svg("path", { d: tip, class: "tip-end" }),
         svg("circle", { cx: x, cy: y, r: 11 }),
         svg("path", { class: "cut", d: `M${x - 3.5} ${y - 3.5}l7 7m0-7l-7 7` }));
       group.addEventListener("click", () => { plan.links = plan.links.filter((x) => x !== l); save(); toast(tr("Verbindung entfernt.")); });
@@ -84,11 +101,33 @@ export function board(plan, { save, edit, remove, toast, uid }) {
     startWriting(note);
     save();
   }
+  function stick(x, y, color, text = "") {
+    const s = { id: uid(), x: Math.round(x), y: Math.round(y), text, color: color || ui.color, tilt: Math.round(Math.random() * 80 - 40) / 10 };
+    ui.color = s.color;
+    plan.stickies.push(s);
+    ui.fresh = s.id;
+    if (!text) startWriting(s);
+    save();
+  }
+  /** Peel a sticky note off; undo brings it back. */
+  function peel(s) {
+    ui.drag = true; // nothing may redraw the wall while it falls
+    els.get(s.id).classList.add("peel");
+    setTimeout(() => { ui.drag = false; plan.stickies = plan.stickies.filter((x) => x.id !== s.id); save(); toast(tr("Zettel abgenommen. Strg + Z holt ihn zurück.")); }, 280);
+  }
   const addNext = (from) => { const { x, y } = L.nextSpot(plan, from); addNote(x, y, from); };
   function finish(next) {
     const note = at.get(ui.writing);
     if (!note) return;
     ui.writing = null;
+    if (plan.stickies.includes(note)) {
+      note.text = ui.draft.trim() || note.text;
+      if (!note.text) plan.stickies = plan.stickies.filter((x) => x !== note);
+      else if (next) { const { x, y } = L.freeSpot(L.planBoxes(plan), note.x + L.STICKY + 30, note.y); stick(x, y, note.color); return; }
+      ui.focus = true;
+      save();
+      return;
+    }
     note.title = ui.draft.trim() || note.title;
     if (!note.title) L.removeNote(plan, note.id);
     else if (next) { addNext(note); return; }
@@ -100,28 +139,46 @@ export function board(plan, { save, edit, remove, toast, uid }) {
     for (const [key, x] of els) x.classList.toggle("picked", key === id);
   }
 
+  /** Typing inside a note: Enter ends it, Tab starts the next one. */
+  const writeIn = (n, was, hintText, label) => h("textarea", { rows: 2, value: ui.draft, placeholder: hintText, "aria-label": label, oninput: (e) => { ui.draft = e.target.value; }, onblur: () => { if (ui.writing === n.id) finish(); },
+    onkeydown: (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); finish(); }
+      if (e.key === "Tab" && !e.shiftKey && ui.draft.trim()) { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") { ui.draft = was; finish(); }
+    } });
+  const keys = (n, onremove) => (e) => {
+    if (e.target !== els.get(n.id)) return;
+    const way = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
+    if (way) { n.x += way[0]; n.y += way[1]; } else if (e.key === "Enter") startWriting(n); else if (e.key === "Delete") { onremove(n); return; } else return;
+    e.preventDefault();
+    ui.picked = n.id;
+    ui.focus = true;
+    save();
+  };
+  function place(x, n) {
+    x.dataset.id = n.id;
+    x.style.left = `${n.x}px`;
+    x.style.top = `${n.y}px`;
+    return x;
+  }
+  function stickyEl(s) {
+    const writing = ui.writing === s.id;
+    const x = h("div", { class: `sticky n-${s.color} ${ui.picked === s.id ? "picked" : ""} ${ui.fresh === s.id ? "fresh" : ""} ${ui.landed === s.id ? "landed" : ""}`, tabindex: writing ? null : 0, role: "group", "aria-label": tr("Zettel: {text}", { text: s.text }), onkeydown: keys(s, peel), onfocus: () => pick(s.id) },
+      writing ? writeIn(s, s.text, tr("Idee …"), tr("Zettel")) : h("p", null, s.text),
+      !writing && h("div", { class: "acts" }, iconBtn("check", tr("Zu einem Schritt machen"), () => { L.stickyToStep(plan, s.id); save(); }),
+        iconBtn("drop", tr("Farbe wechseln"), () => { const all = ["gelb", "blau", "gruen", "rosa", "lila", "grau"]; s.color = all[(all.indexOf(s.color) + 1) % all.length]; ui.color = s.color; ui.picked = s.id; save(); }),
+        iconBtn("cross", tr("Zettel abnehmen"), () => peel(s))));
+    x.style.setProperty("--tilt", `${s.tilt ?? tiltOf(s.id) * 4}deg`);
+    return place(x, s);
+  }
   function noteEl(n) {
     const state = states.get(n.id), writing = ui.writing === n.id;
     const said = { done: tr("erledigt"), ready: tr("jetzt dran"), waiting: tr("wartet") }[state];
     const title = writing
-      ? h("textarea", { rows: 2, value: ui.draft, placeholder: tr("Was ist zu tun?"), "aria-label": tr("Schritt"), oninput: (e) => { ui.draft = e.target.value; }, onblur: () => { if (ui.writing === n.id) finish(); },
-        onkeydown: (e) => {
-          e.stopPropagation();
-          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); finish(); }
-          if (e.key === "Tab" && !e.shiftKey && ui.draft.trim()) { e.preventDefault(); finish(true); }
-          if (e.key === "Escape") { ui.draft = n.title; finish(); }
-        } })
+      ? writeIn(n, n.title, tr("Was ist zu tun?"), tr("Schritt"))
       : h("h3", null, n.title);
-    const x = h("div", { class: `note n-${n.color || "gelb"} ${state} ${ui.picked === n.id ? "picked" : ""}`, tabindex: writing ? null : 0, role: "group", "aria-label": `${n.title}, ${said}`,
-      onkeydown: (e) => {
-        if (e.target !== x) return;
-        const way = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
-        if (way) { n.x += way[0]; n.y += way[1]; } else if (e.key === "Enter") startWriting(n); else if (e.key === "Delete") { remove(n); return; } else return;
-        e.preventDefault();
-        ui.picked = n.id;
-        ui.focus = true;
-        save();
-      },
+    const x = h("div", { class: `note n-${n.color || "gelb"} ${state} ${ui.picked === n.id ? "picked" : ""}`, tabindex: writing ? null : 0, role: "group", "aria-label": `${n.title}, ${said}`, "data-stamp": tr("erledigt"), onkeydown: keys(n, remove),
       onfocus: () => pick(n.id) },
     h("div", { class: "line1" }, h("input", { type: "checkbox", checked: n.done, "aria-label": tr("{name} erledigt", { name: n.title }), onchange: (e) => { n.done = e.target.checked; save(); } }), title,
       !writing && iconBtn("info", tr("{name} bearbeiten", { name: n.title }), () => edit(n))),
@@ -129,16 +186,14 @@ export function board(plan, { save, edit, remove, toast, uid }) {
     h("p", { class: "state" }, said, n.minutes > 0 && ` · ${tr("{n} Min.", { n: n.minutes })}`),
     btn(icon("plus"), null, "port out", { "aria-label": tr("Nächster Schritt nach {name}", { name: n.title }), title: tr("Klicken: nächster Schritt. Ziehen: verbinden."),
       onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); addNext(n); } } }));
-    x.dataset.id = n.id;
-    x.style.left = `${n.x}px`;
-    x.style.top = `${n.y}px`;
-    return x;
+    x.style.setProperty("--tilt", `${tiltOf(n.id) * 1.6}deg`);
+    return place(x, n);
   }
 
   // One gesture at a time: move a note, draw a link or move the wall.
   el.addEventListener("pointerdown", (e) => {
     if (e.button > 1 || e.target.closest(".tools, .link")) return;
-    const port = e.target.closest(".port.out"), noteAt = e.target.closest(".note"), note = noteAt && at.get(noteAt.dataset.id);
+    const port = e.target.closest(".port.out"), noteAt = e.target.closest(".note, .sticky"), note = noteAt && at.get(noteAt.dataset.id);
     if (!port && e.target.closest("button, input, textarea")) return;
     if (ui.writing) document.activeElement?.blur(); // ends writing and redraws; the next press starts the gesture
     if (!el.isConnected) return;
@@ -156,7 +211,7 @@ export function board(plan, { save, edit, remove, toast, uid }) {
         line ??= lines.appendChild(svg("path", { class: "line new" }));
         const to = onWall(m);
         line.setAttribute("d", curve(note.x + L.NOTE_W, note.y + PORT, to.x, to.y));
-        const over = document.elementFromPoint(m.clientX, m.clientY)?.closest(".note");
+        const over = document.elementFromPoint(m.clientX, m.clientY)?.closest(".note, .sticky");
         for (const x of els.values()) x.classList.toggle("target", x === over && x !== noteAt);
       } else if (note) {
         note.x = Math.round(start.nx + dx / cam.z);
@@ -179,12 +234,13 @@ export function board(plan, { save, edit, remove, toast, uid }) {
       el.classList.remove("panning");
       if (port && u.type === "pointerup") {
         if (!moved) { addNext(note); return; }
-        const over = document.elementFromPoint(u.clientX, u.clientY)?.closest(".note"), to = onWall(u);
+        const over = document.elementFromPoint(u.clientX, u.clientY)?.closest(".note, .sticky"), to = onWall(u);
         if (!over) { addNote(to.x, to.y - PORT, note); return; }
+        if (over.matches(".sticky")) L.stickyToStep(plan, over.dataset.id); // a thread turns an idea into a step
         if (over !== noteAt && !L.addLink(plan, note.id, over.dataset.id)) toast(tr("Das geht nicht: Die Schritte würden im Kreis laufen oder sind schon verbunden."));
         save();
       } else if (port) save();
-      else if (note && moved) { ui.focus = true; save(); }
+      else if (note && moved) { ui.focus = true; ui.landed = note.id; save(); }
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", end);
@@ -193,7 +249,7 @@ export function board(plan, { save, edit, remove, toast, uid }) {
   el.addEventListener("dblclick", (e) => {
     const hit = document.elementFromPoint(e.clientX, e.clientY); // the event itself names the wall, which holds the pointer
     if (hit?.closest("button, input, textarea, .tools, .link")) return;
-    const note = at.get(hit?.closest(".note")?.dataset.id), to = onWall(e);
+    const note = at.get(hit?.closest(".note, .sticky")?.dataset.id), to = onWall(e);
     if (note) { startWriting(note); save(); } else addNote(to.x - L.NOTE_W / 2, to.y - PORT);
   });
   el.addEventListener("wheel", (e) => {
@@ -204,9 +260,11 @@ export function board(plan, { save, edit, remove, toast, uid }) {
   });
 
   for (const n of plan.notes) els.set(n.id, noteEl(n));
-  world.append(lines, ...els.values());
-  el.append(h("div", { class: "tools" }, iconBtn("minus", tr("Kleiner"), () => zoom(1 / 1.2)), zoomText, iconBtn("plus", tr("Größer"), () => zoom(1.2)), btn(tr("Alles zeigen"), fit, "quiet")),
-    h("p", { class: "soft tip" }, tr("Doppelklick: neuer Zettel. Plus am Zettel: nächster Schritt, mehrmals für parallele. Am Plus ziehen: verbinden.")));
+  for (const s of plan.stickies) els.set(s.id, stickyEl(s));
+  ui.fresh = ui.landed = null;
+  world.append(lines, ...els.values(), threads);
+  el.append(h("div", { class: "tools" }, iconBtn("minus", tr("Kleiner"), () => zoom(1 / 1.2)), zoomText, iconBtn("plus", tr("Größer"), () => zoom(1.2)), btn(tr("Alles zeigen"), fit, "quiet"),
+    iconBtn("undo", tr("Rückgängig"), undo), iconBtn("redo", tr("Wiederholen, was rückgängig war"), redo)));
   drawLines();
   queueMicrotask(() => { // the wall is on the page now, so sizes are known
     if (!el.isConnected) return;
@@ -225,7 +283,22 @@ export function board(plan, { save, edit, remove, toast, uid }) {
   });
   /** Where a note from the button above lands: in the middle of what is visible. */
   el.addInView = () => { const x = (el.clientWidth / 2 - cam.x) / cam.z - L.NOTE_W / 2; addNote(x, L.freeY(plan.notes, x, (el.clientHeight / 3 - cam.y) / cam.z)); };
+  const heights = () => new Map([...els].map(([id, x]) => [id, x.offsetHeight]));
+  el.stickAt = (cx, cy, color) => { const to = onWall({ clientX: cx, clientY: cy }); stick(to.x - L.STICKY / 2, to.y - 30, color); };
+  el.stickInView = (color, text) => {
+    const { x, y } = L.freeSpot(L.planBoxes(plan, heights()), (el.clientWidth / 2 - cam.x) / cam.z - L.STICKY / 2, (el.clientHeight / 2 - cam.y) / cam.z - L.STICKY / 2);
+    stick(x, y, color, text);
+  };
+  /** Glide to a note and pick it. */
+  el.show = (id) => {
+    const n = at.get(id), z = Math.max(cam.z, 0.8);
+    cam = { x: el.clientWidth / 2 - (n.x + L.NOTE_W / 2) * z, y: el.clientHeight / 2 - (n.y + 50) * z, z };
+    world.classList.add("glide");
+    setTimeout(() => world.classList.remove("glide"), 450);
+    look();
+    pick(id);
+  };
   el.forgetView = () => cams.delete(plan.id);
-  el.heights = () => new Map([...els].map(([id, x]) => [id, x.offsetHeight]));
+  el.heights = heights;
   return el;
 }

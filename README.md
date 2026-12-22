@@ -11,7 +11,7 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 - **To-dos:** Aufgabe tippen, Enter, abhaken; Datum optional
 - **Wochenplan:** Lerntermine pro Tag, Verpasstes auf heute verschieben
 - **Ideen:** aufschreiben und selbst planen oder mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der die Schritte auf die Tafel legt
-- **Planung:** Notizzettel auf einer Tafel, verbunden zu Schritten nacheinander oder parallel. Die App zeigt, was als Nächstes dran ist
+- **Planung:** Tafel mit verbundenen Schritten und losen Klebezetteln, Notizblock, Vollbild und drei Looks (Glas, Detektiv-Korkwand, Sternkarte). Die App zeigt, was als Nächstes dran ist
 - **Apple Kalender:** Termine aus einer .ics-Datei oder einem iCloud-Link holen, eigenen Plan als .ics speichern
 - **Sprachen:** Sprache und Thema wählen und loslernen. Neue Wörter werden erst gezeigt, dann tippst du sie ein. Wiederholung in wachsenden Abständen, Vorlesen
 - **Neue Sprachen:** ein fertiger Prompt lässt eine KI den Grundwortschatz aus freien Texten auszählen, statistisch prüfen und nach Themen sortieren; das Ergebnis importierst du

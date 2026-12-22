@@ -159,7 +159,8 @@ def overview(store, tage=14):
         "ideen": rows("ideas", lambda x: not x.get("done"), "title", "note", "plan"),
         "plaene": [{"id": p["id"], "title": p["title"], **({"idee_id": p["ideaId"]} if p.get("ideaId") else {}),
                     "schritte": [{**{k: n[k] for k in ("id", "title", "note", "minutes", "done") if n.get(k)},
-                                  "nach": [x["from"] for x in p["links"] if x["to"] == n["id"]]} for n in p["notes"]]} for p in data.get("plans") or []],
+                                  "nach": [x["from"] for x in p["links"] if x["to"] == n["id"]]} for n in p["notes"]],
+                    **({"zettel": [s["text"] for s in p["stickies"]]} if p.get("stickies") else {}), **({"notizblock": p["pad"]} if p.get("pad") else {})} for p in data.get("plans") or []],
     }
 
 
@@ -191,7 +192,7 @@ def add_ideas(store, ideen):
     return store.update(lambda d: add(d, "ideas", ideen, {"note": "", "plan": "", "done": False}))
 
 
-def draw_plan(store, schritte, titel="", plan_id="", idee_id="", form=""):
+def draw_plan(store, schritte=(), titel="", plan_id="", idee_id="", form="", zettel=()):
     """Put steps on a planning wall. The app gives new steps their place."""
     def change(data):
         plans = data["plans"] = data.get("plans") or []
@@ -203,7 +204,7 @@ def draw_plan(store, schritte, titel="", plan_id="", idee_id="", form=""):
             name = titel.strip() or (idea["title"] if idee_id else "")
             if not name:
                 raise Bad("Ein neuer Plan braucht „titel“ oder „idee_id“.")
-            plan = {"id": str(uuid.uuid4()), "title": name, "ideaId": idee_id, "style": "glas", "notes": [], "links": []}
+            plan = {"id": str(uuid.uuid4()), "title": name, "ideaId": idee_id, "style": "glas", "notes": [], "links": [], "stickies": [], "pad": ""}
             plans.append(plan)
         elif titel.strip():
             plan["title"] = titel.strip()
@@ -212,6 +213,9 @@ def draw_plan(store, schritte, titel="", plan_id="", idee_id="", form=""):
             for note in plan["notes"]:  # the app lays the whole wall out anew
                 note.pop("x", None), note.pop("y", None)
         notes = {n["id"]: n for n in plan["notes"]}
+        if not schritte and not zettel:
+            raise Bad("Es fehlen „schritte“ oder „zettel“.")
+        plan.setdefault("stickies", []).extend({"id": str(uuid.uuid4()), "text": z["text"], "color": z.get("color", "gelb")} for z in zettel)
         keys = [s["schluessel"] for s in schritte]
         if len(set(keys)) < len(keys):
             raise Bad("Jeder Schritt braucht einen eigenen Schlüssel.")
@@ -270,9 +274,10 @@ TOOLS = {
                         obj(["ideen"], ideen=many(obj(["title"], title=TITLE, note=NOTE, plan=PLAN)))),
     "plan_zeichnen": (draw_plan, False, "Legt Schritte als verbundene Notizzettel auf eine Planungstafel. Ohne plan_id entsteht ein neuer Plan, mit idee_id gehört er zu dieser Idee "
                       "und ergänzt ihre Tafel, falls es sie schon gibt. Schritte mit demselben „nach“ laufen parallel. Liegt auf der Tafel schon ein Zettel, "
-                      "häng die ersten Schritte mit „nach“ daran. Bau den Plan passend zum Vorhaben, nicht immer gleich: mal eine kurze Kette, mal viele Zweige, mal mehrere Anfänge. Trägt keine Termine ein. Löscht nichts.",
-                      obj(["schritte"], titel=text("Titel des Plans"), plan_id=text("ID eines vorhandenen Plans, optional"), idee_id=text("ID der Idee, optional"),
+                      "häng die ersten Schritte mit „nach“ daran. Bau den Plan passend zum Vorhaben, nicht immer gleich: mal eine kurze Kette, mal viele Zweige, mal mehrere Anfänge. Lose Gedanken ohne Reihenfolge kommen als „zettel“ dazu. Trägt keine Termine ein. Löscht nichts.",
+                      obj([], titel=text("Titel des Plans"), plan_id=text("ID eines vorhandenen Plans, optional"), idee_id=text("ID der Idee, optional"),
                           form=text("Aussehen: fluss (links nach rechts), baum (oben nach unten, für Entscheidungen und Aufteilungen), weg (Schlangenlinie, für lange Ketten), mindmap (rund um die Mitte, für viele lose Themen)", enum=["fluss", "baum", "weg", "mindmap"]),
+                          zettel=many(obj(["text"], text=text("Kurze lose Idee"), color=text("Farbe", enum=["gelb", "blau", "gruen", "rosa", "lila", "grau"]))),
                           schritte=many(obj(["schluessel", "title"], schluessel=text("Eigener kurzer Name wie s1, oder die ID eines vorhandenen Schritts, um ihn zu ändern"),
                                             title=text("Was zu tun ist, kurz"), note=NOTE, minutes={"type": "integer", "minimum": 0, "maximum": 10000, "description": "Dauer in Minuten"}, done=DONE,
                                             color=text("Farbe des Zettels, eine je Art von Schritt", enum=["gelb", "blau", "gruen", "rosa", "lila", "grau"]),

@@ -26,12 +26,15 @@ const ICONS = {
   sound: "M4.5 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11",
   info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 7.8h.01",
   left: "M14.5 6l-6 6 6 6", right: "M9.5 6l6 6-6 6", plus: "M12 5.5v13M5.5 12h13", minus: "M5.5 12h13",
+  side: "M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M14.5 5v14", full: "M4.5 9V4.5H9M19.5 9V4.5H15M4.5 15v4.5H9M19.5 15v4.5H15",
+  undo: "M8.5 5.5l-4 4 4 4M4.5 9.5h9.5a5 5 0 0 1 0 10h-3", redo: "M15.5 5.5l4 4-4 4M19.5 9.5H10a5 5 0 0 0 0 10h3",
+  cross: "M7 7l10 10M17 7L7 17", check: "M5 12.5l4.5 4.5L19 7.5", drop: "M12 4c3.5 4 5.5 6.5 5.5 9.5a5.5 5.5 0 0 1-11 0C6.5 10.5 8.5 8 12 4",
   planung: "M4 5h6v5H4zM14 3.5h6v5h-6zM14 15.5h6v5h-6zM10 7.5h2M14 6h-2v12h2",
 };
 export function svg(tag, attrs, ...kids) {
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  el.append(...kids);
+  el.append(...kids.filter(Boolean));
   return el;
 }
 export const icon = (name) => svg("svg", { class: "icon", viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: ICONS[name] }));

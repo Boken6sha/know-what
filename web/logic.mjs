@@ -141,8 +141,8 @@ export function ideaPrompt(idea, template, lang = "de") {
 
 // ---- Plans: notes {id, x, y, title, note, minutes, color, done} and links {from, to} ----
 
-export const NOTE_W = 230, STEP_X = 320; // width of a note, distance between two columns
-const NOTE_H = 116, GAP = 26;
+export const NOTE_W = 230, STEP_X = 320, STICKY = 176; // width of a note, distance between two columns, size of a free sticky note
+const NOTE_H = 132, GAP = 26;
 const before = (plan, id) => plan.links.filter((l) => l.to === id).map((l) => l.from);
 
 /** "done", "ready" (everything before it is done) or "waiting" */
@@ -195,6 +195,27 @@ export function suitableForm(plan) {
 export function arrange(plan, heights = new Map()) {
   if (!plan.notes.length) return;
   ({ baum: tree, weg: winding, mindmap: around }[plan.form] || flow)(plan, heights);
+  const boxes = plan.notes.map((n) => ({ x: n.x, y: n.y, w: NOTE_W, h: heights.get(n.id) || NOTE_H }));
+  for (const s of (plan.stickies || []).filter((x) => Number.isFinite(x.x))) { Object.assign(s, freeSpot(boxes, s.x, s.y)); boxes.push({ x: s.x, y: s.y, w: STICKY, h: STICKY }); }
+}
+/** The place closest to x, y where a free sticky note covers nothing. */
+export function freeSpot(boxes, x, y, size = STICKY) {
+  const free = (a, b) => boxes.every((o) => a >= o.x + o.w + 12 || o.x >= a + size + 12 || b >= o.y + o.h + 12 || o.y >= b + size + 12);
+  for (let far = 0; far < 6000; far += 40) {
+    const turns = far ? Math.ceil(far / 12) : 1;
+    for (let i = 0; i < turns; i += 1) {
+      const a = Math.round(x + far * Math.cos((i / turns) * 2 * Math.PI)), b = Math.round(y + far * Math.sin((i / turns) * 2 * Math.PI));
+      if (free(a, b)) return { x: a, y: b };
+    }
+  }
+  return { x, y };
+}
+export const planBoxes = (plan, heights = new Map()) => [...plan.notes.map((n) => ({ x: n.x, y: n.y, w: NOTE_W, h: heights.get(n.id) || NOTE_H })), ...(plan.stickies || []).filter((s) => Number.isFinite(s.x)).map((s) => ({ x: s.x, y: s.y, w: STICKY, h: STICKY }))];
+/** A free idea becomes a step: its first line is the title, the rest the note. */
+export function stickyToStep(plan, id) {
+  const s = plan.stickies.find((x) => x.id === id), [title, ...rest] = s.text.trim().split("\n");
+  plan.stickies = plan.stickies.filter((x) => x !== s);
+  plan.notes.push({ id, x: s.x, y: s.y, title, note: rest.join("\n").trim(), minutes: 0, color: s.color, done: false });
 }
 function tree(plan, heights) {
   const col = columns(plan), at = new Map(plan.notes.map((n) => [n.id, n])), step = NOTE_W + 40;
@@ -267,8 +288,14 @@ export function nextSpot(plan, from, others = plan.notes) {
   const x = from.x + (came && came.x > from.x ? -STEP_X : STEP_X);
   return { x, y: freeY(others, x, from.y) };
 }
-/** Give a place to notes that have none yet. Returns whether there were any. */
+/** Give a place to everything that has none yet. Returns whether there was any. */
 export function placeNotes(plan) {
+  const placed = placeSteps(plan), lost = (plan.stickies ||= []).filter((s) => !Number.isFinite(s.x) || !Number.isFinite(s.y));
+  const boxes = planBoxes(plan), under = boxes.length ? Math.max(...boxes.map((b) => b.y + b.h)) + 50 : 0, x = boxes.length ? Math.min(...boxes.map((b) => b.x)) : 0;
+  lost.forEach((s, i) => { s.x = x + (i % 5) * (STICKY + 30); s.y = under + Math.floor(i / 5) * (STICKY + 30); });
+  return placed || lost.length > 0;
+}
+function placeSteps(plan) {
   const lost = plan.notes.filter((n) => !Number.isFinite(n.x) || !Number.isFinite(n.y));
   if (!lost.length) return false;
   if (lost.length * 2 > plan.notes.length) { plan.form ||= suitableForm(plan); arrange(plan); return true; } // mostly new

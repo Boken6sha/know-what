@@ -239,6 +239,18 @@ test("plan: every form keeps notes apart and looks different", () => {
   L.arrange({ form: "baum", notes: [], links: [] });
 });
 
+test("free sticky notes find a place and can become steps", () => {
+  const p = { ...wall(["a", "b"], ["b", "c"]), stickies: [{ id: "s", text: "Idee\nmit Notiz", color: "rosa" }, { id: "t", text: "Noch eine", color: "blau" }] };
+  assert.equal(L.placeNotes(p), true);
+  assert.equal(L.placeNotes(p), false);
+  Object.assign(p.stickies[0], { x: 10, y: 10 });
+  L.arrange(p);
+  const boxes = L.planBoxes(p);
+  for (const [i, m] of boxes.entries()) for (const n of boxes.slice(i + 1)) assert.ok(m.x >= n.x + n.w || n.x >= m.x + m.w || m.y >= n.y + n.h || n.y >= m.y + m.h);
+  L.stickyToStep(p, "s");
+  assert.deepEqual([p.stickies.length, p.notes.at(-1).title, p.notes.at(-1).note, p.notes.at(-1).color], [1, "Idee", "mit Notiz", "rosa"]);
+});
+
 test("the prompt for an idea leaves room for a title and a note", () => {
   for (const lang of ["de", "en", "es"]) assert.match(L.ideaPrompt({ id: "0".repeat(36), title: "Podcast über Ernährung", note: "Mit Gästen aus dem Studium" }, "", lang), /Gästen aus dem Studium\n/);
 });
@@ -270,7 +282,7 @@ test("the Chinese course file is complete", () => {
 });
 
 test("the app files are valid code", () => {
-  for (const f of ["app", "glass", "board", "dom"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
+  for (const f of ["app", "glass", "board", "dom", "side"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
 });
 
 test("only the reading shown: every word with that sound counts", () => {

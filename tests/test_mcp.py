@@ -82,8 +82,12 @@ class McpTest(unittest.TestCase):
         self.call("plan_zeichnen", idee_id=idea, form="mindmap", schritte=[{"schluessel": a, "title": "Thema"}])
         plan, = self.data()["plans"]
         self.assertEqual((plan["form"], len(plan["notes"])), ("mindmap", 5))
+        self.call("plan_zeichnen", idee_id=idea, zettel=[{"text": "Jingle selbst machen", "color": "rosa"}])
+        plan, = self.data()["plans"]
+        self.assertEqual([(s["text"], s["color"]) for s in plan["stickies"]], [("Jingle selbst machen", "rosa")])
+        self.assertEqual(self.call("uebersicht")["plaene"][0]["zettel"], ["Jingle selbst machen"])
         for bad in ({"schritte": [{"schluessel": a, "title": "Thema", "nach": [b]}], "idee_id": idea}, {"schritte": [{"schluessel": "x", "title": "X", "nach": ["y"]}], "titel": "Z"},
-                    {"schritte": [{"schluessel": "x", "title": "X"}]}, {"schritte": [{"schluessel": "x", "title": "X"}] * 2, "titel": "Z"}):
+                    {"schritte": [{"schluessel": "x", "title": "X"}]}, {"titel": "Leer"}, {"schritte": [{"schluessel": "x", "title": "X"}] * 2, "titel": "Z"}):
             with self.subTest(bad=bad), self.assertRaises(mcp.Bad):
                 self.call("plan_zeichnen", **bad)
         self.assertEqual(self.data()["plans"], [plan])
