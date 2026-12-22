@@ -22,7 +22,7 @@ function fold(line) {
 }
 
 /** Open study sessions from today on and all open deadlines. */
-export function exportIcs(state, today, now = new Date()) {
+export function exportIcs(state, today, now = new Date(), tr = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k])) {
   const stamp = now.toISOString().replace(/[-:]|\.\d+/g, "");
   const flat = (day) => day.replaceAll("-", "");
   const events = [];
@@ -31,11 +31,11 @@ export function exportIcs(state, today, now = new Date()) {
   const allDay = (day) => [`DTSTART;VALUE=DATE:${flat(day)}`, `DTEND;VALUE=DATE:${flat(addDays(day, 1))}`];
   for (const b of state.blocks.filter((x) => !x.done && x.date >= today)) {
     if (b.time) add(b.id, b.title, [`DTSTART:${flat(b.date)}T${b.time.replace(":", "")}00`, `DURATION:PT${b.minutes}M`]);
-    else add(b.id, `${b.title} (${b.minutes} Min.)`, allDay(b.date));
+    else add(b.id, `${b.title} (${tr("{n} Min.", { n: b.minutes })})`, allDay(b.date));
   }
   for (const d of state.deadlines.filter((x) => !x.done)) {
     // Reminder at 9:00 on the day before
-    add(d.id, `Fällig: ${d.title}`, allDay(d.due), [...(d.note ? [`DESCRIPTION:${esc(d.note)}`] : []),
+    add(d.id, tr("Fällig: {name}", { name: d.title }), allDay(d.due), [...(d.note ? [`DESCRIPTION:${esc(d.note)}`] : []),
       "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(d.title)}`, "TRIGGER:-PT15H", "END:VALARM"]);
   }
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Lernplaner//DE", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR", ""].map(fold).join("\r\n");

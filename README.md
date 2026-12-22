@@ -15,6 +15,8 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 - **Bücher:** Lesefortschritt und nötige Seiten pro Tag bis zum Zieldatum
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma
 
+Die App gibt es auf Deutsch, Englisch und Spanisch, umschaltbar unten in der Seitenleiste.
+
 Die Oberfläche ist an Apple angelehnt und richtet sich nach dem hellen oder dunklen Modus von Windows.
 
 ## Starten

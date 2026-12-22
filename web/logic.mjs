@@ -10,7 +10,7 @@ export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
 export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
 
 export const emptyState = () => ({
-  settings: { dailyCap: 120, practiceGoal: 20, newPerDay: 15 },
+  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15 },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
   reading: [], ideas: [], todos: [], shopping: [], events: [], calendarUrl: "", reviews: {}, newSeen: {}, timer: null,
 });
@@ -48,7 +48,8 @@ export function merge(base, mine, theirs) {
 
 // ---- Ideas ----
 
-export const IDEA_PROMPT = `Hilf mir, aus dieser Idee einen Plan zu machen.
+export const IDEA_PROMPTS = {
+  de: `Hilf mir, aus dieser Idee einen Plan zu machen.
 
 Idee: {idee}
 Notiz: {notiz}
@@ -59,18 +60,45 @@ ID im Lernplaner: {id}
 3. Zeig mir einen kurzen Plan: Ergebnis, Schritte mit Dauer, und ein erster Schritt unter 30 Minuten.
 4. Wenn ich zustimme: Trag Deadlines, To-dos und Lerntermine ein und speichere den Plan mit „aendern“ bei der Idee.
 
-Antworte auf Deutsch, kurz und einfach.`;
+Antworte auf Deutsch, kurz und einfach.`,
+  en: `Help me turn this idea into a plan.
+
+Idea: {idee}
+Note: {notiz}
+ID in the Lernplaner: {id}
+
+1. Use the Lernplaner tool "uebersicht" to read what I already have planned and when I have time.
+2. Ask me at most three short questions, for example about goal, time and end date.
+3. Show me a short plan: result, steps with their duration, and a first step under 30 minutes.
+4. If I agree: enter deadlines, to-dos and study sessions, and save the plan with the idea using "aendern".
+
+Answer in English, short and simple.`,
+  es: `Ayúdame a convertir esta idea en un plan.
+
+Idea: {idee}
+Nota: {notiz}
+ID en Lernplaner: {id}
+
+1. Con la herramienta de Lernplaner "uebersicht", lee lo que ya tengo previsto y cuándo tengo tiempo.
+2. Hazme como máximo tres preguntas cortas, por ejemplo sobre objetivo, tiempo y fecha final.
+3. Muéstrame un plan corto: resultado, pasos con duración y un primer paso de menos de 30 minutos.
+4. Si estoy de acuerdo: anota entregas, tareas y sesiones, y guarda el plan en la idea con "aendern".
+
+Responde en español, breve y sencillo.`,
+};
+const NOTE_WORDS = { de: ["keine", "steht im Lernplaner"], en: ["none", "see the Lernplaner"], es: ["ninguna", "está en Lernplaner"] };
 const PROMPT_ROOM = 1900; // characters once encoded; Windows cuts links at about 2000
 
 /** The text for Claude. A long note is shortened; the agent finds all of it through the id. */
-export function ideaPrompt(idea, template) {
-  const fill = (note) => (template || IDEA_PROMPT).replace(/\{(idee|notiz|id)\}/g, (_, k) => ({ idee: idea.title, notiz: note || "keine", id: idea.id })[k]);
+export function ideaPrompt(idea, template, lang = "de") {
+  const [none, inside] = NOTE_WORDS[lang];
+  const fill = (note) => (template || IDEA_PROMPTS[lang]).replace(/\{(idee|notiz|id)\}/g, (_, k) => ({ idee: idea.title, notiz: note || none, id: idea.id })[k]);
   const fits = (text) => encodeURIComponent(text).length <= PROMPT_ROOM;
   const note = [...(idea.note || "")];
   if (fits(fill(note.join("")))) return fill(note.join(""));
   let n = note.length;
   while (n > 0 && !fits(fill(`${note.slice(0, n).join("")} …`))) n = Math.floor(n * 0.9);
-  const text = fill(n ? `${note.slice(0, n).join("")} …` : "steht im Lernplaner");
+  const text = fill(n ? `${note.slice(0, n).join("")} …` : inside);
   return fits(text) ? text : null;
 }
 
