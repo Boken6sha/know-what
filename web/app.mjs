@@ -950,7 +950,7 @@ function viewCourse(course) {
   const left = states.filter((s) => s === "neu").length;
   const list = (from, to) => h("div", { class: "lessons" }, states.slice(from, to).map((s, i) => btn([h("b", { class: "num" }, String(from + i + 1)), h("span", { lang: course.sprache }, L.lessonWords(course, from + i).slice(0, 3).map(([w, reading]) => (script === "pinyin" ? reading : w)).join(" "))],
     () => openPage(() => { openLesson = from + i; }), s, { "aria-label": `${lessonTitle(from + i)}, ${{ neu: tr("neu"), dabei: tr("begonnen"), sitzt: tr("sitzt") }[s]}` })));
-  const tabs = h("div", { class: "segment tabs", role: "group", "aria-label": tr("Ansicht") }, [["themen", tr("Themen")], ["lektionen", tr("Lektionen")]].map(([key, name]) =>
+  const tabs = h("div", { class: "segment tabs", role: "group", "aria-label": tr("Ansicht") }, [["themen", tr("Themen")], ["lektionen", tr("Lektionen").replace(/^./, (x) => x.toUpperCase())]].map(([key, name]) =>
     btn(name, () => { courseTab = key; render(); }, null, { "aria-pressed": String(courseTab === key) })));
   return [head([flag(course.sprache), langName(course.sprache)], iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openCourse = null; }), "round"), btn(tr("Einplanen"), () => planCourse(course)),
     btn(tr("Lernen"), () => learnWhat({ deck, course: course.id }), "main")),
