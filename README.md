@@ -4,9 +4,9 @@
 
 Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC, ohne Konto. Internet brauchen nur der iCloud-Link, die Buchsuche und die KI-Anbindung, wenn du sie einrichtest.
 
-<a href="video/know-what.mp4"><img src="video/vorschau.webp" width="800" alt="Vorschau des Films: Tagesübersicht, Wochenplan, Tafeln, Sprachen, Bücher und die MIT-Lizenz"></a>
+<a href="https://cdn.jsdelivr.net/gh/Boken6sha/know-what@main/video/know-what.mp4"><img src="video/vorschau.webp" width="800" alt="Vorschau des Films: Tagesübersicht, Wochenplan, Tafeln, Sprachen, Bücher und die MIT-Lizenz"></a>
 
-[▶ Ganzen Film mit Ton ansehen](video/know-what.mp4) (46 Sekunden, Englisch, mit erfundenen Beispieldaten)
+[▶ Ganzen Film mit Ton ansehen](https://cdn.jsdelivr.net/gh/Boken6sha/know-what@main/video/know-what.mp4) (46 Sekunden, Englisch, mit erfundenen Beispieldaten)
 
 ## Was sie kann
 
