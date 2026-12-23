@@ -4,6 +4,10 @@
 
 Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC, ohne Konto. Internet brauchen nur der iCloud-Link, die Buchsuche und die KI-Anbindung, wenn du sie einrichtest.
 
+<a href="video/know-what.mp4"><img src="video/vorschau.webp" width="800" alt="Vorschau des Films: Tagesübersicht, Wochenplan, Tafeln, Sprachen, Bücher und die MIT-Lizenz"></a>
+
+[▶ Ganzen Film mit Ton ansehen](video/know-what.mp4) (46 Sekunden, Englisch, mit erfundenen Beispieldaten)
+
 ## Was sie kann
 
 - **Heute:** Plan, To-dos, nahe Deadlines, fällige Wörter, Übungszeit und aktuelles Buch auf einen Blick
@@ -77,4 +81,4 @@ python -m unittest discover tests
 
 ## Lizenz
 
-[MIT](LICENSE): kostenlos nutzen, ändern und weitergeben, auch kommerziell. Eine Ausnahme ist der Chinesisch-Kurs (`web/kurs-chinesisch.json`): Er enthält Daten aus CC-CEDICT und steht unter CC BY-SA 4.0, die Beispielsätze sind von Tatoeba (CC BY 2.0 FR). Mehr dazu in [sprachen/chinesisch](sprachen/chinesisch). Auch die Lernbücher (`web/noten-*.pdf`) und pdf.js haben eigene freie Lizenzen, siehe [noten/QUELLEN.md](noten/QUELLEN.md).
+[MIT](LICENSE): kostenlos nutzen, ändern und weitergeben, auch kommerziell. Eine Ausnahme ist der Chinesisch-Kurs (`web/kurs-chinesisch.json`): Er enthält Daten aus CC-CEDICT und steht unter CC BY-SA 4.0, die Beispielsätze sind von Tatoeba (CC BY 2.0 FR). Mehr dazu in [sprachen/chinesisch](sprachen/chinesisch). Auch die Lernbücher (`web/noten-*.pdf`) und pdf.js haben eigene freie Lizenzen, siehe [noten/QUELLEN.md](noten/QUELLEN.md). Die Zeichnung der saudischen Flagge stammt aus [flag-icons](https://github.com/lipis/flag-icons) ([MIT](web/flags-LICENSE.txt)).
