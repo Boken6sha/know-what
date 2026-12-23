@@ -14,7 +14,7 @@ export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 
 export const emptyState = () => ({
   settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte" },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", reviews: {}, newSeen: {}, timer: null,
+  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, timer: null,
 });
 
 /** Fill missing parts, so older files and imports always open. */
@@ -137,6 +137,54 @@ export function ideaPrompt(idea, template, lang = "de") {
   while (n > 0 && !fits(fill(`${note.slice(0, n).join("")} …`))) n = Math.floor(n * 0.9);
   const text = fill(n ? `${note.slice(0, n).join("")} …` : inside);
   return fits(text) ? text : null;
+}
+
+// ---- What belongs together: entries know their plan (planId), its step (stepId) and their idea (ideaId) ----
+
+export const ENTRIES = ["deadlines", "blocks", "todos"];
+const begins = (long, short) => long.startsWith(short) && !/[\p{L}\p{N}]/u.test(long[short.length] || "");
+/** Older entries do not know their plan, but are named after it: "Protein bar: ask five people". */
+export function namedAfter(title, name) {
+  const front = title.split(":"), key = front[0].trim().toLowerCase(), whole = name.trim().toLowerCase();
+  if (front.length < 2 || whole.length < 4 || !(key.includes(" ") || key === whole)) return false;
+  return begins(whole, key) || begins(key, whole);
+}
+/** All that hangs on some entries of one list: { list name: entries }, without the entries themselves. */
+export function linked(state, list, items) {
+  const own = new Set(items.map((x) => x.id)), out = {};
+  const take = (name, test) => { const found = state[name].filter((x) => !(name === list && own.has(x.id)) && test(x)); if (found.length) out[name] = found; };
+  if (list === "decks") { take("cards", (c) => own.has(c.deckId)); const courses = new Set(items.map((d) => d.course).filter(Boolean)); take("blocks", (b) => courses.has(b.course)); }
+  if (list === "books") take("reading", (r) => own.has(r.bookId));
+  if (list === "pieces") take("practice", (p) => own.has(p.pieceId));
+  if (list === "deadlines") take("blocks", (b) => own.has(b.deadlineId));
+  if (list === "notes") for (const name of ENTRIES) take(name, (x) => own.has(x.stepId));
+  if (list === "ideas" || list === "plans") {
+    if (list === "ideas") take("plans", (p) => own.has(p.ideaId));
+    const plans = list === "plans" ? items : out.plans || [], planIds = new Set(plans.map((p) => p.id));
+    const ideas = new Set(list === "ideas" ? own : plans.map((p) => p.ideaId).filter(Boolean)), names = [...items, ...plans].map((x) => x.title);
+    const mine = (x) => (x.planId ? planIds.has(x.planId) : ideas.has(x.ideaId) || names.some((name) => namedAfter(x.title, name)));
+    take("deadlines", mine);
+    const due = new Set((out.deadlines || []).map((d) => d.id));
+    take("blocks", (b) => mine(b) || due.has(b.deadlineId));
+    take("todos", mine);
+  }
+  return out;
+}
+/** Other open sessions of the same plan, deadline, course or name. */
+export function series(state, block) {
+  const key = (b) => b.deadlineId || b.planId || b.course || (b.title.includes(":") ? b.title.split(":")[0].trim().toLowerCase() : "");
+  return key(block) ? state.blocks.filter((b) => b.id !== block.id && !b.done && key(b) === key(block)) : [];
+}
+const planOfStep = (state, id) => state.plans.find((p) => p.notes.some((n) => n.id === id));
+const ofStep = (state, id) => ENTRIES.flatMap((name) => state[name].filter((x) => x.stepId === id).map((x) => [name, x]));
+/** Ticking a step ticks its entries. */
+export function followStep(state, step, today) {
+  for (const [name, x] of ofStep(state, step.id)) if (!!x.done !== step.done) x.done = name === "deadlines" ? (step.done ? today : null) : step.done;
+}
+/** Ticking the last entry of a step ticks the step. */
+export function followEntry(state, entry) {
+  const step = entry.stepId && planOfStep(state, entry.stepId)?.notes.find((n) => n.id === entry.stepId);
+  if (step) step.done = ofStep(state, step.id).every(([, x]) => x.done);
 }
 
 // ---- How the day is going ----

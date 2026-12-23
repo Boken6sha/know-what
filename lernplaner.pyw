@@ -4,6 +4,7 @@ Serves the window's files and one JSON data file on 127.0.0.1, opens the window 
 Chrome, and quits shortly after the window is closed.
 """
 import argparse
+import difflib
 import json
 import os
 import secrets
@@ -22,10 +23,13 @@ from store import DEFAULT_FOLDER, Store  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".json": "application/json",
-         ".md": "text/markdown", ".png": "image/png", ".ico": "image/x-icon"}
+         ".md": "text/markdown", ".png": "image/png", ".ico": "image/x-icon", ".pdf": "application/pdf"}
 PORT = 47631
 MAX_BODY = 50_000_000
 MAX_CALENDAR = 20_000_000
+MAX_COVER = 2_000_000
+BOOKS = "https://openlibrary.org/search.json?"
+COVERS = "https://covers.openlibrary.org/b/id/{}-M.jpg?default=false"
 MAX_LINK = 2000  # Windows does not open longer links
 
 
@@ -49,6 +53,59 @@ def fetch_calendar(url):
     if len(body) > MAX_CALENDAR:
         raise ValueError("calendar too large")
     return body.decode("utf-8", "replace")
+
+
+def fetch(url, limit):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "KnowWhat"}), timeout=20) as res:
+        body = res.read(limit + 1)
+    if len(body) > limit:
+        raise ValueError("answer too large")
+    return body
+
+
+def latin(name):
+    return all(ord(c) < 0x250 or not c.isalpha() for c in name)
+
+
+def author(doc, query):
+    """The author's name in our script: a Russian one is looked up among the other spellings."""
+    name = (doc.get("author_name") or [""])[0]
+    others = [n for n in doc.get("author_alternative_name") or [] if latin(n) and "," not in n and 2 <= len(n.split()) <= 3 and "." not in n]
+    if latin(name) or not others:
+        return name
+    def like(a, b):
+        return difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
+
+    score, best = max((max(like(n.split()[-1], w) for w in query.split()), n) for n in others[:40])
+    # The query may not name the author: then the spelling that is closest to all others.
+    return best if score > .7 else max(others[:40], key=lambda n: sum(like(n, o) for o in others[:40]))
+
+
+def find_books(query, lang):
+    """Books for some words of the title and author, from Open Library (free, no account)."""
+    query = " ".join(query.split())[:200]
+    if not query:
+        raise ValueError("nothing to look for")
+    fields = "key,title,author_name,author_alternative_name,first_publish_year,number_of_pages_median,cover_i,editions,editions.title,editions.cover_i"
+    found = json.loads(fetch(BOOKS + urllib.parse.urlencode({"q": query, "lang": lang, "limit": 8, "fields": fields}), 5_000_000))
+    books = []
+    for doc in found["docs"]:
+        edition = ((doc.get("editions") or {}).get("docs") or [{}])[0]  # the one that fits the words and the language
+        books.append({"title": edition.get("title") or doc.get("title") or "", "author": author(doc, query), "year": doc.get("first_publish_year") or 0,
+                      "pages": doc.get("number_of_pages_median") or 0, "cover": edition.get("cover_i") or doc.get("cover_i") or 0})
+    return books
+
+
+def cover(folder, number):
+    """A cover picture, fetched once and then kept next to the data."""
+    file = folder / "cover" / f"{int(number)}.jpg"
+    if not file.is_file():
+        body = fetch(COVERS.format(int(number)), MAX_COVER)
+        if not body.startswith(b"\xff\xd8"):
+            raise ValueError("no picture")
+        file.parent.mkdir(exist_ok=True)
+        file.write_bytes(body)
+    return file.read_bytes()
 
 
 def open_claude(prompt):
@@ -102,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'")
+                         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(body)
 
@@ -126,6 +183,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, {"rev": self.server.store.load()["rev"]})
             except (OSError, ValueError) as exc:
                 return self.reply(500, {"error": str(exc)})
+        if name.startswith("api/cover/"):
+            try:
+                return self.reply(200, cover(self.server.store.folder, name[10:]), "image/jpeg")
+            except (OSError, ValueError):
+                return self.reply(404)
         files = {p.name: p for p in WEB.iterdir() if p.suffix in TYPES}
         file = files.get(name or "index.html")
         if not file:
@@ -151,6 +213,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(400, {"error": str(exc)})
             except OSError as exc:
                 return self.reply(502, {"error": str(exc)})
+        if name == "api/books":
+            try:
+                sent = json.loads(body)
+                return self.reply(200, find_books(sent["query"], str(sent.get("lang", "en"))[:2]))
+            except OSError as exc:  # before ValueError: no internet
+                return self.reply(502, {"error": str(exc)})
+            except (KeyError, TypeError, AttributeError, ValueError) as exc:
+                return self.reply(400, {"error": str(exc)})
         if name == "api/claude":
             try:
                 open_claude(json.loads(body)["prompt"].replace("{ordner}", str(WEB)))

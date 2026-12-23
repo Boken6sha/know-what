@@ -4,6 +4,8 @@ import { board, boardBusy, boardWriting, leaveBoard, startWriting, thumbnail } f
 import { side } from "./side.mjs";
 import { btn, h, icon, iconBtn, svg, tile } from "./dom.mjs";
 import { figure } from "./figur.mjs";
+import { flag } from "./flags.mjs";
+import { reader } from "./reader.mjs";
 import { glass } from "./glass.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
@@ -73,10 +75,11 @@ function dueText(due) {
 }
 
 let toastTimer;
-function toast(text) {
-  $("toast").textContent = text;
+/** action: [text, what happens], for example to undo. */
+function toast(text, action) {
+  $("toast").replaceChildren(text, ...(action ? [btn(action[0], () => { $("toast").replaceChildren(); action[1](); })] : []));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 5000);
+  toastTimer = setTimeout(() => { $("toast").replaceChildren(); }, action ? 12000 : 5000);
 }
 
 // ---- Saving ----
@@ -120,7 +123,7 @@ async function flush() {
 function commit() { dirty = true; render(); flush(); }
 /** Show what an agent has entered, but never while the user is typing. */
 async function refresh() {
-  const idle = () => !study && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !document.activeElement?.matches("main input[type=number]");
+  const idle = () => !study && !openBook && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !document.activeElement?.matches("main input[type=number]");
   if (!idle()) return;
   try {
     const res = await fetch("api/rev");
@@ -170,9 +173,55 @@ function form(title, fields, values, onSave, onDelete, action = tr("Speichern"))
   };
   dlg.replaceChildren(h("form", { onsubmit: submit }, h("h2", null, title), h("div", { class: "fields" }, body),
     h("div", { class: "foot" },
-      onDelete && btn(tr("Löschen"), () => ask(tr("Wirklich löschen?"), tr("Das lässt sich nicht rückgängig machen."), tr("Löschen"), () => { dlg.close(); onDelete(); }), "danger"),
+      onDelete && btn(tr("Löschen"), () => onDelete(() => dlg.close()), "danger"),
       h("span"), btn(tr("Abbrechen"), () => dlg.close()), h("button", { class: "main" }, action))));
   dlg.showModal();
+}
+const NAMES = () => ({ plans: [tr("Plan"), tr("Pläne"), "planung"], ideas: [tr("Idee"), tr("Ideen"), "ideen"], deadlines: [tr("Deadline"), tr("Deadlines"), "deadlines"], blocks: [tr("Termin im Wochenplan"), tr("Termine im Wochenplan"), "plan"], todos: [tr("To-do"), tr("To-dos"), "todos"],
+  cards: [tr("Wort"), tr("Wörter"), "sprachen"], reading: [tr("Leseeintrag"), tr("Leseeinträge"), "buecher"], practice: [tr("Übungseintrag"), tr("Übungseinträge"), "instrument"], notes: [tr("Schritt"), tr("Schritte"), "planung"] });
+/** Ask, then delete entries of a list and what hangs on them. The tick decides what goes, and all of it can come back.
+    off: lists that are only offered. done() runs after a yes, before the page is drawn. */
+function remove(list, items, done, off = {}) {
+  const dlg = $("ask"), name = items.length === 1 && (items[0].title || items[0].front || (list === "decks" ? deckName(items[0]) : ""));
+  const parts = [...Object.entries(L.linked(state, list, items)).map(([key, found]) => ({ key, found, on: true })), ...Object.entries(off).filter(([, found]) => found.length).map(([key, found]) => ({ key, found, on: false }))];
+  const boxes = parts.map(({ key, found, on }) => {
+    const [one, more, tileName] = NAMES()[key], titles = found.map((x) => x.title || x.front).filter(Boolean);
+    return h("label", { class: "also" }, h("input", { type: "checkbox", checked: on, disabled: key === "cards" }), tile(tileName),
+      h("span", null, h("b", null, `${found.length} ${found.length === 1 ? one : more}`), titles.length > 0 && h("small", null, titles.slice(0, 3).join(" · ") + (titles.length > 3 ? " …" : ""))));
+  });
+  const yes = () => {
+    dlg.close();
+    const gone = [[list, items], ...parts.filter((_, i) => boxes[i].querySelector("input").checked).map(({ key, found }) => [key, found])];
+    const back = JSON.parse(JSON.stringify(gone.filter(([key]) => key !== "notes")));
+    done?.();
+    for (const [key, found] of gone) if (key !== "notes") { const ids = new Set(found.map((x) => x.id ?? x)); state[key] = state[key].filter((x) => !ids.has(x.id ?? x)); }
+    commit();
+    toast(name ? tr("„{name}“ gelöscht.", { name: name.length > 40 ? `${name.slice(0, 40)} …` : name }) : tr("Gelöscht."), back.length ? [tr("Rückgängig"), () => {
+      for (const [key, found] of back) { const there = new Set(state[key].map((x) => x.id).filter(Boolean)); state[key].push(...found.filter((x) => !there.has(x.id))); }
+      commit();
+    }] : null);
+  };
+  const sure = parts.some((p) => p.on);
+  dlg.replaceChildren(h("h2", { id: "ask-title" }, name ? tr("„{name}“ wirklich löschen?", { name }) : tr("{n} Einträge wirklich löschen?", { n: items.length })),
+    ...(parts.length ? [h("p", { class: "soft" }, sure ? tr("Das hängt daran und wird mit gelöscht. Nimm das Häkchen weg, wenn etwas bleiben soll.") : tr("Soll das auch weg?")), h("div", { class: "alsos" }, boxes)] : []),
+    h("div", { class: "foot" }, btn(tr("Abbrechen"), () => dlg.close()), btn(tr("Löschen"), yes, "main danger")));
+  dlg.showModal();
+}
+/** A small menu at a button: [icon, text, what happens, class]. */
+function menu(anchor, rows) {
+  document.querySelector(".menu")?.remove();
+  const el = h("div", { class: "menu", popover: "auto", role: "menu" }, rows.map(([name, text, onpick, cls]) => btn([icon(name), text], () => { el.hidePopover(); onpick(); }, cls, { role: "menuitem" })));
+  el.addEventListener("toggle", (e) => { if (e.newState === "closed") el.remove(); });
+  el.addEventListener("keydown", (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], all = [...el.children];
+    if (step) { e.preventDefault(); all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus(); }
+  });
+  document.body.append(el);
+  el.showPopover();
+  const at = anchor.getBoundingClientRect(), below = at.bottom + 6 + el.offsetHeight < innerHeight;
+  el.style.left = `${Math.max(8, Math.min(at.right - el.offsetWidth, innerWidth - el.offsetWidth - 8))}px`;
+  el.style.top = `${below ? at.bottom + 6 : Math.max(8, at.top - 6 - el.offsetHeight)}px`;
+  el.firstElementChild.focus();
 }
 /** A window with one thing to pick: [name, line below it, what happens]. */
 function choose(title, rows) {
@@ -184,12 +233,22 @@ function choose(title, rows) {
   dlg.scrollTop = 0;
 }
 /** Add to or change an entry in one of the lists. */
-function edit(list, item, title, fields, defaults, onDelete) {
+function edit(list, item, title, fields, defaults, off) {
   form(title, fields, item || defaults, (v) => {
-    if (item) Object.assign(byId(state[list], item.id) || item, v);
-    else state[list].push({ id: uid(), ...defaults, ...v });
+    if (item) {
+      const now = byId(state[list], item.id) || item;
+      if (list === "deadlines") for (const b of state.blocks) if (b.deadlineId === now.id && b.title === now.title) b.title = v.title;
+      if ("planId" in v && v.planId !== (now.planId || "")) { delete now.stepId; now.ideaId = byId(state.plans, v.planId)?.ideaId || ""; }
+      Object.assign(now, v);
+    } else state[list].push({ id: uid(), ...defaults, ...v });
     commit();
-  }, item && (() => { state[list] = state[list].filter((x) => x.id !== item.id); onDelete?.(); commit(); }));
+  }, item && ((close) => remove(list, [item], close, off?.())));
+}
+/** The plan an entry belongs to, to choose and to open. */
+const planField = () => (state.plans.length ? [{ key: "planId", label: tr("Plan"), options: [["", tr("Kein Plan")], ...state.plans.map((p) => [p.id, p.title])] }] : []);
+function planChip(x) {
+  const plan = byId(state.plans, x.planId) || (x.ideaId && state.plans.find((p) => p.ideaId === x.ideaId));
+  return plan && btn([icon("planung"), h("span", null, plan.title)], () => showPlan(plan), "chip", { title: tr("Plan öffnen") });
 }
 
 const editDeadline = (d) => edit("deadlines", d, d ? tr("Deadline bearbeiten") : tr("Neue Deadline"), [
@@ -197,11 +256,9 @@ const editDeadline = (d) => edit("deadlines", d, d ? tr("Deadline bearbeiten") :
   { key: "area", label: tr("Fach oder Bereich") },
   { key: "due", label: tr("Fällig am"), type: "date", required: true },
   { key: "effort", label: tr("Geschätzter Aufwand in Stunden"), type: "number", min: 0, max: 1000, step: 0.5 },
+  ...planField(),
   { key: "note", label: tr("Notiz"), type: "textarea" },
-], { title: "", area: "", due: L.addDays(today(), 7), effort: 0, note: "", done: null }, () => {
-  // Finished blocks stay as history; planned ones go with the deadline.
-  state.blocks = state.blocks.filter((b) => b.deadlineId !== d.id || b.done);
-});
+], { title: "", area: "", due: L.addDays(today(), 7), effort: 0, note: "", done: null });
 
 const editBlock = (b, date, more) => edit("blocks", b, b ? tr("Termin bearbeiten") : tr("Neuer Lerntermin"), [
   { key: "title", label: tr("Was machst du?"), required: true },
@@ -210,7 +267,8 @@ const editBlock = (b, date, more) => edit("blocks", b, b ? tr("Termin bearbeiten
   { key: "minutes", label: tr("Dauer in Minuten"), type: "number", min: 5, max: 720, required: true },
   { key: "deadlineId", label: tr("Gehört zu"), options: [["", tr("Keiner Deadline")],
     ...state.deadlines.filter((d) => !d.done || d.id === b?.deadlineId).map((d) => [d.id, d.title])] },
-], { title: "", date: date || today(), time: "", minutes: 45, deadlineId: "", done: false, ...more });
+  ...planField(),
+], { title: "", date: date || today(), time: "", minutes: 45, deadlineId: "", done: false, ...more }, () => ({ blocks: L.series(state, b) }));
 
 // A language is a "deck" and a word a "card" in the data, so older files still open.
 function langName(code) {
@@ -224,7 +282,7 @@ const editDeck = (d) => edit("decks", d, d ? tr("Sprache bearbeiten") : tr("Neue
   { key: "level", label: tr("Niveau"), options: [["", tr("Keine Angabe")], ...LEVELS.map((x) => [x, x])] },
   { key: "mode", label: tr("Abfragen"), options: [["mix", tr("Gemischt")], ["vor", tr("Fremdwort zeigen")], ["rueck", tr("Bedeutung zeigen")]] },
   { key: "name", label: tr("Eigener Name (optional)") },
-], { name: "", lang: "en-GB", level: "", mode: "mix" }, () => { state.cards = state.cards.filter((c) => c.deckId !== d.id); });
+], { name: "", lang: "en-GB", level: "", mode: "mix" });
 
 const editCard = (c, deckId) => edit("cards", c, c ? tr("Wort bearbeiten") : tr("Neues Wort"), [
   { key: "front", label: tr("Wort oder Satz"), required: true },
@@ -320,7 +378,7 @@ const editPiece = (p) => edit("pieces", p, p ? tr("Stück bearbeiten") : tr("Neu
   { key: "note", label: tr("Woran arbeitest du?"), type: "textarea" },
 ], { title: "", instrument: state.pieces.at(-1)?.instrument || "", status: "neu", bpm: 0, target: 0, note: "" });
 
-const editBook = (b) => edit("books", b, b ? tr("Buch bearbeiten") : tr("Neues Buch"), [
+const editBook = (b, title = "") => edit("books", b, b ? tr("Buch bearbeiten") : tr("Neues Buch"), [
   { key: "title", label: tr("Titel"), required: true },
   { key: "author", label: tr("Autor oder Autorin") },
   { key: "status", label: tr("Stand"), options: choices(BOOK) },
@@ -329,7 +387,7 @@ const editBook = (b) => edit("books", b, b ? tr("Buch bearbeiten") : tr("Neues B
   { key: "target", label: tr("Fertig bis (optional)"), type: "date" },
   { key: "rating", label: tr("Bewertung"), options: [["", tr("Keine")], ...[1, 2, 3, 4, 5].map((n) => [String(n), tr("{a} von {b}", { a: n, b: 5 })])] },
   { key: "note", label: tr("Notizen"), type: "textarea" },
-], { title: "", author: "", status: "lese", pages: 0, page: 0, target: "", rating: "", note: "" });
+], { title, author: "", status: "lese", pages: 0, page: 0, target: "", rating: "", note: "" });
 
 // ---- Views ----
 const views = {
@@ -360,7 +418,7 @@ function go(name) {
   if (name === view) openDeck = openCourse = openLesson = openTopic = openPlan = null; // a second click leads back to the start of the tab
   view = name;
   leaveBoard();
-  study = null;
+  study = adding = openBook = null;
   render();
   enter();
   $("nav").querySelector("[aria-current]").scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -383,9 +441,11 @@ function render() {
     h("div", { class: "gap" }),
     h("button", { type: "button", onclick: settings }, tile("einstellungen"), h("span", { class: "name" }, tr("Einstellungen"))));
   const onWall = !study && view === "planung" && byId(state.plans, openPlan), typing = document.activeElement?.id === "pad" && [$("pad").selectionStart, $("pad").selectionEnd, $("pad").scrollTop];
-  if (!onWall && wide) setWide(false);
+  const onBook = !study && view === "instrument" && openBook;
+  if (!onWall && !onBook && wide) setWide(false);
+  if (onBook && $("reader")) return; // it looks after itself and keeps its place
   $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
-  if (onWall) $("main").classList.add("full");
+  if (onWall || onBook) $("main").classList.add("full");
   $("main").replaceChildren(...(study ? viewStudy() : views[view][1]()).filter(Boolean));
   if (typing && $("pad")) { $("pad").focus(); $("pad").setSelectionRange(typing[0], typing[1]); $("pad").scrollTop = typing[2]; }
   glass($("nav"), $("dialog"), $("ask"), $("toast"), $("main").querySelector(".head"));
@@ -394,28 +454,28 @@ function render() {
 
 function blockRow(b) {
   return h("div", { class: `row ${b.done ? "done" : ""}` },
-    h("input", { type: "checkbox", checked: b.done, "aria-label": tr("{name} erledigt", { name: b.title }), onchange: (e) => { b.done = e.target.checked; commit(); } }),
-    h("div", { class: "grow" }, h("h3", null, b.title), h("p", { class: "soft" }, [b.time, time(b.minutes)].filter(Boolean).join(" · "))),
+    h("input", { type: "checkbox", checked: b.done, "aria-label": tr("{name} erledigt", { name: b.title }), onchange: (e) => { b.done = e.target.checked; L.followEntry(state, b); commit(); } }),
+    h("div", { class: "grow" }, h("h3", null, b.title), h("p", { class: "soft" }, [b.time, time(b.minutes)].filter(Boolean).join(" · ")), planChip(b)),
     editBtn(b.title, () => editBlock(b)));
 }
 function deadlineRow(d, full) {
   const spent = sum(state.blocks.filter((b) => b.deadlineId === d.id && b.done), "minutes");
   const open = L.openMinutes(state, d, today());
   return h("div", { class: `row ${d.done ? "done" : ""}` },
-    h("input", { type: "checkbox", checked: !!d.done, "aria-label": tr("{name} erledigt", { name: d.title }), onchange: (e) => { d.done = e.target.checked ? today() : null; commit(); } }),
+    h("input", { type: "checkbox", checked: !!d.done, "aria-label": tr("{name} erledigt", { name: d.title }), onchange: (e) => { d.done = e.target.checked ? today() : null; L.followEntry(state, d); commit(); } }),
     h("div", { class: "grow" }, h("h3", null, d.title),
       h("p", { class: "soft" }, [d.area, shortDay(d.due)].filter(Boolean).join(" · "),
         !d.done && [" · ", h("span", { class: d.due <= today() ? "alert" : null }, dueText(d.due))]),
       full && d.effort > 0 && !d.done && [bar(spent, d.effort * 60),
         h("p", { class: "soft" }, [tr("{a} von {b} geschafft", { a: time(spent), b: time(Math.round(d.effort * 60)) }), open && tr("{a} noch nicht eingeplant", { a: time(open) })].filter(Boolean).join(", "))],
-      full && d.note && h("p", null, d.note)),
+      full && d.note && h("p", null, d.note), planChip(d)),
     full && h("div", { class: "acts" },
       !d.done && open > 0 && d.due >= today() && btn(tr("Einplanen"), () => plan(d)),
       editBtn(d.title, () => editDeadline(d))));
 }
 function plan(d) {
   const { blocks, rest } = L.planDeadline(state, d, today());
-  state.blocks.push(...blocks.map((b) => ({ id: uid(), title: d.title, time: "", deadlineId: d.id, done: false, ...b })));
+  state.blocks.push(...blocks.map((b) => ({ id: uid(), title: d.title, time: "", deadlineId: d.id, ...(d.planId && { planId: d.planId }), done: false, ...b })));
   commit();
   const done = blocks.length ? tr("{x} im Wochenplan eingetragen.", { x: many(blocks.length, "Termin", "Termine") }) : "";
   toast(rest ? `${done} ${tr("{x} passen nicht mehr vor die Deadline. Erhöhe das Tageslimit oder kürze den Aufwand.", { x: time(rest) })}`.trim() : done);
@@ -494,36 +554,41 @@ const openTodos = () => state.todos.filter((t) => !t.done).sort((a, b) => (a.due
 const editTodo = (t) => edit("todos", t, tr("To-do bearbeiten"), [
   { key: "title", label: tr("Aufgabe"), required: true },
   { key: "due", label: tr("Bis wann (optional)"), type: "date" },
+  ...planField(),
 ], {});
 const editItem = (t) => edit("shopping", t, tr("Eintrag bearbeiten"), [{ key: "title", label: tr("Was brauchst du?"), required: true }], {});
-const tick = (t) => h("input", { type: "checkbox", checked: t.done, "aria-label": tr("{name} erledigt", { name: t.title }), onchange: (e) => { t.done = e.target.checked; commit(); } });
+const tick = (t) => h("input", { type: "checkbox", checked: t.done, "aria-label": tr("{name} erledigt", { name: t.title }), onchange: (e) => { t.done = e.target.checked; L.followEntry(state, t); commit(); } });
 function todoRow(t) {
   return h("div", { class: `row ${t.done ? "done" : ""}` }, tick(t),
-    h("div", { class: "grow" }, h("h3", null, t.title), t.due && !t.done && h("p", { class: t.due <= today() ? "alert" : "soft" }, `${shortDay(t.due)}, ${dueText(t.due)}`)),
+    h("div", { class: "grow" }, h("h3", null, t.title), t.due && !t.done && h("p", { class: t.due <= today() ? "alert" : "soft" }, `${shortDay(t.due)}, ${dueText(t.due)}`), planChip(t)),
     editBtn(t.title, () => editTodo(t)));
 }
 const itemRow = (t) => h("div", { class: `row ${t.done ? "done" : ""}` }, tick(t), h("h3", { class: "grow" }, t.title), editBtn(t.title, () => editItem(t)));
+// The line to add something stays away until the button in the bar above is pressed.
+let adding = null, popped = false; // the list whose line is open; popped plays its movement once
+const openLine = (list) => { adding = adding === list ? null : list; popped = true; render(); popped = false; $("quick")?.focus(); };
 /** split: a comma separates several entries, as in "Milch, Brot". */
 function quickAdd(list, placeholder, split) {
   const input = h("input", { id: "quick", placeholder, "aria-label": placeholder });
-  return h("form", { class: "quick", onsubmit: (e) => {
+  const more = list === "todos" ? h("input", { id: "quick2", type: "date", "aria-label": tr("Bis wann (optional)"), title: tr("Bis wann (optional)") }) : list === "ideas" && h("input", { id: "quick2", placeholder: tr("Notiz (optional)"), "aria-label": tr("Notiz (optional)") });
+  return h("form", { class: `quick ${popped ? "popped" : ""}`, onkeydown: (e) => { if (e.key === "Escape") openLine(list); }, onsubmit: (e) => {
     e.preventDefault();
     const titles = (split ? input.value.split(/,(?!\d)/) : [input.value]).map((x) => x.trim()).filter(Boolean);
     if (!titles.length) return;
-    state[list].push(...titles.map((title) => ({ id: uid(), title, done: false, ...(list === "todos" && { due: "" }), ...(list === "ideas" && { note: "", plan: "" }) })));
+    state[list].push(...titles.map((title) => ({ id: uid(), title, done: false, ...(list === "todos" && { due: more.value }), ...(list === "ideas" && { note: more.value.trim(), plan: "" }) })));
     commit();
     $("quick").focus();
-  } }, input, h("button", { class: "main" }, tr("Hinzufügen")));
+  } }, input, more, h("button", { class: "main" }, tr("Hinzufügen")), iconBtn("cross", tr("Schließen"), () => openLine(list), "round"));
 }
-function checklist(title, list, open, row, placeholder, split, nothing = tr("Die Liste ist leer.")) {
+function checklist(title, list, open, row, [action, placeholder], split, nothing = tr("Die Liste ist leer.")) {
   const done = state[list].filter((t) => t.done);
-  return [head(title), quickAdd(list, placeholder, split),
+  return [head(title, btn(action, () => openLine(list), "main", { "aria-expanded": String(adding === list) })), adding === list && quickAdd(list, placeholder, split),
     panel(null, open.length ? open.map(row) : empty(view, nothing)),
     done.length > 0 && panel(tr("Erledigt"), done.map(row),
-      h("div", { class: "line" }, btn(tr("Erledigte entfernen"), () => { state[list] = state[list].filter((t) => !t.done); commit(); })))];
+      h("div", { class: "line" }, btn(tr("Erledigte entfernen"), () => remove(list, done))))];
 }
-function viewTodos() { return checklist(tr("To-dos"), "todos", openTodos(), todoRow, tr("Neue Aufgabe"), false); }
-function viewShopping() { return checklist(tr("Einkaufsliste"), "shopping", state.shopping.filter((t) => !t.done), itemRow, tr("Milch, Brot, Äpfel"), true); }
+function viewTodos() { return checklist(tr("To-dos"), "todos", openTodos(), todoRow, [tr("Neues To-do"), tr("Neue Aufgabe")], false); }
+function viewShopping() { return checklist(tr("Einkaufsliste"), "shopping", state.shopping.filter((t) => !t.done), itemRow, [tr("Neuer Eintrag"), tr("Milch, Brot, Äpfel")], true); }
 
 // ---- Ideas: Claude turns them into a plan ----
 const editIdea = (t) => edit("ideas", t, tr("Idee bearbeiten"), [
@@ -548,7 +613,7 @@ function ideaRow(t) {
     h("div", { class: "acts" }, !t.done && [btn(planOf(t) ? tr("Plan öffnen") : tr("Planen"), () => planIdea(t)), btn(planOf(t) || t.plan ? tr("Plan mit Claude ändern") : tr("Mit Claude planen"), () => askClaude(t))], editBtn(t.title, () => editIdea(t))));
 }
 function viewIdeas() {
-  return checklist(tr("Ideen"), "ideas", state.ideas.filter((t) => !t.done), ideaRow, tr("Neue Idee"), false,
+  return checklist(tr("Ideen"), "ideas", state.ideas.filter((t) => !t.done), ideaRow, [tr("Neue Idee"), tr("Was ist deine Idee?")], false,
     tr("Schreib eine Idee auf. „Planen“ öffnet eine Tafel mit Notizzetteln, „Mit Claude planen“ einen Chat, der die Schritte für dich auf die Tafel legt."));
 }
 
@@ -574,14 +639,23 @@ const planFromIdea = () => choose(tr("Plan aus Idee"), [
     state.ideas.push(idea);
     planIdea(idea);
   }, null, tr("Zur Tafel"))]]);
-const editPlan = (plan) => form(tr("Plan bearbeiten"), [{ key: "title", label: tr("Titel"), required: true }], plan, ({ title }) => { plan.title = title; commit(); },
-  () => { state.plans = state.plans.filter((p) => p.id !== plan.id); openPage(() => { openPlan = null; }); commit(); });
+const editPlan = (plan) => form(tr("Plan bearbeiten"), [{ key: "title", label: tr("Titel"), required: true }], plan, ({ title }) => { (byId(state.plans, plan.id) || plan).title = title; commit(); }, (close) => removePlan(plan, close));
+/** An idea can outlive its plan, so it is only offered. */
+const removePlan = (plan, close) => remove("plans", [plan], () => { close?.(); leaveBoard(); openPlan = null; }, { ideas: state.ideas.filter((t) => t.id === plan.ideaId) });
+const removeStep = (plan, note, close) => remove("notes", [note], () => { close?.(); L.removeNote(plan, note.id); });
+const planMenu = (plan, anchor) => menu(anchor, [["planung", tr("Öffnen"), () => showPlan(plan)],
+  ["pen", tr("Name ändern"), () => form(tr("Name ändern"), [{ key: "title", label: tr("Titel"), required: true }], plan, ({ title }) => { (byId(state.plans, plan.id) || plan).title = title; commit(); })],
+  ["ideen", tr("Mit Claude planen"), () => claudeForPlan(plan)], ["bin", tr("Löschen"), () => removePlan(plan), "danger"]]);
 const editNote = (plan, note) => form(tr("Schritt bearbeiten"), [
   { key: "title", label: tr("Schritt"), required: true },
   { key: "note", label: tr("Notiz"), type: "textarea", rows: 4 },
   { key: "minutes", label: tr("Dauer in Minuten"), type: "number", min: 0, max: 10000 },
   { key: "color", label: tr("Farbe"), options: COLORS() },
-], note, (v) => { Object.assign(plan.notes.find((n) => n.id === note.id) || note, v); commit(); }, () => { L.removeNote(plan, note.id); commit(); });
+], note, (v) => {
+  for (const key of L.ENTRIES) for (const x of state[key]) if (x.stepId === note.id && x.title === note.title) x.title = v.title;
+  Object.assign(plan.notes.find((n) => n.id === note.id) || note, v);
+  commit();
+}, (close) => removeStep(plan, note, close));
 function claudeForPlan(plan) {
   const idea = byId(state.ideas, plan.ideaId);
   if (idea) { askClaude(idea); return; }
@@ -647,19 +721,23 @@ function viewPlanning() {
       state.plans.length ? h("div", { class: "plans" }, [...state.plans].reverse().map((p) => {
         L.placeNotes(p);
         const done = p.notes.filter((n) => n.done).length;
-        return btn([p.notes.length + p.stickies.length ? thumbnail(p) : h("span", { class: "thumb" }), h("b", null, p.title), h("small", { class: "num" }, [tr("{a} von {b} Schritten", { a: done, b: p.notes.length }), byId(state.ideas, p.ideaId) && tr("aus einer Idee")].filter(Boolean).join(" · ")), bar(done, p.notes.length)], () => showPlan(p));
+        const open = btn([p.notes.length + p.stickies.length ? thumbnail(p) : h("span", { class: "thumb" }), h("b", null, p.title), h("small", { class: "num" }, [tr("{a} von {b} Schritten", { a: done, b: p.notes.length }), byId(state.ideas, p.ideaId) && tr("aus einer Idee")].filter(Boolean).join(" · ")), bar(done, p.notes.length)], () => showPlan(p), "card");
+        const dots = iconBtn("dots", tr("Optionen für {name}", { name: p.title }), () => planMenu(p, dots), "round dots");
+        return h("div", { class: "planbox", oncontextmenu: (e) => { e.preventDefault(); planMenu(p, dots); } }, open, dots);
       })) : panel(null, empty("planung", tr("Hier planst du mit Notizzetteln an einer Tafel. Du verbindest Schritte nacheinander oder nebeneinander und siehst, was als Nächstes dran ist.")))];
   }
   if (L.placeNotes(plan)) { dirty = true; setTimeout(flush); } // steps from an agent come without a place
   track(plan);
+  const tick = (n) => { L.followStep(state, n, today()); commit(); };
   const wall = board(plan, { save: commit, undo: () => step(plan, "undo", "redo"), redo: () => step(plan, "redo", "undo"), edit: (n) => editNote(plan, n), toast, uid,
-    remove: (n) => ask(tr("Wirklich löschen?"), n.title, tr("Löschen"), () => { L.removeNote(plan, n.id); commit(); }) });
-  const panel = side(plan, wall, { save: commit, toast, colors: COLORS(),
+    remove: (n) => removeStep(plan, n), tick });
+  const tools = side(plan, wall, { save: commit, toast, colors: COLORS(),
     keep: () => { dirty = true; clearTimeout(padTimer); padTimer = setTimeout(flush, 700); },
-    schedule: (n) => editBlock(null, today(), { title: n.title, minutes: Math.min(720, Math.max(5, n.minutes || 45)) }) });
+    schedule: (n) => editBlock(null, today(), { title: n.title, minutes: Math.min(720, Math.max(5, n.minutes || 45)), planId: plan.id, stepId: n.id }), tick,
+    when: (n) => state.blocks.filter((b) => b.stepId === n.id && !b.done).map((b) => shortDay(b.date)).sort()[0] });
   return [head(plan.title, iconBtn("left", tr("Alle Pläne"), () => { leaveBoard(); openPage(() => { openPlan = null; }); }, "round"), btn(tr("Bearbeiten"), () => editPlan(plan)),
-    btn(tr("Mit Claude planen"), () => claudeForPlan(plan)), btn(tr("Neuer Schritt"), () => wall.addInView(), "main"), panel.button,
-    iconBtn("full", wide ? tr("Vollbild beenden") : tr("Vollbild"), () => setWide(!wide), "round end")), h("div", { class: "wallrow" }, wall, panel.el)];
+    btn(tr("Mit Claude planen"), () => claudeForPlan(plan)), btn(tr("Neuer Schritt"), () => wall.addInView(), "main"), tools.button,
+    iconBtn("full", wide ? tr("Vollbild beenden") : tr("Vollbild"), () => setWide(!wide), "round end")), h("div", { class: "wallrow" }, wall, tools.el)];
 }
 
 function viewWeek() {
@@ -681,7 +759,7 @@ function viewWeek() {
         dayEvents(day).map((e) => h("div", { class: "block event" }, h("button", { type: "button", onclick: () => removeEvent(e) }, e.title), h("div", { class: "soft" }, eventTime(e)))),
         blocks.map((b) => h("div", { class: `block ${b.done ? "done" : ""}` },
           h("button", { type: "button", onclick: () => editBlock(b) }, b.title),
-          h("label", { class: "soft" }, h("input", { type: "checkbox", checked: b.done, "aria-label": tr("{name} erledigt", { name: b.title }), onchange: (e) => { b.done = e.target.checked; commit(); } }),
+          h("label", { class: "soft" }, h("input", { type: "checkbox", checked: b.done, "aria-label": tr("{name} erledigt", { name: b.title }), onchange: (e) => { b.done = e.target.checked; L.followEntry(state, b); commit(); } }),
             [b.time, short(b.minutes)].filter(Boolean).join(" · ")))),
         iconBtn("plus", tr("Lerntermin am {day}", { day: shortDay(day) }), () => editBlock(null, day)));
     })),
@@ -809,13 +887,16 @@ const learnCards = (deckId, group) => learn(() => state.cards.filter((c) => c.de
 const topicName = (topic) => topic[{ de: 0, en: 1, es: 2 }[language()]];
 const cardsOf = (words, byWord) => words.map(([w]) => byWord.get(w)).filter(Boolean);
 const nextLesson = (course, byWord) => course.lektionen.findIndex((_, n) => L.lessonWords(course, n).some(([w]) => !byWord.has(w)));
+/** The flag of a language, or a globe if it has none. */
+const sign = (x) => flag(x.deck?.lang || COURSES[x.course]?.lang || "") || tile("sprachen");
+const facts = (list) => h("div", { class: "facts" }, list.map(([n, name]) => h("p", null, h("b", { class: "num" }, n.toLocaleString(locale())), h("span", { class: "soft" }, name))));
 /** Every language there is something for: own ones and ready-made courses not started yet. */
 const allLanguages = () => [...state.decks.map((deck) => ({ deck, course: deck.course, name: deckName(deck) })),
   ...Object.entries(COURSES).filter(([id]) => !courseDeck(id)).map(([id, c]) => ({ course: id, name: langName(c.lang) }))];
 function learnLanguage() {
   const all = allLanguages();
   if (all.length === 1) { learnWhat(all[0]); return; }
-  choose(tr("Welche Sprache?"), all.map((x) => [x.name, x.deck ? many(state.cards.filter((c) => c.deckId === x.deck.id).length, "Wort", "Wörter") : tr("Fertiger Kurs"), () => learnWhat(x)]));
+  choose(tr("Welche Sprache?"), all.map((x) => [[sign(x), x.name], x.deck ? many(state.cards.filter((c) => c.deckId === x.deck.id).length, "Wort", "Wörter") : tr("Fertiger Kurs"), () => learnWhat(x)]));
 }
 async function learnWhat({ deck, course: id }) {
   const cards = deck ? state.cards.filter((c) => c.deckId === deck.id) : [];
@@ -871,9 +952,9 @@ function viewCourse(course) {
     () => openPage(() => { openLesson = from + i; }), s, { "aria-label": `${lessonTitle(from + i)}, ${{ neu: tr("neu"), dabei: tr("begonnen"), sitzt: tr("sitzt") }[s]}` })));
   const tabs = h("div", { class: "segment tabs", role: "group", "aria-label": tr("Ansicht") }, [["themen", tr("Themen")], ["lektionen", tr("Lektionen")]].map(([key, name]) =>
     btn(name, () => { courseTab = key; render(); }, null, { "aria-pressed": String(courseTab === key) })));
-  return [head(langName(course.sprache), iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openCourse = null; }), "round"), btn(tr("Einplanen"), () => planCourse(course)),
+  return [head([flag(course.sprache), langName(course.sprache)], iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openCourse = null; }), "round"), btn(tr("Einplanen"), () => planCourse(course)),
     btn(tr("Lernen"), () => learnWhat({ deck, course: course.id }), "main")),
-  panel(null, h("div", { class: "facts" }, [[known, tr("sitzen")], [byWord.size, tr("begonnen")], [course.woerter.length, tr("insgesamt")]].map(([n, name]) => h("p", null, h("b", { class: "num" }, n.toLocaleString(locale())), h("span", { class: "soft" }, name)))),
+  panel(null, facts([[known, tr("sitzen")], [byWord.size, tr("begonnen")], [course.woerter.length, tr("insgesamt")]]),
     scoreBar(L.score([...byWord.values()]), course.woerter.length),
     h("div", { class: "line" }, scriptPicker(course), btn(tr("{n}-mal pro Woche", { n: perWeek }), () => courseSetup(course)), deck && btn(tr("Meine Wörter"), () => openPage(() => { openDeck = deck.id; openCourse = null; }))),
     left > 0 && h("p", { class: "soft hintline" }, tr("Noch {x}. In diesem Tempo bist du etwa im {month} durch.", { x: many(left, "Lektion", "Lektionen"), month: fmt(L.lessonDays(today(), perWeek, left).at(-1), { month: "long", year: "numeric" }) })),
@@ -921,12 +1002,10 @@ function viewLanguages() {
   if (deck) return viewDeck(deck);
   return [head(tr("Sprachen"), btn(tr("Importieren"), () => importCards()), btn(tr("Sprache hinzufügen"), addLanguage), btn(tr("Sprache lernen"), learnLanguage, "main")),
     h("div", { class: "two" }, allLanguages().map((x) => {
-      const cards = x.deck ? state.cards.filter((c) => c.deckId === x.deck.id) : [], known = cards.filter((c) => c.interval >= L.KNOWN_DAYS).length;
+      const cards = x.deck ? state.cards.filter((c) => c.deckId === x.deck.id) : [];
       const due = cards.filter((c) => c.due && c.due <= today()).length;
       return h("section", { class: "panel lang" },
-        h("div", { class: "top" }, h("h2", null, x.name), x.deck?.level && h("span", { class: "level" }, x.deck.level)),
-        h("p", { class: "soft" }, x.deck ? [tr("{x}, {n} davon sitzen", { x: many(cards.length, "Wort", "Wörter"), n: known }), due > 0 && tr("{n} heute dran", { n: due })].filter(Boolean).join(" · ") : tr("Fertiger Kurs mit Themen, Aussprache und Satzbau")),
-        x.deck && scoreBar(L.score(cards), cards.length),
+        h("div", { class: "top" }, sign(x), h("div", { class: "grow" }, h("h2", null, x.name), h("p", { class: "soft" }, due > 0 ? tr("{n} heute dran", { n: due }) : x.course ? tr("Fertiger Kurs") : cards.length ? tr("Alles geübt") : tr("Noch keine Wörter"))), x.deck?.level && h("span", { class: "level" }, x.deck.level)),
         h("div", { class: "line" }, btn(tr("Lernen"), () => learnWhat(x)), btn(tr("Öffnen"), () => (x.course ? startCourse(x.course) : openPage(() => { openDeck = x.deck.id; openTopic = null; })))));
     }))];
 }
@@ -934,8 +1013,9 @@ function viewDeck(deck) {
   const all = state.cards.filter((c) => c.deckId === deck.id), groups = L.byGroup(all);
   const inside = openTopic !== null && groups.has(openTopic), cards = inside ? groups.get(openTopic) : all, tiles = groups.size > 1 && !inside;
   const back = inside ? iconBtn("left", tr("Alle Themen"), () => openPage(() => { openTopic = null; }), "round") : iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openDeck = openTopic = null; }), "round");
-  return [head(inside ? openTopic || tr("Ohne Thema") : deckName(deck), back, !inside && btn(tr("Bearbeiten"), () => editDeck(deck)), !inside && btn(tr("Importieren"), () => importCards(deck)),
+  return [head(inside ? openTopic || tr("Ohne Thema") : [flag(deck.lang || ""), deckName(deck)], back, !inside && btn(tr("Bearbeiten"), () => editDeck(deck)), !inside && btn(tr("Importieren"), () => importCards(deck)),
     btn(tr("Neues Wort"), () => editCard(null, deck.id), all.length ? null : "main"), all.length > 0 && btn(tr("Lernen"), () => (inside ? learnCards(deck.id, openTopic) : learnWhat({ deck })), "main")),
+  cards.length > 0 && panel(null, facts([[cards.filter((c) => c.interval >= L.KNOWN_DAYS).length, tr("sitzen")], [cards.filter((c) => c.due).length, tr("begonnen")], [cards.length, tr("insgesamt")]]), scoreBar(L.score(cards), cards.length)),
   tiles ? topicGrid([...groups].map(([name, list]) => [name || tr("Ohne Thema"), list.length, list, () => openPage(() => { openTopic = name; })]))
     : h("section", { class: `panel ${cards.length ? "words" : ""}` }, cards.length ? cards.map((c) => h("div", { class: "row" },
       h("div", { class: "grow" }, h("h3", { lang: deck.lang || null }, c.front), c.reading && h("p", { class: "reading" }, c.reading), h("p", { class: "soft" }, c.back)),
@@ -1079,7 +1159,35 @@ function logPractice(minutes, pieceId) {
     commit();
   });
 }
+// ---- Free method books for the instrument, see noten/QUELLEN.md ----
+let openBook = null;
+const SCORES = () => [
+  { id: "ltc", instrument: tr("Klavier"), title: "Learning the Code, Book 1", by: "James L. King III, 2003", pages: 56, text: tr("Ganz von vorn: Sitzen, Rhythmus, erste Lieder"), licence: "GNU FDL", from: "https://archive.org/details/LearningTheCode" },
+  { id: "hanon", instrument: tr("Klavier"), title: "The Virtuoso Pianist, Part I", by: "C. L. Hanon", pages: 21, text: tr("20 Fingerübungen für jeden Tag"), licence: "CC BY-SA 4.0, Mutopia", from: "https://www.mutopiaproject.org/ftp/HanonCL/virtuoso-pianist-pt1/" },
+  { id: "foden", instrument: tr("Gitarre"), title: "Foden's Grand Method for Guitar, Book 1", by: "William Foden, 1920", pages: 111, text: tr("Lehrgang von den Noten bis zu ganzen Stücken"), licence: tr("gemeinfrei"), from: "https://archive.org/details/fodens-grand-method-for-guitar-book-1" },
+  { id: "carcassi", instrument: tr("Gitarre"), title: "Preludes in Progressive Keys", by: "Matteo Carcassi, op. 59", pages: 7, text: tr("Kurze Stücke, eine Tonart nach der anderen"), licence: tr("gemeinfrei"), from: "https://www.mutopiaproject.org/ftp/CarcassiM/O59/CarcassiMethodPreludes/" },
+  { id: "eichberg", instrument: tr("Geige"), title: "Method for the Violin", by: "Julius Eichberg, 1873", pages: 38, text: tr("Vom ersten Strich zu kleinen Duetten"), licence: tr("gemeinfrei"), from: "https://archive.org/details/loc-american-sheet-mus-2023818347-method-for-the-violin" },
+];
+function viewScore() {
+  const { id, title, data } = openBook, close = () => { $("reader")?.save(); openPage(() => { openBook = null; }); };
+  return [head(title, iconBtn("left", tr("Zurück"), close, "round")), reader({ title, data, file: `noten-${id}.pdf` }, {
+    place: state.scores[id] || {}, full: () => setWide(!wide), fail: () => { toast(tr("Das PDF lässt sich nicht öffnen.")); close(); },
+    keep: (place) => { if (id) { state.scores = { ...state.scores, [id]: { ...place, date: today() } }; dirty = true; flush(); } } })];
+}
+const ownScore = async (file) => { const data = new Uint8Array(await file.arrayBuffer()); openPage(() => { openBook = { title: file.name.replace(/\.pdf$/i, ""), data }; }); };
+function scoresPanel() {
+  return h("section", { class: "panel" }, h("div", { class: "top" }, h("h2", null, tr("Lernbücher")), fileBtn(tr("Eigenes PDF öffnen"), ".pdf,application/pdf", ownScore)),
+    h("p", { class: "soft" }, tr("Kostenlos und auf Englisch. Beim Spielen scrollt das Buch von selbst weiter.")),
+    h("div", { class: "scores" }, SCORES().map((s) => {
+      const at = state.scores[s.id], pages = at?.pages || s.pages;
+      return h("article", { class: "score-book" }, h("img", { src: `noten-${s.id}.png`, alt: "", loading: "lazy" }),
+        h("div", null, h("span", { class: "tag" }, s.instrument), h("h3", null, s.title), h("p", { class: "soft" }, s.by), h("p", null, s.text), at && bar(at.page, pages),
+          h("div", { class: "line" }, btn(at ? tr("Weiter auf Seite {n}", { n: at.page }) : tr("Start"), () => openPage(() => { openBook = s; }), "main"),
+            h("a", { href: s.from, target: "_blank", rel: "noreferrer", class: "soft" }, s.licence))));
+    })));
+}
 function viewPractice() {
+  if (openBook) return viewScore();
   const goal = state.settings.practiceGoal, played = practiceToday();
   const days = L.streak(state.practice.map((p) => p.date), today());
   const weekMin = sum(state.practice.filter((p) => p.date >= L.monday(today()) && p.date <= today()), "minutes");
@@ -1098,6 +1206,7 @@ function viewPractice() {
             btn(tr("Verwerfen"), () => { state.timer = null; commit(); }, "quiet")]
           : btn(tr("Start"), () => start(""), "main"))),
       panel(tr("Metronom"), bpmLine, h("p", { class: "soft" }, tr("Tippe auf die Zahl, um das Tempo zu ändern.")), h("div", { class: "line" }, btn(metro.timer ? tr("Stopp") : tr("Start"), metroToggle, "main")))),
+    scoresPanel(),
     panel(tr("Stücke"), state.pieces.length ? state.pieces.map((p) => h("div", { class: "row" },
       h("div", { class: "grow" }, h("h3", null, p.title),
         h("p", { class: "soft" }, [p.instrument, label(PIECE, p.status), p.bpm && (p.target ? tr("{a} von {b} BPM", { a: p.bpm, b: p.target }) : `${p.bpm} BPM`),
@@ -1123,18 +1232,53 @@ function readTo(b) {
 }
 function bookRow(b) {
   const daily = L.pagesPerDay(b, today());
-  return h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, b.title),
-    h("p", { class: "soft" }, [b.author, b.status === "lese" && b.pages ? tr("Seite {a} von {b}", { a: b.page, b: b.pages }) : b.pages ? many(b.pages, "Seite", "Seiten") : "", b.rating && tr("{a} von {b}", { a: b.rating, b: 5 })].filter(Boolean).join(" · ")),
+  return h("div", { class: "row" }, coverImg(b.cover), h("div", { class: "grow" }, h("h3", null, b.title),
+    h("p", { class: "soft" }, [b.author, b.status === "lese" && b.pages ? `${tr("Seite {a} von {b}", { a: b.page, b: b.pages })} (${Math.round(b.page / b.pages * 100)} %)` : b.pages ? many(b.pages, "Seite", "Seiten") : "", b.rating && tr("{a} von {b}", { a: b.rating, b: 5 })].filter(Boolean).join(" · ")),
     b.status === "lese" && b.pages > 0 && bar(b.page, b.pages),
     daily > 0 && h("p", { class: b.target < today() ? "alert" : "soft" }, b.target < today() ? tr("Ziel war {day}", { day: shortDay(b.target) }) : tr("{x} pro Tag bis {day}", { x: many(daily, "Seite", "Seiten"), day: shortDay(b.target) })),
     b.note && view === "buecher" && h("p", null, b.note)),
   h("div", { class: "acts" }, b.status === "lese" ? btn(tr("Seite eintragen"), () => readTo(b))
     : b.status === "will" && btn(tr("Anfangen"), () => { b.status = "lese"; commit(); }), view === "buecher" && editBtn(b.title, () => editBook(b))));
 }
+// ---- Finding a book by a few words, through Open Library ----
+let finder = { query: "", hits: null };
+const coverImg = (n) => (n ? h("img", { class: "cover", src: `api/cover/${n}`, alt: "", loading: "lazy", onerror: (e) => e.target.replaceWith(h("span", { class: "cover" }, icon("buecher"))) }) : h("span", { class: "cover" }, icon("buecher")));
+function bookFinder() {
+  const list = h("div", { class: "hits", "aria-live": "polite" }), input = h("input", { id: "quick", type: "search", value: finder.query, placeholder: tr("Titel, Autor oder ISBN"), "aria-label": tr("Buch suchen") });
+  const take = (b, status) => {
+    state.books.push({ id: uid(), title: b.title, author: b.author, status, pages: b.pages, page: 0, target: "", rating: "", note: "", cover: b.cover });
+    finder = { query: "", hits: null }; adding = null;
+    commit();
+    toast(tr("„{name}“ hinzugefügt.", { name: b.title }));
+  };
+  const show = (text) => list.replaceChildren(...(text ? [h("p", { class: "soft" }, text)] : (finder.hits || []).map((b) => h("div", { class: "row" }, coverImg(b.cover),
+    h("div", { class: "grow" }, h("h3", null, b.title), h("p", { class: "soft" }, [b.author, b.year || "", b.pages && many(b.pages, "Seite", "Seiten")].filter(Boolean).join(" · "))),
+    h("div", { class: "acts" }, btn(tr("Lese ich"), () => take(b, "lese")), btn(tr("Will ich lesen"), () => take(b, "will")))))));
+  let wait;
+  const search = async () => {
+    clearTimeout(wait);
+    const query = input.value.trim();
+    finder = { query, hits: null };
+    if (query.length < 3) return show("");
+    show(tr("Suche läuft …"));
+    const res = await fetch("api/books", { method: "POST", body: JSON.stringify({ query, lang: locale() }) }).catch(() => null);
+    if (finder.query !== query) return; // typed on meanwhile
+    const hits = res?.ok ? await res.json() : null;
+    if (finder.query !== query) return;
+    finder.hits = hits;
+    show(!hits ? tr("Die Suche geht gerade nicht. Prüf dein Internet oder trag das Buch von Hand ein.") : hits.length ? "" : tr("Nichts gefunden. Versuch es mit weniger Wörtern oder trag das Buch von Hand ein."));
+  };
+  input.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(search, 600); });
+  show("");
+  return h("section", { class: `panel finder ${popped ? "popped" : ""}`, onkeydown: (e) => { if (e.key === "Escape") openLine("books"); } },
+    h("form", { class: "quick", onsubmit: (e) => { e.preventDefault(); search(); } }, input, h("button", { class: "main" }, tr("Suchen")),
+      btn(tr("Von Hand eintragen"), () => editBook(null, input.value.trim())), iconBtn("cross", tr("Schließen"), () => openLine("books"), "round")),
+    list, h("p", { class: "soft" }, tr("Gesucht wird bei Open Library, kostenlos und ohne Konto.")));
+}
 function viewBooks() {
   const pages = sum(state.reading.filter((r) => r.date >= L.addDays(today(), -29)), "pages");
-  return [head(tr("Bücher"), btn(tr("Neues Buch"), () => editBook(), "main")),
-    state.books.length === 0 && panel(null, empty("buecher", tr("Trag ein, was du liest oder lesen willst. Mit Zieldatum siehst du, wie viele Seiten pro Tag nötig sind."))),
+  return [head(tr("Bücher"), btn(tr("Neues Buch"), () => openLine("books"), "main", { "aria-expanded": String(adding === "books") })), adding === "books" && bookFinder(),
+    state.books.length === 0 && adding !== "books" && panel(null, empty("buecher", tr("Trag ein, was du liest oder lesen willst. Mit Zieldatum siehst du, wie viele Seiten pro Tag nötig sind."))),
     pages > 0 && h("p", { class: "soft below" }, tr("{x} in den letzten 30 Tagen", { x: many(pages, "Seite", "Seiten") })),
     ...BOOK.map(([key, name]) => { const list = state.books.filter((b) => b.status === key); return list.length > 0 && panel(tr(name), list.map(bookRow)); })];
 }

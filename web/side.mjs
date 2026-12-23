@@ -44,7 +44,7 @@ function tools(plan, wall, { save, colors }) {
     part(tr("So geht es"), h("dl", { class: "help" }, [[tr("Plus am Schritt"), tr("nächster Schritt, mehrmals für parallele")], [tr("Am Plus ziehen"), tr("verbinden, auch mit einem Zettel")], [tr("Doppelklick"), tr("Text ändern oder neuer Schritt")], [tr("Strg + Mausrad"), tr("größer und kleiner")], [tr("Linie anklicken"), tr("Verbindung löschen")]].flatMap(([key, what]) => [h("dt", null, key), h("dd", { class: "soft" }, what)]))),
   ];
 }
-function steps(plan, wall, { save, schedule }) {
+function steps(plan, wall, { tick, schedule, when }) {
   const states = L.noteStates(plan), done = plan.notes.filter((n) => n.done).length;
   if (!plan.notes.length) return [h("p", { class: "soft" }, tr("Noch keine Schritte."))];
   const fill = h("i");
@@ -53,8 +53,8 @@ function steps(plan, wall, { save, schedule }) {
     ...[["ready", tr("Jetzt dran")], ["waiting", tr("Wartet noch")], ["done", tr("Erledigt")]].map(([key, name]) => {
       const list = plan.notes.filter((n) => states.get(n.id) === key);
       return list.length > 0 && part(name, ...list.map((n) => h("div", { class: `step n-${n.color || "gelb"}` },
-        h("input", { type: "checkbox", checked: n.done, "aria-label": tr("{name} erledigt", { name: n.title }), onchange: (e) => { n.done = e.target.checked; save(); } }),
-        btn(n.title, () => wall.show(n.id), "goto"),
+        h("input", { type: "checkbox", checked: n.done, "aria-label": tr("{name} erledigt", { name: n.title }), onchange: (e) => { n.done = e.target.checked; tick(n); } }),
+        btn([n.title, when(n) && h("small", null, when(n))], () => wall.show(n.id), "goto"),
         !n.done && iconBtn("plan", tr("{name} in den Wochenplan", { name: n.title }), () => schedule(n)))));
     })];
 }

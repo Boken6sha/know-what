@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as I from "../web/i18n.mjs";
 
-const code = ["app", "ics", "board", "side", "figur"].map((f) => readFileSync(new URL(`../web/${f}.mjs`, import.meta.url), "utf8")).join("\n");
+const code = ["app", "ics", "board", "side", "figur", "reader"].map((f) => readFileSync(new URL(`../web/${f}.mjs`, import.meta.url), "utf8")).join("\n");
 const known = new Set(I.TEXTS.map(([de]) => de));
 const parts = (s) => [...s.matchAll(/\{\w+\}/g)].map(String).sort().join();
 

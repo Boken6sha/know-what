@@ -1,0 +1,25 @@
+/* The book: white pages on glass, and a bar that steps back while the book scrolls by itself. */
+#reader { position: relative; container-type: inline-size; flex: 1; min-height: 0; border-radius: 22px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
+#reader .scroll { position: absolute; inset: 0; overflow: auto; overflow-anchor: none; scrollbar-gutter: stable; outline: 0; }
+#reader .scroll:focus-visible { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--accent) 65%, transparent); border-radius: 22px; }
+#reader .pages { margin: 0 auto; padding-bottom: 84px; }
+#reader .page { position: relative; margin-top: 14px; border-radius: 3px; background: #fff; color: #56565e; overflow: hidden; box-shadow: 0 1px 2px #0000001f, 0 6px 20px light-dark(#28385f26, #00000066); }
+#reader .page canvas { display: block; width: 100%; height: 100%; }
+#reader .page p { position: absolute; inset: 40% 20px auto; text-align: center; }
+#reader .wait { position: absolute; inset: 42% 20px auto; text-align: center; }
+
+#reader .tools { left: 50%; bottom: 14px; translate: -50%; width: max-content; max-width: calc(100% - 16px); flex-wrap: wrap; justify-content: center; gap: 4px 0; padding: 5px; border-radius: 26px; transition: opacity .35s; }
+#reader .tools[hidden] { display: none; }
+#reader .tools > div { display: flex; align-items: center; gap: 2px; }
+#reader .tools > div + div::before { content: ""; width: 1px; height: 20px; margin: 0 7px; background: var(--line); }
+#reader .tools .main { width: 40px; height: 40px; margin-right: 4px; } #reader .tools .main .icon { width: 20px; height: 20px; }
+#reader .tools .speed { min-width: 104px; }
+#reader .tools input { width: 48px; padding: 5px 4px; border-radius: 9px; text-align: center; appearance: textfield; }
+#reader .tools input::-webkit-inner-spin-button { appearance: none; }
+#reader .of { padding: 0 6px; color: var(--soft); white-space: nowrap; }
+#reader.playing:not(.awake) .tools:not(:hover, :focus-within) { opacity: .28; }
+
+@container (max-width: 540px) { /* the bar takes two rows */
+  #reader .tools > div:nth-child(3)::before { display: none; }
+  #reader .pages { padding-bottom: 124px; }
+}

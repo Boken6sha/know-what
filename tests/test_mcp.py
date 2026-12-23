@@ -102,6 +102,99 @@ class McpTest(unittest.TestCase):
         with self.assertRaises(mcp.Bad):
             self.call("aendern", art="deadline", id=d, felder={"due": ""})
 
+    def wall(self, **args):
+        """A new plan with two steps: its ID and the IDs of the steps."""
+        out = self.call("plan_zeichnen", schritte=[{"schluessel": "a", "title": "Thema"}, {"schluessel": "b", "title": "Mikro"}], **args)
+        return out["plan_id"], *(s["id"] for s in out["schritte"])
+
+    def links(self, listname):
+        return [{k: x[k] for k in ("planId", "stepId", "ideaId") if k in x} for x in self.data()[listname]]
+
+    def test_entries_are_linked(self):
+        idea, lone = (x["id"] for x in self.call("ideen_eintragen", ideen=[{"title": "Podcast"}, {"title": "Blog"}]))
+        plan, a, _ = self.wall(idee_id=idea)
+        free, c, _ = self.wall(titel="Umzug")
+        both = {"planId": plan, "ideaId": idea}
+        for name, listname, key, entry in (("todos_eintragen", "todos", "todos", {"title": "x"}),
+                                           ("deadlines_eintragen", "deadlines", "deadlines", {"title": "x", "due": day(3)}),
+                                           ("lernplan_erstellen", "blocks", "termine", {"title": "x", "date": day(1), "minutes": 10})):
+            with self.subTest(name=name):
+                step = {**entry, "schritt_id": a}
+                self.call(name, plan_id=plan, **{key: [entry, step]})
+                for args in ({"idee_id": idea}, {"idee_id": lone}, {"plan_id": free}, {"plan_id": free, "idee_id": lone}, {}):
+                    self.call(name, **args, **{key: [entry]})
+                self.call(name, **{key: [step]})
+                self.assertEqual(self.links(listname), [both, {**both, "stepId": a}, both, {"ideaId": lone}, {"planId": free},
+                                                        {"planId": free, "ideaId": lone}, {}, {**both, "stepId": a}])
+                self.assertFalse(any("schritt_id" in x for x in self.data()[listname]))
+                rev = self.store.load()["rev"]
+                for bad in ({"plan_id": "nix"}, {"idee_id": "nix"}, {"plan_id": plan, "idee_id": lone}):
+                    with self.assertRaises(mcp.Bad):
+                        self.call(name, **bad, **{key: [entry]})
+                for bad in ("nix", c):
+                    with self.assertRaises(mcp.Bad):
+                        self.call(name, plan_id=plan, **{key: [entry, {**entry, "schritt_id": bad}]})
+                self.assertEqual(self.store.load()["rev"], rev)
+        view = self.call("uebersicht")
+        for name in ("todos", "deadlines", "lerntermine"):
+            self.assertEqual([(x.get("planId"), x.get("stepId")) for x in view[name][:2]], [(plan, None), (plan, a)])
+            self.assertNotIn("planId", view[name][6])
+
+    def test_sessions_inherit_links_of_the_deadline(self):
+        idea = self.call("ideen_eintragen", ideen=[{"title": "Podcast"}])[0]["id"]
+        plan, a, _ = self.wall(idee_id=idea)
+        other, c, _ = self.wall(titel="Umzug")
+        due = self.call("deadlines_eintragen", deadlines=[{"title": "x", "due": day(3), "schritt_id": a}])[0]["id"]
+        entry = {"title": "x", "date": day(1), "minutes": 10}
+        self.call("lernplan_erstellen", deadline_id=due, termine=[entry, {**entry, "schritt_id": c}])
+        self.call("lernplan_erstellen", deadline_id=due, plan_id=other, termine=[entry])
+        self.assertEqual(self.links("blocks"), [{"planId": plan, "ideaId": idea}, {"planId": other, "stepId": c}, {"planId": other}])
+
+    def test_new_plan_takes_over_entries_of_its_idea(self):
+        idea, lone = (x["id"] for x in self.call("ideen_eintragen", ideen=[{"title": "Podcast"}, {"title": "Blog"}]))
+        old, *_ = self.wall(titel="Alt")
+        self.call("todos_eintragen", idee_id=idea, todos=[{"title": "x"}])
+        self.call("todos_eintragen", idee_id=idea, plan_id=old, todos=[{"title": "x"}])
+        self.call("todos_eintragen", idee_id=lone, todos=[{"title": "x"}])
+        self.call("todos_eintragen", todos=[{"title": "x"}])
+        self.call("deadlines_eintragen", idee_id=idea, deadlines=[{"title": "x", "due": day(3)}])
+        self.call("lernplan_erstellen", idee_id=idea, termine=[{"title": "x", "date": day(1), "minutes": 10}])
+        self.wall(titel="Ohne Idee")
+        self.assertEqual(self.links("todos")[3], {})
+        plan, *_ = self.wall(idee_id=idea)
+        both = {"planId": plan, "ideaId": idea}
+        self.assertEqual(self.links("todos"), [both, {"planId": old, "ideaId": idea}, {"ideaId": lone}, {}])
+        self.assertEqual((self.links("deadlines"), self.links("blocks")), ([both], [both]))
+
+    def test_change_of_plan(self):
+        idea = self.call("ideen_eintragen", ideen=[{"title": "Podcast"}])[0]["id"]
+        plan, a, _ = self.wall(idee_id=idea)
+        other, *_ = self.wall(titel="Umzug")
+        self.call("todos_eintragen", todos=[{"title": "x", "schritt_id": a}])
+        self.call("deadlines_eintragen", deadlines=[{"title": "x", "due": day(3), "schritt_id": a}])
+        self.call("lernplan_erstellen", termine=[{"title": "x", "date": day(1), "minutes": 10, "schritt_id": a}])
+        for art, listname in (("todo", "todos"), ("deadline", "deadlines"), ("lerntermin", "blocks")):
+            with self.subTest(art=art):
+                ident = self.data()[listname][0]["id"]
+                with self.assertRaises(mcp.Bad):
+                    self.call("aendern", art=art, id=ident, felder={"planId": "nix"})
+                for target, want in ((plan, {"planId": plan, "stepId": a, "ideaId": idea}), (other, {"planId": other}),
+                                     (plan, {"planId": plan, "ideaId": idea}), ("", {}), ("", {})):
+                    self.call("aendern", art=art, id=ident, felder={"planId": target})
+                    self.assertEqual(self.links(listname), [want])
+        with self.assertRaises(mcp.Bad):
+            self.call("aendern", art="idee", id=idea, felder={"planId": plan})
+
+    def test_step_is_done_when_all_its_entries_are(self):
+        _, a, _ = self.wall(titel="Podcast")
+        self.call("todos_eintragen", todos=[{"title": "x", "schritt_id": a}, {"title": "ohne Schritt"}])
+        self.call("deadlines_eintragen", deadlines=[{"title": "x", "due": day(3), "schritt_id": a}])
+        self.call("lernplan_erstellen", termine=[{"title": "x", "date": day(1), "minutes": 10, "schritt_id": a}])
+        for art, listname, done, want in (("todo", "todos", True, False), ("deadline", "deadlines", True, False), ("lerntermin", "blocks", True, True),
+                                          ("deadline", "deadlines", False, False), ("deadline", "deadlines", True, True)):
+            self.call("aendern", art=art, id=self.data()[listname][0]["id"], felder={"done": done})
+            self.assertEqual([n["done"] for n in self.data()["plans"][0]["notes"]], [want, False])
+
     def test_many_writers_lose_nothing(self):
         def work():
             other = Store(self.store.folder)  # like a second program

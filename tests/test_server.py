@@ -79,6 +79,26 @@ class ServerTest(unittest.TestCase):
                     "https://icloud.com.evil.com/", "https://x@127.0.0.1/", "https://a.icloud.com:81/", ""):
             self.assertEqual(self.call("api/calendar", {"url": url})[0], 400, url)
 
+    def test_books_are_found_in_our_script_and_covers_are_kept(self):
+        doc = {"title": "Преступление", "author_name": ["Фёдор Достоевский"], "author_alternative_name": ["Dostoevsky, F.", "Fyodor Dostoevsky", "Theodor Meyer"],
+               "first_publish_year": 1866, "number_of_pages_median": 520, "cover_i": 1, "editions": {"docs": [{"title": "Crime and punishment", "cover_i": 2}]}}
+        with mock.patch.object(app, "fetch", return_value=json.dumps({"docs": [doc, {"title": "Bare"}]}).encode()) as fetch:
+            code, found = self.call("api/books", {"query": " Dostoevski  crime ", "lang": "en-GB"})
+            found = json.loads(found)
+            self.assertEqual((code, found[0]), (200, {"title": "Crime and punishment", "author": "Fyodor Dostoevsky", "year": 1866, "pages": 520, "cover": 2}))
+            self.assertEqual(found[1], {"title": "Bare", "author": "", "year": 0, "pages": 0, "cover": 0})
+            self.assertTrue(fetch.call_args.args[0].startswith("https://openlibrary.org/search.json?q=Dostoevski+crime&lang=en&"))
+            for body in ({}, {"query": " "}, {"query": 1}, []):
+                self.assertEqual(self.call("api/books", body)[0], 400)
+            fetch.side_effect = OSError("offline")
+            self.assertEqual(self.call("api/books", {"query": "x"})[0], 502)
+        folder = self.store.folder
+        with mock.patch.object(app, "fetch", return_value=b"\xff\xd8picture") as fetch:
+            self.assertEqual([app.cover(folder, "7"), app.cover(folder, "7"), fetch.call_count], [b"\xff\xd8picture"] * 2 + [1])
+            self.assertRaises(ValueError, app.cover, folder, "../daten")
+            fetch.return_value = b"<html>"
+            self.assertRaises(ValueError, app.cover, folder, "8")
+
     def test_claude_gets_the_prompt_and_nothing_else(self):
         with mock.patch.object(app.os, "startfile", create=True) as start:
             self.assertEqual(self.call("api/claude", {"prompt": "Idee: „Ä&folder=C“\nZeile"})[0], 200)

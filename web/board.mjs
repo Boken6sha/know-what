@@ -48,7 +48,7 @@ export function thumbnail(plan) {
 }
 
 /** save() stores and redraws, edit(note) opens its form, remove(note) asks first. */
-export function board(plan, { save, edit, remove, toast, uid, undo, redo }) {
+export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo }) {
   const at = new Map([...plan.notes, ...plan.stickies].map((n) => [n.id, n])), ropes = plan.style === "detektiv", states = L.noteStates(plan);
   const world = h("div", { class: "world" }), lines = svg("svg", { class: "lines", "aria-hidden": "true" }), threads = svg("svg", { class: "lines threads", "aria-hidden": "true" });
   const zoomText = h("span", { class: "num" });
@@ -180,7 +180,7 @@ export function board(plan, { save, edit, remove, toast, uid, undo, redo }) {
       : h("h3", null, n.title);
     const x = h("div", { class: `note n-${n.color || "gelb"} ${state} ${ui.picked === n.id ? "picked" : ""}`, tabindex: writing ? null : 0, role: "group", "aria-label": `${n.title}, ${said}`, "data-stamp": tr("erledigt"), onkeydown: keys(n, remove),
       onfocus: () => pick(n.id) },
-    h("div", { class: "line1" }, h("input", { type: "checkbox", checked: n.done, "aria-label": tr("{name} erledigt", { name: n.title }), onchange: (e) => { n.done = e.target.checked; save(); } }), title,
+    h("div", { class: "line1" }, h("input", { type: "checkbox", checked: n.done, "aria-label": tr("{name} erledigt", { name: n.title }), onchange: (e) => { n.done = e.target.checked; tick(n); } }), title,
       !writing && iconBtn("info", tr("{name} bearbeiten", { name: n.title }), () => edit(n))),
     n.note && h("p", { class: "text" }, n.note),
     h("p", { class: "state" }, said, n.minutes > 0 && ` · ${tr("{n} Min.", { n: n.minutes })}`),

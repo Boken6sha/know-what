@@ -2,7 +2,7 @@
 
 # Know What
 
-Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC, ohne Konto. Internet brauchen nur der iCloud-Link und die KI-Anbindung, wenn du sie einrichtest.
+Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC, ohne Konto. Internet brauchen nur der iCloud-Link, die Buchsuche und die KI-Anbindung, wenn du sie einrichtest.
 
 ## Was sie kann
 
@@ -12,13 +12,15 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 - **Wochenplan:** Lerntermine pro Tag, Verpasstes auf heute verschieben
 - **Ideen:** aufschreiben und selbst planen oder mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der die Schritte auf die Tafel legt
 - **Der Denker auf der Startseite:** Er zeigt, wie dein Tag läuft, von Ruhe und Fokus bis Legende oder Alarm. Offene Deadlines kreisen als Blätter um ihn, Erledigtes als Sterne
+- **Alles verknüpft:** Deadlines, Termine und To-dos kennen ihre Idee und ihren Plan. Beim Löschen fragt die App, was davon mit weg soll, und „Rückgängig“ holt alles zurück
 - **Planung:** Tafel mit verbundenen Schritten und losen Klebezetteln, Notizblock, Vollbild und drei Looks (Glas, Detektiv-Korkwand, Sternkarte). Die App zeigt, was als Nächstes dran ist
 - **Apple Kalender:** Termine aus einer .ics-Datei oder einem iCloud-Link holen, eigenen Plan als .ics speichern
 - **Sprachen:** Sprache und Thema wählen und loslernen. Neue Wörter werden erst gezeigt, dann tippst du sie ein. Wiederholung in wachsenden Abständen, Vorlesen
 - **Neue Sprachen:** ein fertiger Prompt lässt eine KI den Grundwortschatz aus freien Texten auszählen, statistisch prüfen und nach Themen sortieren; das Ergebnis importierst du
 - **Chinesisch-Kurs:** 1.419 Wörter, nach 33 Themen oder in 95 Lektionen, aus 48 Millionen Wörtern freier Texte ausgezählt und [statistisch geprüft](sprachen/chinesisch/TEST.md), mit Aussprache, Satzbau, Beispielsätzen und Terminen für den Wochenplan
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
-- **Bücher:** Lesefortschritt und nötige Seiten pro Tag bis zum Zieldatum
+- **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
+- **Bücher:** ein paar Wörter tippen, etwa „Dostoevski crime and punishment“, und das Buch mit Cover und Seitenzahl übernehmen (Suche über Open Library). Lesefortschritt in Prozent und nötige Seiten pro Tag bis zum Zieldatum
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma
 
 Die App gibt es auf Deutsch, Englisch und Spanisch, umschaltbar in den Einstellungen.
@@ -75,4 +77,4 @@ python -m unittest discover tests
 
 ## Lizenz
 
-[MIT](LICENSE): kostenlos nutzen, ändern und weitergeben, auch kommerziell. Ausnahme ist der Chinesisch-Kurs (`web/kurs-chinesisch.json`): Er enthält Daten aus CC-CEDICT und steht unter CC BY-SA 4.0, die Beispielsätze sind von Tatoeba (CC BY 2.0 FR). Mehr dazu in [sprachen/chinesisch](sprachen/chinesisch).
+[MIT](LICENSE): kostenlos nutzen, ändern und weitergeben, auch kommerziell. Eine Ausnahme ist der Chinesisch-Kurs (`web/kurs-chinesisch.json`): Er enthält Daten aus CC-CEDICT und steht unter CC BY-SA 4.0, die Beispielsätze sind von Tatoeba (CC BY 2.0 FR). Mehr dazu in [sprachen/chinesisch](sprachen/chinesisch). Auch die Lernbücher (`web/noten-*.pdf`) und pdf.js haben eigene freie Lizenzen, siehe [noten/QUELLEN.md](noten/QUELLEN.md).

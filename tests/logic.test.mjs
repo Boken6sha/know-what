@@ -239,6 +239,38 @@ test("plan: every form keeps notes apart and looks different", () => {
   L.arrange({ form: "baum", notes: [], links: [] });
 });
 
+test("everything that belongs to an idea or a plan is found", () => {
+  const s = state({ ideas: [{ id: "i", title: "Protein bar" }], plans: [{ id: "p", title: "The bar", ideaId: "i", notes: [{ id: "n", done: false }] }],
+    deadlines: [{ id: "d", title: "Fair", planId: "p", done: null }, { id: "d2", title: "Exam", done: null }],
+    blocks: [{ id: "b1", title: "Fair", deadlineId: "d" }, { id: "b2", title: "Protein bar: ask people", deadlineId: "" }, { id: "b3", title: "Exam", deadlineId: "d2" }, { id: "b4", title: "Taste", planId: "p", stepId: "n", done: false }],
+    todos: [{ id: "t", title: "Buy oats", ideaId: "i" }, { id: "t2", title: "Protein bar: other", planId: "else" }] });
+  const ids = (list, items) => Object.fromEntries(Object.entries(L.linked(s, list, items)).map(([k, v]) => [k, v.map((x) => x.id)]));
+  assert.deepEqual(ids("ideas", s.ideas), { plans: ["p"], deadlines: ["d"], blocks: ["b1", "b2", "b4"], todos: ["t"] });
+  assert.deepEqual(ids("plans", s.plans), { deadlines: ["d"], blocks: ["b1", "b4"], todos: ["t"] });
+  assert.deepEqual(ids("deadlines", [s.deadlines[1]]), { blocks: ["b3"] });
+  assert.deepEqual(ids("notes", [{ id: "n" }]), { blocks: ["b4"] });
+  assert.deepEqual(ids("todos", s.todos), {});
+  s.blocks[3].done = true;
+  L.followEntry(s, s.blocks[3]);
+  assert.equal(s.plans[0].notes[0].done, true);
+  s.plans[0].notes[0].done = false;
+  L.followStep(s, s.plans[0].notes[0], T);
+  assert.equal(s.blocks[3].done, false);
+});
+
+test("older entries are matched by name, but not by a common word", () => {
+  assert.ok(L.namedAfter("Protein shisa: ask customers", "Protein shisa"));
+  assert.ok(L.namedAfter("Protein shisa: ask customers", "Protein shisa with vanilla"));
+  assert.ok(L.namedAfter("Thesis: read", "thesis"));
+  assert.ok(!L.namedAfter("Read: chapter 2", "Read more books"));
+  assert.ok(!L.namedAfter("Protein shisas: x", "Protein shisa"));
+  assert.ok(!L.namedAfter("Protein shisa", "Protein shisa"));
+  const b = (id, title, more) => ({ id, title, done: false, ...more });
+  const s = state({ blocks: [b(1, "A b: x"), b(2, "a b: y"), b(3, "C"), b(4, "D"), b(5, "a b: z", { done: true })] });
+  assert.deepEqual(L.series(s, s.blocks[0]).map((x) => x.id), [2]);
+  assert.deepEqual(L.series(s, s.blocks[2]), []);
+});
+
 test("the mood follows from the day", () => {
   const mood = (x) => L.dayMood(x).mood;
   assert.equal(mood({}), "ruhe");
@@ -295,7 +327,7 @@ test("the Chinese course file is complete", () => {
 });
 
 test("the app files are valid code", () => {
-  for (const f of ["app", "glass", "board", "dom", "side", "figur"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
+  for (const f of ["app", "glass", "board", "dom", "side", "figur", "reader", "flags"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
 });
 
 test("only the reading shown: every word with that sound counts", () => {
