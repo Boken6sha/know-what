@@ -4,7 +4,9 @@ Serves the window's files and one JSON data file on 127.0.0.1, opens the window 
 Chrome, and quits shortly after the window is closed.
 """
 import argparse
+import contextlib
 import difflib
+import http.client
 import json
 import os
 import secrets
@@ -19,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from store import DEFAULT_FOLDER, Store  # noqa: E402
+from store import DEFAULT_FOLDER, Store, replace  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".json": "application/json",
@@ -30,6 +32,8 @@ MAX_CALENDAR = 20_000_000
 MAX_COVER = 2_000_000
 BOOKS = "https://openlibrary.org/search.json?"
 COVERS = "https://covers.openlibrary.org/b/id/{}-M.jpg?default=false"
+IDLE = 6 * 3600  # Edge puts windows to sleep that nobody looks at; closing one says "bye"
+GRACE = 75  # another window reports at least once a minute, even in the background
 MAX_LINK = 2000  # Windows does not open longer links
 
 
@@ -47,20 +51,29 @@ class OnlyApple(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, apple_link(newurl))
 
 
+def download(opener, request, limit):
+    """The whole answer. Half an answer is an error: it would look like deleted entries."""
+    try:
+        with opener.open(request, timeout=20) as res:
+            body = res.read(limit + 1)
+            missing = res.length
+    except http.client.InvalidURL as exc:
+        raise ValueError(str(exc)) from None
+    except http.client.HTTPException as exc:
+        raise OSError(f"{type(exc).__name__}: {exc}") from None
+    if len(body) > limit:
+        raise ValueError("answer too large")
+    if missing:
+        raise OSError("incomplete answer")
+    return body
+
+
 def fetch_calendar(url):
-    with urllib.request.build_opener(OnlyApple).open(apple_link(url), timeout=20) as res:
-        body = res.read(MAX_CALENDAR + 1)
-    if len(body) > MAX_CALENDAR:
-        raise ValueError("calendar too large")
-    return body.decode("utf-8", "replace")
+    return download(urllib.request.build_opener(OnlyApple), apple_link(url), MAX_CALENDAR).decode("utf-8", "replace")
 
 
 def fetch(url, limit):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "KnowWhat"}), timeout=20) as res:
-        body = res.read(limit + 1)
-    if len(body) > limit:
-        raise ValueError("answer too large")
-    return body
+    return download(urllib.request.build_opener(), urllib.request.Request(url, headers={"User-Agent": "KnowWhat"}), limit)
 
 
 def latin(name):
@@ -69,10 +82,11 @@ def latin(name):
 
 def author(doc, query):
     """The author's name in our script: a Russian one is looked up among the other spellings."""
-    name = (doc.get("author_name") or [""])[0]
-    others = [n for n in doc.get("author_alternative_name") or [] if latin(n) and "," not in n and 2 <= len(n.split()) <= 3 and "." not in n]
+    name = next((n for n in doc.get("author_name") or [] if isinstance(n, str)), "")
+    others = [n for n in doc.get("author_alternative_name") or [] if isinstance(n, str) and latin(n) and "," not in n and 2 <= len(n.split()) <= 3 and "." not in n]
     if latin(name) or not others:
         return name
+
     def like(a, b):
         return difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
 
@@ -90,9 +104,9 @@ def find_books(query, lang):
     found = json.loads(fetch(BOOKS + urllib.parse.urlencode({"q": query, "lang": lang, "limit": 8, "fields": fields}), 5_000_000))
     books = []
     for doc in found["docs"]:
-        edition = ((doc.get("editions") or {}).get("docs") or [{}])[0]  # the one that fits the words and the language
+        edition = ((doc.get("editions") or {}).get("docs") or [{}])[0] or {}  # the one that fits the words and the language
         books.append({"title": edition.get("title") or doc.get("title") or "", "author": author(doc, query), "year": doc.get("first_publish_year") or 0,
-                      "pages": doc.get("number_of_pages_median") or 0, "cover": edition.get("cover_i") or doc.get("cover_i") or 0})
+                      "pages": doc.get("number_of_pages_median") or 0, "cover": max(0, edition.get("cover_i") or doc.get("cover_i") or 0)})
     return books
 
 
@@ -104,7 +118,9 @@ def cover(folder, number):
         if not body.startswith(b"\xff\xd8"):
             raise ValueError("no picture")
         file.parent.mkdir(exist_ok=True)
-        file.write_bytes(body)
+        tmp = file.with_suffix(f".{threading.get_ident()}.tmp")
+        tmp.write_bytes(body)
+        replace(tmp, file)
     return file.read_bytes()
 
 
@@ -138,7 +154,7 @@ class Server(ThreadingHTTPServer):
             time.sleep(1)
             now = time.monotonic()
             if now - last > 20:  # the PC was asleep: give the window time to report
-                self.deadline = now + 120
+                self.deadline = max(self.deadline, now + 120)
             last = now
             if now > self.deadline:
                 self.shutdown()
@@ -151,7 +167,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def reply(self, code, body=b"", kind="application/json"):
         if not isinstance(body, bytes):
-            body = json.dumps(body, ensure_ascii=False).encode()
+            body = json.dumps(body, ensure_ascii=False).encode("utf-8", "backslashreplace")
         self.send_response(code)
         self.send_header("Content-Type", f"{kind}; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -167,7 +183,10 @@ class Handler(BaseHTTPRequestHandler):
         """Path after the secret token, or None. Other websites cannot guess the token."""
         prefix = f"/{self.server.token}/"
         path = self.path.split("?")[0]
-        return path[len(prefix):] if path.startswith(prefix) else None
+        if not path.startswith(prefix):
+            return None
+        self.server.deadline = max(self.server.deadline, time.monotonic() + IDLE)
+        return path[len(prefix):]
 
     def do_GET(self):
         name = self.route()
@@ -196,20 +215,24 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         name = self.route()
-        length = int(self.headers.get("Content-Length") or 0)
-        if name is None or length > MAX_BODY:
-            return self.reply(404 if name is None else 413)
+        if name is None:
+            return self.reply(404)
+        length = self.headers.get("Content-Length") or "0"
+        if not (length.isascii() and length.isdigit()):
+            return self.reply(400)
+        length = int(length[:20])
+        if length > MAX_BODY:
+            return self.reply(413)
         body = self.rfile.read(length)
         if name == "api/ping":
-            self.server.deadline = time.monotonic() + 150
             return self.reply(200, {})
-        if name == "api/bye":  # a reload reports again within the grace period
-            self.server.deadline = time.monotonic() + 6
+        if name == "api/bye":  # a reload or another window reports again within the grace period
+            self.server.deadline = time.monotonic() + GRACE
             return self.reply(200, {})
         if name == "api/calendar":
             try:
                 return self.reply(200, {"text": fetch_calendar(json.loads(body)["url"])})
-            except (KeyError, TypeError, AttributeError, ValueError) as exc:
+            except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as exc:
                 return self.reply(400, {"error": str(exc)})
             except OSError as exc:
                 return self.reply(502, {"error": str(exc)})
@@ -219,24 +242,29 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, find_books(sent["query"], str(sent.get("lang", "en"))[:2]))
             except OSError as exc:  # before ValueError: no internet
                 return self.reply(502, {"error": str(exc)})
-            except (KeyError, TypeError, AttributeError, ValueError) as exc:
+            except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as exc:
                 return self.reply(400, {"error": str(exc)})
         if name == "api/claude":
             try:
                 open_claude(json.loads(body)["prompt"].replace("{ordner}", str(WEB)))
                 return self.reply(200, {})
-            except (KeyError, TypeError, AttributeError, ValueError) as exc:
+            except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as exc:
                 return self.reply(400, {"error": str(exc)})
             except OSError as exc:  # no Claude app
                 return self.reply(502, {"error": str(exc)})
-        if name != "api/data":
+        if name not in ("api/data", "api/repair"):
             return self.reply(404)
         try:
             sent = json.loads(body)
             if not isinstance(sent["data"], dict):
                 raise ValueError("data must be an object")
-            rev = self.server.store.save(int(sent["rev"]), sent["data"])
-        except (KeyError, TypeError, ValueError) as exc:
+            if name == "api/repair":
+                rev = self.server.store.repair(sent["data"])
+            elif type(sent["rev"]) is not int:
+                raise ValueError("rev must be a whole number")
+            else:
+                rev = self.server.store.save(sent["rev"], sent["data"])
+        except (KeyError, TypeError, ValueError, RecursionError) as exc:
             return self.reply(400, {"error": str(exc)})
         except OSError as exc:
             return self.reply(500, {"error": str(exc)})
@@ -254,6 +282,34 @@ def open_window(url):
     webbrowser.open(url)
 
 
+def running(session):
+    """The address of the app if it already runs on this data. An old address may be left over from a crash."""
+    try:
+        url = session.read_text(encoding="utf-8").strip()
+        if not url.startswith("http://127.0.0.1:"):
+            return None
+        direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with direct.open(url + "api/ping", data=b"", timeout=2) as res:
+            return url if res.read(10) == b"{}" else None
+    except (OSError, ValueError, http.client.HTTPException):
+        return None
+
+
+def start(port, store, session):
+    """A server, or the address of the one that already runs."""
+    if url := running(session):
+        return url
+    token = secrets.token_urlsafe(24)
+    try:
+        return Server(port, store, token)
+    except OSError:
+        for _ in range(10):  # a double start: the other one is about to write its address
+            time.sleep(.2)
+            if url := running(session):
+                return url
+        return Server(0, store, token)  # another program has the port
+
+
 def main():
     parser = argparse.ArgumentParser(description="Know What")
     parser.add_argument("--data", type=Path, default=DEFAULT_FOLDER)
@@ -262,14 +318,14 @@ def main():
     args = parser.parse_args()
     store = Store(args.data)
     session = store.folder / "fenster.url"
-    try:
-        server = Server(args.port, store, secrets.token_urlsafe(24))
-    except OSError:
-        # Already running: open another window on the same data.
-        if session.exists():
-            open_window(session.read_text(encoding="utf-8"))
+    server = start(args.port, store, session)
+    if isinstance(server, str):  # already running: another window on the same data
+        if not args.no_window:
+            open_window(server)
         return
-    session.write_text(server.url, encoding="utf-8")
+    session.unlink(missing_ok=True)
+    with open(os.open(session, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+        f.write(server.url)  # only for this user: the address holds the token
     if not args.no_window:
         open_window(server.url)
         threading.Thread(target=server.watch, daemon=True).start()
@@ -277,8 +333,16 @@ def main():
         server.serve_forever()
     finally:
         server.server_close()
-        session.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):
+            if session.read_text(encoding="utf-8") == server.url:
+                session.unlink()
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except OSError as exc:
+        if os.name != "nt":
+            raise
+        import ctypes  # without a console nobody would see the error
+        ctypes.windll.user32.MessageBoxW(None, f"Know What could not start / konnte nicht starten:\n\n{exc}", "Know What", 0x10)

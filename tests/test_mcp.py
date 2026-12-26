@@ -224,6 +224,41 @@ class McpTest(unittest.TestCase):
         self.assertEqual([out[2]["result"]["isError"], out[3]["result"]["isError"]], [False, True])
         self.assertEqual(self.data()["todos"][0]["title"], "Übung ✓")
 
+    def test_broken_input_does_not_end_the_connection(self):
+        ping = b'{"id":%d,"method":"ping"}\n'
+        text = (b"\xff\n" + ping % 1 + b"[" * 200_000 + b"\n" + b'{"id":"\\ud83d","method":"ping"}\n' + b'{"id":2,"method":"ping","params":[]}\n'
+                + b'{"id":3,"method":"tools/call","params":{"name":5}}\n' + b'[{"id":4,"method":"ping"},{"method":"x"},{"id":5,"method":"ping"}]\n' + ping % 6)
+        run = subprocess.run([sys.executable, str(ROOT / "lernplaner_mcp.py"), "--data", str(self.store.folder)], input=text, capture_output=True, timeout=30)
+        out = [json.loads(x) for x in run.stdout.decode("utf-8").splitlines()]
+        self.assertEqual([[x["id"] for x in m] if isinstance(m, list) else m["error"]["code"] if "error" in m else m["id"] for m in out],
+                         [-32700, 1, -32700, "\ud83d", -32602, -32602, [4, 5], 6], run.stderr)
+
+    def test_plan_and_idea_must_fit(self):
+        plan, _, _ = self.wall(titel="A")
+        idea, other = [x["id"] for x in self.call("ideen_eintragen", ideen=[{"title": "I"}, {"title": "J"}])]
+        more = {"zettel": [{"text": "x"}]}
+        with self.assertRaises(mcp.Bad):
+            self.call("plan_zeichnen", plan_id=plan, idee_id="nix", **more)
+        self.call("plan_zeichnen", plan_id=plan, idee_id=idea, **more)
+        self.assertEqual(self.data()["plans"][0]["ideaId"], idea)
+        with self.assertRaises(mcp.Bad):
+            self.call("plan_zeichnen", plan_id=plan, idee_id=other, **more)
+        with self.assertRaises(mcp.Bad):
+            self.call("plan_zeichnen", plan_id=plan, zettel=[{"text": "  "}])
+
+    def test_entries_follow_their_step(self):
+        plan, a, _ = self.wall(titel="A")
+        self.call("todos_eintragen", todos=[{"title": "x", "schritt_id": a}])
+        self.call("deadlines_eintragen", deadlines=[{"title": "x", "due": day(3), "schritt_id": a}])
+        for done, want in ((True, [True, day(0)]), (False, [False, None])):
+            self.call("plan_zeichnen", plan_id=plan, schritte=[{"schluessel": a, "title": "a", "done": done}])
+            self.assertEqual([self.data()["todos"][0]["done"], self.data()["deadlines"][0]["done"]], want)
+
+    def test_odd_dates_and_times_are_refused(self):
+        for item in ({"date": "9999-12-31"}, {"time": "1٢:3٠"}):
+            with self.assertRaises(mcp.Bad):
+                self.call("lernplan_erstellen", termine=[{"title": "x", "date": day(1), "minutes": 30, **item}])
+
     def test_damaged_file_is_reported(self):
         self.store.file.write_text("{kaputt", encoding="utf-8")
         out = io.StringIO()

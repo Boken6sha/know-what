@@ -1,8 +1,11 @@
+import http.client
+import http.server
 import importlib.machinery
 import importlib.util
 import json
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.parse
@@ -110,6 +113,102 @@ class ServerTest(unittest.TestCase):
             start.side_effect = OSError("no app")
             self.assertEqual(self.call("api/claude", {"prompt": "x"})[0], 502)
             self.assertEqual(start.call_count, 2)
+
+    def test_closing_one_window_leaves_time_for_the_other(self):
+        self.call("api/bye", {})
+        self.assertGreater(self.server.deadline - time.monotonic(), 60)
+        self.call("api/rev")  # what every open window asks all the time
+        self.assertGreater(self.server.deadline - time.monotonic(), 3600)
+
+    def test_half_an_emoji_does_not_block_saving(self):
+        broken = json.loads('"x \\ud83d"')
+        self.assertEqual(self.call("api/data", {"rev": 0, "data": {"x": broken}})[0], 200)
+        self.assertEqual(json.loads(self.call("api/data")[1]), {"rev": 1, "data": {"x": broken}})
+
+    def test_odd_requests_get_an_answer(self):
+        for body in (b'{"rev": 1e999, "data": {}}', b'{"rev": 0, "data": {"x": NaN}}', b'{"rev": true, "data": {}}',
+                     b'{"rev": 0.5, "data": {}}', b'\xff', b'{"data": ' + b"[" * 200_000):
+            with self.assertRaises(urllib.error.HTTPError) as got:
+                urllib.request.urlopen(self.server.url + "api/data", body, timeout=5)
+            self.assertEqual(got.exception.code, 400)
+            got.exception.close()
+        self.assertFalse(self.store.file.exists())
+        for length in ("abc", "-1"):
+            con = http.client.HTTPConnection("127.0.0.1", self.server.server_address[1], timeout=5)
+            con.putrequest("POST", "/secret/api/data")
+            con.putheader("Content-Length", length)
+            con.endheaders()
+            self.assertEqual(con.getresponse().status, 400)
+            con.close()
+
+    def test_backup_put_there_by_hand_opens(self):
+        backup = {"deadlines": [], "cards": [], "todos": [{"title": "Ü"}]}
+        self.store.file.write_text(json.dumps(backup), encoding="utf-8-sig")
+        self.assertEqual(json.loads(self.call("api/data")[1]), {"rev": 0, "data": backup})
+        for text in ("null", "[]", "{}", '{"rev": 1}{', ""):
+            self.store.file.write_text(text, encoding="utf-8")
+            self.assertEqual([self.call("api/data")[0], self.call("api/rev")[0]], [500, 500], text)
+
+    def test_damaged_file_can_be_replaced_and_is_kept(self):
+        self.store.file.write_text("{kaputt", encoding="utf-8")
+        self.assertEqual(self.call("api/repair", {"data": {"x": 1}})[0], 200)
+        self.assertEqual(self.store.load(), {"rev": 1, "data": {"x": 1}})
+        self.assertEqual([p.read_text() for p in self.store.folder.glob("daten-defekt-*.json")], ["{kaputt"])
+        self.assertEqual(self.call("api/repair", {"data": {"x": 2}})[0], 409)
+        self.assertEqual(self.store.load()["data"], {"x": 1})
+
+    def test_half_a_backup_is_not_kept(self):
+        self.store.save(0, {"x": 1})
+        def full(_, target):
+            Path(target).write_text("{ha")
+            raise OSError("disk full")
+        with mock.patch.object(store.shutil, "copy2", full), self.assertRaises(OSError):
+            self.store.save(1, {"x": 2})
+        self.assertEqual(self.store.load(), {"rev": 1, "data": {"x": 1}})
+        self.store.save(1, {"x": 2})
+        self.assertEqual([json.loads(p.read_text())["data"] for p in (self.store.folder / "sicherungen").glob("daten-*.json")], [{"x": 1}])
+
+    def test_blocked_file_does_not_look_empty(self):
+        self.store.save(0, {"x": 1})
+        with mock.patch.object(Path, "read_text", side_effect=PermissionError), self.assertRaises(PermissionError):
+            self.store.update(lambda d: d.update(y=1))
+        self.assertEqual(self.store.load()["data"], {"x": 1})
+
+    def test_half_an_answer_is_an_error(self):
+        class Half(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Length", "999")
+                self.end_headers()
+                self.wfile.write(b"BEGIN:VCALENDAR")
+        other = http.server.HTTPServer(("127.0.0.1", 0), Half)
+        threading.Thread(target=other.serve_forever, daemon=True).start()
+        self.addCleanup(other.server_close)
+        self.addCleanup(other.shutdown)
+        direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with self.assertRaises(OSError):
+            app.download(direct, f"http://127.0.0.1:{other.server_address[1]}/", 5000)
+
+    def test_one_odd_book_does_not_hide_the_others(self):
+        docs = [{"title": "A", "author_name": [None], "author_alternative_name": [None], "editions": {"docs": [None]}, "cover_i": -1},
+                {"title": "B", "author_name": ["Я"], "author_alternative_name": [None]}]
+        with mock.patch.object(app, "fetch", return_value=json.dumps({"docs": docs}).encode()):
+            code, found = self.call("api/books", {"query": "x"})
+        self.assertEqual((code, [(b["title"], b["author"], b["cover"]) for b in json.loads(found)]), (200, [("A", "", 0), ("B", "Я", 0)]))
+
+    def test_second_start_finds_the_first_and_ignores_leftovers(self):
+        session = self.store.folder / "fenster.url"
+        port = self.server.server_address[1]
+        session.write_text(self.server.url)
+        self.assertEqual(app.start(port, self.store, session), self.server.url)
+        session.write_text(self.server.url.replace("secret", "old"))  # left over, and the port belongs to someone else
+        with mock.patch.object(app.time, "sleep"):
+            other = app.start(port, self.store, session)
+        self.addCleanup(other.server_close)
+        self.assertNotEqual(other.server_address[1], port)
 
     def test_port_is_not_shared(self):
         with self.assertRaises(OSError):

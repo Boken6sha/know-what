@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import threading
+import time
 from pathlib import Path
 
 try:
@@ -14,8 +15,18 @@ except ImportError:  # not Windows
     import fcntl
 
 KEEP_BACKUPS = 14
-VERSION = "0.6"  # also in web/logic.mjs
+VERSION = "0.7"  # also in web/logic.mjs
 DEFAULT_FOLDER = Path.home() / "Lernplaner"
+
+
+def replace(tmp, target):
+    """os.replace, patient with virus scanners and sync tools that hold the file for a moment."""
+    for wait in (.05, .1, .2, .4, .8):
+        try:
+            return os.replace(tmp, target)
+        except PermissionError:
+            time.sleep(wait)
+    os.replace(tmp, target)
 
 
 class Store:
@@ -25,7 +36,7 @@ class Store:
         self.folder = Path(folder)
         self.file = self.folder / "daten.json"
         self.lock = threading.Lock()
-        self.folder.mkdir(parents=True, exist_ok=True)
+        self.folder.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     @contextlib.contextmanager
     def locked(self):
@@ -63,29 +74,53 @@ class Store:
             self.write(now["rev"] + 1, data)
             return result
 
+    def repair(self, data):
+        """Put a backup in place of a damaged file, which is kept. None if the file is fine."""
+        with self.locked():
+            try:
+                self.read()
+                return None
+            except ValueError:
+                os.replace(self.file, self.folder / f"daten-defekt-{datetime.datetime.now():%Y-%m-%d-%H%M%S}.json")
+            return self.write(1, data)
+
     # The rest expects the lock to be held.
     def read(self):
-        if not self.file.exists():
+        try:  # exists() could also say no when the file is only blocked for a moment
+            text = self.file.read_text(encoding="utf-8-sig")  # Notepad may have added a BOM
+        except FileNotFoundError:
             return {"rev": 0, "data": None}
-        return json.loads(self.file.read_text(encoding="utf-8"))
+        try:
+            found = json.loads(text)
+        except RecursionError:
+            raise ValueError("data file is nested too deeply") from None
+        if isinstance(found, dict) and isinstance(found.get("deadlines"), list) and isinstance(found.get("cards"), list):
+            return {"rev": 0, "data": found}  # a backup saved from the settings, put here by hand
+        if not isinstance(found, dict) or type(found.get("rev")) is not int or not isinstance(found.get("data"), (dict, type(None))):
+            raise ValueError("this is not a Know What data file")
+        return found
 
     def write(self, rev, data):
         self.backup()
         tmp = self.file.with_suffix(".tmp")
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"rev": rev, "data": data}, f, ensure_ascii=False)
+        # half an emoji cannot be written as UTF-8, but as \\ud83d, which JSON understands
+        with open(tmp, "w", encoding="utf-8", errors="backslashreplace") as f:
+            json.dump({"rev": rev, "data": data}, f, ensure_ascii=False, allow_nan=False)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, self.file)
+        replace(tmp, self.file)
         return rev
 
     def backup(self):
-        if not self.file.exists():
-            return
         folder = self.folder / "sicherungen"
         folder.mkdir(exist_ok=True)
         target = folder / f"daten-{datetime.date.today().isoformat()}.json"
         if not target.exists():
-            shutil.copy2(self.file, target)
+            tmp = target.with_suffix(".tmp")  # a full disk must not leave half a backup
+            try:
+                shutil.copy2(self.file, tmp)
+            except FileNotFoundError:
+                return
+            replace(tmp, target)
             for old in sorted(folder.glob("daten-*.json"))[:-KEEP_BACKUPS]:
                 old.unlink()

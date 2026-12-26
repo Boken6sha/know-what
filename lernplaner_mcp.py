@@ -1,7 +1,7 @@
 """Lets AI agents (Claude, Antigravity, ...) read and fill Know What.
 
 A local MCP server over stdin and stdout, standard library only. It adds and changes entries
-but deletes nothing. The app does not have to be open.
+but never deletes one. The app does not have to be open.
 """
 import argparse
 import datetime
@@ -70,9 +70,10 @@ def today():
 
 def check_day(value):
     try:
-        if not re.fullmatch(r"\d{4}-\d\d-\d\d", value):
+        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
             raise ValueError
-        datetime.date.fromisoformat(value)
+        if not 2000 <= datetime.date.fromisoformat(value).year <= 2199:
+            raise ValueError
     except (TypeError, ValueError):
         raise Bad(f"Kein gültiger Tag: {value!r}. Erwartet wird JJJJ-MM-TT.") from None
 
@@ -111,7 +112,7 @@ def check_fields(listname, fields):
     for key in ("due", "date"):
         if key in fields and not (fields[key] == "" and listname in EMPTY_OK.get(key, ())):
             check_day(fields[key])
-    if fields.get("time") and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", fields["time"]):
+    if fields.get("time") and not re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", fields["time"]):
         raise Bad(f"Keine gültige Uhrzeit: {fields['time']!r}. Erwartet wird HH:MM.")
 
 
@@ -241,20 +242,25 @@ def draw_plan(store, schritte=(), titel="", plan_id="", idee_id="", form="", zet
     def change(data):
         plans = data["plans"] = data.get("plans") or []
         plan = find(data, "plans", plan_id) if plan_id else None
-        if idee_id and not plan:
+        if idee_id:
             idea = find(data, "ideas", idee_id)
-            plan = next((p for p in plans if p.get("ideaId") == idee_id), None)
+            theirs = next((p for p in plans if p.get("ideaId") == idee_id), None)
+            if plan and theirs is not plan and (theirs or plan.get("ideaId")):
+                raise Bad("Der Plan und die Idee gehören nicht zusammen. Gib nur plan_id oder nur idee_id an.")
+            plan = plan or theirs
         if not plan:
             name = titel.strip() or (idea["title"] if idee_id else "")
             if not name:
                 raise Bad("Ein neuer Plan braucht „titel“ oder „idee_id“.")
             plan = {"id": str(uuid.uuid4()), "title": name, "ideaId": idee_id, "style": "glas", "notes": [], "links": [], "stickies": [], "pad": ""}
             plans.append(plan)
-            for item in (x for name in LINKED for x in data.get(name) or []):  # what the idea already has belongs to its new plan
-                if idee_id and item.get("ideaId") == idee_id and not item.get("planId"):
-                    item["planId"] = plan["id"]
         elif titel.strip():
             plan["title"] = titel.strip()
+        if idee_id:
+            plan["ideaId"] = idee_id
+            for item in (x for name in LINKED for x in data.get(name) or []):  # what the idea already has belongs to its plan
+                if item.get("ideaId") == idee_id and not item.get("planId"):
+                    item["planId"] = plan["id"]
         if form and form != plan.get("form"):
             plan["form"] = form
             for note in plan["notes"]:  # the app lays the whole wall out anew
@@ -262,6 +268,8 @@ def draw_plan(store, schritte=(), titel="", plan_id="", idee_id="", form="", zet
         notes = {n["id"]: n for n in plan["notes"]}
         if not schritte and not zettel:
             raise Bad("Es fehlen „schritte“ oder „zettel“.")
+        if any(not z["text"].strip() for z in zettel):
+            raise Bad("Ein Zettel ist leer.")
         plan.setdefault("stickies", []).extend({"id": str(uuid.uuid4()), "text": z["text"], "color": z.get("color", "gelb")} for z in zettel)
         keys = [s["schluessel"] for s in schritte]
         if len(set(keys)) < len(keys):
@@ -271,7 +279,13 @@ def draw_plan(store, schritte=(), titel="", plan_id="", idee_id="", form="", zet
             check_fields("notes", step)
             fields = {k: v for k, v in step.items() if k not in ("schluessel", "nach")}
             if step["schluessel"] in notes:
-                notes[step["schluessel"]].update(fields)
+                note = notes[step["schluessel"]]
+                if fields.get("done", note.get("done")) != note.get("done"):  # as in the app, its entries follow
+                    for name in LINKED:
+                        for item in data.get(name) or []:
+                            if item.get("stepId") == note["id"]:
+                                item["done"] = (today() if name == "deadlines" else True) if fields["done"] else None if name == "deadlines" else False
+                note.update(fields)
             else:
                 plan["notes"].append({"id": ids[step["schluessel"]], "title": "", "note": "", "minutes": 0, "color": "gelb", "done": False, **fields})
             for other in step.get("nach", []):
@@ -343,6 +357,9 @@ TOOLS = {
 }
 
 
+OVERWRITES = ("plan_zeichnen", "aendern")  # clients may want to ask first
+
+
 def call_tool(store, name, args):
     if name not in TOOLS:
         raise Bad(f"Das Werkzeug {name!r} gibt es nicht.")
@@ -362,7 +379,7 @@ def answer(store, msg):
         return {}
     if method == "tools/list":
         return {"tools": [{"name": name, "description": desc, "inputSchema": schema,
-                           "annotations": {"readOnlyHint": reads, "destructiveHint": False, "openWorldHint": False}}
+                           "annotations": {"readOnlyHint": reads, "destructiveHint": name in OVERWRITES, "openWorldHint": False}}
                           for name, (_, reads, desc, schema) in TOOLS.items()]}
     if method == "tools/call":
         try:
@@ -375,9 +392,31 @@ def answer(store, msg):
     return None
 
 
+def failure(ident, code, message):
+    return {"jsonrpc": "2.0", "id": ident, "error": {"code": code, "message": message}}
+
+
+def respond(store, msg):
+    """The answer to one message, or None for a notification."""
+    if not isinstance(msg, dict) or not isinstance(msg.get("method"), str):
+        return failure(None, -32600, "Invalid request")
+    if "id" not in msg:
+        return None
+    params = msg.get("params")
+    if not isinstance(params, (dict, type(None))) or msg["method"] == "tools/call" and not isinstance((params or {}).get("name"), str):
+        return failure(msg["id"], -32602, "Invalid params")
+    try:
+        result = answer(store, msg)
+    except Exception as exc:  # one bad call must not end the connection
+        return failure(msg["id"], -32603, f"{type(exc).__name__}: {exc}")
+    if result is None:
+        return failure(msg["id"], -32601, "Method not found")
+    return {"jsonrpc": "2.0", "id": msg["id"], "result": result}
+
+
 def serve(store, lines, out):
-    def send(**msg):
-        out.write(json.dumps({"jsonrpc": "2.0", **msg}, ensure_ascii=False) + "\n")
+    def send(msg):
+        out.write(json.dumps(msg, ensure_ascii=False) + "\n")
         out.flush()
 
     for line in lines:
@@ -385,31 +424,23 @@ def serve(store, lines, out):
             continue
         try:
             msg = json.loads(line)
-        except ValueError:
-            send(id=None, error={"code": -32700, "message": "Parse error"})
+        except (ValueError, RecursionError):
+            send(failure(None, -32700, "Parse error"))
             continue
-        if not isinstance(msg, dict) or "method" not in msg:
-            send(id=None, error={"code": -32600, "message": "Invalid request"})
-            continue
-        if "id" not in msg:  # a notification gets no answer
-            continue
-        try:
-            result = answer(store, msg)
-        except Exception as exc:  # one bad call must not end the connection
-            send(id=msg["id"], error={"code": -32603, "message": f"{type(exc).__name__}: {exc}"})
-            continue
-        if result is None:
-            send(id=msg["id"], error={"code": -32601, "message": "Method not found"})
+        if isinstance(msg, list) and msg:  # several at once, part of version 2025-03-26
+            answers = [a for a in (respond(store, m) for m in msg) if a]
         else:
-            send(id=msg["id"], result=result)
+            answers = respond(store, msg)
+        if answers:
+            send(answers)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Know What für KI-Agenten (MCP)")
     parser.add_argument("--data", type=Path, default=DEFAULT_FOLDER)
     args = parser.parse_args()
-    sys.stdin.reconfigure(encoding="utf-8")
-    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    sys.stdin.reconfigure(encoding="utf-8", errors="replace")  # one broken letter must not end the connection
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
     serve(Store(args.data), sys.stdin, sys.stdout)
 
 
