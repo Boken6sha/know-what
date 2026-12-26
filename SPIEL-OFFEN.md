@@ -21,6 +21,13 @@ Einbauen: freigestellt als `web/spiel-<name>-<pose>.webp` ablegen, etwa `spiel-m
 - [ ] Kurze Klänge für richtig, falsch und Sterne
 - [ ] In der App: Schalter und Lautstärke, leiser beim Vorlesen und bei Hör-Leveln, nahtlose Schleife. Der Server in `lernplaner.pyw` kennt noch keine Tondateien (`TYPES`)
 
+## Film (`video/know-what.mp4`, 46 Sekunden)
+
+- [ ] Zeigt noch weder das Spiel noch das Tippen. Neue Szenen nach „1,419 Chinese words“ (etwa bei Sekunde 24): die drei Karten mit laufender Figur, ein Gespräch, ein Date, danach kurz das Tippen
+- [ ] Am besten erst mit den neuen Posen, der Chibi-Figur und der Musik drehen
+- [ ] Abspann ergänzen: Die Bilder des Spiels stehen nicht unter MIT
+- [ ] Danach `video/vorschau.webp` und die Länge in der README anpassen
+
 ## Prüfen
 
 - [ ] Chinesische Sätze in `web/spiel.json` von jemandem lesen lassen, der gut Chinesisch kann
