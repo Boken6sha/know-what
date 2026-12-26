@@ -42,7 +42,7 @@ schrift       [[Deutsch, Englisch, Spanisch, [[Zeichen, Umschrift], …]], …] 
 `welten` ist eine Liste wie in `web/spiel.json`. Abweichend davon:
 
 - `satz` und `lesung` statt `zh`. Antworten sind `[Satz, Lesung]`, die richtige steht vorn. Lesung ist leer, wenn die Schrift reicht.
-- `bild` ist der Anfang der Bildnamen: `ja1` steht für `spiel-ja1-karte.webp`, `-treffen`, `-reden`, `-date`. `bilder` nennt, was davon schon da ist. Fehlt etwas, zeichnet die App einen einfachen Ersatz aus `farbe`, `farben` und `kulisse`.
+- `bild` ist der Anfang der Bildnamen: `ja1` steht für `spiel-ja1-karte.webp`, `-treffen`, `-reden`, `-date`. `bilder` nennt, was davon schon da ist. Fehlt etwas, zeichnet die App einen einfachen Ersatz aus `farbe` und `kulisse` (`meer`, `stadt` oder `berge`).
 - `woerter` je Zeile in `begegnung`, `gespraech` und `date`: alle Kurswörter, die in Satz, Antworten und Reaktion vorkommen, in der Schreibweise des Kurses. Der Test prüft, ob sie schon dran waren.
 
 ## Regeln für die Figuren
