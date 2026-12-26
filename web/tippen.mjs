@@ -202,6 +202,7 @@ export function practice(task, api) {
     if (over) return;
     over = true;
     clearInterval(clockTimer);
+    if (task.limit && left() <= 0) run.ms = task.limit * 1000; // against the clock, breaks count too
     const { wpm: speed, accuracy, seconds } = T.result(run), { best, learned, asked } = api.done(run);
     const worst = Object.entries(run.keys).filter(([ch, [, wrong]]) => ch.trim() && wrong).sort(([, a], [, b]) => b[1] - a[1]).slice(0, 5).map(([ch]) => ch);
     const again = btn(tr("Noch einmal"), api.again, api.next ? null : "main"), next = api.next && btn(tr("Weiter"), api.next, "main");

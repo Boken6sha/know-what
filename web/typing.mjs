@@ -166,15 +166,17 @@ export function typable(raw, id, accents = "type", pinyin = false) {
   const put = (type, show) => [...type].forEach((ch, i) => { out.type += ch; out.show.push(i ? "" : show); });
   for (const seen of raw.normalize("NFC").replace(/\s+/g, " ").trim()) {
     const quote = { "’": "'", "‘": "'", "“": '"', "”": '"', "„": '"', "–": "-", "—": "-" }[seen] || seen;
+    if (quote === " " && (!out.type || out.type.endsWith(" "))) continue; // a sign before it was left out
     const base = quote.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), umlaut = /u\p{M}*\u0308/u.test(quote.normalize("NFD")) ? "ü" : "";
     const keys = strokes(quote, id), ue = pinyin && umlaut && (strokes("ü", id)?.length === 1 ? "ü" : "v");
     if (ue) put(ue, accents === "none" ? ue : seen);
     else if (keys && (accents === "type" || keys.length === 1)) put(quote, seen);
     else if (/^[a-z]$/i.test(base)) put(base, accents === "none" ? base : seen);
-    else if (SPELL[quote]) put(SPELL[quote], seen);
+    else if (SPELL[quote.toLowerCase()]) { const s = SPELL[quote.toLowerCase()]; put(quote === quote.toLowerCase() ? s : s[0].toUpperCase() + s.slice(1), seen); }
     else if (/\p{L}|\p{N}/u.test(quote)) return null;
   }
-  return out.type.trim() ? out : null;
+  if (out.type.endsWith(" ")) { out.type = out.type.slice(0, -1); out.show.pop(); }
+  return out.type ? out : null;
 }
 const firstOf = (text) => text.replace(/\([^)]*\)/g, " ").split(/[,;/、]/).map((x) => x.replace(/\s+/g, " ").trim()).find(Boolean) || text.replace(/[()]/g, "").trim();
 const PERSON = /^(the |der |die |das |el |la )?(ich|i|yo|mama|papa|mutter|vater|eltern|oma|opa|großmutter|großvater|bruder|schwester|.*(bruder|schwester)|sohn|tochter|kind|onkel|tante|freund|freundin|lehrer|lehrerin|arzt|ärztin|frau|mann|chef|chefin|nachbar|kellner|mum|mom|dad|mother|father|grandma|grandpa|grandmother|grandfather|.*(brother|sister)|son|daughter|child|uncle|aunt|friend|teacher|doctor|woman|man|boss|neighbour|neighbor|waiter|mamá|papá|madre|padre|abuela|abuelo|hermano|hermana|hijo|hija|niño|niña|tío|tía|amigo|amiga|profesor|profesora|maestro|maestra|médico|mujer|hombre|jefe|vecino|camarero)$/i;

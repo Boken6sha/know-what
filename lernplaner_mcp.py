@@ -169,6 +169,22 @@ def update_step(data, step_id):
                 note["done"] = done
 
 
+def tidy(data):
+    """What a damaged or hand-made file may lack is filled in, as the window does."""
+    for b in data.get("blocks") or []:
+        b.setdefault("minutes", 0)
+    for x in [*(data.get("blocks") or []), *(data.get("events") or [])]:
+        x.setdefault("date", today())
+    for plan in data.get("plans") or []:
+        for key in ("notes", "links", "stickies"):
+            plan.setdefault(key, [])
+    return data
+
+
+def update(store, change):
+    return store.update(lambda data: change(tidy(data)))
+
+
 def daily_minutes(data):
     total = {}
     for b in data.get("blocks") or []:
@@ -182,7 +198,7 @@ def cap(data):
 
 # ---- Tools ----
 def overview(store, tage=14):
-    data = store.load()["data"] or {}
+    data = tidy(store.load()["data"] or {})
     first = datetime.date.today()
     days = [(first + datetime.timedelta(n)).isoformat() for n in range(tage)]
     busy = daily_minutes(data)
@@ -208,11 +224,11 @@ def overview(store, tage=14):
 
 
 def add_todos(store, todos, plan_id="", idee_id=""):
-    return store.update(lambda d: add(d, "todos", linked(d, todos, plan_id, idee_id), {"due": "", "done": False}))
+    return update(store, lambda d: add(d, "todos", linked(d, todos, plan_id, idee_id), {"due": "", "done": False}))
 
 
 def add_deadlines(store, deadlines, plan_id="", idee_id=""):
-    return store.update(lambda d: add(d, "deadlines", linked(d, deadlines, plan_id, idee_id), {"area": "", "effort": 0, "note": "", "done": None}))
+    return update(store, lambda d: add(d, "deadlines", linked(d, deadlines, plan_id, idee_id), {"area": "", "effort": 0, "note": "", "done": None}))
 
 
 def make_plan(store, termine, deadline_id="", plan_id="", idee_id=""):
@@ -230,11 +246,11 @@ def make_plan(store, termine, deadline_id="", plan_id="", idee_id=""):
         busy = daily_minutes(data)
         full = [f"{d}: {busy[d]} Min." for d in sorted({t["date"] for t in termine}) if busy[d] > cap(data)]
         return {"eingetragen": new, **({"ueber_dem_tageslimit": full} if full else {})}
-    return store.update(change)
+    return update(store, change)
 
 
 def add_ideas(store, ideen):
-    return store.update(lambda d: add(d, "ideas", ideen, {"note": "", "plan": "", "done": False}))
+    return update(store, lambda d: add(d, "ideas", ideen, {"note": "", "plan": "", "done": False}))
 
 
 def draw_plan(store, schritte=(), titel="", plan_id="", idee_id="", form="", zettel=()):
@@ -283,7 +299,7 @@ def draw_plan(store, schritte=(), titel="", plan_id="", idee_id="", form="", zet
                 if fields.get("done", note.get("done")) != note.get("done"):  # as in the app, its entries follow
                     for name in LINKED:
                         for item in data.get(name) or []:
-                            if item.get("stepId") == note["id"]:
+                            if item.get("stepId") == note["id"] and bool(item.get("done")) != bool(fields["done"]):
                                 item["done"] = (today() if name == "deadlines" else True) if fields["done"] else None if name == "deadlines" else False
                 note.update(fields)
             else:
@@ -301,7 +317,7 @@ def draw_plan(store, schritte=(), titel="", plan_id="", idee_id="", form="", zet
         if rest:
             raise Bad("Die Schritte laufen im Kreis: " + ", ".join(n["title"] for n in plan["notes"] if n["id"] in rest))
         return {"plan_id": plan["id"], "titel": plan["title"], "schritte": [{"id": n["id"], "title": n["title"]} for n in plan["notes"]]}
-    return store.update(change)
+    return update(store, change)
 
 
 def change_entry(store, art, id, felder):
@@ -316,6 +332,8 @@ def change_entry(store, art, id, felder):
     def change(data):
         item = find(data, listname, id)
         new, was_done = dict(felder), bool(item.get("done"))
+        if was_done and new.get("done"):
+            del new["done"]  # a deadline keeps the day it was finished
         if "planId" in new and (plan_id := new.pop("planId")) != item.get("planId", ""):
             found = links(data, plan_id)
             for key in ("planId", "stepId", "ideaId"):  # the old plan's step and idea no longer fit
@@ -325,7 +343,7 @@ def change_entry(store, art, id, felder):
         if item.get("stepId") and bool(item.get("done")) != was_done:
             update_step(data, item["stepId"])
         return item
-    return store.update(change)
+    return update(store, change)
 
 
 ALL_FIELDS = {k: v for _, fields in KINDS.values() for k, v in fields.items()}

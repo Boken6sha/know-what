@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 one, two = importlib.import_module("1_zaehlen"), importlib.import_module("2_rangliste")
 PER_LESSON, SENTENCES = 15, 4
 # Words with several readings: the one that belongs to the meaning in the list
-READING = dict(x.split(":") for x in """的:de5 了:le5 好:hao3 这:zhe4 都:dou1 要:yao4 说:shuo1 那:na4 吗:ma5 会:hui4 和:he2 吧:ba5
+READING = dict(x.split(":") for x in """教授:jiao4_shou4 的:de5 了:le5 好:hao3 这:zhe4 都:dou1 要:yao4 说:shuo1 那:na4 吗:ma5 会:hui4 和:he2 吧:ba5
 看:kan4 啊:a5 还:hai2 得:de5 没:mei2 给:gei3 不是:bu4_shi4 把:ba3 过:guo4 着:zhe5 呢:ne5 大:da4 别:bie2 只:zhi3 更:geng4 比:bi3 打:da3
 哪:na3 听:ting1 告诉:gao4_su5 为:wei4 东西:dong1_xi5 哦:o4 起来:qi3_lai5 见:jian4 当:dang1 地方:di4_fang5 行:xing2 喝:he1 长:chang2
 出来:chu1_lai5 拉:la1 车:che1 哈:ha1 跑:pao3 多少:duo1_shao5 女人:nü3_ren2 少:shao3 分:fen1 过来:guo4_lai5 几:ji3 号:hao4 过去:guo4_qu5

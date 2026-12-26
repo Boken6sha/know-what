@@ -35,7 +35,7 @@ Die Oberfläche hat einen Glas-Look, angelehnt an aktuelle Apple-Systeme, und ri
 
 ## Starten
 
-Doppelklick auf die Verknüpfung „Know What“ oder auf `lernplaner.pyw`.
+Doppelklick auf `lernplaner.pyw`.
 Nötig sind Python 3.10 oder neuer und Edge oder Chrome, keine weiteren Pakete.
 
 ## Wörter importieren
@@ -56,8 +56,8 @@ Claude, Antigravity und andere Programme mit MCP können To-dos, Deadlines, Idee
 Einträge löschen können sie nicht, Texte wie Notizen und Pläne aber überschreiben. Die App muss dafür nicht offen sein. Den Pfad bitte anpassen:
 
 ```
-claude mcp add --scope user lernplaner -- python C:\Pfad\zu\know-what\lernplaner_mcp.py
-agy mcp add lernplaner python C:\Pfad\zu\know-what\lernplaner_mcp.py
+claude mcp add --scope user lernplaner -- python "C:\Pfad\zu\know-what\lernplaner_mcp.py"
+agy mcp add lernplaner python "C:\Pfad\zu\know-what\lernplaner_mcp.py"
 ```
 
 Danach reicht ein Satz wie „Trag die Matheklausur am 12. Februar ein und mach mir einen Lernplan“.
@@ -69,13 +69,15 @@ Die Vorgabe lässt sich in den Einstellungen ändern.
 ## Daten
 
 `Lernplaner\daten.json` im Benutzerordner. Einmal am Tag entsteht eine Kopie in `Lernplaner\sicherungen`,
-die letzten 14 bleiben erhalten. Eine Sicherung lässt sich in den Einstellungen speichern und laden.
+die letzten 14 bleiben erhalten. Eine Sicherung lässt sich in den Einstellungen speichern und laden; der iCloud-Link ist darin nicht enthalten.
 Ist die Datei einmal beschädigt, bietet die App das Laden einer Sicherung gleich beim Start an und hebt die beschädigte Datei auf.
 
 Die App schickt selbst keine Benachrichtigungen. Exportierte Deadlines enthalten eine Erinnerung am Vortag um 9 Uhr,
 die dann der Apple Kalender anzeigt.
 
 ## Tests
+
+Nötig ist Node 22 oder neuer.
 
 ```
 node --test tests/*.mjs

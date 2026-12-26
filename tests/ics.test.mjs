@@ -93,3 +93,12 @@ test("no line of an entry can become a line of the file", () => {
   const s = L.normalise({ deadlines: [{ id: "d", title: "X\rRRULE:FREQ=DAILY\nY", due: "2026-12-31", done: null }] });
   assert.ok(!/\r(?!\n)|^RRULE/m.test(exportIcs(s, "2026-12-22")));
 });
+
+test("long events that began years ago, extra dates and absurd lengths", () => {
+  const r = read(["UID:1", "DTSTART;VALUE=DATE:20250101", "DTEND;VALUE=DATE:99991231", "SUMMARY:Lang"]);
+  assert.deepEqual([r.events.length, r.events[0].date, r.events.at(-1).date], [396, "2026-12-01", "2027-12-31"]);
+  assert.equal(read(["UID:1", "DTSTART:20250101T100000", "DTEND:20300101T100000"]).events.length, 396);
+  assert.deepEqual(when(read(["UID:1", "DTSTART:20270105T100000", "RDATE:20270106T100000,20270107T100000"])), ["2027-01-05 10:00", "2027-01-06 10:00", "2027-01-07 10:00"]);
+  assert.equal(read(["UID:1", "DTSTART:20270105T100000", "RDATE:20270106T120000"]).partial, 1);
+  assert.ok(when(read(["UID:1", "DTSTART;VALUE=DATE:20270105", "DURATION:P999999999D"], ["UID:2", "DTSTART:20270103T090000"])).includes("2027-01-03 09:00"));
+});

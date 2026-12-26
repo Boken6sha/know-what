@@ -81,8 +81,9 @@ class Store:
                 self.read()
                 return None
             except ValueError:
-                os.replace(self.file, self.folder / f"daten-defekt-{datetime.datetime.now():%Y-%m-%d-%H%M%S}.json")
-            return self.write(1, data)
+                # a copy: if writing fails, everything stays as it was and can be tried again
+                shutil.copy2(self.file, self.folder / f"daten-defekt-{datetime.datetime.now():%Y-%m-%d-%H%M%S}.json")
+            return self.write(1, data, backup=False)
 
     # The rest expects the lock to be held.
     def read(self):
@@ -100,11 +101,12 @@ class Store:
             raise ValueError("this is not a Know What data file")
         return found
 
-    def write(self, rev, data):
-        self.backup()
+    def write(self, rev, data, backup=True):
+        if backup:
+            self.backup()
         tmp = self.file.with_suffix(".tmp")
         # half an emoji cannot be written as UTF-8, but as \\ud83d, which JSON understands
-        with open(tmp, "w", encoding="utf-8", errors="backslashreplace") as f:
+        with open(tmp, "w", encoding="utf-8", errors="backslashreplace", opener=lambda path, flags: os.open(path, flags, 0o600)) as f:
             json.dump({"rev": rev, "data": data}, f, ensure_ascii=False, allow_nan=False)
             f.flush()
             os.fsync(f.fileno())
@@ -123,4 +125,5 @@ class Store:
                 return
             replace(tmp, target)
             for old in sorted(folder.glob("daten-*.json"))[:-KEEP_BACKUPS]:
-                old.unlink()
+                with contextlib.suppress(OSError):  # open in another program: next time
+                    old.unlink()

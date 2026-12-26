@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as L from "../web/logic.mjs";
 
@@ -327,7 +327,9 @@ test("the Chinese course file is complete", () => {
 });
 
 test("the app files are valid code", () => {
-  for (const f of ["app", "glass", "board", "dom", "side", "figur", "reader", "flags"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../web/${f}.mjs`, import.meta.url))]);
+  const web = new URL("../web/", import.meta.url), files = readdirSync(web);
+  for (const f of files.filter((x) => x.endsWith(".mjs") && !x.startsWith("pdf."))) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(f, web))]);
+  for (const [, f] of readFileSync(new URL("index.html", web), "utf8").matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(files.includes(f), f);
 });
 
 test("only the reading shown: every word with that sound counts", () => {
@@ -407,4 +409,49 @@ test("entries in a damaged backup are filled in, good ones stay as they are", ()
   assert.deepEqual([s.practice.length, s.events[0].time, s.ideas[0].note, s.decks[0].lang], [2, "", "", ""]);
   const good = { todos: [{ id: "t", title: "x", due: "", done: false }], reading: [{ date: T, bookId: "b", pages: 3 }] };
   assert.deepEqual([state(structuredClone(good)).todos, state(structuredClone(good)).reading], [good.todos, good.reading]);
+});
+
+test("two writers in one plan or entry: both changes stay", () => {
+  const plan = (more) => ({ plans: [{ id: "p", title: "P", pad: "", notes: [{ id: "a", title: "A" }], links: [], stickies: [], ...more }] });
+  const steps = { notes: [{ id: "a", title: "A" }, { id: "b", title: "B" }], links: [{ from: "a", to: "b" }] };
+  assert.deepEqual(L.merge(plan(), plan({ pad: "xyz" }), plan(steps)), plan({ pad: "xyz", ...steps }));
+  // one deletes the step the other has linked
+  assert.deepEqual(L.merge(plan(steps), plan(), plan({ ...steps, pad: "x" })), plan({ pad: "x" }));
+  const todo = (more) => ({ todos: [{ id: "t", title: "alt", due: "", ...more }] });
+  assert.deepEqual(L.merge(todo(), todo({ due: "2026-12-24" }), todo({ title: "neu" })), todo({ title: "neu", due: "2026-12-24" }));
+  assert.deepEqual(L.merge(todo({ stepId: "s" }), todo(), todo({ stepId: "s", title: "neu" })), todo({ title: "neu" })); // a field taken away stays away
+});
+
+test("cards go with their language, also if it was deleted in another window", () => {
+  const deck = [{ id: "d" }, { id: "e" }], card = (id, reps, deckId = "d") => ({ id, deckId, reps });
+  const out = L.merge({ decks: deck, cards: [card(1, 0), card(2, 0, "e")] }, { decks: deck, cards: [card(1, 1), card(2, 0, "e")] }, { decks: [deck[1]], cards: [card(2, 0, "e")] });
+  assert.deepEqual(out, { decks: [deck[1]], cards: [card(2, 0, "e")] });
+});
+
+test("answers that are clearly right count", () => {
+  for (const [typed, wanted] of [["anrufen", "(an)rufen"], ["rufen", "(an)rufen"], ["Lehrerin", "Lehrer(in)"], ["Lehrer", "Lehrer(in)"], ["schoen", "schön"], ["ueberpruefen", "überprüfen"], ["hallo, hi", "hallo, guten Tag, hi"], ["auto, car", "car, auto"], ["eat", "to eat"], ["…", "…"], ["?", "?"]])
+    assert.equal(L.checkAnswer(typed, wanted), "right", `${typed} / ${wanted}`);
+  for (const [typed, wanted] of [["Haus", "das Haus"], ["dont", "don't"], ["schon", "schön"]]) assert.equal(L.checkAnswer(typed, wanted), "almost", typed);
+  for (const [typed, wanted] of [["der Hund", "das Haus"], ["hallo, Baum", "hallo, hi"], ["!", "?"], ["to", "to eat"]]) assert.equal(L.checkAnswer(typed, wanted), "wrong", typed);
+});
+
+test("entries of a damaged backup can be shown and learned", () => {
+  const s = L.normalise({ cards: [{ id: "c", deckId: "d", front: "a", back: "b", due: "bald" }], decks: [{ id: "d" }], deadlines: [{ title: "x", due: "kein Datum" }], todos: [{ title: "x", due: "irgendwann" }],
+    plans: [{ id: "p", title: "P", notes: [{ title: 5 }], stickies: [{ text: 7 }] }] });
+  assert.equal(L.rate(s.cards[0], 2, "2026-12-24").due, "2026-12-26");
+  assert.equal(s.deadlines[0].due, L.isoDay());
+  assert.equal(s.todos[0].due, "");
+  assert.ok(typeof s.plans[0].notes[0].title === "string" && s.plans[0].notes[0].id && typeof s.plans[0].stickies[0].text === "string");
+});
+
+test("the same word in another Unicode form is no new word", () => {
+  const [a] = L.parseCards("café;Kaffee").cards, list = [{ ...a, deckId: "d" }];
+  assert.equal(L.addCards(list, L.parseCards("cafe\u0301;Kaffee").cards, "d").length, 0);
+});
+
+test("reading a text aloud in Pinyin: light tones", () => {
+  const c = JSON.parse(readFileSync(new URL("../web/kurs-chinesisch.json", import.meta.url)));
+  assert.equal(L.inPinyin(c, "你去过哪里"), "nǐ qùguo nǎlǐ");
+  assert.equal(L.inPinyin(c, "我想跟你一起走走"), "wǒ xiǎng gēn nǐ yīqǐ zǒuzou");
+  assert.equal(c.woerter.find(([w]) => w === "教授")[1], "jiàoshòu");
 });

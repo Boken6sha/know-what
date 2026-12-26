@@ -215,5 +215,62 @@ class ServerTest(unittest.TestCase):
             app.Server(self.server.server_address[1], self.store, "other")
 
 
+    def test_a_wrong_token_opens_nothing(self):
+        for path in ("api/data", "api/rev", ""):
+            self.assertEqual(self.call(path, base=self.server.url.replace("secret", "wrong!"))[0], 404)
+        self.assertEqual(self.call("api/data", {"rev": 0, "data": {}}, base=self.server.url.replace("secret", "wrong!"))[0], 404)
+        self.assertEqual(self.store.load()["rev"], 0)
+
+    def test_every_file_of_the_window_is_served_with_the_rules(self):
+        for file in app.WEB.iterdir():
+            if file.name != "flags-LICENSE.txt":
+                self.assertEqual(self.call(urllib.parse.quote(file.name))[0], 200, file.name)
+        with urllib.request.urlopen(self.server.url) as res:
+            rules = [x.strip() for x in res.headers["Content-Security-Policy"].split(";")]
+        self.assertIn("default-src 'self'", rules)
+        self.assertIn("script-src 'self' 'wasm-unsafe-eval'", rules)
+        self.assertIn("frame-ancestors 'none'", rules)
+
+    def test_only_real_apple_hosts(self):
+        self.assertEqual(self.call("api/calendar", {"url": "https://evilicloud.com/x"})[0], 400)
+
+    def test_a_repair_that_fails_changes_nothing_and_can_be_repeated(self):
+        self.store.file.write_text("{kaputt", encoding="utf-8")
+        with mock.patch.object(store.os, "fsync", side_effect=OSError("disk full")):
+            self.assertEqual(self.call("api/repair", {"data": {"x": 1}})[0], 500)
+        self.assertEqual(self.store.file.read_text(encoding="utf-8"), "{kaputt")
+        self.assertEqual(self.call("api/repair", {"data": {"x": 1}})[0], 200)
+        self.assertEqual(self.store.load()["data"], {"x": 1})
+        self.assertFalse((self.store.folder / "sicherungen").exists())  # the damaged file is no backup
+
+    def test_an_old_backup_that_is_in_use_does_not_stop_saving(self):
+        folder = self.store.folder / "sicherungen"
+        folder.mkdir()
+        for day in range(1, 21):
+            (folder / f"daten-2020-01-{day:02}.json").write_text("{}")
+        self.store.save(0, {})
+        with mock.patch.object(store.Path, "unlink", side_effect=PermissionError):
+            self.assertEqual(self.store.save(1, {"x": 1}), 2)
+
+    @unittest.skipIf(app.os.name == "nt", "Windows has no such rights")
+    def test_data_is_only_for_this_user(self):
+        self.store.save(0, {})
+        self.store.save(1, {})
+        for file in (self.store.file, *(self.store.folder / "sicherungen").iterdir()):
+            self.assertEqual(file.stat().st_mode & 0o077, 0, file.name)
+
+    def test_after_a_crash_an_open_window_can_go_on(self):
+        session = self.store.folder / "fenster.url"
+        self.assertIsNone(app.old_token(session))
+        token = app.secrets.token_urlsafe(24)
+        session.write_text(f"http://127.0.0.1:1/{token}/", encoding="utf-8")
+        server = app.start(0, self.store, session)
+        self.addCleanup(server.server_close)
+        self.assertEqual(server.token, token)
+        for bad in ("", "http://127.0.0.1:1//", "http://127.0.0.1:1/short/", f"http://evil.com:1/{token}/"):
+            session.write_text(bad, encoding="utf-8")
+            self.assertIsNone(app.old_token(session))
+
+
 if __name__ == "__main__":
     unittest.main()

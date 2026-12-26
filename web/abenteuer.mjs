@@ -163,7 +163,7 @@ export function mapPage(ctx) {
     const [kind] = orderOf(ctx, w)[l], stars = G.starsOf(ctx.game, id, w, l), entry = ctx.game[G.key(id, w, l)];
     const note = stars > 0 && ctx.story && look.zettel[l];
     card.replaceChildren(h("div", null, h("small", null, tr("Level {n}", { n: l + 1 }), " · ", KIND()[kind]), h("b", null, levelName(ctx, w, l)),
-      h("p", null, note ? said(note) : l === 0 && !stars && ctx.story ? said(look.anfang) : stars === 3 ? tr("Das sitzt. Du kannst es jederzeit auffrischen.") : stars === 2 && entry.day === ctx.today() ? tr("Komm morgen wieder und hol den dritten Stern.") : stars === 2 ? tr("Weißt du es noch? Der dritte Stern wartet.") : tr("Zwei Sterne öffnen das nächste Level."))),
+      h("p", null, note ? said(note) : l === 0 && !stars && ctx.story ? said(look.anfang) : stars === 3 ? tr("Das sitzt. Du kannst es jederzeit auffrischen.") : stars === 2 && entry.day === ctx.today() ? tr("Komm morgen wieder und hol den dritten Stern.") : stars === 2 ? tr("Weißt du es noch? Der dritte Stern wartet.") : l === G.LAST ? tr("Mit zwei Sternen hast du diese Welt geschafft.") : tr("Zwei Sterne öffnen das nächste Level."))),
     btn(stars ? tr("Noch einmal") : tr("Los"), () => play(ctx, w, l, worlds), "main"));
   }
   board.addEventListener("keydown", (e) => {
@@ -211,14 +211,20 @@ function play(ctx, w, l, worlds) {
   const count = () => { fill.style.width = `${(first.length / whole) * 100}%`; counter.textContent = `${first.length} / ${whole}`; };
   const onKey = (e) => {
     if (!el.isConnected) { removeEventListener("keydown", onKey); return; }
+    if (document.querySelector("dialog[open]")) return; // Escape closes only the dialog
     if (e.key === "Escape") { leave(); return; }
-    if (document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (keys?.(e)) e.preventDefault();
   };
   addEventListener("keydown", onKey);
-  function leave() { gone = true; removeEventListener("keydown", onKey); el.remove(); ctx.close(); }
-  const show = (...kids) => { keys = null; stage.replaceChildren(...kids.filter(Boolean)); stage.scrollTop = 0; };
-  const go = (text, next) => { const b = btn(text, next, "main big"); keys = (e) => (e.key === "Enter" || e.key === " ") && document.activeElement !== b && (next(), true); return b; };
+  function leave() { gone = true; removeEventListener("keydown", onKey); el.remove(); ctx.close(); requestAnimationFrame(() => { if (document.activeElement === document.body) document.querySelectorAll(".gnode")[l]?.focus({ preventScroll: true }); }); }
+  const show = (...kids) => { keys = null; stage.replaceChildren(...kids.filter(Boolean)); stage.scrollTop = 0; hold(); };
+  /** Drawing takes the pressed button away. The focus goes to what is new, so that it is read out and Tab goes on from there. */
+  const hold = () => { if (document.activeElement !== document.body) return; const to = stage.querySelector("h1, h2, .gscene"); if (to) { to.tabIndex = -1; to.focus({ preventScroll: true }); } };
+  let drawn = 0; // when the answers appeared
+  /** The second click of a double click on "Weiter" is no answer. */
+  const slip = (e) => e.detail > 1 || (e.detail === 1 && performance.now() - drawn < 300);
+  const go = (text, next) => { const b = btn(text, next, "main big"); queueMicrotask(() => { if (b.isConnected) keys = (e) => (e.key === "Enter" || e.key === " ") && !document.activeElement?.closest("button:not(:disabled), a, input:not(:disabled)") && (next(), true); }); return b; };
   const pinyin = ctx.script === "pinyin", quiet = ctx.script === "zeichen";
   const wordText = (x) => h("span", { class: "gw", lang: pinyin && x.reading ? null : ctx.lang }, pinyin && x.reading ? x.reading : x.front, !pinyin && !quiet && x.reading && h("small", null, x.reading));
   const hear = (x) => iconBtn("sound", tr("Vorlesen"), () => ctx.speak(x.front), "round");
@@ -233,6 +239,7 @@ function play(ctx, w, l, worlds) {
     const title = { wort: tr("Was bedeutet das?"), bedeutung: tr("Wie heißt das Wort?"), hoeren: tr("Was hörst du?"), lesen: tr("Was bedeutet das?"), schreiben: tr("Schreib das Wort") }[how];
     const shownWord = how === "hoeren" ? btn(icon("sound"), () => ctx.speak(word.front), "ghear", { "aria-label": tr("Noch einmal hören") })
       : how === "lesen" ? h("p", { class: "gask" }, word.reading || word.front) : how === "wort" ? h("p", { class: "gask" }, wordText(word)) : h("p", { class: "gask back" }, word.back);
+    shownWord.id = "gword";
     const verdict = h("div", { class: "gverdict", role: "status" });
     const end = (right) => {
       mark(right);
@@ -244,12 +251,12 @@ function play(ctx, w, l, worlds) {
     };
     if (how === "schreiben") {
       const field = h("input", { autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": tr("Deine Antwort"), placeholder: word.reading ? tr("Wort oder Pinyin, Töne kannst du weglassen") : tr("Deine Antwort") });
-      const form = h("form", { class: "quick", onsubmit: (e) => { e.preventDefault(); if (!field.value.trim() || field.disabled) return; field.disabled = true; form.querySelector("button").disabled = true; end(ctx.check(field.value.trim(), word)); } }, field, h("button", { class: "main" }, tr("Prüfen")));
-      show(h("div", { class: "gpaper" }, h("h2", null, title), shownWord, form, verdict));
+      const form = h("form", { class: "quick", onsubmit: (e) => { e.preventDefault(); if (!field.value.trim() || field.disabled) return; field.disabled = true; form.querySelector("button").disabled = true; end(ctx.check(field.value.trim(), word, worlds.slice(0, w + 1).flat(2))); } }, field, h("button", { class: "main" }, tr("Prüfen")));
+      show(h("div", { class: "gpaper" }, h("h2", { "aria-describedby": "gword" }, title), shownWord, form, verdict));
       field.focus();
       return;
     }
-    const options = q.choices.map((c, i) => btn([h("kbd", { "aria-hidden": "true" }, String(i + 1)), how === "bedeutung" ? wordText(c) : h("span", { class: "gw" }, c.back)], () => pick(i), "gopt"));
+    const options = q.choices.map((c, i) => btn([h("kbd", { "aria-hidden": "true" }, String(i + 1)), how === "bedeutung" ? wordText(c) : h("span", { class: "gw" }, c.back)], (e) => { if (!slip(e)) pick(i); }, "gopt"));
     const pick = (i) => {
       if (options[i].disabled) return;
       const right = q.choices[i] === word;
@@ -257,7 +264,8 @@ function play(ctx, w, l, worlds) {
       if (!right) options[i].classList.add("no");
       end(right);
     };
-    show(h("div", { class: "gpaper" }, h("h2", null, title), shownWord, h("div", { class: "gopts" }, options), verdict));
+    show(h("div", { class: "gpaper" }, h("h2", { "aria-describedby": "gword" }, title), shownWord, h("div", { class: "gopts" }, options), verdict));
+    drawn = performance.now();
     keys = (e) => { const i = Number(e.key) - 1; return options[i] ? (pick(i), true) : false; };
     if (how === "hoeren") ctx.speakQuiet(word.front);
   }
@@ -305,7 +313,7 @@ function play(ctx, w, l, worlds) {
     show(page);
     const say = (line, plain) => { box.dataset.zh = line.zh || ""; box.classList.toggle("mute", !line.zh); speech(line, plain); };
     const meeting = sort === "treffen" ? [...look.treffen] : [];
-    const intro = () => { const line = meeting.shift(); if (!line) { if (steps.length) one(0); else done(); return; } pose(line.pose); say(line, true); foot.replaceChildren(go(tr("Weiter"), intro)); };
+    const intro = () => { const line = meeting.shift(); if (!line) { if (steps.length) one(0); else done(); return; } pose(line.pose); say(line, true); foot.replaceChildren(go(tr("Weiter"), intro)); hold(); };
     function one(n) {
       const step = steps[n];
       if (gone) return;
@@ -313,7 +321,7 @@ function play(ctx, w, l, worlds) {
       let tried = false;
       pose(step.pose);
       say(step, false);
-      const answers = G.shuffle(step.antworten.map((a, i) => [a, i === 0])), buttons = answers.map(([a, right], i) => btn([h("kbd", { "aria-hidden": "true" }, String(i + 1)), h("span", { class: "gw", lang: pinyin ? null : ctx.lang }, pinyin ? zh(a) : a, !pinyin && !quiet && h("small", null, zh(a)))], () => pick(i), "gopt"));
+      const answers = G.shuffle(step.antworten.map((a, i) => [a, i === 0])), buttons = answers.map(([a, right], i) => btn([h("kbd", { "aria-hidden": "true" }, String(i + 1)), h("span", { class: "gw", lang: pinyin ? null : ctx.lang }, pinyin ? zh(a) : a, !pinyin && !quiet && h("small", null, zh(a)))], (e) => { if (!slip(e)) pick(i); }, "gopt"));
       const pick = (i) => {
         const [answer, right] = answers[i];
         if (buttons[i].disabled) return;
@@ -324,9 +332,12 @@ function play(ctx, w, l, worlds) {
         burst(girl, HEART);
         say(step.danach, true);
         foot.replaceChildren(go(tr("Weiter"), () => one(n + 1)));
+        hold();
       };
       const hint = h("p", { class: "ghintline", role: "status" }, tr("Was sagst du?"));
       foot.replaceChildren(hint, h("div", { class: "gopts" }, buttons));
+      drawn = performance.now();
+      hold();
       keys = (e) => { const i = Number(e.key) - 1; return buttons[i] ? (pick(i), true) : false; };
     }
     intro();
@@ -341,9 +352,9 @@ function play(ctx, w, l, worlds) {
     const hearts = G.hearts(ctx.game, ctx.id, w), grown = met(ctx, w) && hearts > felt;
     const nextWorld = l === G.LAST && passed && worlds[w + 1];
     const big = h("div", { class: "gresult", role: "img", "aria-label": tr("{n} von 3 Sternen", { n: got }) }, [1, 2, 3].map((i) => star(i <= got)));
-    const on = () => { if (nextWorld) { shown[ctx.id] = w + 1; } else if (open) at[`${ctx.id}:${w}`] = l; leave(); if (open && !nextWorld) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".gnode")[more]?.click())); };
+    const on = () => { if (nextWorld) { shown[ctx.id] = w + 1; } else if (open) at[`${ctx.id}:${w}`] = l; leave(); if (open && !nextWorld) requestAnimationFrame(() => requestAnimationFrame(() => { const node = document.querySelectorAll(".gnode")[more]; node?.click(); node?.focus({ preventScroll: true }); })); };
     const paper = () => { show(h("div", { class: "gpaper gend" }, big, h("h1", null, got === 3 ? tr("Perfekt behalten") : passed ? tr("Geschafft") : tr("Fast")), h("p", { class: "soft" }, tr("{a} von {b} gleich beim ersten Mal richtig", { a: right, b: whole })),
-      !passed && h("p", null, tr("Für das nächste Level brauchst du zwei Sterne. Die falschen Wörter kommen jetzt öfter dran.")), later && h("p", null, tr("Den dritten Stern gibt es, wenn du es an einem anderen Tag noch weißt.")),
+      entry.stars < G.PASS && h("p", null, tr("Für das nächste Level brauchst du zwei Sterne. Die falschen Wörter kommen jetzt öfter dran.")), later && h("p", null, tr("Den dritten Stern gibt es, wenn du es an einem anderen Tag noch weißt.")),
       note && h("p", { class: "gnote" }, said(note)), grown && h("p", { class: "ggrown" }, heartRow(hearts), " ", tr("{name} mag dich jetzt noch mehr.", { name: look.figur.name })),
       h("div", { class: "line" }, btn(tr("Noch einmal"), () => { gone = true; removeEventListener("keydown", onKey); el.remove(); play(ctx, w, l, worlds); }), kind === "date" && passed && talk && btn(tr("Steckbrief"), () => sheet(ctx, w)), go(nextWorld ? tr("Nächste Welt") : tr("Weiter"), on)))); if (passed) burst(big, STAR); };
     if (kind === "date" && passed && talk) { // the evening ends with what she has never told anyone
@@ -402,4 +413,5 @@ function sheet(ctx, w) {
   dlg.addEventListener("close", () => dlg.classList.remove("gdialog"), { once: true });
   dlg.replaceChildren(h("h2", { id: "dialog-title" }, tr("Steckbrief")), sheetBody(ctx, w), h("div", { class: "foot" }, btn(tr("Schließen"), () => dlg.close(), "main")));
   dlg.showModal();
+  dlg.scrollTop = 0; // the focus is on the button at the bottom
 }

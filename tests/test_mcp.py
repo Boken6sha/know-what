@@ -266,5 +266,25 @@ class McpTest(unittest.TestCase):
         self.assertTrue(json.loads(out.getvalue())["result"]["isError"])
 
 
+    def test_a_finished_deadline_keeps_its_day(self):
+        ident = self.call("deadlines_eintragen", deadlines=[{"title": "Mathe", "due": day(3)}])[0]["id"]
+        self.store.update(lambda d: d["deadlines"][0].update(done="2026-01-02"))
+        self.call("aendern", art="deadline", id=ident, felder={"done": True})
+        self.assertEqual(self.data()["deadlines"][0]["done"], "2026-01-02")
+        self.call("aendern", art="deadline", id=ident, felder={"done": False})
+        self.assertIsNone(self.data()["deadlines"][0]["done"])
+
+    def test_ticking_a_step_leaves_finished_deadlines_alone(self):
+        self.store.save(0, {"plans": [{"id": "p", "title": "P", "notes": [{"id": "s", "title": "S", "done": False}], "links": []}],
+                            "deadlines": [{"id": "a", "title": "A", "due": day(1), "stepId": "s", "done": "2026-01-02"}, {"id": "b", "title": "B", "due": day(1), "stepId": "s", "done": None}]})
+        self.call("plan_zeichnen", plan_id="p", schritte=[{"schluessel": "s", "title": "S", "done": True}])
+        self.assertEqual([x["done"] for x in self.data()["deadlines"]], ["2026-01-02", day(0)])
+
+    def test_gaps_in_the_file_are_filled_in(self):
+        self.store.save(0, {"blocks": [{"id": "b", "title": "x", "date": day(0)}], "plans": [{"id": "p", "title": "P"}], "events": [{"title": "e"}]})
+        self.assertEqual(self.call("uebersicht")["plaene"][0]["schritte"], [])
+        self.call("lernplan_erstellen", termine=[{"title": "x", "date": day(1), "minutes": 30}])
+
+
 if __name__ == "__main__":
     unittest.main()

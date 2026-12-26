@@ -132,7 +132,7 @@ async function flush() {
       }
     } catch {
       dirty = true;
-      toast(tr("Speichern hat nicht geklappt. Lass das Fenster offen, ich versuche es weiter."));
+      toast(tr("Speichern hat nicht geklappt. Lass das Fenster offen, ich versuche es weiter."), [tr("Sicherung speichern"), exportData]);
       setTimeout(flush, 5000);
       break;
     }
@@ -162,6 +162,12 @@ setInterval(refresh, 3000);
 function fileBtn(text, accept, onfile, cls) {
   return btn(text, () => h("input", { type: "file", accept, onchange: (e) => onfile(e.target.files[0]) }).click(), cls);
 }
+/** Say at the field what is wrong with it, until it is changed. */
+function complain(el, text) {
+  el.setCustomValidity(text);
+  el.addEventListener("input", () => el.setCustomValidity(""), { once: true });
+  el.reportValidity();
+}
 function form(title, fields, values, onSave, onDelete, action = tr("Speichern")) {
   const dlg = $("dialog");
   const inputs = {};
@@ -184,9 +190,9 @@ function form(title, fields, values, onSave, onDelete, action = tr("Speichern"))
     const out = {};
     for (const f of fields) {
       const raw = inputs[f.key].value.trim();
-      if (f.required && !raw) { inputs[f.key].focus(); toast(tr("Bitte „{name}“ ausfüllen.", { name: f.label })); return; }
+      if (f.required && !raw) { complain(inputs[f.key], tr("Bitte „{name}“ ausfüllen.", { name: f.label })); return; }
       const wrong = f.check?.(raw);
-      if (wrong) { inputs[f.key].focus(); toast(wrong); return; }
+      if (wrong) { complain(inputs[f.key], wrong); return; }
       out[f.key] = f.type === "number" ? (raw === "" ? 0 : Number(raw)) : raw;
     }
     dlg.close();
@@ -214,10 +220,18 @@ function remove(list, items, done, off = {}) {
     dlg.close();
     const gone = [[list, items], ...parts.filter((_, i) => boxes[i].querySelector("input").checked).map(({ key, found }) => [key, found])];
     const back = JSON.parse(JSON.stringify(gone.filter(([key]) => key !== "notes")));
+    const wall = list === "notes" && state.plans.find((p) => p.notes.some((n) => n.id === items[0].id)), before = wall && JSON.parse(JSON.stringify({ notes: wall.notes, links: wall.links }));
     done?.();
     for (const [key, found] of gone) if (key !== "notes") { const ids = new Set(found.map((x) => x.id ?? x)); state[key] = state[key].filter((x) => !ids.has(x.id ?? x)); }
     commit();
-    toast(name ? tr("„{name}“ gelöscht.", { name: name.length > 40 ? `${name.slice(0, 40)} …` : name }) : tr("Gelöscht."), back.length ? [tr("Rückgängig"), () => {
+    toast(name ? tr("„{name}“ gelöscht.", { name: name.length > 40 ? `${name.slice(0, 40)} …` : name }) : tr("Gelöscht."), back.length || wall ? [tr("Rückgängig"), () => {
+      const plan = wall && byId(state.plans, wall.id);
+      if (plan) {
+        const there = new Set(plan.notes.map((n) => n.id)), added = plan.links.filter((l) => ![l.from, l.to].every((x) => before.notes.some((n) => n.id === x)));
+        plan.notes.push(...before.notes.filter((n) => !there.has(n.id) && items.some((x) => x.id === n.id)));
+        const all = new Set(plan.notes.map((n) => n.id));
+        plan.links = [...before.links.filter((l) => all.has(l.from) && all.has(l.to)), ...added];
+      }
       for (const [key, found] of back) { const there = new Set(state[key].map((x) => x.id).filter(Boolean)); state[key].push(...found.filter((x) => !there.has(x.id))); }
       commit();
     }] : null);
@@ -255,12 +269,16 @@ function choose(title, rows) {
 }
 /** Add to or change an entry in one of the lists. */
 function edit(list, item, title, fields, defaults, off) {
-  form(title, fields, item || defaults, (v) => {
+  const was = { ...item };
+  form(title, fields, item || defaults, (typed) => {
+    // Only what was changed here, so a change from another window stays.
+    const v = item ? Object.fromEntries(Object.entries(typed).filter(([key, x]) => String(was[key] ?? "") !== String(x))) : typed;
+    const { page, pages } = { ...item, ...v };
+    if (pages && page > pages) v.page = pages;
     if (item) {
       const now = byId(state[list], item.id) || item;
-      if (list === "deadlines") for (const b of state.blocks) if (b.deadlineId === now.id && b.title === now.title) b.title = v.title;
+      if (list === "deadlines" && "title" in v) for (const b of state.blocks) if (b.deadlineId === now.id && b.title === now.title) b.title = v.title;
       if ("planId" in v && v.planId !== (now.planId || "")) { delete now.stepId; now.ideaId = byId(state.plans, v.planId)?.ideaId || ""; }
-      if (v.pages && v.page > v.pages) v.page = v.pages;
       Object.assign(now, v);
     } else state[list].push({ id: uid(), ...defaults, ...v });
     commit();
@@ -488,7 +506,9 @@ function keepPlace() {
   const name = (x) => x.id || x.getAttribute("aria-label") || x.textContent;
   const at = $("main").contains(el) && el.matches("button, input, select, summary") ? same().indexOf(el) : -1;
   quickList = adding;
+  const across = $("main").querySelector(".week")?.scrollLeft;
   return () => {
+    if (across && $("main").querySelector(".week")) $("main").querySelector(".week").scrollLeft = across;
     for (const [id, value, marked] of typed) if ($(id)) { $(id).value = value; if (marked) $(id).setSelectionRange(...marked); }
     if (at < 0 || document.activeElement !== document.body) return;
     const found = same();
@@ -512,7 +532,7 @@ function deadlineRow(d, full) {
         !d.done && [" · ", h("span", { class: d.due <= today() ? "alert" : null }, dueText(d.due))]),
       full && d.effort > 0 && !d.done && [bar(spent, d.effort * 60),
         h("p", { class: "soft" }, [tr("{a} von {b} geschafft", { a: time(spent), b: time(Math.round(d.effort * 60)) }), open && tr("{a} noch nicht eingeplant", { a: time(open) })].filter(Boolean).join(", "))],
-      full && d.note && h("p", null, d.note), planChip(d)),
+      full && d.note && h("p", { class: "text" }, d.note), planChip(d)),
     full && h("div", { class: "acts" },
       !d.done && open > 0 && d.due >= today() && btn(tr("Einplanen"), () => plan(d)),
       editBtn(d.title, () => editDeadline(d))));
@@ -617,7 +637,7 @@ function quickAdd(list, placeholder, split) {
   const more = list === "todos" ? h("input", { id: "quick2", type: "date", min: FIRST_DAY, max: LAST_DAY, "aria-label": tr("Bis wann (optional)"), title: tr("Bis wann (optional)") }) : list === "ideas" && h("input", { id: "quick2", placeholder: tr("Notiz (optional)"), "aria-label": tr("Notiz (optional)") });
   return h("form", { class: `quick ${popped ? "popped" : ""}`, onkeydown: (e) => { if (e.key === "Escape") openLine(list); }, onsubmit: (e) => {
     e.preventDefault();
-    const titles = (split ? input.value.split(/,(?!\d)/) : [input.value]).map((x) => x.trim()).filter(Boolean);
+    const titles = (split ? input.value.split(/(?<!\d),|,(?!\d)/) : [input.value]).map((x) => x.trim()).filter(Boolean);
     if (!titles.length) return;
     state[list].push(...titles.map((title) => ({ id: uid(), title, done: false, ...(list === "todos" && { due: more.value }), ...(list === "ideas" && { note: more.value.trim(), plan: "" }) })));
     input.value = "";
@@ -739,7 +759,9 @@ function step(plan, from, to) {
   if (!past?.[from].length) { toast(tr("Hier geht es nicht weiter.")); return; }
   past[to].push(past.now);
   past.now = past[from].pop();
+  const was = new Map(plan.notes.map((n) => [n.id, n.done]));
   Object.assign(plan, { form: undefined, ...JSON.parse(past.now) });
+  for (const n of plan.notes) if (was.has(n.id) && was.get(n.id) !== n.done) L.followStep(state, n, today());
   commit();
 }
 document.addEventListener("keydown", (e) => {
@@ -830,6 +852,7 @@ function takeCalendar(text, source) {
   toast([tr("{n} Kalendertermine übernommen.", { n: events.length }), partial > 0 && tr("{n} Einträge ließen sich nur zum Teil oder gar nicht lesen.", { n: partial })].filter(Boolean).join(" "));
 }
 async function fromLink(url) {
+  if (!url && state.calendarUrl) { state.calendarUrl = ""; commit(); toast(tr("Der Link ist gelöscht.")); return; }
   toast(tr("Kalender wird geladen …"));
   try {
     const res = await fetch("api/calendar", { method: "POST", body: JSON.stringify({ url }) });
@@ -853,7 +876,7 @@ function calendarDialog() {
       h("div", { class: "line" }, h("button", null, tr("Vom Link laden")))),
     h("hr"), h("p", { class: "soft small" }, tr("Deine offenen Lerntermine und Deadlines als Kalenderdatei. Schick sie dir per Mail und öffne sie auf dem iPhone, oder öffne sie am Mac.")),
     h("div", { class: "line" }, btn(tr("Für Apple Kalender speichern"), () => { download(`know-what-${today()}.ics`, exportIcs(state, today(), new Date(), tr), "text/calendar"); dlg.close(); }, "main")),
-    h("div", { class: "foot" }, state.events.length > 0 && btn(tr("Geholte Termine entfernen"), () => ask(tr("Geholte Termine entfernen?"), tr("In deinem Apple Kalender bleiben sie."), tr("Entfernen"), () => { state.events = []; dlg.close(); commit(); }), "quiet danger"),
+    h("div", { class: "foot" }, (state.events.length > 0 || state.calendarUrl) && btn(tr("Geholte Termine entfernen"), () => ask(tr("Geholte Termine entfernen?"), tr("In deinem Apple Kalender bleiben sie. Der gespeicherte iCloud-Link wird hier auch gelöscht."), tr("Entfernen"), () => { state.events = []; state.calendarUrl = ""; dlg.close(); commit(); }), "quiet danger"),
       h("span"), btn(tr("Schließen"), () => dlg.close())));
   dlg.showModal();
 }
@@ -1061,12 +1084,12 @@ const plainWord = (c) => ({ front: c.front, reading: c.reading || "", back: c.ba
 function gameOf({ deck, course: id }) {
   const course = id && courses[id], lang = deck?.lang || COURSES[id]?.lang || "", find = (word) => { const d = id ? courseDeck(id) : deck; return d && state.cards.find((c) => c.deckId === d.id && c.front === word.front); };
   return {
-    id: id || deck.id, lang, course, maps: story, story: id === "chinesisch" ? story : null, game: state.game, script: (id ? scriptOf(id) : "") || "beides", today,
+    id: id || deck.id, lang, course, maps: story, story: id === "chinesisch" ? story : null, get game() { return state.game; }, script: (id ? scriptOf(id) : "") || "beides", today,
     words: course ? course.woerter.map((w) => ({ front: w[0], reading: w[1], back: meaning(w, 2) })) : state.cards.filter((c) => c.deckId === deck?.id).map(plainWord),
     render, save: () => { dirty = true; flush(); },
     speak: (text) => lang && speak(text, lang), speakQuiet: (text) => lang && speak(text, lang, true), hasVoice: () => hasVoice(lang),
     weak: (word) => { const c = find(word); return !c?.due ? 1 : !c.interval ? 4 : c.due <= today() ? 3 : 1 / c.interval; },
-    check: (typed, word) => L.checkWord(typed, { deckId: "", id: "", ...word }) !== "wrong",
+    check: (typed, word, taught = []) => { const card = (x) => ({ ...x, deckId: "", id: x.front }); return L.checkWord(typed, card(word), taught.map(card)) !== "wrong"; }, // another word with the same meaning is right too
     rate: (word, result) => { // counts for the flashcards too, if the word is new there or due
       let card = find(word);
       if (!card && course) { const [fresh] = L.newCards(course, course.woerter.filter(([w]) => w === word.front), state.cards, setupDeck(course).id, language()); if (fresh) state.cards.push(card = { id: uid(), ...fresh }); }
@@ -1340,12 +1363,12 @@ function viewPractice() {
       h("div", { class: "grow" }, h("h3", null, p.title),
         h("p", { class: "soft" }, [p.instrument, label(PIECE, p.status), p.bpm && (p.target ? tr("{a} von {b} BPM", { a: p.bpm, b: p.target }) : `${p.bpm} BPM`),
           time(sum(state.practice.filter((x) => x.pieceId === p.id), "minutes"))].filter(Boolean).join(" · ")),
-        p.target > 0 && bar(p.bpm, p.target), p.note && h("p", null, p.note)),
+        p.target > 0 && bar(p.bpm, p.target), p.note && h("p", { class: "text" }, p.note)),
       h("div", { class: "acts" }, !state.timer && btn(tr("Üben"), () => { if (p.bpm >= 30) metro.bpm = p.bpm; start(p.id); }), editBtn(p.title, () => editPiece(p)))))
       : empty("instrument", tr("Trag Stücke, Tonleitern oder Übungen ein und verfolge dein Tempo."))),
     log.length > 0 && panel(tr("Zuletzt geübt"), log.map((p) => h("div", { class: "row" },
       h("div", { class: "grow" }, h("h3", null, byId(state.pieces, p.pieceId)?.title || tr("Allgemein")),
-        h("p", { class: "soft" }, [shortDay(p.date), time(p.minutes), p.bpm && `${p.bpm} BPM`].filter(Boolean).join(" · ")), p.note && h("p", null, p.note)),
+        h("p", { class: "soft" }, [shortDay(p.date), time(p.minutes), p.bpm && `${p.bpm} BPM`].filter(Boolean).join(" · ")), p.note && h("p", { class: "text" }, p.note)),
       btn(tr("Löschen"), () => ask(tr("Eintrag löschen?"), tr("Das lässt sich nicht rückgängig machen."), tr("Löschen"), () => { state.practice = state.practice.filter((x) => x !== p); commit(); }), "quiet danger"))))];
 }
 
@@ -1377,6 +1400,8 @@ async function typeVocab() {
     take(fresh, wanted);
   }
   take(mine().filter((c) => c.due && c.due > today()).sort((a, b) => a.interval - b.interval || a.due.localeCompare(b.due)), VOCAB);
+  const unseen = mine().some((c) => !c.due) || (course && L.newCards(course, course.woerter, state.cards, deck.id, language()).length > 0);
+  if (!items.size && !room && unseen) { toast(tr("Für heute sind keine neuen Wörter mehr vorgesehen. Wie viele es am Tag sind, steht in den Einstellungen.")); return; }
   if (!items.size) { toast(mine().length ? tr("Die Wörter dieser Sprache lassen sich auf deiner Tastatur nicht tippen. Eine Umschrift bei den Wörtern hilft.") : tr("Hier gibt es noch keine Wörter.")); return; }
   const words = [...items.values()], met = mine().filter((c) => c.due || items.has(c.id)).map((c) => items.get(c.id) || T.vocabItem(c, layout, accents)).filter((x) => x?.person);
   const about = (id) => { const c = byId(state.cards, id); return c && { signs: c.reading && deck.script !== "pinyin" ? c.front : "", word: c.reading || c.front, meaning: c.back, say: () => deck.lang && speak(c.front, deck.lang, true) }; };
@@ -1410,9 +1435,9 @@ function typeNow(make) {
   const course = T.lessons(layout), at = task.lesson ? course.findIndex((l) => l.id === task.lesson) : -1;
   const el = practice(task, { settings: set, save: () => { Object.assign(state.settings, { typeHands: set.typeHands, typeSound: set.typeSound, typeKeys: set.typeKeys }); dirty = true; flush(); }, close, again: () => typeNow(make), next: task.next || (at >= 0 && at < course.length - 1) ? task.next || (() => typeNow(() => lessonTask(layout, at + 1))) : null,
     done: (run, early) => {
-      const { wpm, accuracy, seconds } = T.result(run), before = Math.max(0, ...state.typing.filter((x) => x.layout === layout && x.accuracy >= 90).map((x) => x.wpm));
+      const { wpm, accuracy, seconds } = T.result(run), before = Math.max(0, ...state.typing.filter((x) => x.layout === layout && x.accuracy >= 90 && !x.early).map((x) => x.wpm));
       const asked = task.words && rateTyped(task, run);
-      state.typing.push({ id: uid(), date: today(), layout, title: task.title, wpm, accuracy, seconds });
+      state.typing.push({ id: uid(), date: today(), layout, title: task.title, wpm, accuracy, seconds, ...(early && { early }) }); // a few quick letters are no record
       state.typing = state.typing.slice(-1000);
       state.typeKeys[layout] = T.addKeys(state.typeKeys[layout], run.keys);
       const learned = accuracy >= T.GOOD;
@@ -1422,7 +1447,7 @@ function typeNow(make) {
       }
       dirty = true;
       flush();
-      return { asked, best: before > 0 && wpm > before && accuracy >= 90, learned: Boolean(task.lesson) && learned };
+      return { asked, best: !early && before > 0 && wpm > before && accuracy >= 90, learned: Boolean(task.lesson) && learned };
     } });
   $("main").className = "c-tippen";
   $("main").replaceChildren(el);
@@ -1445,7 +1470,7 @@ function viewTyping() {
     set.typeLayout = T.guessLayout(null, language());
     navigator.keyboard?.getLayoutMap?.().then((map) => { const found = T.guessLayout(map, language()); if (found !== state.settings.typeLayout) { state.settings.typeLayout = found; if (view === "tippen") render(); } }).catch(() => {});
   }
-  const layout = set.typeLayout, course = T.lessons(layout), mine = state.typing.filter((x) => x.layout === layout), good = mine.filter((x) => x.accuracy >= 90);
+  const layout = set.typeLayout, course = T.lessons(layout), mine = state.typing.filter((x) => x.layout === layout), good = mine.filter((x) => x.accuracy >= 90 && !x.early);
   const learned = (l) => lessonDone(layout, l.id)?.accuracy >= T.GOOD, open = course.findIndex((l) => !learned(l)), next = Math.max(0, open);
   const weak = T.weakKeys(state.typeKeys[layout], layout), last = mine.slice(-10), stories = T.STORIES[T.LAYOUTS[layout].words], deck = currentDeck();
   const tapped = Math.round(sum(state.typing.filter((x) => x.date === today()), "seconds") / 60), days = L.streak(state.typing.map((x) => x.date), today());
@@ -1495,7 +1520,7 @@ function bookRow(b) {
     h("p", { class: "soft" }, [b.author, b.status === "lese" && b.pages ? `${tr("Seite {a} von {b}", { a: b.page, b: b.pages })} (${Math.round(b.page / b.pages * 100)} %)` : b.status === "lese" && b.page ? `${tr("Seite")} ${b.page}` : b.pages ? many(b.pages, "Seite", "Seiten") : "", b.rating && tr("{a} von {b}", { a: b.rating, b: 5 })].filter(Boolean).join(" · ")),
     b.status === "lese" && b.pages > 0 && bar(b.page, b.pages),
     daily > 0 && h("p", { class: b.target < today() ? "alert" : "soft" }, b.target < today() ? tr("Ziel war {day}", { day: shortDay(b.target) }) : tr("{x} pro Tag bis {day}", { x: many(daily, "Seite", "Seiten"), day: shortDay(b.target) })),
-    b.note && view === "buecher" && h("p", null, b.note)),
+    b.note && view === "buecher" && h("p", { class: "text" }, b.note)),
   h("div", { class: "acts" }, b.status === "lese" ? btn(tr("Seite eintragen"), () => readTo(b))
     : b.status === "will" && btn(tr("Anfangen"), () => { b.status = "lese"; commit(); }), view === "buecher" && editBtn(b.title, () => editBook(b))));
 }
@@ -1549,6 +1574,7 @@ const courseSources = () => ["CC-CEDICT © MDBG, Paul Andrew Denisowski (", away
 const sources = () => h("details", null, h("summary", null, tr("Quellen und Lizenzen")),
   h("p", { class: "soft" }, h("b", null, tr("Chinesisch-Kurs")), ": ", ...courseSources()),
   h("p", { class: "soft" }, h("b", null, tr("Lernbücher")), ": ", ...SCORES().flatMap((s, i) => [i ? " · " : "", `${s.title}, ${s.by} (`, away(s.licence, s.from), ")"])),
+  h("p", { class: "soft" }, h("b", null, tr("Bilder im Spiel")), ": ", tr("mit KI-Werkzeugen erzeugt (Picsart, ElevenLabs), nicht unter der MIT-Lizenz")),
   h("p", { class: "soft" }, h("b", null, "Software"), ": pdf.js © Mozilla (", away("Apache 2.0", "https://github.com/mozilla/pdf.js"), ") · OpenJPEG (", away("BSD-2-Clause", "https://github.com/uclouvain/openjpeg"), ") · flag-icons (", away("MIT", "https://github.com/lipis/flag-icons"), ")"),
   h("p", { class: "soft" }, tr("Know What ist ein unabhängiges Projekt und nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden.")));
 
@@ -1573,7 +1599,8 @@ function download(name, text, type) {
   h("a", { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-const exportData = () => download(`know-what-${today()}.json`, JSON.stringify(state, null, 1), "application/json");
+/** Without the secret calendar link: the file may be passed on. */
+const exportData = () => download(`know-what-${today()}.json`, JSON.stringify({ ...state, calendarUrl: "" }, null, 1), "application/json");
 async function restore(chosen) {
   try {
     const raw = JSON.parse(await chosen.text());
@@ -1582,11 +1609,13 @@ async function restore(chosen) {
     ask(tr("Sicherung laden?"), tr("Alle jetzigen Daten werden durch diese Sicherung ersetzt."), tr("Ersetzen"), async () => {
       if (broken) {
         const res = await fetch("api/repair", { method: "POST", body: JSON.stringify({ data: L.normalise(data) }) }).catch(() => null);
-        if (!res?.ok) { toast(tr("Das hat nicht geklappt.")); return; }
+        const now = res?.status === 409 && await fetch("api/data").then((r) => r.json()).catch(() => null); // the file itself can be read, only its content was no good
+        const saved = now ? await fetch("api/data", { method: "POST", body: JSON.stringify({ rev: now.rev, data: L.normalise(data) }) }).catch(() => null) : res;
+        if (!saved?.ok) { toast(tr("Das hat nicht geklappt.")); return; }
         location.reload();
         return;
       }
-      state = { ...L.normalise(data), timer: null }; // a clock from then would show days
+      state = { ...L.normalise(data), timer: null, calendarUrl: data.calendarUrl || state.calendarUrl }; // a clock from then would show days
       $("dialog").close();
       commit();
       toast(tr("Sicherung geladen."));
@@ -1599,7 +1628,7 @@ const ping = () => fetch("api/ping", { method: "POST" }).catch(() => {});
 let shownDay = today();
 setInterval(() => {
   ping();
-  if (shownDay !== today()) { shownDay = today(); if (!$("dialog").open) render(); }
+  if (shownDay !== today()) { if (week === L.monday(shownDay)) week = L.monday(today()); shownDay = today(); if (!$("dialog").open) render(); }
 }, 20000);
 addEventListener("pagehide", () => navigator.sendBeacon("api/bye"));
 addEventListener("beforeunload", (e) => { if (dirty || busy || boardWriting()) e.preventDefault(); });

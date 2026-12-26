@@ -216,7 +216,7 @@
      "en": "You came! I missed you a lot.",
      "es": "¡Has venido! Te he echado mucho de menos.",
      "pose": "gruss",
-     "antworten": ["我也很想你。", "多少？", "再说一遍。"],
+     "antworten": ["我也很想你。", "多少？", "对不起，我不是她。"],
      "danach": {
       "zh": "你太好了！",
       "de": "Du bist so lieb!",
@@ -321,7 +321,7 @@
      "en": "Will we come here again?",
      "es": "¿Volveremos aquí?",
      "pose": "scheu",
-     "antworten": ["会，我们还要来！", "不，对不起。", "请问，你是什么人？"],
+     "antworten": ["会，我们还要来！", "多少？", "请问，你是什么人？"],
      "danach": {
       "zh": "说好了！",
       "de": "Abgemacht!",
@@ -1071,9 +1071,9 @@
     },
     {
      "zh": "",
-     "de": "Die meisten kehren am Pavillon um. Du nicht. Das ist … bemerkenswert.",
-     "en": "Most people turn back at the pavilion. You didn’t. That is … remarkable.",
-     "es": "La mayoría da la vuelta en el pabellón. Tú no. Eso es… notable.",
+     "de": "Die meisten kehren an der breiten Kehre um. Du nicht. Das ist … bemerkenswert.",
+     "en": "Most people turn back at the wide bend. You didn’t. That is … remarkable.",
+     "es": "La mayoría da la vuelta en la curva ancha. Tú no. Eso es… notable.",
      "pose": "denken"
     }
    ],

@@ -47,7 +47,7 @@ export function shuffle(list, random = Math.random) {
 }
 const senses = (word) => word.back.toLowerCase().replace(/\([^)]*\)/g, " ").split(/[,;/]/).map((x) => x.trim()).filter(Boolean);
 /** Two words that could both be right must not stand next to each other. */
-const alike = (a, b) => a.front === b.front || (a.reading && a.reading === b.reading) || a.back === b.back || senses(a).some((x) => senses(b).includes(x));
+const alike = (a, b) => a.front === b.front || `${a.front}个` === b.front || a.front === `${b.front}个` || (a.reading && a.reading === b.reading) || a.back === b.back || senses(a).some((x) => senses(b).includes(x));
 export function choicesFor(word, pool, random = Math.random, count = 4) {
   const out = [word];
   for (const x of shuffle(pool, random)) { if (out.length >= count) break; if (!out.some((y) => alike(x, y))) out.push(x); }
@@ -59,7 +59,7 @@ const COUNT = { neu: SIZE, merken: 12, hoeren: 12, schreiben: 10, treffen: 10, r
 export function questions(kind, words, pool, weak = () => 0, random = Math.random) {
   const ask = ASK[kind];
   const picked = shuffle(words, random).map((w) => [weak(w), w]).sort(([a], [b]) => b - a).slice(0, COUNT[kind]).map(([, w]) => w);
-  return (kind === "neu" ? picked : shuffle(picked, random)).map((word, i) => { const how = ask[i % ask.length]; return { how, word, choices: how === "schreiben" ? [] : choicesFor(word, pool, random) }; });
+  return (kind === "neu" ? picked : shuffle(picked, random)).map((word, i) => { const how = ask[i % ask.length], choices = how === "schreiben" ? [] : choicesFor(word, pool, random); return choices.length < 2 ? { how: "schreiben", word, choices: [] } : { how, word, choices }; }); // nothing to choose from: write it
 }
 /** New words come in small groups: look at them first, then answer. */
 export const groups = (words, size = 5) => { const n = Math.max(1, Math.round(words.length / size)); return Array.from({ length: n }, (_, i) => words.slice(Math.round(i * words.length / n), Math.round((i + 1) * words.length / n))); };

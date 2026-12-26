@@ -111,3 +111,23 @@ test("a damaged file does not break the game", () => {
   assert.deepEqual(normalise({ game: { a: 3, b: { stars: "x" }, c: { stars: 2, best: 80, day: D1 } } }).game, { c: { stars: 2, best: 80, day: D1 } });
   assert.deepEqual(normalise({ game: [] }).game, {});
 });
+
+test("numbers no star can have are put right", () => {
+  assert.deepEqual(normalise({ game: { a: { stars: 99, best: 500, day: D1 }, b: { stars: -3 }, c: { stars: "2", day: 5 } } }).game,
+    { a: { stars: 3, best: 100, day: D1 }, b: { stars: 0, best: 0, day: "" }, c: { stars: 2, best: 0, day: "" } });
+});
+
+test("there is always something to choose from, and only one of it is right", () => {
+  const same = Array.from({ length: 20 }, (_, i) => ({ front: `w${i}`, reading: "", back: "gleich" }));
+  assert.ok(G.questions("merken", same, same).every((q) => q.how === "schreiben"));
+  const pool = course.woerter.slice(0, 75).map(([front, reading, back]) => ({ front, reading, back }));
+  const senses = (x) => x.back.toLowerCase().replace(/\([^)]*\)/g, " ").split(/[,;/]/).map((s) => s.trim()).filter(Boolean);
+  for (const word of pool) {
+    const list = G.choicesFor(word, pool);
+    for (const a of list) for (const b of list) if (a !== b) assert.ok(!senses(a).some((s) => senses(b).includes(s)) && a.front !== `${b.front}个`, `${a.front} ${b.front}`);
+  }
+});
+
+test("the screen asks for the pictures that are there", () => {
+  assert.match(readFileSync(file("abenteuer.mjs"), "utf8"), /`spiel-\$\{\w+\}\.webp`/);
+});

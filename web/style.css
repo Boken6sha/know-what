@@ -187,6 +187,7 @@ details .text { margin-top: 6px; }
 .bar.score i { border-radius: 0; transition: width .35s; } .bar.score i[style*="width: 0%"] { display: none; }
 .score .right { background: light-dark(#34c759, #30d158); } .score .wrong { background: light-dark(#ff3b30, #ff453a); }
 .study .score { width: 100%; margin: 12px 0 18px; }
+.studytop h2, .lang h2 { min-width: 0; overflow-wrap: anywhere; }
 .studytop { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
 .scene { position: relative; perspective: 1400px; }
 .turn { display: grid; transform-style: preserve-3d; cursor: pointer; border-radius: 26px; }
@@ -280,7 +281,7 @@ dialog label > input { margin-top: 5px; color: var(--text); }
 .fields .side > :is(input, select) { width: auto; max-width: 55%; text-align: right; color: var(--link); }
 .fields .side > input[type=number] { width: 90px; }
 .fields .side > select { padding-right: 20px; background-position: right 2px center; text-overflow: ellipsis; }
-dialog .foot { display: flex; gap: 8px; margin-top: 20px; }
+dialog .foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 dialog .foot span { flex: 1; }
 #ask { width: min(300px, 88vw); text-align: center; padding: 22px 18px 18px; }
 #ask h2 { font-size: 17px; }
@@ -350,7 +351,8 @@ main.full > .head { flex: none; margin-bottom: 10px; }
 
 @media (max-width: 760px) {
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  main { grid-row: 1; padding: 10px 12px 24px; }
+  main { grid-row: 1; padding: 10px 12px 24px; scroll-padding-top: 130px; }
+  .row:has(> .acts) { flex-wrap: wrap; } .row > .acts { margin-left: auto; } .row:has(> .acts) > .grow { flex-basis: 60%; }
   h1 { font-size: 24px; }
   .head h1 { flex-basis: 100%; }
   .quick input:first-child { flex: 1 1 100%; } .hits .row { flex-wrap: wrap; } .hits .acts { width: 100%; padding-left: 56px; }

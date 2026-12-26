@@ -178,21 +178,23 @@ export function importIcs(text, from, to, untitled = "Termin") {
       const found = repeat(start, e.RRULE[0].value, to);
       if (found) days = found; else partial += 1;
     }
+    if (e.RDATE && !single) for (const more of e.RDATE) for (const value of more.value.split(",")) { // extra dates at the same time of day
+      const t = parseTime({ value, params: more.params });
+      if (t && Boolean(t.allDay) === Boolean(start.allDay) && t.h === start.h && t.m === start.m && t.zone === start.zone) days = [...new Set([...days, t.day])]; else partial += 1;
+    }
     const title = unesc(e.SUMMARY?.[0].value || "") || untitled;
     const length = start.allDay ? Math.max(1, end ? daysBetween(start.day, end.day) : w * 7 + d) : 1;
     const minutes = start.allDay ? 0
       : Math.max(0, end && !end.allDay ? Math.round((local(end).ms - local(start).ms) / 60000) : ((w * 7 + d) * 24 + h) * 60 + m);
     const more = !start.allDay && minutes > 1440 ? Math.ceil(minutes / 1440) : 0; // a trip from Monday 10:00 to Thursday 10:00
     for (const day of days) {
-      if (addDays(day, length + more + 1) < from) continue;
+      if (daysBetween(day, from) > length + more + 1) continue;
       if (!single && skip.has(key(uid, start, day))) continue;
       const at = local(start, day);
-      for (let i = 0; i < Math.min(length, 366); i++) {
-        const date = addDays(at.date, i);
-        if (date >= from && date <= to) events.push({ uid, title, date, time: at.time, minutes });
-      }
+      const first = Math.max(0, daysBetween(at.date, from)); // it may have begun years ago
+      for (let i = first, date; i < length && (date = addDays(at.date, i)) <= to; i++) events.push({ uid, title, date, time: at.time, minutes });
       const last = more ? isoDay(new Date(at.ms + minutes * 60000 - 1)) : at.date; // the days after the first one are full
-      for (let i = 1, date; i < 366 && (date = addDays(at.date, i)) <= last; i++) if (date >= from && date <= to) events.push({ uid, title, date, time: "", minutes: 0 });
+      for (let i = Math.max(1, first), date; (date = addDays(at.date, i)) <= last && date <= to; i++) events.push({ uid, title, date, time: "", minutes: 0 });
     }
   }
   return { events, partial };

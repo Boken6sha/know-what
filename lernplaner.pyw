@@ -9,6 +9,7 @@ import difflib
 import http.client
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -133,8 +134,9 @@ def open_claude(prompt):
 
 
 class Server(ThreadingHTTPServer):
-    # On Windows, address reuse would let two copies share the port.
-    allow_reuse_address = False
+    # On Windows, address reuse would let two copies share the port. Elsewhere it only frees the port right after a crash.
+    allow_reuse_address = os.name != "nt"
+    allow_reuse_port = False
     daemon_threads = True
 
     def __init__(self, port, store, token):
@@ -295,11 +297,20 @@ def running(session):
         return None
 
 
+def old_token(session):
+    """The token from before a crash, so that a window that is still open can save again. A normal end removes the file."""
+    try:
+        found = re.fullmatch(r"http://127\.0\.0\.1:\d+/([\w-]{32})/", session.read_text(encoding="utf-8").strip(), re.ASCII)
+    except (OSError, ValueError):
+        return None
+    return found and found[1]
+
+
 def start(port, store, session):
     """A server, or the address of the one that already runs."""
     if url := running(session):
         return url
-    token = secrets.token_urlsafe(24)
+    token = old_token(session) or secrets.token_urlsafe(24)
     try:
         return Server(port, store, token)
     except OSError:

@@ -8,6 +8,7 @@ export const isoDay = (d = new Date()) =>
 
 const utc = (day) => Date.parse(`${day}T00:00:00Z`);
 export const addDays = (day, n) => new Date(utc(day) + n * 86400000).toISOString().slice(0, 10);
+const isDay = (x) => typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x) && !Number.isNaN(utc(x));
 export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
 export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
 
@@ -29,26 +30,40 @@ export function normalise(data) {
   }
   // Entries a damaged backup may hold: what a page cannot be drawn without is filled in.
   const text = (x, key, standard = "") => { if (typeof x[key] !== "string") x[key] = standard; };
-  for (const key of ["blocks", "practice", "reading", "events", "typing"]) for (const x of out[key]) if (!x.date) x.date = isoDay(); else text(x, "date", isoDay());
+  for (const key of ["blocks", "practice", "reading", "events", "typing"]) for (const x of out[key]) if (!isDay(x.date)) x.date = isoDay();
   for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "books", "pieces", "events"]) for (const x of out[key]) text(x, "title", "?");
   for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "books", "pieces", "practice", "decks", "cards"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
-  for (const x of out.deadlines) if (!x.due) x.due = isoDay(); else text(x, "due", isoDay());
+  for (const x of out.deadlines) if (!isDay(x.due)) x.due = isoDay();
+  for (const x of out.todos) if (x.due && !isDay(x.due)) x.due = "";
+  for (const x of out.books) if (x.target && !isDay(x.target)) x.target = "";
   for (const x of out.blocks) if (!Number.isFinite(x.minutes)) x.minutes = 0;
   for (const x of out.events) text(x, "time");
   for (const x of out.ideas) text(x, "note");
   for (const x of out.decks) text(x, "lang");
-  for (const x of out.cards) { text(x, "front", "?"); text(x, "back", "?"); }
-  out.game = Object.fromEntries(Object.entries(out.game).filter(([, x]) => object(x) && ["stars", "at", "met"].some((k) => Number.isFinite(x[k]))));
+  for (const x of out.cards) {
+    text(x, "front", "?"); text(x, "back", "?");
+    for (const key of ["interval", "reps", "lapses"]) if (!Number.isFinite(x[key])) x[key] = 0;
+    if (!Number.isFinite(x.ease)) x.ease = 2.5;
+    if (!isDay(x.due)) x.due = null;
+    if (x.front === "教授" && x.reading === "jiāoshòu") x.reading = "jiàoshòu"; // was wrong in the course up to 0.7
+  }
+  const whole = (x, max) => Math.min(max, Math.max(0, Math.round(Number(x) || 0)));
+  out.game = Object.fromEntries(Object.entries(out.game).filter(([, x]) => object(x) && Number.isFinite(Number(x.stars ?? NaN))).map(([k, x]) => [k, { stars: whole(x.stars, 3), best: whole(x.best, 100), day: isDay(x.day) ? x.day : "" }]));
   for (const plan of out.plans) for (const key of ["notes", "links", "stickies"]) plan[key] = Array.isArray(plan[key]) ? plan[key].filter(object) : [];
+  for (const plan of out.plans) {
+    for (const x of plan.notes) { x.id ||= crypto.randomUUID(); text(x, "title"); text(x, "note"); }
+    for (const x of plan.stickies) { x.id ||= crypto.randomUUID(); text(x, "text"); }
+  }
   return out;
 }
 
 // ---- Two writers: this window and an AI agent (or a second window) ----
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-/** Combine two versions that both come from base. If both changed the same entry, mine wins. */
+/** Combine two versions that both come from base. Entries both have changed are combined field by field; if both changed the same field, mine wins. */
 export function merge(base, mine, theirs) {
   const out = { ...theirs };
+  for (const key of Object.keys(base)) if (!(key in mine)) delete out[key];
   for (const key of Object.keys(mine)) {
     if (same(base[key], mine[key])) continue;
     out[key] = mine[key];
@@ -61,15 +76,21 @@ export function merge(base, mine, theirs) {
       }
       continue;
     }
-    if (!lists.every(Array.isArray)) continue;
+    if (!lists.every((l) => Array.isArray(l) && l.every((x) => x && typeof x === "object"))) continue;
     const id = (x) => x.id || JSON.stringify(x); // older reading entries and calendar events have no id
     const [was, own] = lists.map((l) => new Map(l.map((x) => [id(x), x])));
     const there = new Set(theirs[key].map(id));
     out[key] = [
       ...theirs[key].filter((x) => own.has(id(x)) || !was.has(id(x)))
-        .map((x) => (own.has(id(x)) && !same(own.get(id(x)), was.get(id(x))) ? own.get(id(x)) : x)),
+        .map((x) => { const o = own.get(id(x)), w = was.get(id(x)); return !o || same(o, w) ? x : w ? merge(w, o, x) : o; }),
       ...mine[key].filter((x) => !there.has(id(x)) && !same(x, was.get(id(x)))),
     ];
+  }
+  // What hung on something the other side has deleted goes with it.
+  if (Array.isArray(out.links) && Array.isArray(out.notes)) { const there = new Set(out.notes.map((n) => n.id)); out.links = out.links.filter((l) => there.has(l.from) && there.has(l.to)); }
+  if (Array.isArray(out.cards) && Array.isArray(out.decks) && Array.isArray(base.decks)) {
+    const there = new Set(out.decks.map((d) => d.id)), gone = new Set(base.decks.map((d) => d.id).filter((x) => !there.has(x)));
+    if (gone.size) out.cards = out.cards.filter((c) => !gone.has(c.deckId));
   }
   return out;
 }
@@ -430,7 +451,7 @@ export const KNOWN_DAYS = 21;
 const wide = (s) => s.replace(/[’`´]/g, "'").normalize("NFKC"); // also ？ and （ from Asian keyboards
 const plain = (s) => wide(s).toLowerCase().replace(/[.!?¡¿„“”"«»。]/g, "").replace(/\s+/g, " ").trim();
 /** Without accents and vowel points. Marks of other scripts stay: か and が, पता and पिता are different words. */
-const bare = (s) => s.normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670]/g, "").normalize("NFC").replace(/ß/g, "ss");
+const bare = (s) => s.normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670]/g, "").normalize("NFC").replace(/ß/g, "ss").replace(/'/g, "");
 function typos(a, b) { // edit distance
   let row = [...b, ""].map((_, i) => i);
   for (const [i, x] of [...a].entries()) row = [...b].reduce((next, y, j) => [...next, Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (x !== y))], [i + 1]);
@@ -439,11 +460,16 @@ function typos(a, b) { // edit distance
 /** Compare a typed answer with the wanted one, which may list several, as in "car, auto (colloquial)". */
 export function checkAnswer(typed, wanted) {
   const full = plain(wanted), noNote = plain(wide(wanted).replace(/\([^)]*\)/g, " "));
-  const options = [full, noNote || plain(wide(wanted).replace(/[()]/g, " ")), ...noNote.split(/[,;/、]/).map((x) => x.trim())].filter(Boolean);
+  if (!full) return typed.trim() === wanted.trim() ? "right" : "wrong"; // only signs, as in "…"
+  const whole = plain(wide(wanted).replace(/[()]/g, "")); // (an)rufen, Lehrer(in)
+  const options = [full, whole, ...whole.split(/[,;/、]/).map((x) => x.trim()), noNote || plain(wide(wanted).replace(/[()]/g, " ")), ...noNote.split(/[,;/、]/).map((x) => x.trim())].filter(Boolean);
   const mine = plain(typed);
   if (!mine) return "wrong";
-  if (options.includes(mine)) return "right";
-  const near = (o) => bare(o) === bare(mine) || ([...o].length >= 6 && typos(bare(mine), bare(o)) === 1);
+  const spelled = (o) => o.replace(/[äöü]/g, (x) => ({ ä: "ae", ö: "oe", ü: "ue" })[x]);
+  const fits = (x) => options.some((o) => o === x || spelled(o) === x || o === `to ${x}`);
+  const several = mine.split(/[,;/、]/).map((x) => x.trim()).filter(Boolean); // some of the meanings, in any order
+  if (fits(mine) || (several.length > 1 && several.every(fits))) return "right";
+  const near = (o) => o.replace(/^(der|die|das|the|an?|el|la|los|las) /, "") === mine || bare(o) === bare(mine) || ([...o].length >= 6 && typos(bare(mine), bare(o)) === 1);
   return options.some(near) ? "almost" : "wrong";
 }
 
@@ -510,8 +536,7 @@ export function inPinyin(course, text) {
       const cost = miss + (reading.has(word) ? 0 : 1);
       if (!best[end] || cost < best[end][0] || (cost === best[end][0] && before.length + 1 < best[end][1].length)) best[end] = [cost, [...before, reading.get(word) || word]];
     }
-    const out = best.at(-1)[1];
-    return out.join(" ");
+    return best.at(-1)[1].join(" ").replace(/ guò(?= |$)/g, "guo").replace(/(^| )(zǒu|kàn|xiǎng|shuō|tīng|děng|shì) \2(?= |$)/g, (_, gap, x) => `${gap}${x}${bare(x)}`); // 去过 qùguo, 走走 zǒuzou
   });
 }
 /** Dates for the next lessons, spread evenly over the week from start on. */
@@ -565,7 +590,7 @@ function cells(line, sep) {
 export function parseCards(text) {
   const cards = [], bad = [];
   let order = COLUMNS, fixed = null, language = "", first = true;
-  for (const line of text.replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim() && l.replace(/^ +| +$/g, "")).filter(Boolean)) {
+  for (const line of text.normalize("NFC").replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim() && l.replace(/^ +| +$/g, "")).filter(Boolean)) {
     if (first && /^sep=.$/i.test(line)) continue; // Excel
     if (line.startsWith("#")) {
       language = /^#\s*(?:language|sprache|idioma)\s*:\s*([a-z]{2,3}(?:-[a-z0-9]+)*)/i.exec(line)?.[1] || language;

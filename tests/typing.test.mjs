@@ -149,3 +149,11 @@ test("slips from memory are judged as knowledge, not as typing", () => {
   assert.equal(T.result(run).accuracy, 100);
   assert.equal(run.keys.y, undefined);
 });
+
+test("words with signs or letters the keyboard lacks", () => {
+  assert.equal(T.typable("ni ♥ ni", "de").type, "ni ni");
+  assert.equal(T.typable("ni ♥", "de").type, "ni");
+  assert.equal(T.typable("Øl", "de").type, "Ol");
+  assert.equal(T.typable("Æble", "de").type, "Aeble");
+  for (const x of ["ni ♥ ni", "Æble", " a  b "]) { const t = T.typable(x, "de"); assert.equal(t.type.length, t.show.length); }
+});

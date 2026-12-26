@@ -78,5 +78,5 @@
 @keyframes hit { 30% { transform: scale(1.06); } }
 
 @media (max-width: 1080px) {
-  .stage { grid-template-columns: 1fr 1fr; } .stage .figure { grid-column: 1 / -1; order: -1; margin: 0 auto -14px; max-width: 100%; }
+  .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .stage .figure { grid-column: 1 / -1; order: -1; margin: 0 auto -14px; max-width: 100%; }
 }
