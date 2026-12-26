@@ -23,6 +23,10 @@ Einbauen: freigestellt als `web/spiel-<name>-<pose>.webp` ablegen, etwa `spiel-m
 
 ## Film (`video/know-what.mp4`, 46 Sekunden)
 
+Gebaut ohne Schnittprogramm, alles aus Code (Quellen liegen auf dem PC im Ordner `know-what-video/quelle`, nicht im Repo):
+`seed.mjs` füllt die App mit Beispieldaten, `shots.mjs` fotografiert die echte App in Edge ohne Fenster, `film.html` ist der Film als Webseite,
+`render.mjs` macht daraus jedes der 2.760 Bilder einzeln, `song.py` berechnet die Musik (120 Schläge pro Minute), ffmpeg fügt alles zusammen.
+
 - [ ] Zeigt noch weder das Spiel noch das Tippen. Neue Szenen nach „1,419 Chinese words“ (etwa bei Sekunde 24): die drei Karten mit laufender Figur, ein Gespräch, ein Date, danach kurz das Tippen
 - [ ] Am besten erst mit den neuen Posen, der Chibi-Figur und der Musik drehen
 - [ ] Abspann ergänzen: Die Bilder des Spiels stehen nicht unter MIT
