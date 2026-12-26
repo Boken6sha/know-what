@@ -1,12 +1,56 @@
-# Sprachen
+# Eine neue Sprache hinzufügen
 
-Für jede Sprache werden freie Texte ausgezählt, um den Grundwortschatz für Gespräche zu finden. Daraus entsteht ein Kurs in der App.
+So entstehen die fertigen Kurse. Vorbild ist [Chinesisch](chinesisch/README.md). Jede Sprache hat einen eigenen Ordner, die Rohdaten liegen in `quellen/` und kommen nicht ins Repo.
 
-| Sprache | Stand |
-|---|---|
-| [Chinesisch](chinesisch) | fertig: 1.419 Wörter, 95 Lektionen, [statistisch geprüft](chinesisch/TEST.md) |
-| [Japanisch](japanisch), [Portugiesisch](portugiesisch), [Spanisch](spanisch), [Englisch](englisch), [Russisch](russisch) | Quellen gesucht, noch nicht ausgewertet |
+## Ablauf
 
-Für jede andere Sprache gibt es in der App unter „Sprache hinzufügen“ einen [fertigen Prompt](../web/prompt-sprache.md), der genauso vorgeht.
+| Schritt | Ergebnis | Regel |
+|---|---|---|
+| 1. Zählen (`1_zaehlen.py`) | Häufigkeit je Quelle | Mindestens vier freie Quellen, darunter Filme, Alltagssätze und Vorträge. Jede wird für sich gezählt. |
+| 2. Rangliste (`2_rangliste.py`) | `rangliste.tsv` | Ein Wort muss überall häufig sein. Gesprochenes zählt am meisten. Gezählt wird die Grundform. |
+| 3. Bedeutungen | `bedeutungen.txt`, `alltag_extra.txt` | Etwa 1.300 bis 1.500 Wörter. Jede Bedeutung auf Deutsch und Englisch, gegen ein freies Wörterbuch geprüft. Keine Namen, Wortreste und Schimpfwörter. |
+| 4. Ordnung | `themen.txt`, `wendungen.txt`, `muster.txt`, `formen.txt` | Jedes Wort gehört zu genau einem Thema. In Lektion 1 stehen Wörter für ein erstes Gespräch. |
+| 5. Test (`3_test.py`) | `TEST.md` | Abdeckung an Texten, die beim Zählen nicht dabei waren, mit Zufallsvergleich. Schlechte Ergebnisse stehen auch drin. |
+| 6. Bauen (`4_kurs.py`) | `web/kurs-<name>.json`, `tatoeba-autoren.tsv` | Nur Sätze, deren Wörter alle schon dran waren. Autoren und Satznummern werden genannt. |
+| 7. Gegenprüfung | `PRUEFUNG.md` | Jemand anderes prüft jede Bedeutung, Lesung und jeden Satz. Was unsicher bleibt, steht drin. |
+| 8. Spiel | `web/spiel-<name>.json` | Drei Welten, jede mit eigener Figur. Die Dialoge benutzen nur Wörter, die bis dahin dran waren. |
 
-Die geladenen Texte liegen in `quellen/` und sind nicht im Repository. Sie gehören ihren Urhebern.
+`gemeinsam.py` hat die Teile, die jede Sprache braucht. `node --test tests/kurse.test.mjs` prüft jeden Kurs und jedes Spiel in `web/`.
+
+## Der Kurs als Datei
+
+```
+id, sprache   "italienisch", "it-IT"
+grund         so viele Lektionen sind Grundwortschatz, der Rest ist „Extra für Alltag und Reise“
+quellen       {de, en, es}: ein Satz, woraus gezählt wurde und wie viel die Wörter abdecken
+woerter       [Wort, Lesung, Deutsch, Englisch]   Lesung ist leer, wenn die Schrift reicht
+themen        [Deutsch, Englisch, Spanisch, [Plätze in woerter]]
+lektionen     {von, bis, wendungen, muster, saetze, formen}
+  wendungen   [Satz, Lesung, Deutsch, Englisch]
+  muster      [Form, Deutsch, Englisch, Beispiel, Lesung, Deutsch, Englisch]
+  saetze      [Satz, Lesung, Deutsch, Englisch, Tatoeba-Nummer]
+  formen      [Wort, [[Name Deutsch, Englisch, Spanisch, Form, Lesung], …]]   optional
+schrift       [[Deutsch, Englisch, Spanisch, [[Zeichen, Umschrift], …]], …]   optional, etwa Hiragana
+```
+
+- **Lesung im Japanischen:** Kana. In Sätzen steht zwischen Wörtern und Partikeln ein Leerzeichen, Partikeln so, wie man sie schreibt (は, へ, を). Die App macht daraus Rōmaji.
+- **Italienisch:** Hauptwörter stehen mit Artikel (`il libro`, `l'amico`), Verben in der Grundform. Weibliche und männliche Form stehen zusammen, wenn beide üblich sind.
+- **Mehrere Bedeutungen** trennt ein Komma, die häufigste zuerst. Hinweise stehen in Klammern.
+
+## Das Spiel als Datei
+
+`welten` ist eine Liste wie in `web/spiel.json`. Abweichend davon:
+
+- `satz` und `lesung` statt `zh`. Antworten sind `[Satz, Lesung]`, die richtige steht vorn. Lesung ist leer, wenn die Schrift reicht.
+- `bild` ist der Anfang der Bildnamen: `ja1` steht für `spiel-ja1-karte.webp`, `-treffen`, `-reden`, `-date`. `bilder` nennt, was davon schon da ist. Fehlt etwas, zeichnet die App einen einfachen Ersatz aus `farbe`, `farben` und `kulisse`.
+- `woerter` je Zeile in `begegnung`, `gespraech` und `date`: alle Kurswörter, die in Satz, Antworten und Reaktion vorkommen, in der Schreibweise des Kurses. Der Test prüft, ob sie schon dran waren.
+
+## Regeln für die Figuren
+
+Alle sind erwachsen (mindestens 21), haben Beruf, Humor, Schwächen und einen eigenen Willen. Keine Klischees über ihr Land, nichts Anzügliches. Jede wohnt nur in ihrer Welt. Der Ort jedes Levels passt zum Bild der Karte, und das letzte Level ist das Date.
+
+## Vor der Veröffentlichung
+
+- Lizenzen aller Quellen stehen im README der Sprache und in den Einstellungen der App.
+- Niemand behauptet, ein Muttersprachler habe geprüft, wenn das nicht stimmt.
+- Alle Tests bestehen, und der Kurs ist einmal im Browser durchgespielt.
