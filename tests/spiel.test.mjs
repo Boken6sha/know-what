@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import * as G from "../web/spiel.mjs";
+import * as K from "../web/kulisse.mjs";
 import { inPinyin, normalise } from "../web/logic.mjs";
 
 const file = (name) => new URL(`../web/${name}`, import.meta.url), json = (name) => JSON.parse(readFileSync(file(name), "utf8"));
@@ -128,6 +129,16 @@ test("there is always something to choose from, and only one of it is right", ()
   }
 });
 
-test("the screen asks for the pictures that are there", () => {
-  assert.match(readFileSync(file("abenteuer.mjs"), "utf8"), /`spiel-\$\{\w+\}\.webp`/);
+test("a story with and without readings is told the same way", () => {
+  const [w] = G.told(welten, (x) => `<${x}>`), s = w.date[0];
+  assert.deepEqual([s.satz, s.lesung, s.antworten[0]], [welten[0].date[0].zh, `<${welten[0].date[0].zh}>`, [welten[0].date[0].antworten[0], `<${welten[0].date[0].antworten[0]}>`]]);
+  const [own] = G.told([{ treffen: [{ satz: "", de: "x" }], gespraech: [], date: [{ satz: "Ciao!", lesung: "", antworten: [["Ciao!", ""]], danach: { satz: "Sì.", lesung: "" } }] }], () => assert.fail());
+  assert.deepEqual([own.treffen[0].satz, own.date[0].satz, own.date[0].antworten[0], own.date[0].danach.lesung], ["", "Ciao!", ["Ciao!", ""], ""]);
+});
+
+test("stand-ins for pictures are valid drawings", () => {
+  for (const kulisse of ["meer", "stadt", "berge"]) for (const part of ["karte", "treffen", "reden", "date"]) {
+    const look = { id: `x${kulisse}`, kulisse, farbe: ["#3fae91", "#17594d", "#ffd98a"], figur: { farbe: "#c2306b" } };
+    for (const src of [K.backdrop(look, part), K.silhouette(look)]) { const text = decodeURIComponent(src.slice(src.indexOf(",") + 1)); assert.match(text, /^<svg .*<\/svg>$/s); assert.doesNotMatch(text, /NaN|undefined/); }
+  }
 });

@@ -1,7 +1,7 @@
 // The learning game on the page: painted maps with a walking figure, the levels, talks, dates and character sheets.
 import { btn, h, icon, iconBtn, svg } from "./dom.mjs";
 import * as G from "./spiel.mjs";
-import { inPinyin } from "./logic.mjs";
+import { backdrop, silhouette } from "./kulisse.mjs";
 import { language, tr } from "./i18n.mjs";
 
 const W = 2000, H = 1125; // the maps are drawn in these units
@@ -9,7 +9,11 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const said = (x) => x[language()];
 const KIND = () => ({ neu: tr("Neue Wörter"), merken: tr("Behalten"), hoeren: tr("Hören"), schreiben: tr("Schreiben"), treffen: tr("Treffen"), reden: tr("Gespräch"), alles: tr("Große Wiederholung"), date: tr("Date") });
 const place = (el, x, y) => { el.style.left = `${(x / W) * 100}%`; el.style.top = `${(y / H) * 100}%`; return el; };
-const picture = (name, cls, alt = "") => h("img", { src: `spiel-${name}.webp`, class: cls, alt, draggable: "false" });
+const image = (src, cls, alt) => h("img", { src, class: cls, alt, draggable: "false" });
+/** What a world names in "bilder" is painted; a world without that list has everything. */
+const painted = (look, name) => !look.bilder || look.bilder.includes(name);
+const view = (look, part, cls, alt = "") => image(painted(look, part) ? `spiel-${look.bild}-${part}.webp` : backdrop(look, part), cls, alt);
+const portrait = (look, alt = "", pose = "") => image(painted(look, "figur") ? `spiel-${look.id}${pose && `-${pose}`}.webp` : silhouette(look), "", alt);
 
 // ---- Drawings ----
 const STAR = "M12 1.8l3.1 6.5 7 .9-5.1 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.9 9.2l7-.9z";
@@ -87,7 +91,7 @@ export function mapPage(ctx) {
   const ways = parts.map((p) => svg("path", { d: G.curve(p), class: "gway" })), lit = parts.map((p) => svg("path", { d: G.curve(p), class: "gway lit" }));
   svgBox.append(...ways, ...lit);
   const figure = h("div", { class: "gfigure" }, walker()), card = h("div", { class: "gcard", "aria-live": "polite" }), nodes = [];
-  const board = h("div", { class: `gmap w${w + 1} ${open ? "" : "shut"}` }, picture(`${w + 1}-karte`, "gpic", worldName(ctx, w)), svgBox, figure);
+  const board = h("div", { class: `gmap w${w + 1} ${open ? "" : "shut"}` }, view(look, "karte", "gpic", worldName(ctx, w)), svgBox, figure);
   look.farbe.forEach((c, i) => board.style.setProperty(`--g${i + 1}`, c));
   orderOf(ctx, w).forEach(([kind], l) => {
     const can = open && G.levelOpen(ctx.game, id, w, l), stars = G.starsOf(ctx.game, id, w, l), state = !can ? "zu" : stars >= G.PASS ? "gut" : "offen", spot = spots[l];
@@ -193,8 +197,9 @@ export function mapPage(ctx) {
       arrow("left", tr("Welt davor"), -1), h("div", { class: "gname" }, h("small", null, tr("Welt {n}", { n: w + 1 })), h("h2", null, worldName(ctx, w))), arrow("right", tr("Nächste Welt"), 1),
       h("span", { class: "gsum num" }, star(true), `${G.worldStars(ctx.game, id, w)} / ${G.LEVELS.length * 3}`),
       hero && h("button", { type: "button", class: `ghero ${knows ? "" : "secret"}`, onclick: () => (done ? sheet(ctx, w) : card.replaceChildren(h("div", null, h("b", null, knows ? hero.name : "???"), h("p", null, knows ? tr("Den ganzen Steckbrief bekommst du beim Date.") : tr("Wer hier wohl wohnt? Du triffst sie auf dem Weg."))))) },
-        h("span", { class: `gface ${look.id}` }, picture(look.id, "", "")), h("span", null, h("b", null, knows ? `${hero.name} ${hero.zeichen}` : "???"), heartRow(knows ? G.hearts(ctx.game, id, w) : 0)))),
+        h("span", { class: `gface ${look.id}` }, portrait(look)), h("span", null, h("b", null, knows ? `${hero.name} ${hero.zeichen}` : "???"), heartRow(knows ? G.hearts(ctx.game, id, w) : 0)))),
     h("div", { class: "gframe" }, scroller, card)),
+  !painted(look, "karte") && h("p", { class: "soft ghint" }, tr("Die Bilder dieser Welt sind noch nicht gemalt. Spielen kannst du sie schon.")),
   worlds.length === ctx.maps.length && ctx.words.length > ctx.maps.length * G.LESSONS * G.SIZE + 20 && w === worlds.length - 1 && h("p", { class: "soft ghint" }, tr("Weitere Welten kommen später. Alle Wörter findest du schon jetzt bei den Karteikarten."))];
 }
 
@@ -204,7 +209,7 @@ function play(ctx, w, l, worlds) {
   const asked = G.questions(kind, words, pool, ctx.weak), talk = ctx.story && { treffen: look.begegnung, reden: look.gespraech, date: look.date }[kind];
   const first = [], whole = asked.length + (talk?.length || 0); // first: whether each first try was right
   const fill = h("i"), bar = h("div", { class: "bar gbar" }, fill), stage = h("div", { class: "gstage" }), counter = h("span", { class: "num" });
-  const el = h("div", { id: "game", class: `w${w + 1}` }, picture(`${w + 1}-karte`, "gback"),
+  const el = h("div", { id: "game", class: `w${w + 1}` }, view(look, "karte", "gback"),
     h("div", { class: "gtop" }, iconBtn("cross", tr("Zurück zur Karte"), leave, "round"), h("div", { class: "gname" }, h("small", null, tr("Level {n}", { n: l + 1 }), " · ", KIND()[kind]), h("h2", null, levelName(ctx, w, l))), bar, counter), stage);
   look.farbe.forEach((c, i) => el.style.setProperty(`--g${i + 1}`, c));
   let keys = null, sound = false, gone = false;
@@ -226,7 +231,7 @@ function play(ctx, w, l, worlds) {
   const slip = (e) => e.detail > 1 || (e.detail === 1 && performance.now() - drawn < 300);
   const go = (text, next) => { const b = btn(text, next, "main big"); queueMicrotask(() => { if (b.isConnected) keys = (e) => (e.key === "Enter" || e.key === " ") && !document.activeElement?.closest("button:not(:disabled), a, input:not(:disabled)") && (next(), true); }); return b; };
   const pinyin = ctx.script === "pinyin", quiet = ctx.script === "zeichen";
-  const wordText = (x) => h("span", { class: "gw", lang: pinyin && x.reading ? null : ctx.lang }, pinyin && x.reading ? x.reading : x.front, !pinyin && !quiet && x.reading && h("small", null, x.reading));
+  const wordText = (x) => h("span", { class: "gw", lang: pinyin && x.reading ? null : ctx.lang }, pinyin && x.reading ? ctx.reads(x.reading) : x.front, !pinyin && !quiet && x.reading && h("small", null, ctx.reads(x.reading)));
   const hear = (x) => iconBtn("sound", tr("Vorlesen"), () => ctx.speak(x.front), "round");
 
   /** New words to look at, five at a time, before they are asked. */
@@ -238,19 +243,19 @@ function play(ctx, w, l, worlds) {
     const mark = (right) => { if (begun) { first.push(right); ctx.rate(word, right ? "right" : "wrong"); count(); } };
     const title = { wort: tr("Was bedeutet das?"), bedeutung: tr("Wie heißt das Wort?"), hoeren: tr("Was hörst du?"), lesen: tr("Was bedeutet das?"), schreiben: tr("Schreib das Wort") }[how];
     const shownWord = how === "hoeren" ? btn(icon("sound"), () => ctx.speak(word.front), "ghear", { "aria-label": tr("Noch einmal hören") })
-      : how === "lesen" ? h("p", { class: "gask" }, word.reading || word.front) : how === "wort" ? h("p", { class: "gask" }, wordText(word)) : h("p", { class: "gask back" }, word.back);
+      : how === "lesen" ? h("p", { class: "gask", lang: word.reading ? null : ctx.lang }, ctx.reads(word.reading) || word.front) : how === "wort" ? h("p", { class: "gask" }, wordText(word)) : h("p", { class: "gask back" }, word.back);
     shownWord.id = "gword";
     const verdict = h("div", { class: "gverdict", role: "status" });
     const end = (right) => {
       mark(right);
       if (ctx.lang && how !== "hoeren") ctx.speakQuiet(word.front);
-      verdict.replaceChildren(h("p", null, h("b", null, right ? tr("Richtig") : tr("Leider falsch")), " ", word.front, word.reading ? ` · ${word.reading}` : "", " · ", word.back), go(tr("Weiter"), () => done(right)));
+      verdict.replaceChildren(h("p", null, h("b", null, right ? tr("Richtig") : tr("Leider falsch")), " ", word.front, word.reading ? ` · ${ctx.reads(word.reading)}` : "", " · ", word.back), go(tr("Weiter"), () => done(right)));
       verdict.className = `gverdict ${right ? "yes" : "no"}`;
       if (right && begun) burst(verdict);
       verdict.scrollIntoView({ block: "nearest" });
     };
     if (how === "schreiben") {
-      const field = h("input", { autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": tr("Deine Antwort"), placeholder: word.reading ? tr("Wort oder Pinyin, Töne kannst du weglassen") : tr("Deine Antwort") });
+      const field = h("input", { autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": tr("Deine Antwort"), placeholder: ctx.hint(word) });
       const form = h("form", { class: "quick", onsubmit: (e) => { e.preventDefault(); if (!field.value.trim() || field.disabled) return; field.disabled = true; form.querySelector("button").disabled = true; end(ctx.check(field.value.trim(), word, worlds.slice(0, w + 1).flat(2))); } }, field, h("button", { class: "main" }, tr("Prüfen")));
       show(h("div", { class: "gpaper" }, h("h2", { "aria-describedby": "gword" }, title), shownWord, form, verdict));
       field.focus();
@@ -289,29 +294,30 @@ function play(ctx, w, l, worlds) {
 
   // ---- A scene: her picture changes with the line ----
   function scene(sort, steps, done) {
-    const hero = look.figur, zh = (text) => (ctx.course ? inPinyin(ctx.course, text).replace(/[，。！？]/g, (x) => ({ "，": ", ", "。": ". ", "！": "! ", "？": "? " })[x]).replace(/……/g, "… ").trim() : "");
+    const hero = look.figur, own = pinyin ? null : ctx.lang;
     const girl = h("div", { class: `ggirl ${look.id}` }), name = h("b", { class: "gwho" }, hero.name), text = h("div", { class: "gsay", "aria-live": "polite" }), foot = h("div", { class: "gfoot" });
     const love = h("span", { class: "glove" }, heartRow(met(ctx, w) ? G.hearts(ctx.game, ctx.id, w) : 0));
     const pose = (p, move) => {
-      const file = hero.posen?.includes(p) ? `${look.id}-${p}` : look.id;
-      if (girl.dataset.file !== file) { girl.dataset.file = file; const img = picture(file, "", hero.name); girl.append(img); const old = [...girl.children].slice(0, -1); setTimeout(() => old.forEach((x) => x.remove()), 260); }
+      const file = hero.posen?.includes(p) ? p : "";
+      if (girl.dataset.file !== file) { girl.dataset.file = file; const img = portrait(look, hero.name, file); girl.append(img); const old = [...girl.children].slice(0, -1); setTimeout(() => old.forEach((x) => x.remove()), 260); }
       girl.classList.remove("hop", "shy");
       void girl.offsetWidth;
       if (move) girl.classList.add(move);
     };
     const speech = (x, plain) => {
       const back = h("p", { class: "gmean" }, said(x)), kids = [];
-      if (x.zh) {
-        kids.push(h("p", { class: "gzh", lang: pinyin ? null : ctx.lang }, pinyin ? zh(x.zh) : x.zh), !pinyin && !quiet && h("p", { class: "gpin" }, zh(x.zh)));
+      if (x.satz) {
+        const reading = ctx.reads(x.lesung);
+        kids.push(h("p", { class: "gzh", lang: reading ? own : ctx.lang }, (pinyin && reading) || x.satz), !pinyin && !quiet && reading && h("p", { class: "gpin" }, reading));
         if (!plain) { back.hidden = true; kids.push(btn(tr("Übersetzen"), (e) => { back.hidden = false; e.target.remove(); }, "peek")); }
       }
       text.replaceChildren(...kids.filter(Boolean), back);
-      if (x.zh) ctx.speakQuiet(x.zh);
+      if (x.satz) ctx.speakQuiet(x.satz);
     };
-    const box = h("div", { class: "gbox" }, h("div", { class: "gline" }, name, h("span", { class: "grow" }), iconBtn("sound", tr("Vorlesen"), () => box.dataset.zh && ctx.speak(box.dataset.zh), "quiet round"), love), text, foot);
-    const page = h("div", { class: "gscene" }, picture(`${w + 1}-${sort}`, "gpic"), girl, box);
+    const box = h("div", { class: "gbox" }, h("div", { class: "gline" }, name, h("span", { class: "grow" }), iconBtn("sound", tr("Vorlesen"), () => box.dataset.say && ctx.speak(box.dataset.say), "quiet round"), love), text, foot);
+    const page = h("div", { class: "gscene" }, view(look, sort, "gpic"), girl, box);
     show(page);
-    const say = (line, plain) => { box.dataset.zh = line.zh || ""; box.classList.toggle("mute", !line.zh); speech(line, plain); };
+    const say = (line, plain) => { box.dataset.say = line.satz || ""; box.classList.toggle("mute", !line.satz); speech(line, plain); };
     const meeting = sort === "treffen" ? [...look.treffen] : [];
     const intro = () => { const line = meeting.shift(); if (!line) { if (steps.length) one(0); else done(); return; } pose(line.pose); say(line, true); foot.replaceChildren(go(tr("Weiter"), intro)); hold(); };
     function one(n) {
@@ -321,9 +327,9 @@ function play(ctx, w, l, worlds) {
       let tried = false;
       pose(step.pose);
       say(step, false);
-      const answers = G.shuffle(step.antworten.map((a, i) => [a, i === 0])), buttons = answers.map(([a, right], i) => btn([h("kbd", { "aria-hidden": "true" }, String(i + 1)), h("span", { class: "gw", lang: pinyin ? null : ctx.lang }, pinyin ? zh(a) : a, !pinyin && !quiet && h("small", null, zh(a)))], (e) => { if (!slip(e)) pick(i); }, "gopt"));
+      const answers = G.shuffle(step.antworten.map((a, i) => [a, i === 0])), buttons = answers.map(([[a, sound]], i) => btn([h("kbd", { "aria-hidden": "true" }, String(i + 1)), h("span", { class: "gw", lang: sound ? own : ctx.lang }, (pinyin && ctx.reads(sound)) || a, !pinyin && !quiet && sound && h("small", null, ctx.reads(sound)))], (e) => { if (!slip(e)) pick(i); }, "gopt"));
       const pick = (i) => {
-        const [answer, right] = answers[i];
+        const [[answer], right] = answers[i];
         if (buttons[i].disabled) return;
         if (!tried) { first.push(right); count(); tried = true; }
         if (!right) { buttons[i].disabled = true; buttons[i].classList.add("no"); pose("verwirrt", "shy"); hint.textContent = tr("{name} schaut dich fragend an. Versuch es noch einmal.", { name: hero.name }); return; }
@@ -397,10 +403,10 @@ function sheetBody(ctx, w) {
   const fact = (name, text) => h("div", null, h("dt", null, name), h("dd", null, text));
   const traits = [tr("Wärme"), tr("Humor"), tr("Mut"), tr("Geduld"), tr("Romantik")];
   const el = h("div", { class: "gperson" },
-    h("div", { class: `gportrait ${look.id}` }, picture(look.id, "", f.name)),
-    h("div", null, h("h1", null, f.name, " ", h("span", { lang: "zh-CN" }, f.zeichen)), h("p", { class: "gjob" }, [f.alter, said(f.beruf), said(f.art)].join(" · ")), heartRow(G.hearts(ctx.game, ctx.id, w)), h("p", null, said(f.text)),
+    h("div", { class: `gportrait ${look.id}` }, portrait(look, f.name)),
+    h("div", null, h("h1", null, f.name, " ", h("span", { lang: ctx.lang }, f.zeichen)), h("p", { class: "gjob" }, [f.alter, said(f.beruf), said(f.art)].join(" · ")), heartRow(G.hearts(ctx.game, ctx.id, w)), h("p", null, said(f.text)),
       h("div", { class: "gtraits" }, traits.map((t, i) => { const bar = h("i"); bar.style.width = `${f.werte[i] * 20}%`; return h("div", { role: "img", "aria-label": tr("{name}: {n} von 5", { name: t, n: f.werte[i] }) }, h("span", null, t), h("span", { class: "gtrait" }, bar)); })),
-      h("dl", null, fact(tr("Mag"), said(f.mag)), fact(tr("Mag nicht"), said(f.magnicht)), fact(tr("Traum"), said(f.traum)), fact(tr("Spricht"), said(f.spricht)), fact(tr("Geheimnis"), said(f.geheimnis)), word && fact(tr("Ihr Wort"), `${word.front} ${word.reading}, ${word.back}`)),
+      h("dl", null, fact(tr("Mag"), said(f.mag)), fact(tr("Mag nicht"), said(f.magnicht)), fact(tr("Traum"), said(f.traum)), fact(tr("Spricht"), said(f.spricht)), fact(tr("Geheimnis"), said(f.geheimnis)), word && fact(tr("Ihr Wort"), `${[word.front, ctx.reads(word.reading)].filter(Boolean).join(" ")}, ${word.back}`)),
       h("blockquote", null, said(f.schluss))));
   el.style.setProperty("--who", f.farbe);
   el.style.setProperty("--bg1", f.grund[0]);

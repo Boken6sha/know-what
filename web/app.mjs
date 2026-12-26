@@ -10,6 +10,7 @@ import { glass } from "./glass.mjs";
 import * as T from "./typing.mjs";
 import { practice } from "./tippen.mjs";
 import { mapPage } from "./abenteuer.mjs";
+import { told } from "./spiel.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -1065,27 +1066,37 @@ function viewLesson(course) {
 }
 
 // ---- The game: the same words on a map (spiel.mjs has the rules, abenteuer.mjs the pictures) ----
-let story = null; // the worlds of the game, loaded when it is first opened
-async function loadStory() {
+const STORIES = { chinesisch: "spiel.json", japanisch: "spiel-japanisch.json", italienisch: "spiel-italienisch.json" };
+const stories = {}; // loaded when they are first opened
+/** The worlds for a course. Lists of one's own are played on the maps of the first story, without its characters. */
+async function loadStory(id) {
+  const key = STORIES[id] ? id : "chinesisch";
   try {
-    if (!story) {
-      const res = await fetch("spiel.json");
+    if (!stories[key]) {
+      const res = await fetch(STORIES[key]);
       if (!res.ok) throw new Error(res.status);
-      story = (await res.json()).welten;
+      const { welten } = await res.json();
+      if (key === "chinesisch") welten.forEach((w, i) => { w.bild = String(i + 1); });
+      stories[key] = welten;
     }
   } catch { toast(tr("Das Spiel lässt sich nicht öffnen.")); return null; }
-  return story;
+  return stories[key];
 }
+const SIGNS = { "，": ", ", "。": ". ", "！": "! ", "？": "? " };
+/** The Chinese story is written without Pinyin; it comes from the words of the course. */
+const spoken = (course) => (text) => L.inPinyin(course, text).replace(/[，。！？]/g, (x) => SIGNS[x]).replace(/……/g, "… ").trim();
 const playing = () => state.settings.langTab === "spiel";
 const langTabs = () => h("div", { class: "segment tabs langtabs", role: "group", "aria-label": tr("Wie willst du lernen?") }, [["karten", tr("Karteikarten")], ["spiel", tr("Spiel")]].map(([key, name]) =>
-  btn(name, async () => { if (key === "spiel" && !(await loadStory())) return; state.settings.langTab = key; openLesson = openTopic = null; commit(); enter(); }, null, { "aria-pressed": String(playing() === (key === "spiel")) })));
+  btn(name, async () => { if (key === "spiel" && (openCourse || openDeck) && !(await loadStory(openCourse))) return; state.settings.langTab = key; openLesson = openTopic = null; commit(); enter(); }, null, { "aria-pressed": String(playing() === (key === "spiel")) })));
 const plainWord = (c) => ({ front: c.front, reading: c.reading || "", back: c.back });
 /** What the game needs to know about a language: a course brings all its words, a list of one's own the words in it. */
 function gameOf({ deck, course: id }) {
+  const own = stories[id], worlds = own ? told(own, id === "chinesisch" ? spoken(courses[id]) : () => "") : stories.chinesisch;
   const course = id && courses[id], lang = deck?.lang || COURSES[id]?.lang || "", find = (word) => { const d = id ? courseDeck(id) : deck; return d && state.cards.find((c) => c.deckId === d.id && c.front === word.front); };
   return {
-    id: id || deck.id, lang, course, maps: story, story: id === "chinesisch" ? story : null, get game() { return state.game; }, script: (id ? scriptOf(id) : "") || "beides", today,
+    id: id || deck.id, lang, course, maps: worlds, story: own ? worlds : null, get game() { return state.game; }, script: (id ? scriptOf(id) : "") || "beides", today,
     words: course ? course.woerter.map((w) => ({ front: w[0], reading: w[1], back: meaning(w, 2) })) : state.cards.filter((c) => c.deckId === deck?.id).map(plainWord),
+    reads: (reading) => reading || "", hint: (word) => (word.reading ? tr("Wort oder Pinyin, Töne kannst du weglassen") : tr("Deine Antwort")),
     render, save: () => { dirty = true; flush(); },
     speak: (text) => lang && speak(text, lang), speakQuiet: (text) => lang && speak(text, lang, true), hasVoice: () => hasVoice(lang),
     weak: (word) => { const c = find(word); return !c?.due ? 1 : !c.interval ? 4 : c.due <= today() ? 3 : 1 / c.interval; },
@@ -1103,7 +1114,7 @@ function gameOf({ deck, course: id }) {
   };
 }
 async function openGame(x) {
-  if (!(await loadStory()) || (x.course && !(await loadCourse(x.course)))) return;
+  if (!(await loadStory(x.course)) || (x.course && !(await loadCourse(x.course)))) return;
   state.settings.langTab = "spiel";
   openPage(() => { openCourse = x.course || null; openDeck = x.course ? null : x.deck.id; openLesson = openTopic = null; });
 }
@@ -1121,7 +1132,7 @@ function gameList() {
 function viewLanguages() {
   if (playing()) {
     const x = allLanguages().find((l) => (openCourse ? l.course === openCourse : openDeck && l.deck?.id === openDeck && !l.course));
-    if (story && x && (!x.course || courses[x.course])) return viewGame(x);
+    if (x && (x.course ? courses[x.course] && stories[STORIES[x.course] ? x.course : "chinesisch"] : stories.chinesisch)) return viewGame(x);
     return gameList();
   }
   if (openCourse) return openLesson !== null ? viewLesson(courses[openCourse]) : openTopic !== null ? viewTopic(courses[openCourse]) : viewCourse(courses[openCourse]);

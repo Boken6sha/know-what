@@ -64,6 +64,13 @@ export function questions(kind, words, pool, weak = () => 0, random = Math.rando
 /** New words come in small groups: look at them first, then answer. */
 export const groups = (words, size = 5) => { const n = Math.max(1, Math.round(words.length / size)); return Array.from({ length: n }, (_, i) => words.slice(Math.round(i * words.length / n), Math.round((i + 1) * words.length / n))); };
 
+/** The worlds of a story, ready to play: every line has its text and its reading. read(text) is for stories written without readings. */
+export function told(worlds, read) {
+  const line = (x) => ({ ...x, satz: x.satz ?? x.zh ?? "", lesung: x.lesung ?? (x.zh ? read(x.zh) : "") });
+  const talk = (list) => list?.map((x) => ({ ...line(x), antworten: x.antworten.map((a) => (Array.isArray(a) ? a : [a, read(a)])), danach: line(x.danach) }));
+  return worlds.map((w) => ({ ...w, treffen: w.treffen.map(line), begegnung: talk(w.begegnung), gespraech: talk(w.gespraech), date: talk(w.date) }));
+}
+
 /** Whether a sentence is made only of these words; used by the tests of the stories. */
 export function madeOf(text, words) {
   const known = new Set(words);
