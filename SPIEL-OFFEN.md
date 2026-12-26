@@ -10,7 +10,7 @@ Bisher hat jede Figur ein Bild. Diese Posen kommen in den Dialogen schon vor, di
 - [ ] **Mei:** lachen, scheu, reden, gruss, tee, denken, liebe, verwirrt. Dazu ein neues Grundbild, beim jetzigen ist der Kopf oben abgeschnitten
 - [ ] **Ray:** lachen, reden, frech, scheu, gruss, ungeduldig, foto, liebe, verwirrt
 - [ ] **Yin:** reden, scheu, lachen, sterne, liebe, gruss, denken, verwirrt, lesen
-- [ ] **Laufende Figur auf der Karte:** auf Wunsch durch ein eigenes Bild ersetzen
+- [ ] **Chibi-Figur, die auf der Karte läuft:** mit Gemini im Stil der Karten. Gebraucht werden Stehen von vorn, zwei Laufbilder von der Seite und zwei von hinten, alle gleich groß und mit einfarbig grünem Hintergrund. Bis dahin läuft die gezeichnete Figur (`walker()` in `web/abenteuer.mjs`)
 
 Einbauen: freigestellt als `web/spiel-<name>-<pose>.webp` ablegen, etwa `spiel-mei-lachen.webp`, und die Pose in `web/spiel.json` bei `figur` eintragen: `"posen": ["lachen"]`. Fehlt eine Pose, zeigt das Spiel das Grundbild.
 
