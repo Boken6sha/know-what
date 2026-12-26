@@ -7,7 +7,7 @@ const pad = (n) => String(n).padStart(2, "0");
 
 // ---- Export ----
 
-const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/[,;]/g, "\\$&");
+const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/[,;]/g, "\\$&");
 /** Lines may have at most 75 bytes; longer ones continue after a space. */
 function fold(line) {
   const out = [];
@@ -45,14 +45,22 @@ export function exportIcs(state, today, now = new Date(), tr = (text, v) => text
 
 const unesc = (s) => s.replace(/\\([nN,;\\])/g, (_, c) => (c.toLowerCase() === "n" ? " " : c)).trim();
 
+const formats = new Map(); // making one is slow, and long series need thousands
+function zoneFormat(zone) {
+  if (!formats.has(zone)) {
+    let format = null;
+    try {
+      if (zone) format = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+    } catch { /* not a known zone name */ }
+    formats.set(zone, format);
+  }
+  return formats.get(zone);
+}
 /** Wall time in a named time zone -> instant. Unknown zones count as the PC's own time. */
 function instant(day, h, m, zone) {
   const [y, mo, d] = day.split("-").map(Number);
   if (zone === "UTC") return new Date(Date.UTC(y, mo - 1, d, h, m));
-  let format;
-  try {
-    if (zone) format = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
-  } catch { /* not a known zone name */ }
+  const format = zoneFormat(zone);
   if (!format) return new Date(y, mo - 1, d, h, m);
   const wanted = Date.UTC(y, mo - 1, d, h, m);
   let t = wanted;
@@ -65,7 +73,9 @@ function instant(day, h, m, zone) {
 function parseTime(prop) {
   const m = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)\d\d(Z)?)?$/.exec(prop?.value.trim() || "");
   if (!m) return null;
-  return { day: `${m[1]}-${m[2]}-${m[3]}`, allDay: !m[4], h: Number(m[4] || 0), m: Number(m[5] || 0), zone: m[6] ? "UTC" : prop.params.TZID || "" };
+  const day = `${m[1]}-${m[2]}-${m[3]}`, real = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(real.getTime()) || real.toISOString().slice(0, 10) !== day || m[1] < "1000" || m[4] > "23" || m[5] > "59") return null;
+  return { day, allDay: !m[4], h: Number(m[4] || 0), m: Number(m[5] || 0), zone: m[6] ? "UTC" : prop.params.TZID || "" };
 }
 /** The same moment on this PC: {date, time}. */
 function local(t, day = t.day) {
@@ -105,7 +115,8 @@ function repeat(start, text, to) {
     || (by && (rule.FREQ !== "WEEKLY" || by.some((x) => !DAYS.includes(x))))
     || (rule.BYMONTHDAY && (!["MONTHLY", "YEARLY"].includes(rule.FREQ) || Number(rule.BYMONTHDAY) !== d))
     || (rule.BYMONTH && (rule.FREQ !== "YEARLY" || Number(rule.BYMONTH) !== mo))) return null;
-  const step = Math.max(1, Number(rule.INTERVAL) || 1);
+  const step = Math.min(10000, Math.max(1, Number(rule.INTERVAL) || 1));
+  const first = Math.max(0, DAYS.indexOf(rule.WKST || "MO")), inWeek = (n) => (n - first + 7) % 7; // some weeks start on Sunday
   const until = rule.UNTIL && parseTime({ value: rule.UNTIL, params: {} });
   const tooLate = (day) => day > to || (until && (until.allDay || start.allDay ? day > until.day
     : local(start, day).ms > instant(until.day, until.h, until.m, until.zone).getTime()));
@@ -115,8 +126,8 @@ function repeat(start, text, to) {
     let next;
     if (rule.FREQ === "DAILY") next = [addDays(start.day, i * step)];
     else if (rule.FREQ === "WEEKLY") {
-      const base = addDays(monday(start.day), i * step * 7);
-      next = by ? by.map((x) => addDays(base, DAYS.indexOf(x))).sort() : [addDays(start.day, i * step * 7)];
+      const base = addDays(start.day, i * step * 7 - inWeek(daysBetween(monday(start.day), start.day)));
+      next = by ? by.map((x) => addDays(base, inWeek(DAYS.indexOf(x)))).sort() : [addDays(start.day, i * step * 7)];
     } else if (rule.FREQ === "MONTHLY" || rule.FREQ === "YEARLY") {
       const months = mo - 1 + i * step * (rule.FREQ === "YEARLY" ? 12 : 1);
       const date = new Date(Date.UTC(y, months, d));
@@ -135,11 +146,12 @@ function repeat(start, text, to) {
 /**
  * Read appointments between two days.
  * Returns {events: [{uid, title, date, time, minutes}], partial} where partial counts
- * repeating events of which only the first date could be read.
+ * repeating events of which only the first date could be read and damaged events that are missing.
  */
-export function importIcs(text, from, to) {
+export function importIcs(text, from, to, untitled = "Termin") {
   if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error("not a calendar");
-  const raw = readEvents(text).filter((e) => e.UID && parseTime(e.DTSTART?.[0]) && !e.UID[0].value.trim().endsWith(OWN));
+  const foreign = readEvents(text).filter((e) => e.UID && !e.UID[0].value.trim().endsWith(OWN));
+  const raw = foreign.filter((e) => parseTime(e.DTSTART?.[0]));
   const key = (uid, t, day) => { const l = local(t, day); return `${uid}|${l.date}|${l.time}`; };
   // Single dates of a series that were moved or changed replace the original ones.
   const skip = new Set();
@@ -153,7 +165,7 @@ export function importIcs(text, from, to) {
     }
   }
   const events = [];
-  let partial = 0;
+  let partial = foreign.length - raw.length;
   for (const e of raw) {
     if (e.STATUS?.[0].value.toUpperCase() === "CANCELLED") continue;
     const uid = e.UID[0].value.trim();
@@ -166,17 +178,21 @@ export function importIcs(text, from, to) {
       const found = repeat(start, e.RRULE[0].value, to);
       if (found) days = found; else partial += 1;
     }
-    const title = unesc(e.SUMMARY?.[0].value || "") || "Termin";
+    const title = unesc(e.SUMMARY?.[0].value || "") || untitled;
     const length = start.allDay ? Math.max(1, end ? daysBetween(start.day, end.day) : w * 7 + d) : 1;
     const minutes = start.allDay ? 0
       : Math.max(0, end && !end.allDay ? Math.round((local(end).ms - local(start).ms) / 60000) : ((w * 7 + d) * 24 + h) * 60 + m);
+    const more = !start.allDay && minutes > 1440 ? Math.ceil(minutes / 1440) : 0; // a trip from Monday 10:00 to Thursday 10:00
     for (const day of days) {
+      if (addDays(day, length + more + 1) < from) continue;
       if (!single && skip.has(key(uid, start, day))) continue;
       const at = local(start, day);
       for (let i = 0; i < Math.min(length, 366); i++) {
         const date = addDays(at.date, i);
         if (date >= from && date <= to) events.push({ uid, title, date, time: at.time, minutes });
       }
+      const last = more ? isoDay(new Date(at.ms + minutes * 60000 - 1)) : at.date; // the days after the first one are full
+      for (let i = 1, date; i < 366 && (date = addDays(at.date, i)) <= last; i++) if (date >= from && date <= to) events.push({ uid, title, date, time: "", minutes: 0 });
     }
   }
   return { events, partial };

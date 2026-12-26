@@ -1,12 +1,14 @@
 import * as L from "./logic.mjs";
 import { exportIcs, importIcs } from "./ics.mjs";
-import { board, boardBusy, boardWriting, leaveBoard, startWriting, thumbnail } from "./board.mjs";
+import { board, boardBusy, boardHeld, boardWriting, leaveBoard, startWriting, thumbnail, whileRedrawing } from "./board.mjs";
 import { side } from "./side.mjs";
 import { btn, h, icon, iconBtn, svg, tile } from "./dom.mjs";
 import { figure } from "./figur.mjs";
 import { flag } from "./flags.mjs";
 import { reader } from "./reader.mjs";
 import { glass } from "./glass.mjs";
+import * as T from "./typing.mjs";
+import { practice } from "./tippen.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -41,10 +43,10 @@ function rings(list) {
   }));
 }
 /** Asks before something is deleted or replaced. */
-function ask(title, text, action, onYes) {
+function ask(title, text, action, onYes, cls = "main danger") {
   const dlg = $("ask");
   dlg.replaceChildren(h("h2", { id: "ask-title" }, title), h("p", { class: "soft" }, text),
-    h("div", { class: "foot" }, btn(tr("Abbrechen"), () => dlg.close()), btn(action, () => { dlg.close(); onYes(); }, "main danger")));
+    h("div", { class: "foot" }, btn(tr("Abbrechen"), () => dlg.close()), btn(action, () => { dlg.close(); onYes(); }, cls)));
   dlg.showModal();
 }
 const panel = (title, ...kids) => h("section", { class: "panel" }, title && h("h2", null, title), ...kids);
@@ -62,7 +64,11 @@ function bar(part, whole) {
   return h("div", { class: "bar" }, fill);
 }
 
-const fmt = (day, opts) => new Intl.DateTimeFormat(locale(), { timeZone: "UTC", ...opts }).format(new Date(`${day}T00:00:00Z`));
+const FIRST_DAY = "2000-01-01", LAST_DAY = "2199-12-31"; // without them date fields take the years 26 and 202700
+function fmt(day, opts) {
+  const date = new Date(`${day}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) ? String(day) : new Intl.DateTimeFormat(locale(), { timeZone: "UTC", ...opts }).format(date);
+}
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 const shortDay = (day) => fmt(day, { weekday: "short", day: "numeric", month: "short" });
 const time = (min) => [min >= 60 && tr("{n} Std.", { n: Math.floor(min / 60) }), (min % 60 || !min) && tr("{n} Min.", { n: min % 60 })].filter(Boolean).join(" ");
@@ -88,9 +94,17 @@ async function load() {
   const res = await fetch("api/data");
   const body = await res.json();
   if (!res.ok) throw new Error(body.error);
+  if (!body.data && rev) { // the file is gone: this window still has everything
+    rev = body.rev;
+    synced = JSON.stringify(L.emptyState());
+    dirty = true;
+    return;
+  }
   rev = body.rev;
+  const mine = state, was = synced;
   state = L.normalise(body.data);
   synced = JSON.stringify(state);
+  if (dirty && was) state = L.merge(JSON.parse(was), mine, state); // something was entered while this was loading
 }
 async function flush() {
   if (busy) return;
@@ -100,7 +114,11 @@ async function flush() {
     try {
       const sent = JSON.stringify(state);
       const res = await fetch("api/data", { method: "POST", body: `{"rev":${rev},"data":${sent}}` });
-      if (res.status === 409) { // an agent or another window saved first: keep both changes
+      if (res.status === 409 && boardHeld()) { // sort it out when the learner has finished the step
+        dirty = true;
+        setTimeout(flush, 500);
+        break;
+      } else if (res.status === 409) { // an agent or another window saved first: keep both changes
         const base = JSON.parse(synced), mine = state;
         await load();
         state = L.merge(base, mine, state);
@@ -120,10 +138,10 @@ async function flush() {
   }
   busy = false;
 }
-function commit() { dirty = true; render(); flush(); }
+function commit() { dirty = true; try { render(); } finally { flush(); } }
 /** Show what an agent has entered, but never while the user is typing. */
 async function refresh() {
-  const idle = () => !study && !openBook && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !document.activeElement?.matches("main input[type=number]");
+  const idle = () => !study && !openBook && !$("typing") && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !$("quick2")?.value && !document.activeElement?.matches("main input[type=number]");
   if (!idle()) return;
   try {
     const res = await fetch("api/rev");
@@ -147,7 +165,7 @@ function form(title, fields, values, onSave, onDelete, action = tr("Speichern"))
   const dlg = $("dialog");
   const inputs = {};
   const body = fields.map((f) => {
-    const common = { name: f.key, required: f.required, min: f.min, max: f.max, step: f.step, placeholder: f.placeholder };
+    const common = { name: f.key, required: f.required, min: f.min ?? (f.type === "date" ? FIRST_DAY : undefined), max: f.max ?? (f.type === "date" ? LAST_DAY : undefined), step: f.step, placeholder: f.placeholder };
     const value = values[f.key] ?? "";
     let el;
     if (f.options) {
@@ -166,12 +184,14 @@ function form(title, fields, values, onSave, onDelete, action = tr("Speichern"))
     for (const f of fields) {
       const raw = inputs[f.key].value.trim();
       if (f.required && !raw) { inputs[f.key].focus(); toast(tr("Bitte „{name}“ ausfüllen.", { name: f.label })); return; }
+      const wrong = f.check?.(raw);
+      if (wrong) { inputs[f.key].focus(); toast(wrong); return; }
       out[f.key] = f.type === "number" ? (raw === "" ? 0 : Number(raw)) : raw;
     }
     dlg.close();
     onSave(out);
   };
-  dlg.replaceChildren(h("form", { onsubmit: submit }, h("h2", null, title), h("div", { class: "fields" }, body),
+  dlg.replaceChildren(h("form", { onsubmit: submit }, h("h2", { id: "dialog-title" }, title), h("div", { class: "fields" }, body),
     h("div", { class: "foot" },
       onDelete && btn(tr("Löschen"), () => onDelete(() => dlg.close()), "danger"),
       h("span"), btn(tr("Abbrechen"), () => dlg.close()), h("button", { class: "main" }, action))));
@@ -226,7 +246,7 @@ function menu(anchor, rows) {
 /** A window with one thing to pick: [name, line below it, what happens]. */
 function choose(title, rows) {
   const dlg = $("dialog");
-  dlg.replaceChildren(h("h2", null, title),
+  dlg.replaceChildren(h("h2", { id: "dialog-title" }, title),
     h("div", { class: `choices ${rows.length > 6 ? "many" : ""}` }, rows.filter(Boolean).map(([name, below, onpick]) => btn([h("span", { class: "grow" }, h("b", null, name), below && h("small", null, below)), icon("right")], () => { dlg.close(); onpick(); }))),
     h("div", { class: "foot" }, h("span"), btn(tr("Abbrechen"), () => dlg.close())));
   dlg.showModal();
@@ -239,6 +259,7 @@ function edit(list, item, title, fields, defaults, off) {
       const now = byId(state[list], item.id) || item;
       if (list === "deadlines") for (const b of state.blocks) if (b.deadlineId === now.id && b.title === now.title) b.title = v.title;
       if ("planId" in v && v.planId !== (now.planId || "")) { delete now.stepId; now.ideaId = byId(state.plans, v.planId)?.ideaId || ""; }
+      if (v.pages && v.page > v.pages) v.page = v.pages;
       Object.assign(now, v);
     } else state[list].push({ id: uid(), ...defaults, ...v });
     commit();
@@ -273,8 +294,7 @@ const editBlock = (b, date, more) => edit("blocks", b, b ? tr("Termin bearbeiten
 // A language is a "deck" and a word a "card" in the data, so older files still open.
 function langName(code) {
   if (!code) return tr("Andere Sprache");
-  const name = new Intl.DisplayNames([locale()], { type: "language" }).of(code.slice(0, 2));
-  return capital(name);
+  try { return capital(new Intl.DisplayNames([locale()], { type: "language" }).of(code.split("-")[0])); } catch { return code; } // no such code
 }
 const deckName = (d) => d.name || langName(d.lang);
 const editDeck = (d) => edit("decks", d, d ? tr("Sprache bearbeiten") : tr("Neue Sprache"), [
@@ -295,7 +315,8 @@ const editCard = (c, deckId) => edit("cards", c, c ? tr("Wort bearbeiten") : tr(
 
 const base = (code) => code.toLowerCase().split("-")[0];
 async function readText(file) { // Excel often saves in the old Windows encoding
-  const bytes = await file.arrayBuffer();
+  const bytes = await file.arrayBuffer(), [a, b] = new Uint8Array(bytes);
+  if ((a === 0xff && b === 0xfe) || (a === 0xfe && b === 0xff)) return new TextDecoder(a === 0xff ? "utf-16le" : "utf-16be").decode(bytes); // Excel's "Unicode text"
   try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return new TextDecoder("windows-1252").decode(bytes); }
 }
 function importCards(deck) {
@@ -303,10 +324,9 @@ function importCards(deck) {
   const options = [...state.decks.map((d) => [d.id, deckName(d)]), ...LANGS.filter((c) => !have.has(base(c))).map((c) => [`new:${c}`, tr("{name} (neu)", { name: langName(c) })]), ["new:", tr("Andere Sprache")]];
   form(tr("Wörter importieren"), [
     { key: "target", label: tr("Sprache"), options },
-    { key: "text", label: tr("Liste einfügen oder Datei wählen"), type: "textarea", rows: 7, required: true, placeholder: tr("hola; hallo; ; Begrüßung\nel pan; das Brot; ; Essen") },
+    { key: "text", label: tr("Liste einfügen oder Datei wählen"), type: "textarea", rows: 7, required: true, check: (text) => !L.parseCards(text).cards.length && tr("Keine Wörter erkannt. Jede Zeile braucht ein Wort und eine Bedeutung."), placeholder: tr("hola; hallo; ; Begrüßung\nel pan; das Brot; ; Essen") },
   ], { target: deck?.id }, ({ target, text }) => {
     const { cards, bad } = L.parseCards(text);
-    if (!cards.length) { toast(tr("Keine Wörter erkannt. Jede Zeile braucht ein Wort und eine Bedeutung.")); return; }
     let id = target;
     if (target.startsWith("new:")) { id = uid(); state.decks.push({ id, name: "", lang: target.slice(4), level: "", mode: "mix" }); }
     const fresh = L.addCards(state.cards, cards, id);
@@ -358,7 +378,7 @@ function askPrompt() {
 }
 function showPrompt(text, link, name) {
   const dlg = $("dialog");
-  dlg.replaceChildren(h("h2", null, tr("Prompt für {name}", { name })),
+  dlg.replaceChildren(h("h2", { id: "dialog-title" }, tr("Prompt für {name}", { name })),
     h("p", { class: "soft lead" }, tr("Der Prompt ist auf Englisch, die KI antwortet in deiner Sprache. Sie braucht Internet und muss Programme ausführen können, zum Beispiel Claude Code. Am Ende bekommst du eine Datei, die du hier importierst.")),
     h("textarea", { class: "prompt", rows: 14, readonly: true, "aria-label": tr("Prompt"), value: text }),
     h("div", { class: "foot" }, btn(tr("Schließen"), () => dlg.close()), h("span"),
@@ -398,6 +418,7 @@ const views = {
   ideen: ["Ideen", viewIdeas],
   planung: ["Planung", viewPlanning],
   sprachen: ["Sprachen", viewLanguages],
+  tippen: ["Tippen", viewTyping],
   instrument: ["Instrument", viewPractice],
   buecher: ["Bücher", viewBooks],
   einkauf: ["Einkaufsliste", viewShopping],
@@ -416,6 +437,7 @@ function enter() {
 $("main").addEventListener("animationend", () => $("main").classList.remove("enter"));
 function go(name) {
   if (name === view) openDeck = openCourse = openLesson = openTopic = openPlan = null; // a second click leads back to the start of the tab
+  leaveTyping();
   view = name;
   leaveBoard();
   study = adding = openBook = null;
@@ -443,13 +465,33 @@ function render() {
   const onWall = !study && view === "planung" && byId(state.plans, openPlan), typing = document.activeElement?.id === "pad" && [$("pad").selectionStart, $("pad").selectionEnd, $("pad").scrollTop];
   const onBook = !study && view === "instrument" && openBook;
   if (!onWall && !onBook && wide) setWide(false);
+  if (view === "tippen" && $("typing")) return;
   if (onBook && $("reader")) return; // it looks after itself and keeps its place
+  const back = keepPlace();
   $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
   if (onWall || onBook) $("main").classList.add("full");
-  $("main").replaceChildren(...(study ? viewStudy() : views[view][1]()).filter(Boolean));
+  const page = (study ? viewStudy() : views[view][1]()).filter(Boolean);
+  whileRedrawing(() => $("main").replaceChildren(...page));
   if (typing && $("pad")) { $("pad").focus(); $("pad").setSelectionRange(typing[0], typing[1]); $("pad").scrollTop = typing[2]; }
+  back();
   glass($("nav"), $("dialog"), $("ask"), $("toast"), $("main").querySelector(".head"));
   if (study && !document.querySelector("dialog[open]")) ($("answer") || $("next"))?.focus();
+}
+
+/** Drawing makes all elements new. This remembers the half-typed line and the focus and gives both back. */
+let quickList = null;
+function keepPlace() {
+  const typed = adding === quickList ? ["quick", "quick2"].map((id) => $(id)).filter(Boolean).map((el) => [el.id, el.value, el.type === "date" ? null : [el.selectionStart, el.selectionEnd]]) : [];
+  const el = document.activeElement, same = () => [...$("main").querySelectorAll(el.tagName)].filter((x) => name(x) === name(el));
+  const name = (x) => x.id || x.getAttribute("aria-label") || x.textContent;
+  const at = $("main").contains(el) && el.matches("button, input, select, summary") ? same().indexOf(el) : -1;
+  quickList = adding;
+  return () => {
+    for (const [id, value, marked] of typed) if ($(id)) { $(id).value = value; if (marked) $(id).setSelectionRange(...marked); }
+    if (at < 0 || document.activeElement !== document.body) return;
+    const found = same();
+    found[Math.min(at, found.length - 1)]?.focus({ preventScroll: true });
+  };
 }
 
 function blockRow(b) {
@@ -570,12 +612,14 @@ const openLine = (list) => { adding = adding === list ? null : list; popped = tr
 /** split: a comma separates several entries, as in "Milch, Brot". */
 function quickAdd(list, placeholder, split) {
   const input = h("input", { id: "quick", placeholder, "aria-label": placeholder });
-  const more = list === "todos" ? h("input", { id: "quick2", type: "date", "aria-label": tr("Bis wann (optional)"), title: tr("Bis wann (optional)") }) : list === "ideas" && h("input", { id: "quick2", placeholder: tr("Notiz (optional)"), "aria-label": tr("Notiz (optional)") });
+  const more = list === "todos" ? h("input", { id: "quick2", type: "date", min: FIRST_DAY, max: LAST_DAY, "aria-label": tr("Bis wann (optional)"), title: tr("Bis wann (optional)") }) : list === "ideas" && h("input", { id: "quick2", placeholder: tr("Notiz (optional)"), "aria-label": tr("Notiz (optional)") });
   return h("form", { class: `quick ${popped ? "popped" : ""}`, onkeydown: (e) => { if (e.key === "Escape") openLine(list); }, onsubmit: (e) => {
     e.preventDefault();
     const titles = (split ? input.value.split(/,(?!\d)/) : [input.value]).map((x) => x.trim()).filter(Boolean);
     if (!titles.length) return;
     state[list].push(...titles.map((title) => ({ id: uid(), title, done: false, ...(list === "todos" && { due: more.value }), ...(list === "ideas" && { note: more.value.trim(), plan: "" }) })));
+    input.value = "";
+    if (more) more.value = "";
     commit();
     $("quick").focus();
   } }, input, more, h("button", { class: "main" }, tr("Hinzufügen")), iconBtn("cross", tr("Schließen"), () => openLine(list), "round"));
@@ -621,13 +665,12 @@ function viewIdeas() {
 let openPlan = null;
 const COLORS = () => [["gelb", tr("Gelb")], ["blau", tr("Blau")], ["gruen", tr("Grün")], ["rosa", tr("Rosa")], ["lila", tr("Lila")], ["grau", tr("Grau")]];
 const planOf = (idea) => state.plans.find((p) => p.ideaId === idea.id);
-const showPlan = (plan) => openPage(() => { leaveBoard(); view = "planung"; openPlan = plan.id; });
+const showPlan = (plan, write) => openPage(() => { leaveBoard(); view = "planung"; openPlan = plan.id; if (write) startWriting(write); });
 function addPlan(title, ideaId, first) {
   const note = { id: uid(), x: 0, y: 0, title: "", note: "", minutes: 0, color: "gelb", done: false, ...first };
   const plan = { id: uid(), title, ideaId, style: "glas", notes: [note], links: [], stickies: [], pad: "" };
   state.plans.push(plan);
-  showPlan(plan);
-  if (!note.title) startWriting(note);
+  showPlan(plan, !note.title && note);
   commit();
 }
 const newPlan = () => form(tr("Neuer Plan"), [{ key: "title", label: tr("Was hast du vor?"), required: true }], {}, ({ title }) => addPlan(title, "", {}), null, tr("Zur Tafel"));
@@ -665,7 +708,7 @@ function claudeForPlan(plan) {
 /** One finished plan to look at. It comes only once, so it stays away after deleting it. */
 function addExample() {
   const step = (id, title, note, minutes, color, done = false) => ({ id, title, note, minutes, color, done });
-  const plan = { id: "example", title: "Example plan", ideaId: "", style: "glas", notes: [
+  const plan = { id: "example", title: tr("Beispielplan"), ideaId: "", style: "glas", notes: [
     step("thema", tr("Thema aussuchen"), tr("Erledigte Schritte hakst du ab."), 30, "lila", true),
     step("quellen", tr("Quellen suchen"), tr("Diese drei Schritte gehen parallel."), 90, "blau", true),
     step("gliederung", tr("Gliederung schreiben"), "", 60, "gelb"),
@@ -729,7 +772,7 @@ function viewPlanning() {
   if (L.placeNotes(plan)) { dirty = true; setTimeout(flush); } // steps from an agent come without a place
   track(plan);
   const tick = (n) => { L.followStep(state, n, today()); commit(); };
-  const wall = board(plan, { save: commit, undo: () => step(plan, "undo", "redo"), redo: () => step(plan, "redo", "undo"), edit: (n) => editNote(plan, n), toast, uid,
+  const wall = board(plan, { save: commit, undo: () => step(plan, "undo", "redo"), redo: () => step(plan, "redo", "undo"), record: () => track(plan), edit: (n) => editNote(plan, n), toast, uid,
     remove: (n) => removeStep(plan, n), tick });
   const tools = side(plan, wall, { save: commit, toast, colors: COLORS(),
     keep: () => { dirty = true; clearTimeout(padTimer); padTimer = setTimeout(flush, 700); },
@@ -777,12 +820,12 @@ function removeEvent(e) {
 }
 /** source "link" replaces everything read from the link before; a file replaces events it contains. */
 function takeCalendar(text, source) {
-  const { events, partial } = importIcs(text, L.addDays(today(), -7), L.addDays(today(), 365));
+  const { events, partial } = importIcs(text, L.addDays(today(), -7), L.addDays(today(), 365), tr("Ohne Titel"));
   const uids = new Set(events.map((e) => e.uid));
   state.events = [...state.events.filter((e) => !uids.has(e.uid) && !(source === "link" && e.source === "link")),
     ...events.map((e) => ({ ...e, source }))];
   commit();
-  toast([tr("{n} Kalendertermine übernommen.", { n: events.length }), partial > 0 && tr("Bei {n} Serien konnte ich nur den ersten Termin lesen.", { n: partial })].filter(Boolean).join(" "));
+  toast([tr("{n} Kalendertermine übernommen.", { n: events.length }), partial > 0 && tr("{n} Einträge ließen sich nur zum Teil oder gar nicht lesen.", { n: partial })].filter(Boolean).join(" "));
 }
 async function fromLink(url) {
   toast(tr("Kalender wird geladen …"));
@@ -800,7 +843,7 @@ function calendarDialog() {
   const file = fileBtn(tr("Datei wählen"), ".ics,text/calendar", async (chosen) => {
     try { takeCalendar(await chosen.text(), "file"); dlg.close(); } catch { toast(tr("Das ist keine Kalenderdatei (.ics).")); }
   });
-  dlg.replaceChildren(h("h2", null, tr("Apple Kalender")),
+  dlg.replaceChildren(h("h2", { id: "dialog-title" }, tr("Apple Kalender")),
     h("p", { class: "soft small" }, tr("Termine aus einer Datei holen (.ics)")), h("div", { class: "line" }, file),
     h("form", { onsubmit: (e) => { e.preventDefault(); dlg.close(); fromLink(link.value.trim()); } },
       h("label", null, tr("Oder über einen iCloud-Link"), link),
@@ -962,7 +1005,7 @@ function viewCourse(course) {
   h("div", { class: "tabline" }, tabs, h("p", { class: "soft" }, courseTab === "themen" ? tr("Nach Lebensbereichen sortiert, such dir etwas aus.") : tr("Die häufigsten Wörter zuerst, mit Satzbau und Beispielen."))),
   ...(courseTab === "themen" ? [topicGrid(course.themen.map((topic, n) => { const words = L.topicWords(course, n); return [topicName(topic), words.length, cardsOf(words, byWord), () => openPage(() => { openTopic = n; })]; }))]
     : [panel(tr("Grundwortschatz"), list(0, course.grund)), panel(tr("Extra für Alltag und Reise"), list(course.grund, states.length))]),
-  h("p", { class: "soft sources" }, tr("Aus Filmen, Chats und Alltagssätzen ausgezählt. In Alltags-Chats decken die Wörter rund 79 % ab."), " ", tr("Quellen: OpenSubtitles, LCCC, Tatoeba (CC BY 2.0), TED, Project Gutenberg und CC-CEDICT (CC BY-SA 4.0)."))];
+  h("p", { class: "soft sources" }, tr("Aus Filmen, Chats und Alltagssätzen ausgezählt. In Alltags-Chats decken die Wörter rund 79 % ab."), " ", tr("Ausgezählt wurden OpenSubtitles, LCCC, Tatoeba, TED und Project Gutenberg."), " ", ...courseSources())];
 }
 /** A line with word, reading and meaning, shown the way the learner chose. */
 function courseRow(course, text, reading, back, card) {
@@ -991,7 +1034,7 @@ function viewLesson(course) {
     h("div", { class: "stack" },
       les.muster.length > 0 && panel(tr("Satzbau"), les.muster.flatMap((m) => [h("p", { class: "pattern" }, plainText(m[0])), h("p", { class: "soft" }, plainText(meaning(m, 1))), row(m[3], m[4], meaning(m, 5))])),
       les.wendungen.length > 0 && panel(tr("So sagt man es"), les.wendungen.map((w) => row(w[0], w[1], meaning(w, 2)))),
-      les.saetze.length > 0 && panel(tr("Sätze"), les.saetze.map((s) => row(s[0], s[1], meaning(s, 2)))),
+      les.saetze.length > 0 && panel(tr("Sätze"), les.saetze.map((s) => row(s[0], s[1], [meaning(s, 2), " · ", away("Tatoeba", `https://tatoeba.org/sentences/show/${s[4]}`)]))),
       families.length > 0 && panel(tr("Wortfamilien"), families.map(([char, own, words]) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", { lang }, own ? [pinyin ? own[1] : char, h("span", { class: "soft" }, ` ${meaning(own, 2)}`)] : char),
         words.map((w) => h("p", null, h("span", null, pinyin ? w[1] : w[0]), h("span", { class: "soft" }, ` ${script === "beides" ? `${w[1]} · ` : ""}${meaning(w, 2)}`)))))))))];
 }
@@ -1030,12 +1073,24 @@ function begin(cards, more, again) {
   render();
 }
 const startStudy = (deckId) => begin(L.studyQueue(state, today(), deckId));
-function speak(text, lang) {
+const voicesReady = new Promise((done) => { // the browser finds its voices only after being asked once
+  if (!globalThis.speechSynthesis || speechSynthesis.getVoices().length) { done(); return; }
+  speechSynthesis.addEventListener("voiceschanged", done, { once: true });
+  setTimeout(done, 3000);
+});
+async function speak(text, lang) {
+  await voicesReady;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
-  const voices = speechSynthesis.getVoices();
-  const voice = voices.find((v) => v.lang === lang) || voices.find((v) => v.lang.slice(0, 2) === lang.slice(0, 2));
+  const voices = speechSynthesis.getVoices(), base = lang.split("-")[0];
+  const fits = [...voices.filter((v) => v.lang === lang), ...voices.filter((v) => v.lang.split(/[-_]/)[0] === base)];
+  const voice = fits.find((v) => v.localService) || fits[0]; // online voices send the text to Microsoft or Google
   if (!voice) { toast(tr("Für {lang} fehlt eine Stimme. Du kannst sie in den Windows-Einstellungen unter „Sprache“ hinzufügen.", { lang: langName(lang) })); return; }
+  if (!voice.localService && state.settings.onlineVoice !== "ja") {
+    ask(tr("Online-Stimme benutzen?"), tr("Auf diesem PC ist für {lang} keine Stimme installiert. Eine Online-Stimme schickt den vorgelesenen Text an ihren Anbieter, zum Beispiel Microsoft oder Google.", { lang: langName(lang) }), tr("Benutzen"),
+      () => { state.settings.onlineVoice = "ja"; dirty = true; flush(); speak(text, lang); }, "main");
+    return;
+  }
   u.voice = voice;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
@@ -1142,7 +1197,8 @@ const elapsed = () => Math.max(0, Math.floor((Date.now() - state.timer.start) / 
 const clock = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":");
 setInterval(() => { const el = $("clock"); if (el && state.timer) el.textContent = clock(elapsed()); }, 1000);
 
-function logPractice(minutes, pieceId) {
+/** stopped: the clock ran for this. Otherwise it goes on. */
+function logPractice(minutes, pieceId, stopped) {
   const piece = byId(state.pieces, pieceId);
   form(tr("Übung eintragen"), [
     { key: "date", label: tr("Datum"), type: "date", required: true },
@@ -1155,9 +1211,11 @@ function logPractice(minutes, pieceId) {
     const p = byId(state.pieces, v.pieceId);
     if (p && v.bpm) p.bpm = v.bpm;
     if (p?.status === "neu") p.status = "uebe";
-    state.timer = null;
+    if (stopped) state.timer = null;
     commit();
   });
+  const field = (name) => $("dialog").querySelector(`[name=${name}]`);
+  field("pieceId").addEventListener("change", (e) => { field("bpm").value = byId(state.pieces, e.target.value)?.bpm || ""; });
 }
 // ---- Free method books for the instrument, see noten/QUELLEN.md ----
 let openBook = null;
@@ -1202,7 +1260,7 @@ function viewPractice() {
         h("p", { class: "clock num", id: "clock" }, state.timer ? clock(elapsed()) : "00:00:00"),
         h("p", { class: "soft" }, tr("Heute {a} von {b} Min. · diese Woche {week} · {days} in Folge", { a: played, b: goal, week: time(weekMin), days: many(days, "Tag", "Tage") })), bar(played, goal),
         h("div", { class: "line" }, state.timer
-          ? [btn(tr("Stopp und eintragen"), () => logPractice(Math.min(720, Math.max(1, Math.round(elapsed() / 60))), state.timer.pieceId), "main"),
+          ? [btn(tr("Stopp und eintragen"), () => logPractice(Math.min(720, Math.max(1, Math.round(elapsed() / 60))), state.timer.pieceId, true), "main"),
             btn(tr("Verwerfen"), () => { state.timer = null; commit(); }, "quiet")]
           : btn(tr("Start"), () => start(""), "main"))),
       panel(tr("Metronom"), bpmLine, h("p", { class: "soft" }, tr("Tippe auf die Zahl, um das Tempo zu ändern.")), h("div", { class: "line" }, btn(metro.timer ? tr("Stopp") : tr("Start"), metroToggle, "main")))),
@@ -1220,11 +1278,95 @@ function viewPractice() {
       btn(tr("Löschen"), () => ask(tr("Eintrag löschen?"), tr("Das lässt sich nicht rückgängig machen."), tr("Löschen"), () => { state.practice = state.practice.filter((x) => x !== p); commit(); }), "quiet danger"))))];
 }
 
+// ---- Typing with ten fingers ----
+const lessonDone = (layout, id) => state.typeLessons[`${layout}:${id}`];
+const lessonKeys = (l) => ({ shift: tr("Großbuchstaben"), digits: `${tr("Ziffern")} ${l.chars[0]}–${l.chars.at(-1)}`, signs: tr("Satzzeichen") })[l.kind] || l.chars.map((c) => (/[a-zäöüñ]/.test(c) ? c.toUpperCase() : c)).join(" ");
+/** Takes the running practice off the page. */
+function leaveTyping() {
+  const el = $("typing");
+  el?.stop();
+  el?.remove();
+}
+function typeNow(make) {
+  leaveTyping();
+  const set = state.settings, layout = set.typeLayout, task = make();
+  if (!task.text) { toast(tr("In diesem Text ist nichts, was sich auf dieser Tastatur tippen lässt.")); render(); return; }
+  $("toast").replaceChildren(); // nothing old over the keyboard
+  const close = () => { leaveTyping(); render(); enter(); };
+  const course = T.lessons(layout), at = task.lesson ? course.findIndex((l) => l.id === task.lesson) : -1;
+  const el = practice(task, { settings: set, save: () => { Object.assign(state.settings, { typeHands: set.typeHands, typeKeys: set.typeKeys }); dirty = true; flush(); }, close, again: () => typeNow(make), next: at >= 0 && at < course.length - 1 ? () => typeNow(() => lessonTask(layout, at + 1)) : null,
+    done: (run, early) => {
+      const { wpm, accuracy, seconds } = T.result(run), before = Math.max(0, ...state.typing.filter((x) => x.layout === layout && x.accuracy >= 90).map((x) => x.wpm));
+      state.typing.push({ id: uid(), date: today(), layout, title: task.title, wpm, accuracy, seconds });
+      state.typing = state.typing.slice(-1000);
+      state.typeKeys[layout] = T.addKeys(state.typeKeys[layout], run.keys);
+      const learned = accuracy >= T.GOOD;
+      if (task.lesson && !early) {
+        const old = lessonDone(layout, task.lesson);
+        if (!old || accuracy > old.accuracy) state.typeLessons[`${layout}:${task.lesson}`] = { accuracy, wpm };
+      }
+      dirty = true;
+      flush();
+      return { best: before > 0 && wpm > before && accuracy >= 90, learned: Boolean(task.lesson) && learned };
+    } });
+  $("main").className = "c-tippen";
+  $("main").replaceChildren(el);
+  enter();
+  el.start();
+}
+const lessonTask = (layout, n) => { const l = T.lessons(layout)[n]; return { title: `${lessonTitle(n)}: ${lessonKeys(l)}`, text: T.lessonText(layout, n), lesson: l.id }; };
+const storyTask = (layout, [title, text]) => ({ title, text: T.prepareText(text, layout).text });
+function ownText(layout) {
+  form(tr("Eigener Text"), [{ key: "text", label: tr("Füg hier den Text ein, den du tippen willst"), type: "textarea", rows: 9, required: true }], { text: state.settings.typeText || "" }, ({ text }) => {
+    const { text: ready, dropped } = T.prepareText(text.slice(0, 20000), layout);
+    state.settings.typeText = text.slice(0, 20000);
+    typeNow(() => ({ title: tr("Eigener Text"), text: ready }));
+    if (dropped && ready) toast(tr("{n} Zeichen gibt es auf dieser Tastatur nicht. Sie sind weggelassen.", { n: dropped }));
+  }, null, tr("Los"));
+}
+function viewTyping() {
+  const set = state.settings;
+  if (!T.LAYOUTS[set.typeLayout]) { // the first visit: ask the browser which keyboard this is
+    set.typeLayout = T.guessLayout(null, language());
+    navigator.keyboard?.getLayoutMap?.().then((map) => { const found = T.guessLayout(map, language()); if (found !== state.settings.typeLayout) { state.settings.typeLayout = found; if (view === "tippen") render(); } }).catch(() => {});
+  }
+  const layout = set.typeLayout, course = T.lessons(layout), mine = state.typing.filter((x) => x.layout === layout), good = mine.filter((x) => x.accuracy >= 90);
+  const learned = (l) => lessonDone(layout, l.id)?.accuracy >= T.GOOD, open = course.findIndex((l) => !learned(l)), next = Math.max(0, open);
+  const weak = T.weakKeys(state.typeKeys[layout], layout), last = mine.slice(-10), stories = T.STORIES[T.LAYOUTS[layout].words];
+  const tapped = Math.round(sum(state.typing.filter((x) => x.date === today()), "seconds") / 60), days = L.streak(state.typing.map((x) => x.date), today());
+  const mode = (name, below, onclick) => btn([h("b", null, name), h("small", null, below)], onclick);
+  const timed = (min) => typeNow(() => ({ title: tr("Auf Zeit: {n} Min.", { n: min }), text: T.wordsText(layout, Math.random, min * 1200), limit: min * 60 }));
+  const pick = (key, name, options, value) => h("label", { class: "side" }, h("span", null, name), h("select", { "aria-label": name, onchange: (e) => { set[key] = e.target.value === "nein" ? false : e.target.value === "ja" ? true : e.target.value; commit(); } },
+    options.map(([v, text]) => h("option", { value: v, selected: v === value }, text))));
+  return [head(tr("Tippen"), btn(open < 0 ? tr("Wörter tippen") : tr("Weiter mit Lektion {n}", { n: next + 1 }), () => typeNow(() => (open < 0 ? { title: tr("Häufige Wörter"), text: T.wordsText(layout) } : lessonTask(layout, next))), "main")),
+    panel(null, mine.length ? facts([[Math.max(0, ...good.map((x) => x.wpm)), tr("Wörter/Min. Rekord")], [last.length ? Math.round(sum(last, "accuracy") / last.length) : 0, tr("% richtig zuletzt")], [tapped, tr("Min. heute")], [days, tr(days === 1 ? "Tag in Folge" : "Tage in Folge")]])
+      : h("p", null, tr("Leg die Zeigefinger auf F und J, dort spürst du kleine Erhebungen. Über dem Text siehst du immer, welcher Finger dran ist. Schau dorthin und nicht auf die Tasten."))),
+    h("div", { class: "modes" },
+      mode(tr("Häufige Wörter"), tr("Kurz und immer neu gemischt"), () => typeNow(() => ({ title: tr("Häufige Wörter"), text: T.wordsText(layout) }))),
+      mode(tr("Texte"), tr("Kleine Geschichten mit Satzzeichen"), () => choose(tr("Texte"), stories.map((s) => [s[0], `${s[1].slice(0, 60)} …`, () => typeNow(() => storyTask(layout, s))]))),
+      mode(tr("Eigener Text"), tr("Füg ein, was du lernen oder üben willst"), () => ownText(layout)),
+      mode(tr("Auf Zeit"), tr("1, 2 oder 5 Minuten"), () => choose(tr("Auf Zeit"), [1, 2, 5].map((n) => [many(n, "Minute", "Minuten"), "", () => timed(n)]))),
+      mode(tr("Schwierige Tasten"), weak.length ? weak.map((c) => c.toUpperCase()).join("  ") : tr("Kommt, sobald ich deine Fehler kenne"), () => (weak.length ? typeNow(() => ({ title: tr("Schwierige Tasten"), text: T.weakText(weak, layout) })) : toast(tr("Tipp erst ein paar Übungen, dann weiß ich, welche Tasten dir schwerfallen."))))),
+    panel(capital(tr("Lektionen")), h("div", { class: "lessons" }, course.map((l, n) => { const at = lessonDone(layout, l.id), s = learned(l) ? "sitzt" : at ? "dabei" : "neu";
+      return btn([h("b", { class: "num" }, String(n + 1)), h("span", null, lessonKeys(l))], () => typeNow(() => lessonTask(layout, n)), s, { "aria-label": `${lessonTitle(n)}, ${lessonKeys(l)}, ${{ neu: tr("neu"), dabei: tr("begonnen"), sitzt: tr("sitzt") }[s]}` }); }))),
+    panel(tr("So übst du"), h("div", { class: "fields" },
+      pick("typeLayout", tr("Deine Tastatur"), Object.entries(T.LAYOUTS).map(([id, l]) => [id, l.name]), layout),
+      pick("typeStrict", tr("Bei einem Fehler"), [["ja", tr("Erst weiter, wenn die Taste stimmt")], ["nein", tr("Weitertippen, mit Rücktaste verbessern")]], set.typeStrict === false ? "nein" : "ja"))),
+    mine.length > 0 && panel(tr("Zuletzt geübt"), mine.slice(-8).reverse().map((x) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, x.title), h("p", { class: "soft" }, shortDay(x.date))),
+      h("p", { class: "num soft" }, `${tr("{n} Wörter/Min.", { n: x.wpm })} · ${x.accuracy.toLocaleString(locale())} %`))))];
+}
+
 function readTo(b) {
   form(b.title, [{ key: "page", label: b.pages ? tr("Auf welcher Seite bist du? (von {n})", { n: b.pages }) : tr("Auf welcher Seite bist du?"), type: "number", min: 0, max: b.pages || 20000, required: true }],
     { page: b.page }, ({ page }) => {
       b = byId(state.books, b.id) || b;
-      if (page > b.page) state.reading.push({ date: today(), bookId: b.id, pages: page - b.page });
+      if (page > b.page) state.reading.push({ id: uid(), date: today(), bookId: b.id, pages: page - b.page });
+      for (const r of state.reading.filter((x) => x.bookId === b.id && x.date === today()).reverse()) { // a page typed wrong and corrected
+        const less = Math.min(r.pages, Math.max(0, b.page - page));
+        r.pages -= less;
+        b.page -= less;
+      }
+      state.reading = state.reading.filter((r) => r.pages > 0);
       b.page = page;
       if (b.pages && page >= b.pages) { b.status = "fertig"; toast(tr("Buch fertig gelesen.")); }
       commit();
@@ -1233,7 +1375,7 @@ function readTo(b) {
 function bookRow(b) {
   const daily = L.pagesPerDay(b, today());
   return h("div", { class: "row" }, coverImg(b.cover), h("div", { class: "grow" }, h("h3", null, b.title),
-    h("p", { class: "soft" }, [b.author, b.status === "lese" && b.pages ? `${tr("Seite {a} von {b}", { a: b.page, b: b.pages })} (${Math.round(b.page / b.pages * 100)} %)` : b.pages ? many(b.pages, "Seite", "Seiten") : "", b.rating && tr("{a} von {b}", { a: b.rating, b: 5 })].filter(Boolean).join(" · ")),
+    h("p", { class: "soft" }, [b.author, b.status === "lese" && b.pages ? `${tr("Seite {a} von {b}", { a: b.page, b: b.pages })} (${Math.round(b.page / b.pages * 100)} %)` : b.status === "lese" && b.page ? `${tr("Seite")} ${b.page}` : b.pages ? many(b.pages, "Seite", "Seiten") : "", b.rating && tr("{a} von {b}", { a: b.rating, b: 5 })].filter(Boolean).join(" · ")),
     b.status === "lese" && b.pages > 0 && bar(b.page, b.pages),
     daily > 0 && h("p", { class: b.target < today() ? "alert" : "soft" }, b.target < today() ? tr("Ziel war {day}", { day: shortDay(b.target) }) : tr("{x} pro Tag bis {day}", { x: many(daily, "Seite", "Seiten"), day: shortDay(b.target) })),
     b.note && view === "buecher" && h("p", null, b.note)),
@@ -1263,7 +1405,7 @@ function bookFinder() {
     show(tr("Suche läuft …"));
     const res = await fetch("api/books", { method: "POST", body: JSON.stringify({ query, lang: locale() }) }).catch(() => null);
     if (finder.query !== query) return; // typed on meanwhile
-    const hits = res?.ok ? await res.json() : null;
+    const hits = res?.ok ? await res.json().catch(() => null) : null;
     if (finder.query !== query) return;
     finder.hits = hits;
     show(!hits ? tr("Die Suche geht gerade nicht. Prüf dein Internet oder trag das Buch von Hand ein.") : hits.length ? "" : tr("Nichts gefunden. Versuch es mit weniger Wörtern oder trag das Buch von Hand ein."));
@@ -1273,7 +1415,7 @@ function bookFinder() {
   return h("section", { class: `panel finder ${popped ? "popped" : ""}`, onkeydown: (e) => { if (e.key === "Escape") openLine("books"); } },
     h("form", { class: "quick", onsubmit: (e) => { e.preventDefault(); search(); } }, input, h("button", { class: "main" }, tr("Suchen")),
       btn(tr("Von Hand eintragen"), () => editBook(null, input.value.trim())), iconBtn("cross", tr("Schließen"), () => openLine("books"), "round")),
-    list, h("p", { class: "soft" }, tr("Gesucht wird bei Open Library, kostenlos und ohne Konto.")));
+    list, h("p", { class: "soft" }, tr("Gesucht wird bei Open Library, kostenlos und ohne Konto. Deine Suchwörter gehen dorthin.")));
 }
 function viewBooks() {
   const pages = sum(state.reading.filter((r) => r.date >= L.addDays(today(), -29)), "pages");
@@ -1283,6 +1425,16 @@ function viewBooks() {
     ...BOOK.map(([key, name]) => { const list = state.books.filter((b) => b.status === key); return list.length > 0 && panel(tr(name), list.map(bookRow)); })];
 }
 
+const away = (text, href) => h("a", { href, target: "_blank", rel: "noreferrer" }, text);
+/** Whose work is in the course; the licences ask for these names and links. */
+const courseSources = () => ["CC-CEDICT © MDBG, Paul Andrew Denisowski (", away("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"), ") · Tatoeba (", away("CC BY 2.0 FR", "https://creativecommons.org/licenses/by/2.0/fr/"), ") · ",
+  away(tr("Autoren und Änderungen"), "https://github.com/Boken6sha/know-what/tree/main/sprachen/chinesisch#lizenz")];
+const sources = () => h("details", null, h("summary", null, tr("Quellen und Lizenzen")),
+  h("p", { class: "soft" }, h("b", null, tr("Chinesisch-Kurs")), ": ", ...courseSources()),
+  h("p", { class: "soft" }, h("b", null, tr("Lernbücher")), ": ", ...SCORES().flatMap((s, i) => [i ? " · " : "", `${s.title}, ${s.by} (`, away(s.licence, s.from), ")"])),
+  h("p", { class: "soft" }, h("b", null, "Software"), ": pdf.js © Mozilla (", away("Apache 2.0", "https://github.com/mozilla/pdf.js"), ") · OpenJPEG (", away("BSD-2-Clause", "https://github.com/uclouvain/openjpeg"), ") · flag-icons (", away("MIT", "https://github.com/lipis/flag-icons"), ")"),
+  h("p", { class: "soft" }, tr("Know What ist ein unabhängiges Projekt und nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden.")));
+
 function settings() {
   form(tr("Einstellungen"), [
     { key: "language", label: tr("Sprache der App"), options: Object.entries(LANGUAGES) },
@@ -1290,13 +1442,14 @@ function settings() {
     { key: "newPerDay", label: tr("Neue Wörter pro Tag"), type: "number", min: 0, max: 500, required: true },
     { key: "practiceGoal", label: tr("Übungsziel Instrument (Minuten pro Tag)"), type: "number", min: 1, max: 600, required: true },
     { key: "ideaPrompt", label: tr("Vorgabe für Claude bei Ideen ({idee}, {notiz} und {id} werden ersetzt; leer lassen für den Standard)"), type: "textarea", rows: 5 },
+    { key: "onlineVoice", label: tr("Online-Stimmen beim Vorlesen"), options: [["", tr("Vorher fragen")], ["ja", tr("Erlaubt")]] },
   ], { ...state.settings, ideaPrompt: state.settings.ideaPrompt || L.IDEA_PROMPTS[language()] }, (v) => {
     if (Object.values(L.IDEA_PROMPTS).includes(v.ideaPrompt.replace(/\r/g, ""))) v.ideaPrompt = ""; // follow later improvements of the standard text
     state.settings = { ...state.settings, ...v };
     commit();
   });
-  $("dialog").querySelector(".foot").before(h("hr"), h("p", { class: "soft" }, tr("Deine Daten liegen nur auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt. Nur wenn du Claude oder Antigravity anbindest und fragst, bekommen sie deine Einträge zu sehen.")),
-    h("div", { class: "line" }, btn(tr("Sicherung speichern"), exportData), fileBtn(tr("Sicherung laden"), ".json", restore)), h("p", { class: "soft" }, `Know What ${L.VERSION}`));
+  $("dialog").querySelector(".foot").before(h("hr"), h("p", { class: "soft" }, tr("Deine Daten liegen auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt. Nach außen geht nur etwas, wenn du den iCloud-Link, die Buchsuche, Online-Stimmen, Claude oder einen verbundenen KI-Agenten benutzt.")),
+    h("div", { class: "line" }, btn(tr("Sicherung speichern"), exportData), fileBtn(tr("Sicherung laden"), ".json", restore)), sources(), h("p", { class: "soft" }, `Know What ${L.VERSION}`));
 }
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -1309,8 +1462,14 @@ async function restore(chosen) {
     const raw = JSON.parse(await chosen.text());
     const data = raw.data && raw.rev !== undefined ? raw.data : raw; // also accepts the daily backups
     if (!Array.isArray(data.deadlines) || !Array.isArray(data.cards)) throw new Error();
-    ask(tr("Sicherung laden?"), tr("Alle jetzigen Daten werden durch diese Sicherung ersetzt."), tr("Ersetzen"), () => {
-      state = L.normalise(data);
+    ask(tr("Sicherung laden?"), tr("Alle jetzigen Daten werden durch diese Sicherung ersetzt."), tr("Ersetzen"), async () => {
+      if (broken) {
+        const res = await fetch("api/repair", { method: "POST", body: JSON.stringify({ data: L.normalise(data) }) }).catch(() => null);
+        if (!res?.ok) { toast(tr("Das hat nicht geklappt.")); return; }
+        location.reload();
+        return;
+      }
+      state = { ...L.normalise(data), timer: null }; // a clock from then would show days
       $("dialog").close();
       commit();
       toast(tr("Sicherung geladen."));
@@ -1326,9 +1485,16 @@ setInterval(() => {
   if (shownDay !== today()) { shownDay = today(); if (!$("dialog").open) render(); }
 }, 20000);
 addEventListener("pagehide", () => navigator.sendBeacon("api/bye"));
-addEventListener("beforeunload", (e) => { if (dirty || busy) e.preventDefault(); });
+addEventListener("beforeunload", (e) => { if (dirty || busy || boardWriting()) e.preventDefault(); });
 ping();
-load().then(render).catch((err) => {
+let broken = false; // the data file cannot be read
+load().then(() => {
+  if (state.plans.filter(L.dropEmpty).length) { dirty = true; setTimeout(flush); }
+  render();
+}).catch((err) => {
+  broken = true;
+  setLanguage(navigator.language.slice(0, 2)); // the chosen one is in the file
   $("main").replaceChildren(h("h1", null, tr("Deine Daten lassen sich nicht öffnen")),
-    h("p", null, tr("Es wurde nichts überschrieben. Im Ordner „Lernplaner\\sicherungen“ in deinem Benutzerordner liegen tägliche Kopien.")), h("p", { class: "soft" }, String(err.message)));
+    h("p", null, tr("Es wurde nichts überschrieben. Im Ordner „Lernplaner\\sicherungen“ in deinem Benutzerordner liegen tägliche Kopien.")), h("p", { class: "soft" }, String(err.message)),
+    h("p", null, fileBtn(tr("Sicherung laden"), ".json", restore, "main")));
 });

@@ -344,3 +344,67 @@ test("patterns can be written in pinyin", () => {
 test("the version is the same everywhere", () => {
   assert.ok(readFileSync(new URL("../store.py", import.meta.url), "utf8").includes(`VERSION = "${L.VERSION}"`));
 });
+
+test("marks that make another word count, accents do not", () => {
+  const card = (front, back, reading) => ({ front, back, reading });
+  assert.equal(L.checkWord("かき", card("鍵", "Schlüssel", "かぎ")), "wrong");
+  assert.equal(L.checkWord("かぎ", card("鍵", "Schlüssel", "かぎ")), "right");
+  assert.equal(L.checkAnswer("はは", "ぱぱ"), "wrong");
+  assert.equal(L.checkAnswer("पता", "पिता"), "wrong");
+  assert.equal(L.checkAnswer("cafe", "café"), "almost");
+  assert.equal(L.checkAnswer("مرحبا", "مَرْحَبًا"), "almost");
+});
+
+test("Asian punctuation and meanings that are only a note", () => {
+  for (const typed of ["你好吗", "你好吗?", "你好吗？"]) assert.equal(L.checkAnswer(typed, "你好吗？"), "right");
+  for (const typed of ["你好", "您好"]) assert.equal(L.checkAnswer(typed, "你好，您好。"), "right");
+  assert.equal(L.checkAnswer("Fragewort am Satzende", "(Fragewort am Satzende)"), "right");
+  assert.equal(L.checkAnswer("", "(x)"), "wrong");
+});
+
+test("planned sessions are ones the form can save", () => {
+  const d = { id: "d", due: "2026-12-24", effort: 30 };
+  const plan = (dailyCap, blocks = []) => L.planDeadline(state({ settings: { dailyCap }, deadlines: [d], blocks }), d, T).blocks;
+  assert.deepEqual(plan(120, [{ id: "x", date: T, minutes: 118 }]).map((b) => b.date), ["2026-12-23"]);
+  assert.ok(plan(960).every((b) => b.minutes <= 720));
+});
+
+test("damaged backups open", () => {
+  const s = state({ reviews: null, newSeen: 3, scores: [], settings: null, cards: [null, { front: "a" }], plans: [{ id: "p", title: "P" }] });
+  assert.deepEqual([s.reviews, s.newSeen, s.scores, s.cards.length, s.settings.dailyCap], [{}, {}, {}, 1, 120]);
+  assert.deepEqual([s.plans[0].notes, s.plans[0].links, s.plans[0].stickies], [[], [], []]);
+});
+
+test("Excel's first line is not a word", () => {
+  assert.deepEqual(L.parseCards("sep=;\nword;meaning\nhola;hallo").cards.map((c) => c.front), ["hola"]);
+});
+
+test("two windows: entries without an id and single settings are both kept", () => {
+  const base = state({ reading: [{ date: T, bookId: "a", pages: 1 }] });
+  const mine = structuredClone(base), theirs = structuredClone(base);
+  mine.reading.push({ date: T, bookId: "a", pages: 5 }); mine.settings.dailyCap = 90; mine.reviews[T] = 2;
+  theirs.reading.push({ date: T, bookId: "b", pages: 7 }); theirs.settings.newPerDay = 3; theirs.scores.x = { page: 2 };
+  const out = L.merge(base, mine, theirs);
+  assert.deepEqual(out.reading.map((r) => r.pages), [1, 7, 5]);
+  assert.deepEqual([out.settings.dailyCap, out.settings.newPerDay, out.reviews[T], out.scores.x.page], [90, 3, 2, 2]);
+});
+
+test("steps without a title from an interrupted visit are dropped with their links", () => {
+  const plan = { notes: [{ id: "a", title: "A" }, { id: "b", title: "" }], links: [{ from: "a", to: "b" }], stickies: [{ id: "s", text: " " }] };
+  assert.equal(L.dropEmpty(plan), true);
+  assert.deepEqual([plan.notes.length, plan.links, plan.stickies], [1, [], []]);
+  assert.equal(L.dropEmpty(plan), false);
+});
+
+test("the side panel of the wall does not hide the form fields, which also have the class side", () => {
+  const css = readFileSync(new URL("../web/board.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /(^|[\s,}])\.side[\s.{]/m);
+});
+
+test("entries in a damaged backup are filled in, good ones stay as they are", () => {
+  const s = state({ deadlines: [{}], practice: [{ minutes: 5 }, { id: "p", date: T, minutes: 5 }], events: [{ date: T }], ideas: [{ title: "I" }], decks: [{ id: "d", lang: 1 }] });
+  assert.ok(s.deadlines[0].id && s.deadlines[0].due && s.deadlines[0].title);
+  assert.deepEqual([s.practice.length, s.events[0].time, s.ideas[0].note, s.decks[0].lang], [2, "", "", ""]);
+  const good = { todos: [{ id: "t", title: "x", due: "", done: false }], reading: [{ date: T, bookId: "b", pages: 3 }] };
+  assert.deepEqual([state(structuredClone(good)).todos, state(structuredClone(good)).reading], [good.todos, good.reading]);
+});

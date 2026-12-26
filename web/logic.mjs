@@ -1,7 +1,7 @@
 // Pure rules without any screen code, so they can be tested with node.
 // Dates are local calendar days written as YYYY-MM-DD.
 
-export const VERSION = "0.6"; // also in store.py
+export const VERSION = "0.7"; // also in store.py
 
 export const isoDay = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -14,7 +14,7 @@ export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 
 export const emptyState = () => ({
   settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte" },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, timer: null,
+  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, timer: null,
 });
 
 /** Fill missing parts, so older files and imports always open. */
@@ -22,7 +22,23 @@ export function normalise(data) {
   const base = emptyState();
   if (!data || typeof data !== "object" || Array.isArray(data)) return base;
   const out = { ...base, ...data, settings: { ...base.settings, ...data.settings } };
-  for (const key of Object.keys(base)) if (Array.isArray(base[key]) && !Array.isArray(out[key])) out[key] = [];
+  const object = (x) => x && typeof x === "object" && !Array.isArray(x);
+  for (const key of Object.keys(base)) {
+    if (Array.isArray(base[key])) out[key] = Array.isArray(out[key]) ? out[key].filter(object) : [];
+    else if (object(base[key]) && !object(out[key])) out[key] = base[key];
+  }
+  // Entries a damaged backup may hold: what a page cannot be drawn without is filled in.
+  const text = (x, key, standard = "") => { if (typeof x[key] !== "string") x[key] = standard; };
+  for (const key of ["blocks", "practice", "reading", "events", "typing"]) for (const x of out[key]) if (!x.date) x.date = isoDay(); else text(x, "date", isoDay());
+  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "books", "pieces", "events"]) for (const x of out[key]) text(x, "title", "?");
+  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "books", "pieces", "practice", "decks", "cards"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
+  for (const x of out.deadlines) if (!x.due) x.due = isoDay(); else text(x, "due", isoDay());
+  for (const x of out.blocks) if (!Number.isFinite(x.minutes)) x.minutes = 0;
+  for (const x of out.events) text(x, "time");
+  for (const x of out.ideas) text(x, "note");
+  for (const x of out.decks) text(x, "lang");
+  for (const x of out.cards) { text(x, "front", "?"); text(x, "back", "?"); }
+  for (const plan of out.plans) for (const key of ["notes", "links", "stickies"]) plan[key] = Array.isArray(plan[key]) ? plan[key].filter(object) : [];
   return out;
 }
 
@@ -36,13 +52,22 @@ export function merge(base, mine, theirs) {
     if (same(base[key], mine[key])) continue;
     out[key] = mine[key];
     const lists = [base[key], mine[key], theirs[key]];
-    if (!lists.every((l) => Array.isArray(l) && l.every((x) => x.id))) continue;
-    const [was, own] = lists.map((l) => new Map(l.map((x) => [x.id, x])));
-    const there = new Set(theirs[key].map((x) => x.id));
+    if (lists.every((x) => x && typeof x === "object" && !Array.isArray(x))) { // settings and counters, one by one
+      out[key] = { ...theirs[key] };
+      for (const k of new Set([...Object.keys(base[key]), ...Object.keys(mine[key])])) {
+        if (same(base[key][k], mine[key][k])) continue;
+        if (k in mine[key]) out[key][k] = mine[key][k]; else delete out[key][k];
+      }
+      continue;
+    }
+    if (!lists.every(Array.isArray)) continue;
+    const id = (x) => x.id || JSON.stringify(x); // older reading entries and calendar events have no id
+    const [was, own] = lists.map((l) => new Map(l.map((x) => [id(x), x])));
+    const there = new Set(theirs[key].map(id));
     out[key] = [
-      ...theirs[key].filter((x) => own.has(x.id) || !was.has(x.id))
-        .map((x) => (own.has(x.id) && !same(own.get(x.id), was.get(x.id)) ? own.get(x.id) : x)),
-      ...mine[key].filter((x) => !there.has(x.id) && !same(x, was.get(x.id))),
+      ...theirs[key].filter((x) => own.has(id(x)) || !was.has(id(x)))
+        .map((x) => (own.has(id(x)) && !same(own.get(id(x)), was.get(id(x))) ? own.get(id(x)) : x)),
+      ...mine[key].filter((x) => !there.has(id(x)) && !same(x, was.get(id(x)))),
     ];
   }
   return out;
@@ -225,6 +250,13 @@ export function removeNote(plan, id) {
   plan.notes = plan.notes.filter((n) => n.id !== id);
   plan.links = plan.links.filter((l) => l.from !== id && l.to !== id);
 }
+/** Steps and sticky notes that never got a text, because the window was closed too early. Returns whether there were any. */
+export function dropEmpty(plan) {
+  const empty = plan.notes.filter((n) => !n.title?.trim()), stickies = plan.stickies.filter((s) => s.text?.trim()), any = empty.length > 0 || stickies.length < plan.stickies.length;
+  for (const n of empty) removeNote(plan, n.id);
+  plan.stickies = stickies;
+  return any;
+}
 /** The first height at or below y where a note in this column covers no other. */
 export function freeY(notes, x, y) {
   const near = notes.filter((n) => Math.abs(n.x - x) < NOTE_W + 10).sort((a, b) => a.y - b.y);
@@ -394,8 +426,10 @@ export const score = (cards) => ({ right: cards.filter((c) => c.due && c.interva
 /** A word counts as known once it is asked this rarely. */
 export const KNOWN_DAYS = 21;
 
-const plain = (s) => s.normalize("NFC").toLowerCase().replace(/[’`´]/g, "'").replace(/[.!?¡¿…„“”"«»]/g, "").replace(/\s+/g, " ").trim();
-const bare = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/ß/g, "ss");
+const wide = (s) => s.replace(/[’`´]/g, "'").normalize("NFKC"); // also ？ and （ from Asian keyboards
+const plain = (s) => wide(s).toLowerCase().replace(/[.!?¡¿„“”"«»。]/g, "").replace(/\s+/g, " ").trim();
+/** Without accents and vowel points. Marks of other scripts stay: か and が, पता and पिता are different words. */
+const bare = (s) => s.normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670]/g, "").normalize("NFC").replace(/ß/g, "ss");
 function typos(a, b) { // edit distance
   let row = [...b, ""].map((_, i) => i);
   for (const [i, x] of [...a].entries()) row = [...b].reduce((next, y, j) => [...next, Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (x !== y))], [i + 1]);
@@ -403,8 +437,8 @@ function typos(a, b) { // edit distance
 }
 /** Compare a typed answer with the wanted one, which may list several, as in "car, auto (colloquial)". */
 export function checkAnswer(typed, wanted) {
-  const full = plain(wanted), noNote = plain(wanted.replace(/\([^)]*\)/g, " "));
-  const options = [full, noNote, ...noNote.split(/[,;/]/).map((x) => x.trim())].filter(Boolean);
+  const full = plain(wanted), noNote = plain(wide(wanted).replace(/\([^)]*\)/g, " "));
+  const options = [full, noNote || plain(wide(wanted).replace(/[()]/g, " ")), ...noNote.split(/[,;/、]/).map((x) => x.trim())].filter(Boolean);
   const mine = plain(typed);
   if (!mine) return "wrong";
   if (options.includes(mine)) return "right";
@@ -412,7 +446,7 @@ export function checkAnswer(typed, wanted) {
   return options.some(near) ? "almost" : "wrong";
 }
 
-const meanings = (text) => plain(text.replace(/\([^)]*\)/g, " ")).split(/[,;/]/).map((x) => x.trim()).filter(Boolean);
+const meanings = (text) => plain(wide(text).replace(/\([^)]*\)/g, " ")).split(/[,;/、]/).map((x) => x.trim()).filter(Boolean);
 /** Pinyin as people type it: without tones and spaces, v for ü. */
 const typedReading = (s) => bare(plain(s).replace(/ü/g, "v").normalize("NFD").replace(/u(\p{M}*)\u0308/gu, "v$1")).replace(/[\s'0-9]/g, "");
 /** Asked for the foreign word: the word, its reading or another word of this language with the same meaning is right. */
@@ -530,6 +564,7 @@ export function parseCards(text) {
   const cards = [], bad = [];
   let order = COLUMNS, fixed = null, language = "", first = true;
   for (const line of text.replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim() && l.replace(/^ +| +$/g, "")).filter(Boolean)) {
+    if (first && /^sep=.$/i.test(line)) continue; // Excel
     if (line.startsWith("#")) {
       language = /^#\s*(?:language|sprache|idioma)\s*:\s*([a-z]{2,3}(?:-[a-z0-9]+)*)/i.exec(line)?.[1] || language;
       continue;
@@ -588,10 +623,11 @@ export function openMinutes(state, deadline, today) {
 export function planDeadline(state, deadline, today) {
   let rest = openMinutes(state, deadline, today);
   if (!rest || deadline.due < today) return { blocks: [], rest };
-  const count = Math.max(1, daysBetween(today, deadline.due));
+  const count = Math.min(3660, Math.max(1, daysBetween(today, deadline.due)));
   const days = Array.from({ length: count }, (_, i) => addDays(today, i));
-  const free = days.map((day) => Math.max(0, state.settings.dailyCap
-    - state.blocks.filter((b) => b.date === day).reduce((s, b) => s + b.minutes, 0)));
+  const used = new Map();
+  for (const b of state.blocks) used.set(b.date, (used.get(b.date) || 0) + b.minutes);
+  const free = days.map((day) => { const n = Math.min(720, state.settings.dailyCap - (used.get(day) || 0)); return n < 5 ? 0 : n; }); // a session has 5 to 720 minutes
   const share = days.map(() => 0);
   const take = (i, want) => {
     const got = Math.min(want, free[i] - share[i], rest);
@@ -599,7 +635,7 @@ export function planDeadline(state, deadline, today) {
   };
   days.forEach((_, i) => take(i, Math.max(30, Math.ceil(rest / (count - i) / 15) * 15)));
   days.forEach((_, i) => take(i, rest)); // use what is still free earlier on
-  const blocks = days.map((date, i) => ({ date, minutes: share[i] })).filter((b) => b.minutes > 0);
+  const blocks = days.map((date, i) => ({ date, minutes: share[i] && Math.max(5, share[i]) })).filter((b) => b.minutes > 0);
   return { blocks, rest };
 }
 

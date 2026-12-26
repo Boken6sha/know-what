@@ -59,3 +59,37 @@ test("export: valid lines, reads back, own events are not imported again", () =>
   assert.equal(r.events[0].title, "Übung; ".repeat(20).trim());
   assert.equal(r.events[0].minutes, 45);
 });
+
+test("weeks may start on Sunday", () => {
+  const rule = (more) => when(read(["UID:u", "DTSTART;VALUE=DATE:20270103", `RRULE:FREQ=WEEKLY;INTERVAL=2;${more}BYDAY=SU,TU;COUNT=4`]));
+  assert.deepEqual(rule("WKST=SU;"), ["2027-01-03", "2027-01-05", "2027-01-17", "2027-01-19"]);
+  assert.deepEqual(rule(""), ["2027-01-03", "2027-01-12", "2027-01-17", "2027-01-26"]);
+});
+
+test("one damaged event does not spoil the others", () => {
+  const good = ["UID:g", "DTSTART;VALUE=DATE:20270105"];
+  for (const bad of [["DTSTART;VALUE=DATE:20271340"], ["DTSTART:20270230T990000", "RRULE:FREQ=DAILY"]]) {
+    const r = read(["UID:x", ...bad], good);
+    assert.deepEqual([when(r), r.partial], [["2027-01-05"], 1]);
+  }
+  assert.deepEqual(when(read(["UID:x", "DTSTART;VALUE=DATE:20270104", "RRULE:FREQ=DAILY;INTERVAL=999999999999"], good)), ["2027-01-04", "2027-01-05"]);
+});
+
+test("an event over several days shows on each of them", () => {
+  const span = (from, to) => when(read(["UID:u", `DTSTART:${from}`, `DTEND:${to}`]));
+  assert.deepEqual(span("20270104T100000", "20270107T100000"), ["2027-01-04 10:00", "2027-01-05", "2027-01-06", "2027-01-07"]);
+  assert.deepEqual(span("20270104T000000", "20270106T000000"), ["2027-01-04 00:00", "2027-01-05"]);
+  assert.deepEqual(span("20270104T220000", "20270105T020000"), ["2027-01-04 22:00"]);
+});
+
+test("old series are read quickly", () => {
+  const many = Array.from({ length: 60 }, (_, i) => [`UID:${i}`, "DTSTART;TZID=Europe/Berlin:20160104T100000", "RRULE:FREQ=WEEKLY;UNTIL=20271231T000000Z"]);
+  const start = Date.now();
+  assert.ok(read(...many).events.length > 60);
+  assert.ok(Date.now() - start < 3000);
+});
+
+test("no line of an entry can become a line of the file", () => {
+  const s = L.normalise({ deadlines: [{ id: "d", title: "X\rRRULE:FREQ=DAILY\nY", due: "2026-12-31", done: null }] });
+  assert.ok(!/\r(?!\n)|^RRULE/m.test(exportIcs(s, "2026-12-22")));
+});

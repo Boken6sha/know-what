@@ -377,3 +377,9 @@ main.full > .head { flex: none; margin-bottom: 10px; }
 @keyframes pop { from { opacity: 0; scale: .94; } }
 @keyframes popped { 0% { opacity: 0; transform: translateY(-22px) scale(.86); } 60% { opacity: 1; transform: translateY(3px) scale(1.012); } }
 @keyframes fade { from { opacity: 0; } }
+
+/* A pasted link has no spaces and must not push the page wide. */
+.row :is(h3, p), .head h1, .plans .card b, .block button, .topics b, dialog :is(h2, p, b, small) { overflow-wrap: anywhere; }
+
+/* A message must not block what lies under it. */
+#toast { pointer-events: none; } #toast button { pointer-events: auto; }

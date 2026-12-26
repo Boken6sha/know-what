@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as I from "../web/i18n.mjs";
 
-const code = ["app", "ics", "board", "side", "figur", "reader"].map((f) => readFileSync(new URL(`../web/${f}.mjs`, import.meta.url), "utf8")).join("\n");
+const code = ["app", "ics", "board", "side", "figur", "reader", "tippen"].map((f) => readFileSync(new URL(`../web/${f}.mjs`, import.meta.url), "utf8")).join("\n");
 const known = new Set(I.TEXTS.map(([de]) => de));
 const parts = (s) => [...s.matchAll(/\{\w+\}/g)].map(String).sort().join();
 
@@ -23,6 +23,7 @@ test("every text used in the app is in the table, and every one in the table is 
   for (const line of code.split("\n").filter((l) => /^const (PIECE|BOOK) |^ {2}\w+: \["[^"]+", view/.test(l)))
     for (const m of line.matchAll(/", "([^"]+)"\]|: \["([^"]+)", view/g)) used.add(m[1] ?? m[2]);
   for (const m of code.matchAll(/tr\(late\.length === 1 \? "([^"]+)" : "([^"]+)"/g)) { used.add(m[1]); used.add(m[2]); }
+  for (const m of code.matchAll(/tr\(days === 1 \? "([^"]+)" : "([^"]+)"/g)) { used.add(m[1]); used.add(m[2]); }
   assert.deepEqual([...used].filter((x) => !known.has(x)), []);
   assert.deepEqual([...known].filter((x) => !used.has(x)), []);
 });

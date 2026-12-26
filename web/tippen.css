@@ -1,0 +1,70 @@
+/* Typing: one colour per finger, the same on the hand and on the keyboard. */
+.c-tippen { --c: light-dark(#5856d6, #6e6cf0); }
+.f-lP, .f-rP { --f: var(--pink); } .f-lR, .f-rR { --f: var(--orange); } .f-lM, .f-rM { --f: var(--green); } .f-lI { --f: var(--blue); } .f-rI { --f: var(--purple); } .f-lT, .f-rT { --f: var(--teal); }
+
+.typing { max-width: 860px; }
+.typetop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding-top: 12px; }
+.typetop h1 { flex: 1 1 200px; overflow-wrap: anywhere; }
+.typestats { display: flex; gap: 20px; font-size: 17px; }
+.typestats.big { justify-content: center; gap: 34px; font-size: 32px; letter-spacing: -.02em; } .typestats.big span { display: grid; justify-items: center; } .typestats.big small { letter-spacing: 0; }
+.typedone { display: grid; justify-items: center; gap: 18px; margin: 12vh auto 0; max-width: 560px; padding: 34px 28px 28px; border-radius: 24px; background: var(--panel); box-shadow: var(--shadow); text-align: center; }
+.typedone h1, .typedone p { margin: 0; }
+.typestage { display: grid; justify-items: center; gap: 10px; margin-top: 14px; }
+
+.hands { width: min(460px, 100%); height: clamp(120px, 25vh, 184px); }
+.hands path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hands .rim { stroke: light-dark(#a9b4cc, #6b7190); } .hands path.rim[d$=Z] { stroke-width: 3; }
+.hands .skin { stroke: light-dark(#f6f8fd, #323548); } .hands path.skin[d$=Z] { fill: light-dark(#f6f8fd, #323548); stroke: none; }
+.finger path { stroke: var(--f); opacity: .2; transition: opacity .12s; }
+.finger .ring { fill: none; stroke: var(--f); stroke-width: 3; opacity: 0; }
+.finger.on path { opacity: 1; } .finger.hold path { opacity: .72; }
+.finger.on .ring { opacity: .55; }
+.hands .tip { fill: #fff; font-size: 17px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0000008c; stroke-width: 3px; stroke-linejoin: round; }
+.typehint { min-height: 24px; color: var(--soft); text-align: center; } .typehint b { display: inline-block; min-width: 26px; padding: 0 7px; margin-right: 5px; border-radius: 7px; background: var(--fill-more); color: var(--text); }
+
+.typebox { position: relative; width: 100%; padding: 20px 24px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); cursor: text; }
+.typebox:focus-within { box-shadow: var(--shadow), 0 0 0 2px color-mix(in srgb, var(--c) 60%, transparent); }
+.typetext { min-height: 4.8em; font: 500 22px/1.6 ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--soft); text-wrap: wrap; }
+.typetext .w { display: inline-block; max-width: 100%; white-space: pre-wrap; } .typetext .w:has(.enter) { display: inline; }
+.typetext .enter { opacity: .6; }
+.typetext .w > span { border-radius: 4px; }
+.typetext .right { color: var(--text); }
+.typetext .fixed { color: var(--warn); }
+.typetext .wrong { color: var(--alert); background: color-mix(in srgb, var(--alert) 18%, transparent); text-decoration: underline; }
+.typetext .now { background: var(--c); color: #fff; opacity: 1; }
+.typefield { position: absolute; left: 24px; bottom: 6px; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; resize: none; overflow: hidden; }
+.typebox .resume { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 18px; background: color-mix(in srgb, var(--glass-solid) 82%, transparent); font-weight: 600; }
+.typebox:focus-within .resume { display: none; }
+.shake { animation: typeshake .18s; }
+@keyframes typeshake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.caps:empty { display: none; }
+
+.keyboard { width: 100%; max-width: 760px; display: grid; gap: 5px; padding: 12px; border-radius: 18px; background: var(--group); box-shadow: var(--shadow); }
+.keyboard > div { display: flex; gap: 5px; }
+.key { position: relative; flex: 1 1 0; min-width: 0; height: clamp(26px, 4.6vh, 38px); display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 8px; font-size: 14px; font-weight: 600; overflow: hidden;
+  background: color-mix(in srgb, var(--f, var(--gray)) 17%, var(--menu)); box-shadow: 0 1px 2px #00000026; transition: background .1s, transform .1s; }
+.key small { font-size: 10.5px; }
+.key.bump::after { content: ""; position: absolute; bottom: 4px; width: 12px; height: 2px; border-radius: 1px; background: currentColor; opacity: .7; }
+.key.on, .key.hold { background: color-mix(in srgb, var(--f), #000 32%); color: #fff; transform: translateY(1px); } .key.on small, .key.hold small { color: #fff; }
+.key.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--f) 45%, transparent); }
+.key.slip { background: #d0132a; color: #fff; }
+.keyboard .last { padding-inline: 21% 8%; }
+.nohands .hands, .nohands .typehint, .nokeys .keyboard { display: none; }
+.typefoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+.typefoot p { font-size: 13px; }
+
+/* The overview */
+.modes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 18px; } .modes button { grid-column: span 2; } .modes button:nth-child(n + 4) { grid-column: span 3; }
+.modes button { display: grid; align-content: start; gap: 3px; min-height: 88px; padding: 15px 17px; border-radius: 18px; text-align: left; white-space: normal; background: var(--panel); box-shadow: var(--shadow); font-size: 15px; }
+.modes button:hover { background: var(--btn-over); }
+.modes small { font-size: 13px; line-height: 1.4; }
+.modes ~ * .lessons { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.keycaps { display: flex; flex-wrap: wrap; gap: 6px; } .keycaps .key { flex: none; width: 32px; height: 32px; }
+@media (max-width: 700px) {
+  .modes { grid-template-columns: 1fr; gap: 10px; } .modes button:nth-child(n) { grid-column: auto; min-height: 0; }
+  .typetop { display: grid; grid-template-columns: 1fr auto; } .typestats { grid-column: 1 / -1; grid-row: 2; }
+  .typestats.big { gap: 22px; font-size: 26px; }
+  .typetext { font-size: 18px; } .typebox { padding: 14px 16px; }
+  .keyboard { padding: 7px; gap: 3px; } .keyboard > div { gap: 3px; } .key { font-size: 11.5px; border-radius: 6px; gap: 2px; } .key small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } .key, .finger path { transition: none; } }

@@ -9,6 +9,14 @@ const cams = new Map(); // where the learner looks, per plan
 const ui = { picked: null, writing: null, draft: "", drag: false, focus: false, fresh: null, landed: null, color: "gelb" };
 /** While this is true, nothing from outside may redraw the wall. */
 export const boardBusy = () => ui.drag || ui.writing !== null || document.activeElement?.id === "pad";
+/** Typing or dragging: the wall on the screen holds the only copy of it. */
+export const boardHeld = () => ui.drag || ui.writing !== null;
+let redrawing = false;
+/** Run draw(). A text field that is replaced by it loses the focus, which does not mean that typing has ended. */
+export function whileRedrawing(draw) { redrawing = true; try { draw(); } finally { redrawing = false; } }
+let pressed = null; // what the pointer is on while it is down
+document.addEventListener("pointerdown", (e) => { pressed = e.target; }, true);
+for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, () => { pressed = null; }, true);
 export const boardWriting = () => ui.writing !== null;
 export function startWriting(note) { Object.assign(ui, { writing: note.id, draft: note.title ?? note.text, picked: note.id }); }
 export function leaveBoard() { Object.assign(ui, { picked: null, writing: null, drag: false, focus: false }); }
@@ -48,7 +56,8 @@ export function thumbnail(plan) {
 }
 
 /** save() stores and redraws, edit(note) opens its form, remove(note) asks first. */
-export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo }) {
+export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, record }) {
+  ui.drag = false; // a gesture on the wall before this one is over
   const at = new Map([...plan.notes, ...plan.stickies].map((n) => [n.id, n])), ropes = plan.style === "detektiv", states = L.noteStates(plan);
   const world = h("div", { class: "world" }), lines = svg("svg", { class: "lines", "aria-hidden": "true" }), threads = svg("svg", { class: "lines threads", "aria-hidden": "true" });
   const zoomText = h("span", { class: "num" });
@@ -134,13 +143,28 @@ export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo }
     ui.focus = true;
     save();
   }
+  /** Typing ended with a click on a button: keep the text now, but redraw only after the click, or it would hit nothing. */
+  function finishLate() {
+    const note = at.get(ui.writing);
+    ui.writing = null;
+    if (plan.stickies.includes(note)) {
+      note.text = ui.draft.trim() || note.text;
+      if (!note.text) plan.stickies = plan.stickies.filter((x) => x !== note);
+    } else if (note) {
+      note.title = ui.draft.trim() || note.title;
+      if (!note.title) L.removeNote(plan, note.id);
+    }
+    record();
+    const redraw = () => { for (const type of ["pointerup", "pointercancel"]) document.removeEventListener(type, redraw); setTimeout(save); };
+    for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, redraw);
+  }
   function pick(id) {
     ui.picked = id;
     for (const [key, x] of els) x.classList.toggle("picked", key === id);
   }
 
   /** Typing inside a note: Enter ends it, Tab starts the next one. */
-  const writeIn = (n, was, hintText, label) => h("textarea", { rows: 2, value: ui.draft, placeholder: hintText, "aria-label": label, oninput: (e) => { ui.draft = e.target.value; }, onblur: () => { if (ui.writing === n.id) finish(); },
+  const writeIn = (n, was, hintText, label) => h("textarea", { rows: 2, value: ui.draft, placeholder: hintText, "aria-label": label, oninput: (e) => { ui.draft = e.target.value; }, onblur: () => { if (!redrawing && ui.writing === n.id) (pressed?.closest?.("button:not(.port), input, a, label, select") ? finishLate : finish)(); },
     onkeydown: (e) => {
       e.stopPropagation();
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); finish(); }
@@ -271,7 +295,7 @@ export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo }
     if (cam) look(); else fit();
     drawLines(); // lines that leave below need the height
     const area = world.querySelector("textarea");
-    if (area) {
+    if (area && els.has(ui.writing)) {
       const box = els.get(ui.writing).getBoundingClientRect(), wall = el.getBoundingClientRect(); // a new note may lie outside the view
       const over = (lo, hi, min, max) => (hi > max ? max - hi : lo < min ? min - lo : 0);
       cam = { ...cam, x: cam.x + over(box.left, box.right, wall.left + 20, wall.right - 50), y: cam.y + over(box.top, box.bottom, wall.top + 20, wall.bottom - 60) };
