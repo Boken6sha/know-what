@@ -1,0 +1,1475 @@
+{
+ "welten": [
+  {
+   "id": "mei",
+   "titel": {
+    "de": "Teehaus",
+    "en": "Tea house",
+    "es": "Casa de té"
+   },
+   "farbe": ["#3fae91", "#17594d", "#ffd98a"],
+   "luecke": 18,
+   "weg": [
+    [265, 1062, 1],
+    [365, 985],
+    [405, 890, 1],
+    [355, 800],
+    [278, 735, 1],
+    [235, 655],
+    [245, 565, 1],
+    [288, 480],
+    [345, 425],
+    [400, 395],
+    [508, 362, 1],
+    [612, 392],
+    [606, 480],
+    [618, 570, 1],
+    [690, 655],
+    [790, 690],
+    [885, 690, 1],
+    [960, 680],
+    [1003, 642],
+    [1100, 410],
+    [1195, 378, 1],
+    [1290, 412],
+    [1368, 448, 1],
+    [1430, 476],
+    [1500, 480],
+    [1575, 476, 1],
+    [1650, 500],
+    [1735, 512],
+    [1815, 488, 1]
+   ],
+   "figur": {
+    "name": "Mei",
+    "zeichen": "美琳",
+    "alter": 24,
+    "farbe": "#c2306b",
+    "grund": ["#ffe3ec", "#cdeedd"],
+    "beruf": {
+     "de": "Führt das Teehaus ihrer Oma",
+     "en": "Runs her grandma’s tea house",
+     "es": "Lleva la casa de té de su abuela"
+    },
+    "art": {
+     "de": "Die Geduldige",
+     "en": "The patient one",
+     "es": "La paciente"
+    },
+    "text": {
+     "de": "Warm, aufmerksam und heimlich stur. Sie merkt sich, wie jeder Gast seinen Tee trinkt, und freut sich, wenn sich jemand auch etwas über sie merkt.",
+     "en": "Warm, attentive and secretly stubborn. She remembers how every guest takes their tea, and is happy when someone remembers something about her too.",
+     "es": "Cálida, atenta y terca en secreto. Recuerda cómo toma el té cada cliente y se alegra cuando alguien también recuerda algo de ella."
+    },
+    "werte": [5, 3, 2, 5, 4],
+    "mag": {
+     "de": "Jasmintee, Regen, alte Lieder",
+     "en": "Jasmine tea, rain, old songs",
+     "es": "Té de jazmín, lluvia, canciones antiguas"
+    },
+    "magnicht": {
+     "de": "Eile, kalter Tee",
+     "en": "Rushing, cold tea",
+     "es": "Las prisas, el té frío"
+    },
+    "traum": {
+     "de": "Ein zweites Teehaus am Meer",
+     "en": "A second tea house by the sea",
+     "es": "Una segunda casa de té junto al mar"
+    },
+    "spricht": {
+     "de": "Kurze, freundliche Sätze",
+     "en": "Short, friendly sentences",
+     "es": "Frases cortas y amables"
+    },
+    "geheimnis": {
+     "de": "Die Gedichte auf den Zetteln am Weg sind von ihr. Sie hat es noch niemandem gesagt.",
+     "en": "The poems on the notes along the way are hers. She hasn’t told anyone yet.",
+     "es": "Los poemas de las notas del camino son suyos. Aún no se lo ha dicho a nadie."
+    },
+    "wort": "谢谢",
+    "schluss": {
+     "de": "Du hast dir alles gemerkt. Sogar den Jasmintee.",
+     "en": "You remembered everything. Even the jasmine tea.",
+     "es": "Te has acordado de todo. Hasta del té de jazmín."
+    }
+   },
+   "treffen": [
+    {
+     "zh": "你好！",
+     "de": "Oh, hallo! Du bist wirklich den ganzen Weg gelaufen?",
+     "en": "Oh, hello! Did you really walk all the way?",
+     "es": "¡Oh, hola! ¿De verdad has venido andando todo el camino?",
+     "pose": "gruss"
+    },
+    {
+     "zh": "",
+     "de": "Ich bin Mei. Das Teehaus gehört meiner Oma, und ich kümmere mich darum.",
+     "en": "I’m Mei. The tea house belongs to my grandma, and I look after it.",
+     "es": "Soy Mei. La casa de té es de mi abuela y yo la cuido.",
+     "pose": "reden"
+    },
+    {
+     "zh": "",
+     "de": "Du hast die Zettel gelesen? Von wem die sind … keine Ahnung. Wirklich nicht.",
+     "en": "You read the notes? Who wrote them … no idea. Really.",
+     "es": "¿Has leído las notas? De quién son… ni idea. De verdad.",
+     "pose": "scheu"
+    }
+   ],
+   "gespraech": [
+    {
+     "zh": "你好！你来了。",
+     "de": "Hallo! Da bist du ja.",
+     "en": "Hello! There you are.",
+     "es": "¡Hola! Ya estás aquí.",
+     "pose": "gruss",
+     "antworten": ["你好！我来了。", "再见！", "他不在。"],
+     "danach": {
+      "zh": "很好！",
+      "de": "Sehr schön!",
+      "en": "Very good!",
+      "es": "¡Muy bien!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你想要什么？",
+     "de": "Was möchtest du?",
+     "en": "What would you like?",
+     "es": "¿Qué te apetece?",
+     "pose": "tee",
+     "antworten": ["我想要这个。", "她是我。", "没关系。"],
+     "danach": {
+      "zh": "好，给你。",
+      "de": "Gut, bitte schön.",
+      "en": "Good, here you are.",
+      "es": "Bien, aquí tienes.",
+      "pose": "tee"
+     }
+    },
+    {
+     "zh": "这个好不好？",
+     "de": "Ist das gut?",
+     "en": "Is this one good?",
+     "es": "¿Está bueno?",
+     "pose": "denken",
+     "antworten": ["很好，谢谢你！", "你在哪里？", "没有人。"],
+     "danach": {
+      "zh": "你说得很好！",
+      "de": "Du sprichst sehr gut!",
+      "en": "You speak very well!",
+      "es": "¡Hablas muy bien!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你去过哪里？",
+     "de": "Wo warst du schon überall?",
+     "en": "Where have you been?",
+     "es": "¿Dónde has estado?",
+     "pose": "reden",
+     "antworten": ["我哪里都没去过。", "多少？", "对不起，我不是她。"],
+     "danach": {
+      "zh": "我也没去过。",
+      "de": "Ich auch noch nirgends.",
+      "en": "Me neither.",
+      "es": "Yo tampoco.",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "你听不懂吗？",
+     "de": "Verstehst du mich nicht?",
+     "en": "Don’t you understand me?",
+     "es": "¿No me entiendes?",
+     "pose": "verwirrt",
+     "antworten": ["请问，可以再说一遍吗？", "我有一个人。", "他要去。"],
+     "danach": {
+      "zh": "可以！没关系。",
+      "de": "Klar! Kein Problem.",
+      "en": "Of course! No problem.",
+      "es": "¡Claro! No pasa nada.",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你还会来吗？",
+     "de": "Kommst du wieder?",
+     "en": "Will you come again?",
+     "es": "¿Volverás?",
+     "pose": "scheu",
+     "antworten": ["会，我还想来。", "不，他没有。", "是多少？"],
+     "danach": {
+      "zh": "谢谢你！再见！",
+      "de": "Danke dir! Bis bald!",
+      "en": "Thank you! See you!",
+      "es": "¡Gracias! ¡Hasta pronto!",
+      "pose": "gruss"
+     }
+    }
+   ],
+   "date": [
+    {
+     "zh": "你来了！我很想你。",
+     "de": "Du bist da! Ich habe dich sehr vermisst.",
+     "en": "You came! I missed you a lot.",
+     "es": "¡Has venido! Te he echado mucho de menos.",
+     "pose": "gruss",
+     "antworten": ["我也很想你。", "多少？", "再说一遍。"],
+     "danach": {
+      "zh": "你太好了！",
+      "de": "Du bist so lieb!",
+      "en": "You’re so sweet!",
+      "es": "¡Eres un encanto!",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "你看那个！大不大？",
+     "de": "Schau mal, der Mond! Groß, oder?",
+     "en": "Look at the moon! Isn’t it big?",
+     "es": "¡Mira la luna! Es grande, ¿no?",
+     "pose": "reden",
+     "antworten": ["很大！", "我去吧。", "他们吃了。"],
+     "danach": {
+      "zh": "就是！",
+      "de": "Genau!",
+      "en": "It really is!",
+      "es": "¡Pues sí!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "现在你想吃什么？",
+     "de": "Was möchtest du jetzt essen?",
+     "en": "What would you like to eat now?",
+     "es": "¿Qué quieres comer ahora?",
+     "pose": "tee",
+     "antworten": ["你吃什么，我就吃什么。", "我被他吃了。", "他们现在不在。"],
+     "danach": {
+      "zh": "好，我们吃这个吧。",
+      "de": "Gut, dann essen wir das hier.",
+      "en": "Good, let’s have this then.",
+      "es": "Bien, entonces comamos esto.",
+      "pose": "tee"
+     }
+    },
+    {
+     "zh": "你会自己做吗？",
+     "de": "Kannst du das selbst machen?",
+     "en": "Can you make it yourself?",
+     "es": "¿Sabes hacerlo tú?",
+     "pose": "denken",
+     "antworten": ["不会，我想看你做。", "你们走吧。", "我有他们。"],
+     "danach": {
+      "zh": "没关系，我会！",
+      "de": "Macht nichts, ich kann es!",
+      "en": "No problem, I can!",
+      "es": "¡No importa, yo sí sé!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你知道我想说什么吗？",
+     "de": "Weißt du, was ich sagen möchte?",
+     "en": "Do you know what I want to say?",
+     "es": "¿Sabes qué quiero decir?",
+     "pose": "scheu",
+     "antworten": ["不知道。你说吧！", "知道，再见。", "她在吃。"],
+     "danach": {
+      "zh": "我说了，你也要说。",
+      "de": "Wenn ich es sage, musst du auch.",
+      "en": "If I say it, you have to as well.",
+      "es": "Si yo lo digo, tú también.",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "有你在，我很好。",
+     "de": "Wenn du da bist, geht es mir gut.",
+     "en": "When you’re here, I’m happy.",
+     "es": "Cuando estás aquí, estoy bien.",
+     "pose": "liebe",
+     "antworten": ["有你在，我也很好。", "没有，我走了。", "你给他吧。"],
+     "danach": {
+      "zh": "啊，你太会说了！",
+      "de": "Ach, du weißt genau, was man sagt!",
+      "en": "Oh, you’re such a charmer!",
+      "es": "¡Ay, qué bien hablas!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你想和我去哪里？",
+     "de": "Wohin möchtest du mit mir gehen?",
+     "en": "Where would you like to go with me?",
+     "es": "¿Adónde quieres ir conmigo?",
+     "pose": "reden",
+     "antworten": ["和你去哪里都好。", "我吃了他们。", "我不知道你是什么。"],
+     "danach": {
+      "zh": "那我们哪里都去！",
+      "de": "Dann gehen wir einfach überallhin!",
+      "en": "Then let’s go everywhere!",
+      "es": "¡Entonces vamos a todas partes!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "我们还会来吗？",
+     "de": "Kommen wir wieder her?",
+     "en": "Will we come here again?",
+     "es": "¿Volveremos aquí?",
+     "pose": "scheu",
+     "antworten": ["会，我们还要来！", "不，对不起。", "请问，你是什么人？"],
+     "danach": {
+      "zh": "说好了！",
+      "de": "Abgemacht!",
+      "en": "It’s a promise!",
+      "es": "¡Prometido!",
+      "pose": "liebe"
+     }
+    }
+   ],
+   "stufen": [
+    ["neu", 0, 0],
+    ["merken", 0, 0],
+    ["neu", 1, 1],
+    ["hoeren", 0, 1],
+    ["neu", 2, 2],
+    ["schreiben", 0, 2],
+    ["neu", 3, 3],
+    ["neu", 4, 4],
+    ["treffen", 0, 4],
+    ["reden", 0, 4],
+    ["date", 0, 4]
+   ],
+   "anfang": {
+    "de": "Eine kleine Stadt am Kanal, kurz vor Sonnenuntergang. Drüben am Wasser leuchtet ein Teehaus. Lauf hin. Auf dem Weg hat jemand Zettel aufgehängt.",
+    "en": "A small canal town, shortly before sunset. Across the water a tea house is glowing. Walk over to it. Someone has hung up notes along the way.",
+    "es": "Una pequeña ciudad junto al canal, poco antes de la puesta de sol. Al otro lado del agua brilla una casa de té. Ve hacia ella. Alguien ha colgado notas por el camino."
+   },
+   "orte": [
+    {
+     "de": "Alte Gasse",
+     "en": "Old lane",
+     "es": "Callejón viejo"
+    },
+    {
+     "de": "Sonnige Mauer",
+     "en": "Sunny wall",
+     "es": "Muro soleado"
+    },
+    {
+     "de": "Unter der Weide",
+     "en": "Under the willow",
+     "es": "Bajo el sauce"
+    },
+    {
+     "de": "Reihe der Läden",
+     "en": "Row of shops",
+     "es": "Hilera de tiendas"
+    },
+    {
+     "de": "Ferne Brücke",
+     "en": "Far bridge",
+     "es": "Puente lejano"
+    },
+    {
+     "de": "Bootstreppe",
+     "en": "Boat steps",
+     "es": "Escalera de las barcas"
+    },
+    {
+     "de": "Platz am Hoftor",
+     "en": "Square by the gate",
+     "es": "Plaza del portón"
+    },
+    {
+     "de": "Kleine Brücke",
+     "en": "Little bridge",
+     "es": "Puente pequeño"
+    },
+    {
+     "de": "Vor dem Teehaus",
+     "en": "In front of the tea house",
+     "es": "Delante de la casa de té"
+    },
+    {
+     "de": "Im Teehaus",
+     "en": "Inside the tea house",
+     "es": "Dentro de la casa de té"
+    },
+    {
+     "de": "Terrasse am Wasser",
+     "en": "Terrace by the water",
+     "es": "Terraza junto al agua"
+    }
+   ],
+   "zettel": [
+    {
+     "de": "„Wer langsam geht, hört den Kanal.“ Ein Zettel ohne Namen.",
+     "en": "“Those who walk slowly hear the canal.” A note without a name.",
+     "es": "«Quien camina despacio oye el canal». Una nota sin nombre."
+    },
+    {
+     "de": "„Die Mauer hebt die Sonne für den Abend auf.“",
+     "en": "“The wall keeps the sun for the evening.”",
+     "es": "«El muro guarda el sol para la noche»."
+    },
+    {
+     "de": "„Die Weide verbeugt sich vor jedem. Verbeug dich zurück.“",
+     "en": "“The willow bows to everyone. Bow back.”",
+     "es": "«El sauce saluda a todos. Devuélvele el saludo»."
+    },
+    {
+     "de": "„Alle Läden haben zu. Nur der Duft von Jasmin hat noch offen.“",
+     "en": "“All the shops are shut. Only the scent of jasmine is still open.”",
+     "es": "«Las tiendas ya han cerrado. Solo el aroma a jazmín sigue abierto»."
+    },
+    {
+     "de": "„Auf der Brücke gehört man zu keinem Ufer.“",
+     "en": "“On the bridge you belong to neither shore.”",
+     "es": "«En el puente no perteneces a ninguna orilla»."
+    },
+    {
+     "de": "„Das Boot wartet auch. Es redet nur nicht darüber.“",
+     "en": "“The boat is waiting too. It just doesn’t talk about it.”",
+     "es": "«La barca también espera. Solo que no lo dice»."
+    },
+    {
+     "de": "„Hinter dem Tor ist eine Abkürzung. Oma sagt, das ist ein Geheimnis.“",
+     "en": "“There is a shortcut behind the gate. Grandma says it’s a secret.”",
+     "es": "«Detrás del portón hay un atajo. La abuela dice que es un secreto»."
+    },
+    {
+     "de": "„Noch eine Brücke. Das Wasser für den Tee kocht schon.“",
+     "en": "“One more bridge. The water for the tea is already boiling.”",
+     "es": "«Un puente más. El agua del té ya hierve»."
+    }
+   ],
+   "begegnung": [
+    {
+     "zh": "你是走来的吗？",
+     "de": "Bist du zu Fuß gekommen?",
+     "en": "Did you walk here?",
+     "es": "¿Has venido andando?",
+     "pose": "reden",
+     "antworten": ["对，我自己走来的。", "不，我被他吃了。", "你们是什么？"],
+     "danach": {
+      "zh": "你太能走了！",
+      "de": "Du bist ja gut zu Fuß!",
+      "en": "You’re quite a walker!",
+      "es": "¡Qué bien andas!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你是一个人来的吗？",
+     "de": "Bist du allein gekommen?",
+     "en": "Did you come alone?",
+     "es": "¿Has venido sin compañía?",
+     "pose": "reden",
+     "antworten": ["对，就我一个人。", "再见，他们！", "多少？"],
+     "danach": {
+      "zh": "我也是一个人。",
+      "de": "Ich bin auch allein.",
+      "en": "I’m on my own too.",
+      "es": "Yo también estoy sola.",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "你是不是有什么想说的？",
+     "de": "Möchtest du etwas sagen?",
+     "en": "Is there something you want to say?",
+     "es": "¿Quieres decir algo?",
+     "pose": "denken",
+     "antworten": ["对不起，我还不太会说。", "没有，你走吧。", "我有一个他。"],
+     "danach": {
+      "zh": "没关系，你说得很好！",
+      "de": "Macht nichts, du sprichst sehr gut!",
+      "en": "Don’t worry, you speak very well!",
+      "es": "¡No pasa nada, hablas muy bien!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "那你想不想上来？",
+     "de": "Möchtest du denn hochkommen?",
+     "en": "Would you like to come up, then?",
+     "es": "¿Quieres subir, entonces?",
+     "pose": "gruss",
+     "antworten": ["想！谢谢你！", "不，我不是人。", "我没有你们。"],
+     "danach": {
+      "zh": "好，来吧！",
+      "de": "Gut, dann komm!",
+      "en": "Good, come on!",
+      "es": "¡Bien, ven!",
+      "pose": "lachen"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ray",
+   "titel": {
+    "de": "Nachtmarkt",
+    "en": "Night market",
+    "es": "Mercado nocturno"
+   },
+   "farbe": ["#f2893a", "#9c3517", "#ffe6a8"],
+   "luecke": 19,
+   "weg": [
+    [330, 1070, 1],
+    [430, 1052],
+    [515, 1035, 1],
+    [585, 985],
+    [655, 940, 1],
+    [730, 945],
+    [805, 920, 1],
+    [855, 868],
+    [915, 822, 1],
+    [985, 822],
+    [1055, 800, 1],
+    [1085, 745],
+    [1110, 698, 1],
+    [1180, 728],
+    [1250, 732, 1],
+    [1300, 670],
+    [1290, 588, 1],
+    [1335, 535],
+    [1415, 528, 1],
+    [1490, 532],
+    [1540, 160],
+    [1655, 158, 1]
+   ],
+   "figur": {
+    "name": "Ray",
+    "zeichen": "蕊",
+    "alter": 26,
+    "farbe": "#ad5600",
+    "grund": ["#fff0cc", "#ffd2a6"],
+    "beruf": {
+     "de": "Straßenfotografin",
+     "en": "Street photographer",
+     "es": "Fotógrafa callejera"
+    },
+    "art": {
+     "de": "Die Draufgängerin",
+     "en": "The daredevil",
+     "es": "La atrevida"
+    },
+    "text": {
+     "de": "Frech, schnell und immer unterwegs. Sie zieht dich auf, meint es aber gut. Ernst wird sie nur, wenn es um ihre Bilder geht.",
+     "en": "Cheeky, quick and always on the move. She teases you but means well. She only gets serious about her pictures.",
+     "es": "Descarada, rápida y siempre en marcha. Te toma el pelo, pero con cariño. Solo se pone seria con sus fotos."
+    },
+    "werte": [3, 5, 5, 1, 3],
+    "mag": {
+     "de": "Scharfes Essen, Neonlicht, Umwege",
+     "en": "Spicy food, neon light, detours",
+     "es": "Comida picante, luces de neón, desvíos"
+    },
+    "magnicht": {
+     "de": "Gestellte Fotos, Langeweile",
+     "en": "Posed photos, boredom",
+     "es": "Las fotos posadas, el aburrimiento"
+    },
+    "traum": {
+     "de": "Eine eigene Ausstellung",
+     "en": "Her own exhibition",
+     "es": "Su propia exposición"
+    },
+    "spricht": {
+     "de": "Schnell und locker, mit vielen Fragen",
+     "en": "Fast and casual, with many questions",
+     "es": "Rápido y relajado, con muchas preguntas"
+    },
+    "geheimnis": {
+     "de": "Sie hat Höhenangst und klettert trotzdem auf Dächer.",
+     "en": "She is afraid of heights and climbs onto roofs anyway.",
+     "es": "Tiene vértigo y aun así se sube a los tejados."
+    },
+    "wort": "快",
+    "schluss": {
+     "de": "Halt still. Nein, lach ruhig. Das ist das beste Bild heute.",
+     "en": "Hold still. No, go on and laugh. That’s the best shot today.",
+     "es": "No te muevas. No, ríete. Es la mejor foto de hoy."
+    }
+   },
+   "treffen": [
+    {
+     "zh": "你好！",
+     "de": "Hey, du stehst mitten in meinem Bild! Nein, bleib. So ist es sogar besser.",
+     "en": "Hey, you’re standing in my shot! No, stay. It’s even better like this.",
+     "es": "¡Eh, te has metido en mi foto! No, quédate. Así queda mejor.",
+     "pose": "gruss"
+    },
+    {
+     "zh": "",
+     "de": "Ich bin Ray. Ich fotografiere den Nachtmarkt, bis die letzte Suppe verkauft ist.",
+     "en": "I’m Ray. I photograph the night market until the last soup is sold.",
+     "es": "Soy Ray. Fotografío el mercado nocturno hasta que se vende la última sopa.",
+     "pose": "reden"
+    },
+    {
+     "zh": "",
+     "de": "Siehst du das Turmhaus ganz hinten? Oben ist eine Dachterrasse. Schaffst du es bis dahin, zeige ich dir die Aussicht.",
+     "en": "See the tower house at the far end? There’s a roof terrace on top. If you make it that far, I’ll show you the view.",
+     "es": "¿Ves la casa torre del fondo? Arriba hay una azotea. Si llegas hasta allí, te enseño las vistas.",
+     "pose": "frech"
+    }
+   ],
+   "gespraech": [
+    {
+     "zh": "你怎么才来？我等你呢！",
+     "de": "Wieso kommst du erst jetzt? Ich warte auf dich!",
+     "en": "Why are you only here now? I’m waiting for you!",
+     "es": "¿Por qué llegas ahora? ¡Te estoy esperando!",
+     "pose": "ungeduldig",
+     "antworten": ["对不起，我来了！", "因为他爱吃。", "今天不大。"],
+     "danach": {
+      "zh": "没事！快来吃！",
+      "de": "Schon gut! Komm schnell essen!",
+      "en": "It’s fine! Come and eat, quick!",
+      "es": "¡No pasa nada! ¡Ven a comer!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你喜欢吃什么？",
+     "de": "Was isst du gern?",
+     "en": "What do you like to eat?",
+     "es": "¿Qué te gusta comer?",
+     "pose": "reden",
+     "antworten": ["我最喜欢吃这个。", "我叫他。", "已经两点了。"],
+     "danach": {
+      "zh": "真的吗？我也喜欢！",
+      "de": "Echt? Ich auch!",
+      "en": "Really? Me too!",
+      "es": "¿De verdad? ¡A mí también!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "这个太大了，我们一起吃吧？",
+     "de": "Das ist zu groß. Essen wir es zusammen?",
+     "en": "This is too big. Shall we share it?",
+     "es": "Esto es demasiado grande. ¿Lo comemos juntos?",
+     "pose": "frech",
+     "antworten": ["好，一起吃！", "谁是谁？", "我已经死了。"],
+     "danach": {
+      "zh": "你真好！",
+      "de": "Du bist echt nett!",
+      "en": "You’re really nice!",
+      "es": "¡Eres un encanto!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你为什么看着我？",
+     "de": "Warum schaust du mich an?",
+     "en": "Why are you looking at me?",
+     "es": "¿Por qué me miras?",
+     "pose": "frech",
+     "antworten": ["因为我喜欢你。", "因为今天是他。", "不要打我！"],
+     "danach": {
+      "zh": "你……别这么说！",
+      "de": "Du … sag so was nicht!",
+      "en": "You … don’t say things like that!",
+      "es": "Tú… ¡no digas esas cosas!",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "今天你想做什么？",
+     "de": "Was möchtest du heute machen?",
+     "en": "What do you want to do today?",
+     "es": "¿Qué quieres hacer hoy?",
+     "pose": "reden",
+     "antworten": ["我想跟你一起走走。", "我不像它。", "我从你家来。"],
+     "danach": {
+      "zh": "好！快走吧！",
+      "de": "Gut! Los, komm!",
+      "en": "Great! Let’s go!",
+      "es": "¡Vale! ¡Vamos!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你更喜欢我，还是更喜欢吃？",
+     "de": "Magst du lieber mich oder lieber Essen?",
+     "en": "Do you like me more, or food?",
+     "es": "¿Te gusto más yo o la comida?",
+     "pose": "frech",
+     "antworten": ["我更喜欢你！", "我应该叫你。", "我找不到家。"],
+     "danach": {
+      "zh": "你真会说！",
+      "de": "Du kannst ja charmant sein!",
+      "en": "You really know what to say!",
+      "es": "¡Qué bien sabes hablar!",
+      "pose": "lachen"
+     }
+    }
+   ],
+   "date": [
+    {
+     "zh": "从这里能看到我家！",
+     "de": "Von hier kann man mein Zuhause sehen!",
+     "en": "You can see my home from here!",
+     "es": "¡Desde aquí se ve mi casa!",
+     "pose": "gruss",
+     "antworten": ["真的吗？在哪里？", "我不需要孩子。", "请买东西。"],
+     "danach": {
+      "zh": "就在那里！很小吧？",
+      "de": "Da drüben! Winzig, oder?",
+      "en": "Right there! Tiny, isn’t it?",
+      "es": "¡Justo allí! Pequeñita, ¿eh?",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "看着我，别说，也别走。",
+     "de": "Schau mich an, nichts sagen, nicht weggehen.",
+     "en": "Look at me, don’t talk, don’t walk away.",
+     "es": "Mírame, no hables ni te vayas.",
+     "pose": "foto",
+     "antworten": ["好，我看着你。", "我走了，再见。", "谁打了它？"],
+     "danach": {
+      "zh": "真好看！这个我最喜欢。",
+      "de": "Wunderschön! Das mag ich am liebsten.",
+      "en": "Beautiful! This one’s my favourite.",
+      "es": "¡Precioso! Esta es mi favorita.",
+      "pose": "foto"
+     }
+    },
+    {
+     "zh": "你知道我为什么喜欢这里吗？",
+     "de": "Weißt du, warum ich es hier mag?",
+     "en": "Do you know why I like it here?",
+     "es": "¿Sabes por qué me gusta este sitio?",
+     "pose": "reden",
+     "antworten": ["不知道，你告诉我吧。", "因为你是孩子。", "不，我爱工作。"],
+     "danach": {
+      "zh": "因为在这里，我只听我自己的。",
+      "de": "Weil ich hier nur auf mich selbst höre.",
+      "en": "Because up here I only listen to myself.",
+      "es": "Porque aquí solo me escucho a mí misma.",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "我有事想告诉你。",
+     "de": "Ich möchte dir etwas sagen.",
+     "en": "There’s something I want to tell you.",
+     "es": "Quiero contarte algo.",
+     "pose": "scheu",
+     "antworten": ["你说吧，我听着。", "我不需要你。", "已经三点了。"],
+     "danach": {
+      "zh": "那么……你等一下。",
+      "de": "Also … warte kurz.",
+      "en": "Well … wait a moment.",
+      "es": "Pues… espera un momento.",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "你喜欢我吗？真的喜欢吗？",
+     "de": "Magst du mich? Wirklich?",
+     "en": "Do you like me? Really?",
+     "es": "¿Te gusto? ¿De verdad?",
+     "pose": "scheu",
+     "antworten": ["真的，我很喜欢你。", "我们一样大。", "我只喜欢买东西。"],
+     "danach": {
+      "zh": "我也是！从你来的那天就喜欢。",
+      "de": "Ich dich auch! Seit dem Tag, an dem du kamst.",
+      "en": "Me too! Since the day you came.",
+      "es": "¡Y tú a mí! Desde el día en que llegaste.",
+      "pose": "liebe"
+     }
+    },
+    {
+     "zh": "今天的工作太多了。你呢？",
+     "de": "Heute war so viel Arbeit. Und bei dir?",
+     "en": "There was too much work today. And you?",
+     "es": "Hoy he tenido demasiado trabajo. ¿Y tú?",
+     "pose": "ungeduldig",
+     "antworten": ["我也一样，但是看到你就好了。", "我没有家。", "请让他出去。"],
+     "danach": {
+      "zh": "那我们今天不工作了！",
+      "de": "Dann arbeiten wir heute nicht mehr!",
+      "en": "Then no more work for us today!",
+      "es": "¡Pues hoy ya no trabajamos más!",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你需要我为你做什么吗？",
+     "de": "Kann ich etwas für dich tun?",
+     "en": "Is there anything I can do for you?",
+     "es": "¿Necesitas que haga algo por ti?",
+     "pose": "reden",
+     "antworten": ["不用，你在这里就好。", "我想买你的孩子。", "听，他死了。"],
+     "danach": {
+      "zh": "你怎么这么好？",
+      "de": "Warum bist du so lieb?",
+      "en": "Why are you so sweet?",
+      "es": "¿Por qué me tratas tan bien?",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "你还想跟我一起来吗？",
+     "de": "Möchtest du noch mal mit mir herkommen?",
+     "en": "Do you want to come here with me again?",
+     "es": "¿Quieres volver aquí conmigo?",
+     "pose": "frech",
+     "antworten": ["想！我们一起来。", "不，我等他。", "那个更大。"],
+     "danach": {
+      "zh": "说好了！别让我等！",
+      "de": "Abgemacht! Lass mich nicht warten!",
+      "en": "Deal! Don’t keep me waiting!",
+      "es": "¡Hecho! ¡No me hagas esperar!",
+      "pose": "liebe"
+     }
+    }
+   ],
+   "stufen": [
+    ["neu", 0, 0],
+    ["merken", 0, 0],
+    ["neu", 1, 1],
+    ["hoeren", 0, 1],
+    ["neu", 2, 2],
+    ["schreiben", 0, 2],
+    ["neu", 3, 3],
+    ["reden", 0, 3],
+    ["neu", 4, 4],
+    ["alles", 0, 4],
+    ["date", 0, 4]
+   ],
+   "anfang": {
+    "de": "Es hat geregnet, die Straße glänzt, und überall dampft es. Ganz hinten steht das Turmhaus mit der Dachterrasse. Mitten auf der Straße fotografiert jemand.",
+    "en": "It has been raining, the street is shining and steam is rising everywhere. At the far end stands the tower house with its roof terrace. Someone is taking photos in the middle of the street.",
+    "es": "Ha llovido, la calle brilla y sale vapor por todas partes. Al fondo está la casa torre con su azotea. Alguien hace fotos en mitad de la calle."
+   },
+   "orte": [
+    {
+     "de": "Stand mit den Dampfkörben",
+     "en": "Steam basket stall",
+     "es": "Puesto de las vaporeras"
+    },
+    {
+     "de": "Vor dem Gasthaus",
+     "en": "In front of the inn",
+     "es": "Delante de la posada"
+    },
+    {
+     "de": "Bei den Motorrollern",
+     "en": "By the scooters",
+     "es": "Junto a las motos"
+    },
+    {
+     "de": "Roter Stand",
+     "en": "Red stall",
+     "es": "Puesto rojo"
+    },
+    {
+     "de": "Grüner Stand",
+     "en": "Green stall",
+     "es": "Puesto verde"
+    },
+    {
+     "de": "Laternen am Kanal",
+     "en": "Lanterns by the canal",
+     "es": "Farolillos del canal"
+    },
+    {
+     "de": "Vor dem Pavillon",
+     "en": "In front of the pavilion",
+     "es": "Delante del pabellón"
+    },
+    {
+     "de": "Am Nudelstand",
+     "en": "At the noodle stall",
+     "es": "En el puesto de fideos"
+    },
+    {
+     "de": "In der Kurve",
+     "en": "In the bend",
+     "es": "En la curva"
+    },
+    {
+     "de": "Vor dem Turmhaus",
+     "en": "In front of the tower house",
+     "es": "Delante de la casa torre"
+    },
+    {
+     "de": "Dachterrasse",
+     "en": "Roof terrace",
+     "es": "Azotea"
+    }
+   ],
+   "zettel": [
+    {
+     "de": "Foto von Ray: du, völlig unscharf. „Bleib doch mal stehen!“",
+     "en": "Ray’s photo: you, completely blurred. “Would you stand still!”",
+     "es": "Foto de Ray: tú, en movimiento. «¡Para un momento!»"
+    },
+    {
+     "de": "Foto von Ray: das Gasthaus in einer Pfütze. „Steht auf dem Kopf. Ist besser so.“",
+     "en": "Ray’s photo: the inn in a puddle. “It’s upside down. Better that way.”",
+     "es": "Foto de Ray: la posada en un charco. «Está del revés. Mejor así»."
+    },
+    {
+     "de": "Foto von Ray: ein Roller mit Katze auf dem Sitz. „Die fährt besser als ich.“",
+     "en": "Ray’s photo: a scooter with a cat on the seat. “She drives better than I do.”",
+     "es": "Foto de Ray: una moto con un gato en el asiento. «Conduce mejor que yo»."
+    },
+    {
+     "de": "Foto von Ray: nur Dampf. „Das ist Kunst. Oder eine Teigtasche.“",
+     "en": "Ray’s photo: nothing but steam. “That’s art. Or a dumpling.”",
+     "es": "Foto de Ray: solo vapor. «Es arte. O una empanadilla»."
+    },
+    {
+     "de": "Foto von Ray: grünes Licht auf nassem Pflaster. „Dafür bleibe ich nachts wach.“",
+     "en": "Ray’s photo: green light on wet paving. “This is what I stay up for.”",
+     "es": "Foto de Ray: luz verde en el suelo mojado. «Por esto no duermo»."
+    },
+    {
+     "de": "Foto von Ray: Laternen über dem Kanal. „Nicht zählen. Anschauen.“",
+     "en": "Ray’s photo: lanterns above the canal. “Don’t count them. Look at them.”",
+     "es": "Foto de Ray: farolillos sobre el canal. «No los cuentes. Míralos»."
+    },
+    {
+     "de": "Foto von Ray: zwei Schalen auf einer Theke. „Eine davon ist deine. Komm rüber!“",
+     "en": "Ray’s photo: two bowls on a counter. “One of them is yours. Come over!”",
+     "es": "Foto de Ray: dos cuencos en una barra. «Uno es tuyo. ¡Ven!»"
+    },
+    {
+     "de": "Foto von Ray: deine leere Schale. „So schnell war noch niemand.“",
+     "en": "Ray’s photo: your empty bowl. “Nobody has ever been that fast.”",
+     "es": "Foto de Ray: tu cuenco vacío. «Nadie había sido tan rápido»."
+    },
+    {
+     "de": "Foto von Ray: du beim Lachen, diesmal scharf. „Das behalte ich.“",
+     "en": "Ray’s photo: you laughing, sharp this time. “I’m keeping this one.”",
+     "es": "Foto de Ray: tú riendo, esta vez nítida. «Esta me la quedo»."
+    },
+    {
+     "de": "Foto von Ray: die Lichterkette auf dem Dach. „Heute Abend. Bring Hunger mit.“",
+     "en": "Ray’s photo: the string of lights on the roof. “Tonight. Come hungry.”",
+     "es": "Foto de Ray: las luces de la azotea. «Esta noche. Ven con hambre»."
+    }
+   ]
+  },
+  {
+   "id": "yin",
+   "titel": {
+    "de": "Sternwarte",
+    "en": "Observatory",
+    "es": "Observatorio"
+   },
+   "farbe": ["#8f7ff0", "#392a86", "#e6e9ff"],
+   "luecke": -1,
+   "weg": [
+    [250, 1068, 1],
+    [380, 1022],
+    [505, 985, 1],
+    [640, 962],
+    [770, 948, 1],
+    [880, 925],
+    [985, 888, 1],
+    [1070, 850],
+    [1085, 785, 1],
+    [1060, 745],
+    [1015, 700],
+    [1000, 655, 1],
+    [1090, 628],
+    [1160, 602],
+    [1240, 592, 1],
+    [1350, 580],
+    [1450, 555],
+    [1492, 512, 1],
+    [1440, 465],
+    [1385, 422, 1],
+    [1400, 380],
+    [1440, 345],
+    [1466, 302, 1],
+    [1540, 304],
+    [1610, 308],
+    [1690, 312, 1]
+   ],
+   "figur": {
+    "name": "Yin",
+    "zeichen": "银",
+    "alter": 27,
+    "farbe": "#6d2f9c",
+    "grund": ["#ece4f6", "#b9a3d6"],
+    "beruf": {
+     "de": "Astronomin",
+     "en": "Astronomer",
+     "es": "Astrónoma"
+    },
+    "art": {
+     "de": "Die Nachtschwärmerin",
+     "en": "The night owl",
+     "es": "La noctámbula"
+    },
+    "text": {
+     "de": "Zurückhaltend und genau. Sie sagt selten, was sie fühlt, aber sie lässt dir abends das Licht an. Wer dranbleibt, erlebt ihren trockenen Witz.",
+     "en": "Reserved and precise. She rarely says what she feels, but she leaves the light on for you at night. Those who stay discover her dry humour.",
+     "es": "Reservada y precisa. Rara vez dice lo que siente, pero te deja la luz encendida por la noche. Quien insiste descubre su humor seco."
+    },
+    "werte": [2, 3, 3, 4, 5],
+    "mag": {
+     "de": "Klare Nächte, Spitze, Silberschmuck",
+     "en": "Clear nights, lace, silver jewellery",
+     "es": "Noches despejadas, encaje, joyas de plata"
+    },
+    "magnicht": {
+     "de": "Smalltalk, Unpünktlichkeit",
+     "en": "Small talk, lateness",
+     "es": "La charla vacía, la impuntualidad"
+    },
+    "traum": {
+     "de": "Einen Kometen entdecken",
+     "en": "To discover a comet",
+     "es": "Descubrir un cometa"
+    },
+    "spricht": {
+     "de": "Ganze Sätze, genaue Wörter",
+     "en": "Full sentences, precise words",
+     "es": "Frases completas, palabras precisas"
+    },
+    "geheimnis": {
+     "de": "Sie hat einen Stern nach ihrer Katze benannt.",
+     "en": "She named a star after her cat.",
+     "es": "Le puso a una estrella el nombre de su gata."
+    },
+    "wort": "月",
+    "schluss": {
+     "de": "Statistisch war dieser Abend unwahrscheinlich. Ich bin froh darüber.",
+     "en": "Statistically, this evening was unlikely. I’m glad it happened.",
+     "es": "Estadísticamente, esta noche era improbable. Me alegro de que ocurriera."
+    }
+   },
+   "treffen": [
+    {
+     "zh": "你好。",
+     "de": "Guten Abend. Die Sternwarte ist geschlossen. Eigentlich.",
+     "en": "Good evening. The observatory is closed. Officially.",
+     "es": "Buenas noches. El observatorio está cerrado. En teoría.",
+     "pose": "gruss"
+    },
+    {
+     "zh": "",
+     "de": "Ich bin Yin. Ich zähle hier Sterne. Die Schilder sind von mir, falls du dich beschweren willst.",
+     "en": "I’m Yin. I count stars here. The signs are mine, in case you want to complain.",
+     "es": "Soy Yin. Aquí cuento estrellas. Los letreros son míos, por si quieres quejarte.",
+     "pose": "reden"
+    },
+    {
+     "zh": "",
+     "de": "Die meisten kehren am Pavillon um. Du nicht. Das ist … bemerkenswert.",
+     "en": "Most people turn back at the pavilion. You didn’t. That is … remarkable.",
+     "es": "La mayoría da la vuelta en el pabellón. Tú no. Eso es… notable.",
+     "pose": "denken"
+    }
+   ],
+   "gespraech": [
+    {
+     "zh": "请坐。你想喝一点什么吗？",
+     "de": "Setz dich bitte. Möchtest du etwas trinken?",
+     "en": "Please sit. Would you like something to drink?",
+     "es": "Siéntate. ¿Quieres beber algo?",
+     "pose": "reden",
+     "antworten": ["好，谢谢。你喝什么，我就喝什么。", "我没有钱，再见。", "他住在这里。"],
+     "danach": {
+      "zh": "好，先喝，再说。",
+      "de": "Gut. Erst trinken, dann reden.",
+      "en": "Good. First we drink, then we talk.",
+      "es": "Bien. Primero bebemos, luego hablamos.",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你有问题想问我吗？",
+     "de": "Möchtest du mich etwas fragen?",
+     "en": "Do you have a question for me?",
+     "es": "¿Quieres preguntarme algo?",
+     "pose": "reden",
+     "antworten": ["有。你为什么住在这里？", "没有，我是老人。", "有人在睡。"],
+     "danach": {
+      "zh": "因为这里非常高，也非常美。",
+      "de": "Weil es hier sehr hoch und sehr schön ist.",
+      "en": "Because it’s very high up here, and very beautiful.",
+      "es": "Porque esto está muy alto y es muy hermoso.",
+      "pose": "sterne"
+     }
+    },
+    {
+     "zh": "你一直这么看着我。有事吗？",
+     "de": "Du schaust mich die ganze Zeit so an. Ist etwas?",
+     "en": "You keep looking at me like that. Is something the matter?",
+     "es": "Llevas un rato mirándome así. ¿Pasa algo?",
+     "pose": "verwirrt",
+     "antworten": ["没事，只是觉得你很美。", "有，把钱给我。", "我必须先睡。"],
+     "danach": {
+      "zh": "……你看看别的吧。",
+      "de": "… Schau bitte woanders hin.",
+      "en": "… Do look at something else.",
+      "es": "… Mira a otro lado, anda.",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "你能帮我拿一下这些东西吗？",
+     "de": "Kannst du mir kurz diese Sachen halten?",
+     "en": "Could you hold these things for me?",
+     "es": "¿Me sujetas un momento estas cosas?",
+     "pose": "lesen",
+     "antworten": ["行，放在哪里？", "我不帮朋友。", "它们都喝完了。"],
+     "danach": {
+      "zh": "放在这里。你真行。",
+      "de": "Leg sie hierhin. Nicht schlecht.",
+      "en": "Put them here. Not bad at all.",
+      "es": "Déjalas aquí. Nada mal.",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "我的朋友不多。你呢？",
+     "de": "Ich habe nicht viele Freunde. Und du?",
+     "en": "I don’t have many friends. And you?",
+     "es": "No tengo muchos amigos. ¿Y tú?",
+     "pose": "scheu",
+     "antworten": ["我希望当你的朋友。", "我不想见你。", "他的手很长。"],
+     "danach": {
+      "zh": "那么，从今天开始，你是我的朋友。",
+      "de": "Dann gehören wir ab heute zusammen, als Freunde.",
+      "en": "Then from today on, you’re my friend.",
+      "es": "Entonces, desde hoy somos amigos.",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你明天有时间吗？",
+     "de": "Hast du morgen Zeit?",
+     "en": "Do you have time tomorrow?",
+     "es": "¿Tienes tiempo mañana?",
+     "pose": "lesen",
+     "antworten": ["有，我一定来。", "没有，我是新的。", "大家都起来了。"],
+     "danach": {
+      "zh": "好，我等你回来。",
+      "de": "Gut. Ich warte, bis du wiederkommst.",
+      "en": "Good. I’ll wait for you to come back.",
+      "es": "Bien. Esperaré a que vuelvas.",
+      "pose": "scheu"
+     }
+    }
+   ],
+   "date": [
+    {
+     "zh": "你来得很早。",
+     "de": "Du bist früh da.",
+     "en": "You’re early.",
+     "es": "Llegas pronto.",
+     "pose": "gruss",
+     "antworten": ["我想早一点见到你。", "车已经开了。", "我要回家睡。"],
+     "danach": {
+      "zh": "我也是。不过，别告诉大家。",
+      "de": "Ich auch. Aber verrat es niemandem.",
+      "en": "Me too. But don’t tell anyone.",
+      "es": "Yo también. Pero no se lo digas a nadie.",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "今天真美，是不是？",
+     "de": "Heute ist es wirklich schön, nicht wahr?",
+     "en": "It’s truly beautiful today, isn’t it?",
+     "es": "Hoy está precioso, ¿verdad?",
+     "pose": "sterne",
+     "antworten": ["是，不过你更美。", "是，我没带钱。", "不，我穿好了。"],
+     "danach": {
+      "zh": "你……再说一次。",
+      "de": "Du … sag das noch mal.",
+      "en": "You … say that again.",
+      "es": "Tú… dilo otra vez.",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "你看到了吗？你希望什么？",
+     "de": "Hast du die Sternschnuppe gesehen? Was wünschst du dir?",
+     "en": "Did you see that shooting star? What do you wish for?",
+     "es": "¿Has visto la estrella fugaz? ¿Qué deseas?",
+     "pose": "sterne",
+     "antworten": ["我希望一直跟你在一起。", "我希望有人买我的车。", "我什么都不喜欢。"],
+     "danach": {
+      "zh": "我想的也一样。",
+      "de": "Ich habe dasselbe gedacht.",
+      "en": "I was thinking the same.",
+      "es": "Yo pensaba lo mismo.",
+      "pose": "liebe"
+     }
+    },
+    {
+     "zh": "这种感觉，只有跟你在一起时才有。",
+     "de": "Dieses Gefühl habe ich nur, wenn ich mit dir zusammen bin.",
+     "en": "I only have this feeling when I’m with you.",
+     "es": "Solo siento esto cuando estoy contigo.",
+     "pose": "scheu",
+     "antworten": ["我也有这种感觉。", "我没有时间。", "请问，你是谁？"],
+     "danach": {
+      "zh": "我相信你。",
+      "de": "Ich glaube dir.",
+      "en": "I believe you.",
+      "es": "Te creo.",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "把手给我，好吗？",
+     "de": "Gibst du mir deine Hand?",
+     "en": "Will you give me your hand?",
+     "es": "¿Me das la mano?",
+     "pose": "reden",
+     "antworten": ["好，给你。", "不行，我在喝。", "我把花吃了。"],
+     "danach": {
+      "zh": "这样很好。",
+      "de": "So ist es gut.",
+      "en": "This is nice.",
+      "es": "Así está bien.",
+      "pose": "liebe"
+     }
+    },
+    {
+     "zh": "这花是给我的吗？",
+     "de": "Ist die Blume für mich?",
+     "en": "Is this flower for me?",
+     "es": "¿Esta flor es para mí?",
+     "pose": "verwirrt",
+     "antworten": ["是，我为你买的。", "不，是给他们的。", "花已经死了。"],
+     "danach": {
+      "zh": "非常美。谢谢你。",
+      "de": "Wunderschön. Danke.",
+      "en": "Very beautiful. Thank you.",
+      "es": "Muy bonita. Gracias.",
+      "pose": "scheu"
+     }
+    },
+    {
+     "zh": "我不太会说心里的事情。",
+     "de": "Über Gefühle kann ich nicht gut sprechen.",
+     "en": "I’m not good at talking about what’s in my heart.",
+     "es": "No se me da bien hablar de lo que siento.",
+     "pose": "scheu",
+     "antworten": ["没关系，我有时间听。", "那你回家吧。", "我心里没有你。"],
+     "danach": {
+      "zh": "有你真好。",
+      "de": "Schön, dass es dich gibt.",
+      "en": "It’s so good to have you.",
+      "es": "Qué bien tenerte aquí.",
+      "pose": "liebe"
+     }
+    },
+    {
+     "zh": "你还会回来看我吗？",
+     "de": "Besuchst du mich wieder?",
+     "en": "Will you come back to see me?",
+     "es": "¿Volverás a visitarme?",
+     "pose": "reden",
+     "antworten": ["一定会，明天就来！", "只有一次。", "我必须帮他。"],
+     "danach": {
+      "zh": "那么，明天见。",
+      "de": "Dann bis morgen.",
+      "en": "Then see you tomorrow.",
+      "es": "Entonces, hasta mañana.",
+      "pose": "liebe"
+     }
+    }
+   ],
+   "stufen": [
+    ["neu", 0, 0],
+    ["merken", 0, 0],
+    ["neu", 1, 1],
+    ["hoeren", 0, 1],
+    ["neu", 2, 2],
+    ["schreiben", 0, 2],
+    ["neu", 3, 3],
+    ["neu", 4, 4],
+    ["treffen", 0, 4],
+    ["reden", 0, 4],
+    ["date", 0, 4]
+   ],
+   "anfang": {
+    "de": "Ein Berg über den Wolken, ganz oben eine Sternwarte. In der Kuppel brennt noch Licht. An den Laternen am Weg hängen kleine, sehr ordentliche Schilder.",
+    "en": "A mountain above the clouds with an observatory at the top. A light is still on in the dome. Small, very tidy signs hang on the lanterns along the path.",
+    "es": "Una montaña sobre las nubes y, en lo alto, un observatorio. En la cúpula aún hay luz. De los faroles del camino cuelgan unos letreros pequeños y muy ordenados."
+   },
+   "orte": [
+    {
+     "de": "Fuß des Berges",
+     "en": "Foot of the mountain",
+     "es": "Al pie de la montaña"
+    },
+    {
+     "de": "Zweite Laterne",
+     "en": "Second lantern",
+     "es": "Segundo farol"
+    },
+    {
+     "de": "Untere Stufen",
+     "en": "Lower steps",
+     "es": "Escalones de abajo"
+    },
+    {
+     "de": "Breite Kehre",
+     "en": "Wide bend",
+     "es": "Curva ancha"
+    },
+    {
+     "de": "Steile Treppe",
+     "en": "Steep stairs",
+     "es": "Escalera empinada"
+    },
+    {
+     "de": "Am Pavillon",
+     "en": "At the pavilion",
+     "es": "Junto al pabellón"
+    },
+    {
+     "de": "Kante über dem Nebel",
+     "en": "Edge above the mist",
+     "es": "Borde sobre la niebla"
+    },
+    {
+     "de": "Letzte Kehre",
+     "en": "Last bend",
+     "es": "Última curva"
+    },
+    {
+     "de": "Vor der Sternwarte",
+     "en": "In front of the observatory",
+     "es": "Delante del observatorio"
+    },
+    {
+     "de": "In der Bibliothek",
+     "en": "In the library",
+     "es": "En la biblioteca"
+    },
+    {
+     "de": "Terrasse an der Kuppel",
+     "en": "Terrace by the dome",
+     "es": "Terraza de la cúpula"
+    }
+   ],
+   "zettel": [
+    {
+     "de": "Schild: „Sternwarte: oben. Besuch: unwahrscheinlich.“",
+     "en": "Sign: “Observatory: at the top. Visitors: unlikely.”",
+     "es": "Letrero: «Observatorio: arriba. Visitas: improbables»."
+    },
+    {
+     "de": "Schild: „Bitte das Licht nicht streicheln. Die Motten sind eifersüchtig.“",
+     "en": "Sign: “Please do not pet the light. The moths get jealous.”",
+     "es": "Letrero: «No acaricien la luz. Las polillas se ponen celosas»."
+    },
+    {
+     "de": "Schild: „Ab hier sind die Sterne näher. Um etwa zwölf Meter.“",
+     "en": "Sign: “From here on the stars are closer. By about twelve metres.”",
+     "es": "Letrero: «Desde aquí las estrellas están más cerca. Unos doce metros»."
+    },
+    {
+     "de": "Schild: „Die meisten kehren hier um. Statistisch.“",
+     "en": "Sign: “Most people turn back here. Statistically.”",
+     "es": "Letrero: «La mayoría da la vuelta aquí. Según la estadística»."
+    },
+    {
+     "de": "Schild: „Sie sind ja immer noch da.“",
+     "en": "Sign: “You are still here.”",
+     "es": "Letrero: «Vaya, sigue usted aquí»."
+    },
+    {
+     "de": "Schild: „Bank mit Aussicht. Setzen erlaubt. Seufzen auch.“",
+     "en": "Sign: “Bench with a view. Sitting allowed. Sighing too.”",
+     "es": "Letrero: «Banco con vistas. Se permite sentarse. Y suspirar»."
+    },
+    {
+     "de": "Schild: „Der Nebel unten ist nur eine Wolke, die müde ist.“",
+     "en": "Sign: “The mist below is just a cloud that is tired.”",
+     "es": "Letrero: «La niebla de abajo es solo una nube cansada»."
+    },
+    {
+     "de": "Schild, noch feuchte Tinte: „Ich habe Licht für Sie angelassen.“",
+     "en": "Sign, the ink still wet: “I have left a light on for you.”",
+     "es": "Letrero con la tinta aún fresca: «Le he dejado la luz encendida»."
+    }
+   ],
+   "begegnung": [
+    {
+     "zh": "你怎么来了？有事吗？",
+     "de": "Was führt dich her? Ist etwas?",
+     "en": "What brings you here? Is something the matter?",
+     "es": "¿Qué te trae por aquí? ¿Pasa algo?",
+     "pose": "reden",
+     "antworten": ["我听说这里非常美。", "有，我的车死了。", "我住在你家。"],
+     "danach": {
+      "zh": "是很美。不过，来的人不多。",
+      "de": "Es ist sehr schön. Aber es kommen nicht viele.",
+      "en": "It is beautiful. But not many people come.",
+      "es": "Es muy bonito. Pero no viene mucha gente.",
+      "pose": "reden"
+     }
+    },
+    {
+     "zh": "你是一个人走上来的吗？",
+     "de": "Bist du allein hier heraufgelaufen?",
+     "en": "Did you walk up here on your own?",
+     "es": "¿Has subido a pie sin compañía?",
+     "pose": "denken",
+     "antworten": ["对，一直走，没坐车。", "不，我在睡。", "对，我是一件花。"],
+     "danach": {
+      "zh": "真行。大家都不想走。",
+      "de": "Nicht schlecht. Sonst will nie jemand laufen.",
+      "en": "Not bad. Nobody ever wants to walk.",
+      "es": "Nada mal. Nadie quiere andar.",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "你知道这些都是什么吗？",
+     "de": "Weißt du, was das da oben alles ist?",
+     "en": "Do you know what all these up there are?",
+     "es": "¿Sabes qué es todo eso de ahí arriba?",
+     "pose": "sterne",
+     "antworten": ["不知道，你能告诉我吗？", "都是钱！", "是我的孩子。"],
+     "danach": {
+      "zh": "可以。不过，要很长时间。",
+      "de": "Kann ich. Es dauert aber sehr lange.",
+      "en": "I can. But it will take a long time.",
+      "es": "Puedo. Pero llevará mucho tiempo.",
+      "pose": "lachen"
+     }
+    },
+    {
+     "zh": "那么，想不想一起看看？",
+     "de": "Möchtest du mit mir zusammen schauen?",
+     "en": "Would you like to take a look together, then?",
+     "es": "¿Quieres que miremos juntos, entonces?",
+     "pose": "reden",
+     "antworten": ["想，非常想！", "不，先给我钱。", "我已经喝完了。"],
+     "danach": {
+      "zh": "好，跟我来。",
+      "de": "Gut. Komm mit.",
+      "en": "Good. Come with me.",
+      "es": "Bien. Ven conmigo.",
+      "pose": "lachen"
+     }
+    }
+   ]
+  }
+ ]
+}

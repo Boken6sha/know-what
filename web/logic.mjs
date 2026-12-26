@@ -14,7 +14,7 @@ export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 
 export const emptyState = () => ({
   settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte" },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, timer: null,
+  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, timer: null,
 });
 
 /** Fill missing parts, so older files and imports always open. */
@@ -38,6 +38,7 @@ export function normalise(data) {
   for (const x of out.ideas) text(x, "note");
   for (const x of out.decks) text(x, "lang");
   for (const x of out.cards) { text(x, "front", "?"); text(x, "back", "?"); }
+  out.game = Object.fromEntries(Object.entries(out.game).filter(([, x]) => object(x) && ["stars", "at", "met"].some((k) => Number.isFinite(x[k]))));
   for (const plan of out.plans) for (const key of ["notes", "links", "stickies"]) plan[key] = Array.isArray(plan[key]) ? plan[key].filter(object) : [];
   return out;
 }
@@ -502,13 +503,14 @@ export function wordFamilies(course, lesson, max = 4) {
 export function inPinyin(course, text) {
   const reading = new Map(course.woerter.map(([w, r]) => [w, r]));
   return text.replace(/[\u4e00-\u9fff]+/g, (part) => {
-    const out = [];
-    for (let i = 0; i < part.length;) {
-      let n = Math.min(5, part.length - i);
-      while (n > 1 && !reading.has(part.slice(i, i + n))) n -= 1;
-      out.push(reading.get(part.slice(i, i + n)) || part.slice(i, i + n));
-      i += n;
+    const best = [[0, []]]; // for every place in the text: characters without a reading, and the words up to here
+    for (let end = 1; end <= part.length; end++) for (let n = 1; n <= Math.min(5, end); n++) {
+      const word = part.slice(end - n, end), [miss, before] = best[end - n];
+      if (n > 1 && !reading.has(word)) continue;
+      const cost = miss + (reading.has(word) ? 0 : 1);
+      if (!best[end] || cost < best[end][0] || (cost === best[end][0] && before.length + 1 < best[end][1].length)) best[end] = [cost, [...before, reading.get(word) || word]];
     }
+    const out = best.at(-1)[1];
     return out.join(" ");
   });
 }

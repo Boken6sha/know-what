@@ -22,6 +22,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Sprachen:** Sprache und Thema wählen und loslernen. Neue Wörter werden erst gezeigt, dann tippst du sie ein. Wiederholung in wachsenden Abständen, Vorlesen
 - **Neue Sprachen:** ein fertiger Prompt lässt eine KI den Grundwortschatz aus freien Texten auszählen, statistisch prüfen und nach Themen sortieren; das Ergebnis importierst du
 - **Chinesisch-Kurs:** 1.419 Wörter, nach 33 Themen oder in 95 Lektionen, aus 48 Millionen Wörtern freier Texte ausgezählt und [statistisch geprüft](sprachen/chinesisch/TEST.md), mit Aussprache, Satzbau, Beispielsätzen und Terminen für den Wochenplan
+- **Spiel:** In „Sprachen“ von Karteikarten auf Spiel umschalten und dieselben Wörter auf gemalten Karten lernen. Eine Figur läuft von Level zu Level, zwei von drei Sternen öffnen das nächste, den dritten gibt es für Wörter, die du an einem anderen Tag noch weißt. Drei Welten mit je 75 Wörtern, für Chinesisch mit Mei, Ray und Yin: Zettel am Weg, Gespräche nur aus gelernten Wörtern und am Ende jeder Welt ein Date mit Steckbrief. Alles läuft offline
 - **Tippen:** Zehnfingersystem lernen. Zwei Hände über dem Text zeigen den Finger für den nächsten Buchstaben, weiter geht es erst mit der richtigen Taste. 20 Lektionen, Vokabeln der Sprache, die du gerade lernst (erst in Sätzen, dann aus dem Kopf, mit Wirkung auf die Wiederholung), häufige Wörter, kleine Texte, eigener Text, auf Zeit und Übungen für deine schwierigen Tasten; für deutsche, amerikanische, britische und spanische Tastaturen
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
@@ -107,6 +108,7 @@ Für diese Dienste gelten die Datenschutzregeln der Anbieter.
 | Beispielsätze im Kurs, von Tatoeba | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) | [Autorinnen und Autoren](sprachen/chinesisch/tatoeba-autoren.tsv) |
 | Lernbücher (`web/noten-*`) | je Buch: GNU FDL / CC BY 3.0 US, CC BY-SA 4.0 oder gemeinfrei | [noten/QUELLEN.md](noten/QUELLEN.md) |
 | pdf.js mit OpenJPEG (`web/pdf*.mjs`) | [Apache 2.0](noten/pdfjs-LICENSE), [BSD-2-Clause](noten/openjpeg-LICENSE) | [noten/QUELLEN.md](noten/QUELLEN.md) |
+| Gemalte Karten, Szenen und Figuren im Spiel (`web/spiel-*.webp`) | mit KI-Werkzeugen erzeugt (Picsart, ElevenLabs), nicht unter MIT; außerhalb von Know What bitte erst nachfragen | |
 | Zeichnung der saudischen Flagge aus [flag-icons](https://github.com/lipis/flag-icons) | [MIT](web/flags-LICENSE.txt) | |
 
 Know What ist ein unabhängiges Projekt. Es ist nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden und wird von ihnen nicht unterstützt.

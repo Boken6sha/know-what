@@ -1,0 +1,113 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import * as G from "../web/spiel.mjs";
+import { inPinyin, normalise } from "../web/logic.mjs";
+
+const file = (name) => new URL(`../web/${name}`, import.meta.url), json = (name) => JSON.parse(readFileSync(file(name), "utf8"));
+const course = json("kurs-chinesisch.json"), { welten } = json("spiel.json");
+const words = course.woerter.map(([front, reading, back]) => ({ front, reading, back }));
+const D1 = "2026-03-01", D2 = "2026-03-02";
+
+test("words become worlds", () => {
+  const all = G.worldsOf(words, 3);
+  assert.equal(all.length, 3);
+  assert.ok(all.every((w) => w.length === 5 && w.every((l) => l.length === 15)));
+  assert.equal(all[1][0][0].front, course.woerter[75][0]);
+  assert.equal(G.worldsOf(words.slice(0, 19), 3).length, 0);
+  const small = G.worldsOf(words.slice(0, 23), 3);
+  assert.equal(small.length, 1);
+  assert.equal(small[0].flat().length, 23);
+  assert.ok(small[0].every((l) => l.length >= 4));
+  assert.equal(G.worldsOf(words.slice(0, 160), 3).length, 2);
+  course.lektionen.slice(0, 15).forEach((l, n) => assert.deepEqual([l.von, l.bis], [n * 15, n * 15 + 15])); // the game follows the lessons
+});
+
+test("levels open one after the other with two stars", () => {
+  const game = {};
+  assert.ok(G.levelOpen(game, "x", 0, 0) && !G.levelOpen(game, "x", 0, 1) && !G.worldOpen(game, "x", 1));
+  game[G.key("x", 0, 0)] = { stars: 1 };
+  assert.ok(!G.levelOpen(game, "x", 0, 1));
+  assert.equal(G.nextLevel(game, "x", 0), 0);
+  for (let l = 0; l <= G.LAST; l++) game[G.key("x", 0, l)] = { stars: 2 };
+  assert.ok(G.levelOpen(game, "x", 1, 0) && !G.levelOpen(game, "y", 1, 0));
+  assert.equal(G.nextLevel(game, "x", 0), G.LAST);
+  assert.equal(G.hearts(game, "x", 0), 3);
+  for (let l = 0; l <= G.LAST; l++) game[G.key("x", 0, l)] = { stars: 3 };
+  assert.equal(G.hearts(game, "x", 0), 5);
+  assert.equal(G.hearts({}, "x", 0), 0);
+});
+
+test("the third star needs another day, and stars are never lost", () => {
+  const first = G.result(undefined, 10, 10, D1);
+  assert.deepEqual([first.got, first.later, first.entry], [2, true, { stars: 2, best: 100, day: D1 }]);
+  assert.equal(G.result(first.entry, 10, 10, D1).got, 2);
+  const third = G.result(first.entry, 9, 10, D2);
+  assert.deepEqual([third.got, third.entry.stars, third.entry.day], [3, 3, D1]);
+  const bad = G.result(third.entry, 1, 10, D2);
+  assert.deepEqual([bad.got, bad.entry.stars, bad.entry.best], [0, 3, 100]);
+  assert.deepEqual([G.result(undefined, 3, 4, D1).got, G.result(undefined, 2, 4, D1).got, G.result(undefined, 1, 4, D1).got, G.result(undefined, 0, 0, D1).got], [2, 1, 0, 0]);
+  assert.equal(G.result({ stars: 1, best: 60, day: "" }, 10, 10, D2).got, 2);
+});
+
+test("questions have one right answer among different ones", () => {
+  const worlds = G.worldsOf(words, 3);
+  for (const world of worlds) for (const level of [...G.LEVELS, ...welten.flatMap((w) => w.stufen)]) for (let i = 0; i < 3; i++) {
+    const list = G.levelWords(world, level), asked = G.questions(level[0], list, world.flat());
+    assert.ok(asked.length >= 6 && new Set(asked.map((q) => q.word.front)).size === asked.length);
+    for (const q of asked.filter((x) => x.how !== "schreiben")) {
+      assert.equal(q.choices.length, 4);
+      assert.equal(q.choices.filter((c) => c === q.word).length, 1);
+      assert.equal(new Set(q.choices.map((c) => c.back)).size, 4);
+      assert.equal(new Set(q.choices.map((c) => c.reading)).size, 4);
+    }
+  }
+  const weak = worlds[0].flat()[3];
+  assert.ok(G.questions("alles", worlds[0].flat(), worlds[0].flat(), (w) => (w === weak ? 5 : 0)).some((q) => q.word === weak));
+  assert.deepEqual(G.groups(words.slice(0, 15)).map((x) => x.length), [5, 5, 5]);
+  assert.equal(G.groups(words.slice(0, 4)).flat().length, 4);
+});
+
+test("the characters only use words their world has taught", () => {
+  const han = course.woerter.map(([w]) => w);
+  const wrong = [];
+  welten.forEach((w, n) => {
+    for (const [part, kind] of [["begegnung", "treffen"], ["gespraech", "reden"], ["date", "date"]]) {
+      const level = w.stufen.find(([k]) => k === kind);
+      assert.equal(Boolean(level), Boolean(w[part]), `${w.id} ${part}`);
+      if (!level) continue;
+      const known = han.slice(0, (n * 5 + level[2] + 1) * 15);
+      for (const s of w[part]) {
+        for (const text of [s.zh, s.danach.zh, ...s.antworten]) {
+          if (!G.madeOf(text, known)) wrong.push([w.id, part, text]);
+          if (/\p{Script=Han}/u.test(inPinyin(course, text))) wrong.push(["pinyin", text]);
+        }
+        assert.equal(new Set(s.antworten).size, 3);
+      }
+    }
+    assert.ok(han.slice(n * 75, n * 75 + 75).includes(w.figur.wort), w.figur.wort);
+  });
+  assert.deepEqual(wrong, []);
+});
+
+test("every world is complete", () => {
+  const texts = (x) => { for (const l of ["de", "en", "es"]) assert.ok(x[l]?.trim(), JSON.stringify(x)); };
+  for (const [n, w] of welten.entries()) {
+    assert.equal(w.weg.filter((p) => p[2]).length, G.LEVELS.length);
+    assert.ok(w.weg.every(([x, y]) => x > 0 && x < 2000 && y > 0 && y < 1125));
+    for (const kind of ["karte", "treffen", "reden", "date"]) assert.ok(existsSync(file(`spiel-${n + 1}-${kind}.webp`)));
+    assert.ok(existsSync(file(`spiel-${w.id}.webp`)));
+    assert.ok(w.figur.alter >= 21 && w.figur.werte.length === 5);
+    for (const key of ["beruf", "art", "text", "mag", "magnicht", "traum", "spricht", "geheimnis", "schluss"]) texts(w.figur[key]);
+    for (const line of [w.titel, w.anfang, ...w.orte, ...w.zettel, ...w.treffen, ...[...(w.begegnung || []), ...w.gespraech, ...w.date].flatMap((s) => [s, s.danach])]) texts(line);
+    assert.deepEqual([w.stufen.length, w.orte.length, w.stufen.at(-1)[0]], [G.LEVELS.length, G.LEVELS.length, "date"]);
+    assert.deepEqual(w.stufen.filter(([k]) => k === "neu").map((l) => l[1]), [0, 1, 2, 3, 4]);
+    assert.equal(w.zettel.length, w.stufen.findIndex(([k]) => k === "treffen") < 0 ? 10 : 8); // she cannot leave notes once you are with her
+    assert.deepEqual([w.gespraech.length, w.date.length], [6, 8]);
+  }
+});
+
+test("a damaged file does not break the game", () => {
+  assert.deepEqual(normalise({ game: { a: 3, b: { stars: "x" }, c: { stars: 2, best: 80, day: D1 } } }).game, { c: { stars: 2, best: 80, day: D1 } });
+  assert.deepEqual(normalise({ game: [] }).game, {});
+});

@@ -9,6 +9,7 @@ import { reader } from "./reader.mjs";
 import { glass } from "./glass.mjs";
 import * as T from "./typing.mjs";
 import { practice } from "./tippen.mjs";
+import { mapPage } from "./abenteuer.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -141,7 +142,7 @@ async function flush() {
 function commit() { dirty = true; try { render(); } finally { flush(); } }
 /** Show what an agent has entered, but never while the user is typing. */
 async function refresh() {
-  const idle = () => !study && !openBook && !$("typing") && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !$("quick2")?.value && !document.activeElement?.matches("main input[type=number]");
+  const idle = () => !study && !openBook && !$("typing") && !$("game") && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !$("quick2")?.value && !document.activeElement?.matches("main input[type=number]");
   if (!idle()) return;
   try {
     const res = await fetch("api/rev");
@@ -438,6 +439,7 @@ $("main").addEventListener("animationend", () => $("main").classList.remove("ent
 function go(name) {
   if (name === view) openDeck = openCourse = openLesson = openTopic = openPlan = null; // a second click leads back to the start of the tab
   leaveTyping();
+  $("game")?.remove();
   view = name;
   leaveBoard();
   study = adding = openBook = null;
@@ -465,7 +467,7 @@ function render() {
   const onWall = !study && view === "planung" && byId(state.plans, openPlan), typing = document.activeElement?.id === "pad" && [$("pad").selectionStart, $("pad").selectionEnd, $("pad").scrollTop];
   const onBook = !study && view === "instrument" && openBook;
   if (!onWall && !onBook && wide) setWide(false);
-  if (view === "tippen" && $("typing")) return;
+  if ((view === "tippen" && $("typing")) || $("game")) return; // these look after themselves
   if (onBook && $("reader")) return; // it looks after itself and keeps its place
   const back = keepPlace();
   $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
@@ -995,7 +997,7 @@ function viewCourse(course) {
     () => openPage(() => { openLesson = from + i; }), s, { "aria-label": `${lessonTitle(from + i)}, ${{ neu: tr("neu"), dabei: tr("begonnen"), sitzt: tr("sitzt") }[s]}` })));
   const tabs = h("div", { class: "segment tabs", role: "group", "aria-label": tr("Ansicht") }, [["themen", tr("Themen")], ["lektionen", tr("Lektionen").replace(/^./, (x) => x.toUpperCase())]].map(([key, name]) =>
     btn(name, () => { courseTab = key; render(); }, null, { "aria-pressed": String(courseTab === key) })));
-  return [head([flag(course.sprache), langName(course.sprache)], iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openCourse = null; }), "round"), btn(tr("Einplanen"), () => planCourse(course)),
+  return [head([flag(course.sprache), langName(course.sprache)], iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openCourse = null; }), "round"), langTabs(), btn(tr("Einplanen"), () => planCourse(course)),
     btn(tr("Lernen"), () => learnWhat({ deck, course: course.id }), "main")),
   panel(null, facts([[known, tr("sitzen")], [byWord.size, tr("begonnen")], [course.woerter.length, tr("insgesamt")]]),
     scoreBar(L.score([...byWord.values()]), course.woerter.length),
@@ -1039,11 +1041,70 @@ function viewLesson(course) {
         words.map((w) => h("p", null, h("span", null, pinyin ? w[1] : w[0]), h("span", { class: "soft" }, ` ${script === "beides" ? `${w[1]} · ` : ""}${meaning(w, 2)}`)))))))))];
 }
 
+// ---- The game: the same words on a map (spiel.mjs has the rules, abenteuer.mjs the pictures) ----
+let story = null; // the worlds of the game, loaded when it is first opened
+async function loadStory() {
+  try {
+    if (!story) {
+      const res = await fetch("spiel.json");
+      if (!res.ok) throw new Error(res.status);
+      story = (await res.json()).welten;
+    }
+  } catch { toast(tr("Das Spiel lässt sich nicht öffnen.")); return null; }
+  return story;
+}
+const playing = () => state.settings.langTab === "spiel";
+const langTabs = () => h("div", { class: "segment tabs langtabs", role: "group", "aria-label": tr("Wie willst du lernen?") }, [["karten", tr("Karteikarten")], ["spiel", tr("Spiel")]].map(([key, name]) =>
+  btn(name, async () => { if (key === "spiel" && !(await loadStory())) return; state.settings.langTab = key; openLesson = openTopic = null; commit(); enter(); }, null, { "aria-pressed": String(playing() === (key === "spiel")) })));
+const plainWord = (c) => ({ front: c.front, reading: c.reading || "", back: c.back });
+/** What the game needs to know about a language: a course brings all its words, a list of one's own the words in it. */
+function gameOf({ deck, course: id }) {
+  const course = id && courses[id], lang = deck?.lang || COURSES[id]?.lang || "", find = (word) => { const d = id ? courseDeck(id) : deck; return d && state.cards.find((c) => c.deckId === d.id && c.front === word.front); };
+  return {
+    id: id || deck.id, lang, course, maps: story, story: id === "chinesisch" ? story : null, game: state.game, script: (id ? scriptOf(id) : "") || "beides", today,
+    words: course ? course.woerter.map((w) => ({ front: w[0], reading: w[1], back: meaning(w, 2) })) : state.cards.filter((c) => c.deckId === deck?.id).map(plainWord),
+    render, save: () => { dirty = true; flush(); },
+    speak: (text) => lang && speak(text, lang), speakQuiet: (text) => lang && speak(text, lang, true), hasVoice: () => hasVoice(lang),
+    weak: (word) => { const c = find(word); return !c?.due ? 1 : !c.interval ? 4 : c.due <= today() ? 3 : 1 / c.interval; },
+    check: (typed, word) => L.checkWord(typed, { deckId: "", id: "", ...word }) !== "wrong",
+    rate: (word, result) => { // counts for the flashcards too, if the word is new there or due
+      let card = find(word);
+      if (!card && course) { const [fresh] = L.newCards(course, course.woerter.filter(([w]) => w === word.front), state.cards, setupDeck(course).id, language()); if (fresh) state.cards.push(card = { id: uid(), ...fresh }); }
+      if (!card || card.due > today()) return;
+      rateCard(card, result);
+      dirty = true;
+      flush();
+    },
+    open: (el) => { $("main").className = "c-sprachen"; $("main").replaceChildren(el); $("main").scrollTop = 0; },
+    close: () => { render(); enter(); },
+  };
+}
+async function openGame(x) {
+  if (!(await loadStory()) || (x.course && !(await loadCourse(x.course)))) return;
+  state.settings.langTab = "spiel";
+  openPage(() => { openCourse = x.course || null; openDeck = x.course ? null : x.deck.id; openLesson = openTopic = null; });
+}
+function viewGame(x) {
+  return [head([sign(x), x.name], iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openCourse = openDeck = null; }), "round"), langTabs()), ...mapPage(gameOf(x))];
+}
+function gameList() {
+  return [head(tr("Sprachen"), langTabs()), h("div", { class: "two" }, allLanguages().map((x) => {
+    const id = x.course || x.deck.id, stars = Object.keys(state.game).filter((k) => k.startsWith(`${id}:`)).reduce((n, k) => n + (state.game[k].stars || 0), 0);
+    return h("section", { class: "panel lang" }, h("div", { class: "top" }, sign(x), h("div", { class: "grow" }, h("h2", null, x.name), h("p", { class: "soft" }, stars ? many(stars, "Stern", "Sterne") : tr("Noch nicht angefangen")))),
+      h("div", { class: "line" }, btn(stars ? tr("Weiterspielen") : tr("Spiel starten"), () => openGame(x), "main")));
+  })), h("p", { class: "soft" }, tr("Lauf über die Karte, lern in jedem Level ein paar Wörter und hol dir Sterne. Was du hier kannst, zählt auch bei den Karteikarten."))];
+}
+
 function viewLanguages() {
+  if (playing()) {
+    const x = allLanguages().find((l) => (openCourse ? l.course === openCourse : openDeck && l.deck?.id === openDeck && !l.course));
+    if (story && x && (!x.course || courses[x.course])) return viewGame(x);
+    return gameList();
+  }
   if (openCourse) return openLesson !== null ? viewLesson(courses[openCourse]) : openTopic !== null ? viewTopic(courses[openCourse]) : viewCourse(courses[openCourse]);
   const deck = byId(state.decks, openDeck);
   if (deck) return viewDeck(deck);
-  return [head(tr("Sprachen"), btn(tr("Importieren"), () => importCards()), btn(tr("Sprache hinzufügen"), addLanguage), btn(tr("Sprache lernen"), learnLanguage, "main")),
+  return [head(tr("Sprachen"), langTabs(), btn(tr("Importieren"), () => importCards()), btn(tr("Sprache hinzufügen"), addLanguage), btn(tr("Sprache lernen"), learnLanguage, "main")),
     h("div", { class: "two" }, allLanguages().map((x) => {
       const cards = x.deck ? state.cards.filter((c) => c.deckId === x.deck.id) : [];
       const due = cards.filter((c) => c.due && c.due <= today()).length;
@@ -1056,7 +1117,7 @@ function viewDeck(deck) {
   const all = state.cards.filter((c) => c.deckId === deck.id), groups = L.byGroup(all);
   const inside = openTopic !== null && groups.has(openTopic), cards = inside ? groups.get(openTopic) : all, tiles = groups.size > 1 && !inside;
   const back = inside ? iconBtn("left", tr("Alle Themen"), () => openPage(() => { openTopic = null; }), "round") : iconBtn("left", tr("Alle Sprachen"), () => openPage(() => { openDeck = openTopic = null; }), "round");
-  return [head(inside ? openTopic || tr("Ohne Thema") : [flag(deck.lang || ""), deckName(deck)], back, !inside && btn(tr("Bearbeiten"), () => editDeck(deck)), !inside && btn(tr("Importieren"), () => importCards(deck)),
+  return [head(inside ? openTopic || tr("Ohne Thema") : [flag(deck.lang || ""), deckName(deck)], back, !inside && langTabs(), !inside && btn(tr("Bearbeiten"), () => editDeck(deck)), !inside && btn(tr("Importieren"), () => importCards(deck)),
     btn(tr("Neues Wort"), () => editCard(null, deck.id), all.length ? null : "main"), all.length > 0 && btn(tr("Lernen"), () => (inside ? learnCards(deck.id, openTopic) : learnWhat({ deck })), "main")),
   cards.length > 0 && panel(null, facts([[cards.filter((c) => c.interval >= L.KNOWN_DAYS).length, tr("sitzen")], [cards.filter((c) => c.due).length, tr("begonnen")], [cards.length, tr("insgesamt")]]), scoreBar(L.score(cards), cards.length)),
   tiles ? topicGrid([...groups].map(([name, list]) => [name || tr("Ohne Thema"), list.length, list, () => openPage(() => { openTopic = name; })]))
@@ -1078,15 +1139,20 @@ const voicesReady = new Promise((done) => { // the browser finds its voices only
   speechSynthesis.addEventListener("voiceschanged", done, { once: true });
   setTimeout(done, 3000);
 });
+function voiceFor(lang) {
+  const voices = globalThis.speechSynthesis?.getVoices() || [], base = lang.split("-")[0];
+  const fits = [...voices.filter((v) => v.lang === lang), ...voices.filter((v) => v.lang.split(/[-_]/)[0] === base)];
+  return fits.find((v) => v.localService) || fits[0]; // online voices send the text to Microsoft or Google
+}
+const mayUse = (voice) => Boolean(voice?.localService || (voice && state.settings.onlineVoice === "ja"));
+const hasVoice = async (lang) => { if (!lang) return false; await voicesReady; return mayUse(voiceFor(lang)); };
 /** quiet: say nothing at all rather than ask or complain */
 async function speak(text, lang, quiet) {
   await voicesReady;
+  const voice = voiceFor(lang);
+  if (quiet && !mayUse(voice)) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
-  const voices = speechSynthesis.getVoices(), base = lang.split("-")[0];
-  const fits = [...voices.filter((v) => v.lang === lang), ...voices.filter((v) => v.lang.split(/[-_]/)[0] === base)];
-  const voice = fits.find((v) => v.localService) || fits[0]; // online voices send the text to Microsoft or Google
-  if (quiet && !(voice?.localService || (voice && state.settings.onlineVoice === "ja"))) return;
   if (!voice) { toast(tr("Für {lang} fehlt eine Stimme. Du kannst sie in den Windows-Einstellungen unter „Sprache“ hinzufügen.", { lang: langName(lang) })); return; }
   if (!voice.localService && state.settings.onlineVoice !== "ja") {
     ask(tr("Online-Stimme benutzen?"), tr("Auf diesem PC ist für {lang} keine Stimme installiert. Eine Online-Stimme schickt den vorgelesenen Text an ihren Anbieter, zum Beispiel Microsoft oder Google.", { lang: langName(lang) }), tr("Benutzen"),
@@ -1098,10 +1164,13 @@ async function speak(text, lang, quiet) {
   speechSynthesis.speak(u);
 }
 /** result: "right", "almost" (accents or small typos) or "wrong" */
-function finishWord(card, result) {
+function rateCard(card, result) {
   if (!card.due) state.newSeen[today()] = (state.newSeen[today()] || 0) + 1;
   state.reviews[today()] = (state.reviews[today()] || 0) + 1;
   Object.assign(card, L.rate(card, { right: 2, almost: 1, wrong: 0 }[result], today()));
+}
+function finishWord(card, result) {
+  rateCard(card, result);
   study.queue.shift();
   if (result === "wrong") study.queue.push(card.id);
   if (!study.first.has(card.id)) study.first.set(card.id, result);
@@ -1322,9 +1391,7 @@ function rateTyped(task, run) {
     if (!result || !card) continue;
     asked.push({ ...task.about(w.id), result });
     if (card.due > today()) continue;
-    if (!card.due) state.newSeen[today()] = (state.newSeen[today()] || 0) + 1;
-    state.reviews[today()] = (state.reviews[today()] || 0) + 1;
-    Object.assign(card, L.rate(card, { right: 2, almost: 1, wrong: 0 }[result], today()));
+    rateCard(card, result);
   }
   return asked;
 }
