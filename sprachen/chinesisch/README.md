@@ -19,7 +19,7 @@ Klassische Bücher sind nicht dabei, weil ihre Sprache stark vom heutigen Chines
 3. `bedeutungen.txt`: von Claude durchgesehen und mit Bedeutungen versehen. Namensteile, Wortreste und Schimpfwörter sind raus. `alltag_extra.txt` ist von Hand ergänzt.
 4. `3_test.py` prüft die Liste an fremden Online-Texten: [TEST.md](TEST.md).
 5. `themen.txt` ordnet jedes Wort genau einem von 33 Themen zu, von Claude sortiert.
-6. `4_kurs.py` baut `web/kurs-chinesisch.json`.
+6. `4_kurs.py` baut `web/kurs-chinesisch.json` und `tatoeba-autoren.tsv`. Dafür braucht es die Tatoeba-Dateien `*_sentences_detailed`, nur in ihnen stehen die Autoren.
 
 Die Skripte brauchen `jieba` und `pypinyin`. Die Quellen müssen vorher in `quellen/` liegen, die Testtexte in `quellen/test/`.
 
@@ -31,4 +31,8 @@ Die Skripte brauchen `jieba` und `pypinyin`. Die Quellen müssen vorher in `quel
 
 ## Lizenz
 
-Der Code steht unter MIT. `web/kurs-chinesisch.json` enthält Daten aus [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) und steht deshalb unter CC BY-SA 4.0. Die Beispielsätze sind von Tatoeba (CC BY 2.0 FR), die letzte Zahl jedes Satzes ist seine Nummer: `tatoeba.org/sentences/show/<Nummer>`.
+Der Code (`*.py`) steht unter MIT.
+
+`web/kurs-chinesisch.json`, `bedeutungen.txt` und `alltag_extra.txt` stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Sie enthalten oder nutzen Daten aus [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), veröffentlicht von MDBG; CEDICT © 1997, 1998 Paul Andrew Denisowski. Die Daten wurden verändert: Wörter ausgewählt, Bedeutungen gekürzt und ins Deutsche übertragen, Aussprache mit Tonzeichen geschrieben. Ohne Gewähr.
+
+Die Beispielsätze und ihre Übersetzungen sind von [Tatoeba](https://tatoeba.org), Lizenz [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/), unverändert. Wer jeden Satz und jede Übersetzung geschrieben hat, steht mit den Satznummern in [tatoeba-autoren.tsv](tatoeba-autoren.tsv). Die letzte Zahl jedes Satzes im Kurs ist seine Nummer: `tatoeba.org/sentences/show/<Nummer>`.

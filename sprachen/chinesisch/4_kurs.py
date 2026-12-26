@@ -1,6 +1,6 @@
 """Schritt 4: aus Wortliste, Wendungen, Mustern und Tatoeba-Sätzen den Kurs für die App bauen.
 
-Ergebnis: web/kurs-chinesisch.json
+Ergebnis: web/kurs-chinesisch.json und tatoeba-autoren.tsv (die Lizenz der Sätze verlangt die Namen)
 """
 import bz2
 import importlib
@@ -157,27 +157,37 @@ def main():
     def table(name):
         with bz2.open(HERE / f"quellen/tatoeba_{name}.tsv.bz2", "rt", encoding="utf-8") as f:
             yield from (l.rstrip("\n").split("\t") for l in f)
-    chinese = {r[0]: r[2] for r in table("cmn_sentences") if 4 <= len(one.HAN.sub(lambda m: m[0], r[2])) <= 18}
+    names = {}  # number of a sentence -> who wrote it
+
+    def sentences(lang, keep):
+        out = {}
+        for sid, _, text, name, *_ in table(f"{lang}_sentences_detailed"):
+            if keep(sid, text):
+                out[sid], names[sid] = text, name if name != "\\N" else "(ohne Autor)"
+        return out
+    chinese = sentences("cmn", lambda _, text: 4 <= len(one.HAN.sub(lambda m: m[0], text)) <= 18)
     links = {lang: defaultdict(list) for lang in ("deu", "eng")}
     for lang, d in links.items():
         for a, b, *_ in table(f"cmn-{lang}_links"):
             if a in chinese:
                 d[a].append(b)
     need = {lang: {b for a, bs in d.items() if a in links["deu"] and a in links["eng"] for b in bs} for lang, d in links.items()}
-    foreign = {lang: {r[0]: r[2] for r in table(f"{lang}_sentences") if r[0] in need[lang]} for lang in links}
-    by_lesson, texts = defaultdict(list), set()
+    foreign = {lang: sentences(lang, lambda sid, _, lang=lang: sid in need[lang]) for lang in links}
+    by_lesson, texts, credit = defaultdict(list), set(), {}
     for sid, zh in chinese.items():
         if zh in texts or zh in SKIP or HARSH.search(zh) or any(n in zh for n in NAMES) or not re.fullmatch(r"[\u4e00-\u9fff，。？！、]+", zh):
             continue
-        de = [foreign["deu"][b] for b in links["deu"].get(sid, []) if b in foreign["deu"]]
-        en = [foreign["eng"][b] for b in links["eng"].get(sid, []) if b in foreign["eng"]]
+        de = [b for b in links["deu"].get(sid, []) if b in foreign["deu"]]
+        en = [b for b in links["eng"].get(sid, []) if b in foreign["eng"]]
         got = split(zh) if de and en else None
         if not got:
             continue
         py, sure = spoken(zh)
         if sure:
             texts.add(zh)
-            by_lesson[max(lesson_of[w] for w in got)].append((got, [zh, py, min(de, key=len), min(en, key=len), int(sid)]))
+            de, en = min(de, key=lambda b: len(foreign["deu"][b])), min(en, key=lambda b: len(foreign["eng"][b]))
+            credit[sid] = [sid, names[sid], de, names[de], en, names[en]]
+            by_lesson[max(lesson_of[w] for w in got)].append((got, [zh, py, foreign["deu"][de], foreign["eng"][en], int(sid)]))
     used = Counter()
     for n, les in enumerate(lessons):
         cands = list(by_lesson[n])
@@ -189,6 +199,8 @@ def main():
     out = {"id": "chinesisch", "sprache": "zh-CN", "grund": len(cuts), "woerter": [[w, py, de, en] for w, py, _, de, en in entries], "themen": topics(entries), "lektionen": lessons}
     target = HERE.parents[1] / "web/kurs-chinesisch.json"
     target.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
+    rows = [["satz", "autor", "deutsch", "autor_deutsch", "englisch", "autor_englisch"], *(credit[str(s[4])] for l in lessons for s in l["saetze"])]
+    (HERE / "tatoeba-autoren.tsv").write_text("".join("\t".join(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
     print(len(entries), "Wörter,", len(cuts), "+", len(extra_cuts), "Lektionen,", sum(len(l["saetze"]) for l in lessons), "Sätze,", target.stat().st_size // 1024, "KB")
     print("ohne Platz:", unplaced, "| Lektionen ohne Satz:", [i + 1 for i, l in enumerate(lessons) if not l["saetze"]])
     print("Kandidaten:", sum(map(len, by_lesson.values())))

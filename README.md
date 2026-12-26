@@ -2,7 +2,7 @@
 
 # Know What
 
-Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC, ohne Konto. Internet brauchen nur der iCloud-Link, die Buchsuche und die KI-Anbindung, wenn du sie einrichtest.
+Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eigenen PC, ohne Konto, ohne Werbung und ohne Statistik. Ins Internet geht die App nur, wenn du eine der Funktionen unter [Datenschutz](#datenschutz) benutzt.
 
 <a href="https://cdn.jsdelivr.net/gh/Boken6sha/know-what@main/video/know-what.mp4"><img src="video/vorschau.webp" width="800" alt="Vorschau des Films: Tagesübersicht, Wochenplan, Tafeln, Sprachen, Bücher und die MIT-Lizenz"></a>
 
@@ -22,6 +22,7 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 - **Sprachen:** Sprache und Thema wählen und loslernen. Neue Wörter werden erst gezeigt, dann tippst du sie ein. Wiederholung in wachsenden Abständen, Vorlesen
 - **Neue Sprachen:** ein fertiger Prompt lässt eine KI den Grundwortschatz aus freien Texten auszählen, statistisch prüfen und nach Themen sortieren; das Ergebnis importierst du
 - **Chinesisch-Kurs:** 1.419 Wörter, nach 33 Themen oder in 95 Lektionen, aus 48 Millionen Wörtern freier Texte ausgezählt und [statistisch geprüft](sprachen/chinesisch/TEST.md), mit Aussprache, Satzbau, Beispielsätzen und Terminen für den Wochenplan
+- **Tippen:** Zehnfingersystem lernen. Zwei Hände über dem Text zeigen den Finger für den nächsten Buchstaben, weiter geht es erst mit der richtigen Taste. 20 Lektionen, häufige Wörter, kleine Texte, eigener Text, auf Zeit und Übungen für deine schwierigen Tasten; für deutsche, amerikanische, britische und spanische Tastaturen
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
 - **Bücher:** ein paar Wörter tippen, etwa „Dostoevski crime and punishment“, und das Buch mit Cover und Seitenzahl übernehmen (Suche über Open Library). Lesefortschritt in Prozent und nötige Seiten pro Tag bis zum Zieldatum
@@ -29,7 +30,7 @@ Eine kleine Windows-App für Studium und Alltag. Alles bleibt auf dem eigenen PC
 
 Die App gibt es auf Deutsch, Englisch und Spanisch, umschaltbar in den Einstellungen.
 
-Die Oberfläche ist an Apples „Liquid Glass“ angelehnt und richtet sich nach dem hellen oder dunklen Modus von Windows.
+Die Oberfläche hat einen Glas-Look, angelehnt an aktuelle Apple-Systeme, und richtet sich nach dem hellen oder dunklen Modus von Windows.
 
 ## Starten
 
@@ -51,7 +52,7 @@ Die Kopfzeile darf fehlen oder die Spalten anders ordnen. Beim erneuten Import b
 ## KI-Agenten anbinden
 
 Claude, Antigravity und andere Programme mit MCP können To-dos, Deadlines, Ideen, Pläne und Lerntermine eintragen und ändern.
-Löschen können sie nichts. Die App muss dafür nicht offen sein. Den Pfad bitte anpassen:
+Einträge löschen können sie nicht, Texte wie Notizen und Pläne aber überschreiben. Die App muss dafür nicht offen sein. Den Pfad bitte anpassen:
 
 ```
 claude mcp add --scope user lernplaner -- python C:\Pfad\zu\know-what\lernplaner_mcp.py
@@ -59,7 +60,7 @@ agy mcp add lernplaner python C:\Pfad\zu\know-what\lernplaner_mcp.py
 ```
 
 Danach reicht ein Satz wie „Trag die Matheklausur am 12. Februar ein und mach mir einen Lernplan“.
-Was der Agent liest (Termine, To-dos, Ideen, Pläne), geht dabei an den Anbieter der KI.
+Was der Agent liest (Termine, auch aus dem geholten Kalender, To-dos, Deadlines, Ideen, Pläne mit Notizen), geht dabei an den Anbieter der KI.
 
 Der Knopf bei den Ideen braucht die Claude-App für Windows. Der Text steht dort bereit und wird erst abgeschickt, wenn du es tust.
 Die Vorgabe lässt sich in den Einstellungen ändern.
@@ -68,6 +69,7 @@ Die Vorgabe lässt sich in den Einstellungen ändern.
 
 `Lernplaner\daten.json` im Benutzerordner. Einmal am Tag entsteht eine Kopie in `Lernplaner\sicherungen`,
 die letzten 14 bleiben erhalten. Eine Sicherung lässt sich in den Einstellungen speichern und laden.
+Ist die Datei einmal beschädigt, bietet die App das Laden einer Sicherung gleich beim Start an und hebt die beschädigte Datei auf.
 
 Die App schickt selbst keine Benachrichtigungen. Exportierte Deadlines enthalten eine Erinnerung am Vortag um 9 Uhr,
 die dann der Apple Kalender anzeigt.
@@ -79,6 +81,33 @@ node --test tests/*.mjs
 python -m unittest discover tests
 ```
 
+## Datenschutz
+
+Der Entwickler bekommt keine Daten von dir. Es gibt kein Konto, keine Werbung und keine Statistik.
+Die App speichert deine Einträge unverschlüsselt im Ordner `Lernplaner` in deinem Benutzerordner: Termine, To-dos, Ideen, Pläne, Lernstand,
+Bücher, geholte Kalendertermine und den iCloud-Link, dazu bis zu 14 Tagessicherungen und Buchcover.
+Gelöschte Einträge können deshalb noch in einer Sicherung stehen. Wer alles löschen will, löscht diesen Ordner.
+
+Nach außen verbindet sich die App nur, wenn du eine dieser Funktionen benutzt. Der Anbieter sieht dabei wie immer im Internet auch deine IP-Adresse:
+
+- **iCloud-Link:** Abruf des Kalenders bei Apple.
+- **Buchsuche und Cover:** Suchwörter und Sprache gehen an Open Library (Internet Archive, USA).
+- **Vorlesen:** Die App nimmt Stimmen, die auf dem PC installiert sind. Gibt es für eine Sprache nur eine Online-Stimme, fragt sie vorher. Dann geht der vorgelesene Text an den Anbieter der Stimme (Microsoft bei Edge, Google bei Chrome).
+- **Claude und andere KI:** der Text, den du abschickst, und alles, was ein verbundener Agent liest, auch geholte Kalendertermine und Notizen. Der Text für neue Sprachen enthält den Pfad des App-Ordners, in dem oft dein Windows-Benutzername steht.
+
+Für diese Dienste gelten die Datenschutzregeln der Anbieter.
+
 ## Lizenz
 
-[MIT](LICENSE): kostenlos nutzen, ändern und weitergeben, auch kommerziell. Eine Ausnahme ist der Chinesisch-Kurs (`web/kurs-chinesisch.json`): Er enthält Daten aus CC-CEDICT und steht unter CC BY-SA 4.0, die Beispielsätze sind von Tatoeba (CC BY 2.0 FR). Mehr dazu in [sprachen/chinesisch](sprachen/chinesisch). Auch die Lernbücher (`web/noten-*.pdf`) und pdf.js haben eigene freie Lizenzen, siehe [noten/QUELLEN.md](noten/QUELLEN.md). Die Zeichnung der saudischen Flagge stammt aus [flag-icons](https://github.com/lipis/flag-icons) ([MIT](web/flags-LICENSE.txt)).
+[MIT](LICENSE): Den eigenen Code darfst du kostenlos nutzen, ändern und weitergeben, auch kommerziell. Für Teile von anderen gelten deren Lizenzen, auch wenn du die App weitergibst:
+
+| Teil | Lizenz | Mehr dazu |
+| --- | --- | --- |
+| Chinesisch-Kurs (`web/kurs-chinesisch.json`, `bedeutungen.txt`, `alltag_extra.txt`) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), mit Daten aus CC-CEDICT | [sprachen/chinesisch](sprachen/chinesisch#lizenz) |
+| Beispielsätze im Kurs, von Tatoeba | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) | [Autorinnen und Autoren](sprachen/chinesisch/tatoeba-autoren.tsv) |
+| Lernbücher (`web/noten-*`) | je Buch: GNU FDL / CC BY 3.0 US, CC BY-SA 4.0 oder gemeinfrei | [noten/QUELLEN.md](noten/QUELLEN.md) |
+| pdf.js mit OpenJPEG (`web/pdf*.mjs`) | [Apache 2.0](noten/pdfjs-LICENSE), [BSD-2-Clause](noten/openjpeg-LICENSE) | [noten/QUELLEN.md](noten/QUELLEN.md) |
+| Zeichnung der saudischen Flagge aus [flag-icons](https://github.com/lipis/flag-icons) | [MIT](web/flags-LICENSE.txt) | |
+
+Know What ist ein unabhängiges Projekt. Es ist nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden und wird von ihnen nicht unterstützt.
+Apple, iCloud, iPhone und Mac sind Marken von Apple Inc. Andere Namen und Marken gehören ihren Inhabern und stehen hier nur, um zu sagen, womit die App zusammenarbeitet.
