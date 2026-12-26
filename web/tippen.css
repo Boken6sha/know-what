@@ -35,6 +35,10 @@
 .typefield { position: absolute; left: 24px; bottom: 6px; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; resize: none; overflow: hidden; }
 .typebox .resume { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 18px; background: color-mix(in srgb, var(--glass-solid) 82%, transparent); font-weight: 600; }
 .typebox:focus-within .resume { display: none; }
+.typetext .own { color: var(--c); font-weight: 700; } .typetext .own.right { color: color-mix(in srgb, var(--c), var(--text) 45%); } .typetext .own.now { color: #fff; } .typetext .own.fixed { color: var(--warn); }
+.typeword { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 14px; min-height: 36px; margin: 0; font-size: 21px; } .signs { font-size: 1.25em; font-weight: 500; }
+.asked { display: grid; gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; } .asked li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 12px; border-radius: 10px; background: var(--fill); }
+.asked .how { margin-left: auto; font-size: 13px; color: var(--ok); } .asked .almost .how { color: var(--warn); } .asked .wrong .how { color: var(--alert); }
 .shake { animation: typeshake .18s; }
 @keyframes typeshake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .caps:empty { display: none; }
@@ -54,7 +58,7 @@
 .typefoot p { font-size: 13px; }
 
 /* The overview */
-.modes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 18px; } .modes button { grid-column: span 2; } .modes button:nth-child(n + 4) { grid-column: span 3; }
+.modes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 18px; } .modes button { grid-column: span 2; }
 .modes button { display: grid; align-content: start; gap: 3px; min-height: 88px; padding: 15px 17px; border-radius: 18px; text-align: left; white-space: normal; background: var(--panel); box-shadow: var(--shadow); font-size: 15px; }
 .modes button:hover { background: var(--btn-over); }
 .modes small { font-size: 13px; line-height: 1.4; }

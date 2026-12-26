@@ -153,19 +153,108 @@ export const weakKeys = (counts, id, max = 5) => Object.entries(counts || {}).fi
   .sort(([, a], [, b]) => b[1] / (b[0] + b[1]) - a[1] / (a[0] + a[1])).slice(0, max).map(([ch]) => ch);
 export const weakText = (weak, id, random = Math.random) => drill(weak, [...new Set(words(id).join(""))], id, 200, random);
 
+// ---- Vocabulary: type sentences about the words, then the words from memory ----
+
+const SPELL = { ß: "ss", æ: "ae", œ: "oe", ø: "o", ł: "l", đ: "d", ı: "i", þ: "th", ð: "d" };
+/**
+ * A word the way this keyboard can type it: {type: "xiexie", show: ["x", "i", "è", …]}. show has one entry per key.
+ * tones: false leaves out every accent even if the keyboard has it, for Pinyin. null if a letter cannot be typed at all.
+ */
+export function typable(raw, id, tones = true) {
+  const out = { type: "", show: [] };
+  const put = (type, show) => [...type].forEach((ch, i) => { out.type += ch; out.show.push(i ? "" : show); });
+  for (const seen of raw.normalize("NFC").replace(/\s+/g, " ").trim()) {
+    const quote = { "’": "'", "‘": "'", "“": '"', "”": '"', "„": '"', "–": "-", "—": "-" }[seen] || seen;
+    const base = quote.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), umlaut = /u\p{M}*\u0308/u.test(quote.normalize("NFD")) ? "ü" : "";
+    if (!tones && umlaut) put(strokes("ü", id)?.length === 1 ? "ü" : "v", seen);
+    else if ((tones || base === quote) && strokes(quote, id)) put(quote, seen);
+    else if (/^[a-z]$/i.test(base)) put(base, seen);
+    else if (SPELL[quote]) put(SPELL[quote], seen);
+    else if (/\p{L}|\p{N}/u.test(quote)) return null;
+  }
+  return out.type.trim() ? out : null;
+}
+const firstOf = (text) => text.replace(/\([^)]*\)/g, " ").split(/[,;/、]/).map((x) => x.replace(/\s+/g, " ").trim()).find(Boolean) || text.replace(/[()]/g, "").trim();
+const PERSON = /^(the |der |die |das |el |la )?(ich|i|yo|mama|papa|mutter|vater|eltern|oma|opa|großmutter|großvater|bruder|schwester|.*(bruder|schwester)|sohn|tochter|kind|onkel|tante|freund|freundin|lehrer|lehrerin|arzt|ärztin|frau|mann|chef|chefin|nachbar|kellner|mum|mom|dad|mother|father|grandma|grandpa|grandmother|grandfather|.*(brother|sister)|son|daughter|child|uncle|aunt|friend|teacher|doctor|woman|man|boss|neighbour|neighbor|waiter|mamá|papá|madre|padre|abuela|abuelo|hermano|hermana|hijo|hija|niño|niña|tío|tía|amigo|amiga|profesor|profesora|maestro|maestra|médico|mujer|hombre|jefe|vecino|camarero)$/i;
+/** What typing needs from a flashcard, or null if this keyboard cannot write it. */
+export function vocabItem(card, id) {
+  const word = typable(card.reading ? firstOf(card.reading) : firstOf(card.front), id, !card.reading), back = firstOf(card.back), mean = typable(back, id);
+  if (!word || !mean || word.type.length > 40 || mean.type.length > 60) return null;
+  const example = !card.reading && card.example && card.exampleBack && card.example.length + card.exampleBack.length < 110 ? [typable(card.example, id), typable(card.exampleBack, id)] : [];
+  return { id: card.id, word, mean, example: example[0] && example[1] ? example : null, person: PERSON.test(back) && !/^(ich|i|yo)$/i.test(back) };
+}
+/** Fisher-Yates. Never the same order as before if there are enough. */
+function shuffle(list, random) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+/**
+ * One round. items: what is learned; people: words for persons, who say things.
+ * say: sentences with {word} {meaning} {word2} {meaning2} {who} {whom}: {one: […], two: […], said: […]}
+ * Gives {text, show, cuts, words: [{from, to, id, blank}]}. show[i] is what stands on the page for text[i].
+ */
+export function vocabText(items, people, say, id, random = Math.random) {
+  const out = { text: "", show: [], cuts: [], words: [] };
+  const add = (part, word, blank = false) => {
+    const from = out.text.length;
+    out.text += part.type;
+    out.show.push(...part.show);
+    if (word) out.words.push({ from, to: out.text.length, id: word.id, blank });
+  };
+  const plain = (text) => { const lead = /^\s/.test(text), trail = /\s$/.test(text), t = typable(text, id); if (lead) add({ type: " ", show: [" "] }); if (t) add(t); if (trail && text.trim()) add({ type: " ", show: [" "] }); };
+  const cut = (from) => { if (out.text.length > from) out.cuts.push([from, out.text.length]); };
+  const sentence = (template, values) => {
+    if (out.text && !out.text.endsWith(" ")) add({ type: " ", show: [" "] });
+    for (const part of template.split(/(\{\w+\})/).filter(Boolean)) {
+      const value = values[part.slice(1, -1)];
+      if (!value || part[0] !== "{") plain(part); else add(value.part, value.item);
+    }
+  };
+  const pair = (item, word, meaning) => ({ [word]: { part: item.word, item }, [meaning]: { part: item.mean } });
+  let from = 0;
+  const rest = shuffle(items, random);
+  while (rest.length) {
+    const item = rest.shift(), other = people.filter((p) => p.id !== item.id), one = pair(item, "word", "meaning");
+    if (other.length && !item.person && random() < 0.5) { const who = pick(other, random); sentence(pick(say.said, random), { ...one, ...pair(who, "who", "whom") }); }
+    else if (rest.length && random() < 0.5) sentence(pick(say.two, random), { ...one, ...pair(rest.shift(), "word2", "meaning2") });
+    else sentence(pick(say.one, random), one);
+    if (item.example) { add({ type: " ", show: [" "] }); add(item.example[0], item); add({ type: " = ", show: [" ", "=", " "] }); add(item.example[1]); }
+    if (out.text.length - from > 130 && rest.length) { add({ type: " ", show: [" "] }); cut(from); from = out.text.length; }
+  }
+  add({ type: "\n", show: ["\n"] });
+  cut(from);
+  from = out.text.length;
+  const asked = shuffle(items, random);
+  asked.forEach((item, i) => { // from memory, a few at a time
+    add(item.mean); add({ type: ": ", show: [":", " "] }); add(item.word, item, true);
+    if (i < asked.length - 1) add({ type: "\n", show: ["\n"] });
+    if (i % 4 === 3 || i === asked.length - 1) { cut(from); from = out.text.length; }
+  });
+  return out;
+}
+/** How a word went when it was typed from memory: "right", "almost" (one slip in a longer word), "wrong", or null if it was not reached. */
+export function recalled(run, { from, to }) {
+  if (run.far < to) return null;
+  let slips = 0;
+  for (let i = from; i < to; i++) if (run.missed.has(i)) slips += 1;
+  return !slips ? "right" : slips === 1 && to - from >= 4 ? "almost" : "wrong";
+}
+
 // ---- Counting ----
 
 const PAUSE = 5000; // longer gaps are breaks and do not make anyone slower
 /** One practice. strict: only the right key leads on. Otherwise mistakes stay until Backspace. */
-export function newRun(text, strict = true) {
-  return { text, strict, pos: 0, far: 0, marks: [], missed: new Set(), keys: {}, ms: 0, last: null };
+/** quiet: places typed from memory. A slip there is no slip of the finger, so it does not count for the keys and the accuracy. */
+export function newRun(text, strict = true, quiet = new Set()) {
+  return { text, strict, quiet, pos: 0, far: 0, marks: [], missed: new Set(), keys: {}, ms: 0, last: null };
 }
 export function typeChar(run, ch, now) {
   if (run.pos >= run.text.length) return null;
   if (run.last !== null) run.ms += Math.min(PAUSE, Math.max(0, now - run.last));
   run.last = now;
   const want = run.text[run.pos], right = ch === want, again = run.missed.has(run.pos), key = want.toLowerCase();
-  if (run.pos >= run.far && !again) (run.keys[key] ||= [0, 0])[right ? 0 : 1] += 1; // only the first try counts
+  if (run.pos >= run.far && !again && !run.quiet.has(run.pos)) (run.keys[key] ||= [0, 0])[right ? 0 : 1] += 1; // only the first try counts
   if (!right) run.missed.add(run.pos);
   if (right || !run.strict) {
     run.marks[run.pos] = !right ? "wrong" : again ? "fixed" : "right";
@@ -181,8 +270,9 @@ export function backspace(run) {
 }
 /** Words per minute (five letters are a word), the share of letters that were right at once, and seconds. */
 export function result(run) {
-  const tried = Math.max(run.far, run.missed.size ? Math.max(...run.missed) + 1 : 0), good = run.marks.filter((m) => m && m !== "wrong").length;
-  return { wpm: run.ms < 1000 ? 0 : Math.round(good / 5 / (run.ms / 60000)), accuracy: tried ? Math.floor((1 - run.missed.size / tried) * 1000) / 10 : 100, seconds: Math.round(run.ms / 1000), chars: run.far };
+  const missed = [...run.missed].filter((i) => !run.quiet.has(i));
+  const reached = Math.max(run.far, missed.length ? Math.max(...missed) + 1 : 0), tried = reached - [...run.quiet].filter((i) => i < reached).length, good = run.marks.filter((m) => m && m !== "wrong").length;
+  return { wpm: run.ms < 1000 ? 0 : Math.round(good / 5 / (run.ms / 60000)), accuracy: tried ? Math.floor((1 - missed.length / tried) * 1000) / 10 : 100, seconds: Math.round(run.ms / 1000), chars: run.far };
 }
 export const GOOD = 95; // percent right at once, from which a lesson counts as learned
 /** Add the counts of a run; old ones fade, so a key can recover. */

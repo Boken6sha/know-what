@@ -104,3 +104,42 @@ test("the keyboard is recognised", () => {
   assert.deepEqual([map({ KeyY: "z" }), map({ Semicolon: "ñ" }), map({ Backslash: "#" }), map({ KeyY: "y" })].map((m) => T.guessLayout(m, "de")), ["de", "es", "uk", "us"]);
   assert.deepEqual(["de", "en", "es"].map((l) => T.guessLayout(null, l)), ["de", "us", "es"]);
 });
+
+test("words are typed the way the keyboard can, and shown as they are", () => {
+  assert.deepEqual(T.typable("xièxie", "de", false), { type: "xiexie", show: [..."xièxie"] });
+  assert.equal(T.typable("nǚ'ér", "de", false).type, "nü'er");
+  assert.equal(T.typable("lǜ", "us", false).type, "lv");
+  assert.deepEqual(T.typable("groß", "us"), { type: "gross", show: ["g", "r", "o", "ß", ""] });
+  assert.equal(T.typable("mañana", "de").type, "manana");
+  assert.equal(T.typable("привет", "de"), null);
+  assert.equal(T.vocabItem({ id: "a", front: "爷爷", reading: "yéye", back: "Opa (väterlich)" }, "de").person, true);
+  assert.equal(T.vocabItem({ id: "a", front: "爷爷", reading: "", back: "Opa" }, "de"), null);
+});
+
+test("a round of vocabulary shows every word first and then asks for each once", () => {
+  const say = { one: ["{word} heißt {meaning}."], two: ["{word} heißt {meaning}, und {word2} heißt {meaning2}."], said: ["{word} heißt {meaning}. Das sagte {who}, und {who} heißt {whom}."] };
+  const cards = [["谢谢", "xièxie", "danke"], ["爷爷", "yéye", "Opa (väterlich)"], ["好", "hǎo", "gut"], ["了", "le", "(schon passiert), fertig"], ["女儿", "nǚ'ér", "Tochter"], ["去", "qù", "gehen, hingehen"], ["", "", ""]].slice(0, 6)
+    .map(([front, reading, back], i) => ({ id: `c${i}`, front, reading, back }));
+  for (const id of ["de", "us", "uk", "es"]) for (let seed = 1; seed < 60; seed++) {
+    let s = seed; const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const items = cards.map((c) => T.vocabItem(c, id)), v = T.vocabText(items, items.filter((x) => x.person), say, id, random);
+    assert.equal(v.text.length, v.show.length);
+    assert.ok([...v.text].every((ch) => T.strokes(ch, id)), v.text);
+    assert.ok(!/ {2}|\{|undefined/.test(v.text), v.text);
+    assert.equal(v.cuts.map(([a, b]) => v.text.slice(a, b)).join(""), v.text);
+    const blanks = v.words.filter((w) => w.blank), first = Math.min(...blanks.map((w) => w.from));
+    assert.deepEqual(blanks.map((w) => w.id).sort(), cards.map((c) => c.id));
+    for (const c of cards) assert.ok(v.words.some((w) => w.id === c.id && w.to < first));
+    assert.ok(v.cuts.every(([a, b]) => !(v.words.some((w) => !w.blank && w.from >= a && w.to <= b) && blanks.some((w) => w.from >= a && w.to <= b)))); // the answer is never on the same page
+  }
+});
+
+test("slips from memory are judged as knowledge, not as typing", () => {
+  const run = T.newRun("ab: yeye", true, new Set([4, 5, 6, 7])), word = { from: 4, to: 8 };
+  for (const ch of "ab: ") T.typeChar(run, ch, 0);
+  assert.equal(T.recalled(run, word), null);
+  for (const ch of "xyeye") T.typeChar(run, ch, 0);
+  assert.equal(T.recalled(run, word), "almost");
+  assert.equal(T.result(run).accuracy, 100);
+  assert.equal(run.keys.y, undefined);
+});

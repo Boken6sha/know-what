@@ -72,12 +72,15 @@ function keyboard(layout) {
 /**
  * One practice on the page. It draws itself and is left alone by render().
  * task: {title, text, limit}, limit in seconds for practice against the clock.
+ *   For vocabulary also show, cuts and words from vocabText, and about(id) -> {signs, word, meaning, say()}.
  * api: settings, save(settings), done(run), close(), again(), next (or null)
  */
 export function practice(task, api) {
-  const set = api.settings, layout = set.typeLayout, cuts = T.pieces(task.text);
-  let run = T.newRun(task.text, set.typeStrict !== false), piece = 0, dead = false, over = false, started = 0, clockTimer;
+  const set = api.settings, layout = set.typeLayout, cuts = task.cuts || T.pieces(task.text), words = task.words || [];
+  const wordAt = (i) => words.find((w) => i >= w.from && i < w.to), quiet = new Set(words.filter((w) => w.blank).flatMap((w) => Array.from({ length: w.to - w.from }, (_, i) => w.from + i)));
+  let run = T.newRun(task.text, task.words ? true : set.typeStrict !== false, quiet), piece = 0, dead = false, over = false, started = 0, clockTimer;
   const hand = hands(), board = keyboard(layout);
+  const card = task.words && h("p", { class: "typeword", "aria-live": "polite" });
   const line = h("p", { class: "typetext", id: "typetext" }), note = h("p", { class: "typehint", "aria-hidden": "true" }), caps = h("p", { class: "alert caps", role: "status" });
   const fill = h("i"), wpm = h("b", { class: "num" }), right = h("b", { class: "num" }), time = h("b", { class: "num" });
   const field = h("textarea", { class: "typefield", id: "typefield", rows: 1, autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", "aria-label": tr("Hier tippen"), "aria-describedby": "typetext" });
@@ -86,10 +89,10 @@ export function practice(task, api) {
 
   function drawPiece() {
     const [from, to] = cuts[piece];
-    letters = [...task.text.slice(from, to)].map((ch) => h("span", { class: ch === " " ? "space" : ch === "\n" ? "enter" : null }, ch === "\n" ? "↵\n" : ch));
+    letters = [...task.text.slice(from, to)].map((ch, i) => h("span", { class: ch === " " && !wordAt(from + i) ? "space" : ch === "\n" ? "enter" : wordAt(from + i) ? "own" : null }, ch === "\n" ? "↵\n" : task.show?.[from + i] ?? ch));
     // whole words stay on one line
     const parts = [[]];
-    for (const x of letters) { parts.at(-1).push(x); if (x.className) parts.push([]); }
+    for (const x of letters) { parts.at(-1).push(x); if (/space|enter/.test(x.className)) parts.push([]); }
     line.replaceChildren(...parts.filter((p) => p.length).map((p) => h("span", { class: "w" }, p)));
     letters.forEach((x, i) => mark(from + i));
   }
@@ -98,7 +101,11 @@ export function practice(task, api) {
     if (!x) return;
     for (const m of ["right", "fixed", "wrong"]) x.classList.toggle(m, run.marks[i] === m);
     x.classList.toggle("now", i === run.pos);
+    if (quiet.has(i)) x.textContent = known(i) ? task.show[i] : "·";
   }
+  const slips = (w) => { let n = 0; for (let i = w.from; i < w.to; i++) if (run.missed.has(i)) n += 1; return n; };
+  /** Whether a letter asked from memory may be seen: it was typed, or missed, or the word did not come. */
+  const known = (i) => i < run.pos || run.missed.has(i) || slips(wordAt(i)) > 1;
   const left = () => Math.max(0, task.limit - (started ? (performance.now() - started) / 1000 : 0));
   function numbers() {
     const r = T.result(run), sec = task.limit ? Math.ceil(left()) : r.seconds;
@@ -109,6 +116,16 @@ export function practice(task, api) {
   }
   function look() {
     const ch = task.text[run.pos], presses = ch === undefined ? [] : T.strokes(ch, layout), now = presses[dead && presses.length > 1 ? 1 : 0];
+    const w = wordAt(run.pos), about = w && task.about(w.id), hidden = quiet.has(run.pos) && !known(run.pos);
+    if (card) card.replaceChildren(...(!about ? [] : w.blank && slips(w) < 2 ? [h("b", null, about.meaning), h("span", { class: "soft" }, hidden ? tr("Weißt du das Wort noch?") : tr("Fast, weiter so."))]
+      : [about.signs && h("b", { class: "signs" }, about.signs), h("b", null, about.word), h("span", { class: "soft" }, about.meaning)].filter(Boolean)));
+    if (hidden) { // the hands must not give the answer away
+      hand.light(null);
+      board.light(null);
+      note.replaceChildren(tr("Aus dem Kopf. Bei einer falschen Taste zeige ich dir den Buchstaben."));
+      numbers();
+      return;
+    }
     hand.light(now, ch === " " ? "␣" : ch === "\n" ? "↵" : presses.length > 1 ? (dead ? ch.normalize("NFD")[0] : "´") : ch);
     board.light(now);
     note.replaceChildren(...(now ? [h("b", null, keyName(ch)), " ", T.fingersFor(now).map((f) => FINGER()[f]).join(" + ")] : []));
@@ -121,7 +138,11 @@ export function practice(task, api) {
       started = now;
       clockTimer = setInterval(() => { if (!el.isConnected) clearInterval(clockTimer); else if (left() <= 0) finish(); else numbers(); }, 200);
     }
+    const want = task.text[at], word = wordAt(at);
+    if (task.show && (ch === task.show[at] || (quiet.has(at) && ch.toLowerCase() === want.toLowerCase()))) ch = want; // typed with its accent, or a small letter from memory
     const ok = T.typeChar(run, ch, now);
+    if (word && !ok) for (let i = word.from; i < word.to; i++) mark(i);
+    if (ok && word && run.pos === word.to && set.typeSound !== false) task.about(word.id)?.say();
     dead = false;
     if (ok === false) {
       box.classList.remove("shake");
@@ -150,7 +171,7 @@ export function practice(task, api) {
       look();
     }
     if (e.key === "Escape") { e.stopPropagation(); api.close(); }
-    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && e.key !== task.text[run.pos] && !T.strokes(task.text[run.pos] ?? " ", layout).some((s) => s.code === e.code)) board.slip(e.code);
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && e.key !== task.text[run.pos] && e.key !== task.show?.[run.pos] && !T.strokes(task.text[run.pos] ?? " ", layout).some((s) => s.code === e.code)) board.slip(e.code);
   });
   // The letters come from the text field and not from the keys, so that accents and all keyboards work.
   const read = () => { const typed = field.value.normalize("NFC"); field.value = ""; for (const ch of typed) type(ch === "\r" ? "\n" : ch); };
@@ -169,24 +190,25 @@ export function practice(task, api) {
   }
   const bar = h("div", { class: "bar" }, fill);
   const stat = (value, name) => h("span", null, value, " ", h("small", null, name));
-  const stage = h("div", { class: "typestage" }, hand.el, note, box, caps, board.el);
+  const stage = h("div", { class: "typestage" }, hand.el, note, card, box, caps, board.el);
   const el = h("div", { class: "typing", id: "typing" },
     h("div", { class: "typetop" }, h("h1", null, task.title), h("div", { class: "typestats" }, stat(wpm, tr("Wörter/Min.")), stat(right, tr("richtig")), stat(time, task.limit ? tr("übrig") : tr("Zeit"))), btn(tr("Beenden"), () => api.close(), "quiet")),
     bar, stage,
-    h("div", { class: "typefoot" }, h("div", { class: "segment", role: "group", "aria-label": tr("Anzeigen") }, swap("typeHands", tr("Hände"), true), swap("typeKeys", tr("Tastatur"), true)),
+    h("div", { class: "typefoot" }, h("div", { class: "segment", role: "group", "aria-label": tr("Anzeigen") }, swap("typeHands", tr("Hände"), true), swap("typeKeys", tr("Tastatur"), true), task.words && swap("typeSound", tr("Vorlesen"), true)),
       h("p", { class: "soft" }, run.strict ? tr("Es geht erst weiter, wenn die Taste stimmt.") : tr("Fehler bleiben stehen. Mit der Rücktaste verbesserst du sie."))));
 
   function finish() {
     if (over) return;
     over = true;
     clearInterval(clockTimer);
-    const { wpm: speed, accuracy, seconds } = T.result(run), { best, learned } = api.done(run);
+    const { wpm: speed, accuracy, seconds } = T.result(run), { best, learned, asked } = api.done(run);
     const worst = Object.entries(run.keys).filter(([ch, [, wrong]]) => ch.trim() && wrong).sort(([, a], [, b]) => b[1] - a[1]).slice(0, 5).map(([ch]) => ch);
     const again = btn(tr("Noch einmal"), api.again, api.next ? null : "main"), next = api.next && btn(tr("Weiter"), api.next, "main");
     el.replaceChildren(h("div", { class: "study typedone", role: "status" },
-      h("h1", null, best ? tr("Neuer Rekord!") : learned ? tr("Lektion sitzt!") : tr("Geschafft")),
+      h("h1", null, asked ? tr("{a} von {b} Wörtern gewusst", { a: asked.filter((x) => x.result !== "wrong").length, b: asked.length }) : best ? tr("Neuer Rekord!") : learned ? tr("Lektion sitzt!") : tr("Geschafft")),
       h("div", { class: "typestats big" }, stat(h("b", { class: "num" }, String(speed)), tr("Wörter/Min.")), stat(h("b", { class: "num" }, `${accuracy.toLocaleString(locale())} %`), tr("richtig")), stat(h("b", { class: "num" }, `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`), tr("Zeit"))),
-      h("p", { class: "soft" }, worst.length ? tr("Hier hast du dich vertippt: {keys}", { keys: worst.map(keyName).join("  ") }) : tr("Kein einziger Fehler.")),
+      (worst.length > 0 || !asked) && h("p", { class: "soft" }, worst.length ? tr("Hier hast du dich vertippt: {keys}", { keys: worst.map(keyName).join("  ") }) : tr("Kein einziger Fehler.")),
+      asked && h("ul", { class: "asked" }, asked.map((x) => h("li", { class: x.result }, x.signs && h("b", { class: "signs" }, x.signs), h("b", null, x.word), h("span", { class: "soft" }, x.meaning), h("span", { class: "how" }, { right: tr("Richtig"), almost: tr("Fast richtig"), wrong: tr("kommt noch mal") }[x.result])))),
       task.lesson && !learned && h("p", { class: "soft" }, tr("Ab {n} % gilt die Lektion als gelernt. Tipp lieber langsamer und dafür richtig.", { n: T.GOOD })),
       h("div", { class: "line" }, btn(tr("Fertig"), api.close, "quiet"), again, next)));
     // Letters typed on in a rush must not press a button.

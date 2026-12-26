@@ -1078,13 +1078,15 @@ const voicesReady = new Promise((done) => { // the browser finds its voices only
   speechSynthesis.addEventListener("voiceschanged", done, { once: true });
   setTimeout(done, 3000);
 });
-async function speak(text, lang) {
+/** quiet: say nothing at all rather than ask or complain */
+async function speak(text, lang, quiet) {
   await voicesReady;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
   const voices = speechSynthesis.getVoices(), base = lang.split("-")[0];
   const fits = [...voices.filter((v) => v.lang === lang), ...voices.filter((v) => v.lang.split(/[-_]/)[0] === base)];
   const voice = fits.find((v) => v.localService) || fits[0]; // online voices send the text to Microsoft or Google
+  if (quiet && !(voice?.localService || (voice && state.settings.onlineVoice === "ja"))) return;
   if (!voice) { toast(tr("Für {lang} fehlt eine Stimme. Du kannst sie in den Windows-Einstellungen unter „Sprache“ hinzufügen.", { lang: langName(lang) })); return; }
   if (!voice.localService && state.settings.onlineVoice !== "ja") {
     ask(tr("Online-Stimme benutzen?"), tr("Auf diesem PC ist für {lang} keine Stimme installiert. Eine Online-Stimme schickt den vorgelesenen Text an ihren Anbieter, zum Beispiel Microsoft oder Google.", { lang: langName(lang) }), tr("Benutzen"),
@@ -1281,6 +1283,50 @@ function viewPractice() {
 // ---- Typing with ten fingers ----
 const lessonDone = (layout, id) => state.typeLessons[`${layout}:${id}`];
 const lessonKeys = (l) => ({ shift: tr("Großbuchstaben"), digits: `${tr("Ziffern")} ${l.chars[0]}–${l.chars.at(-1)}`, signs: tr("Satzzeichen") })[l.kind] || l.chars.map((c) => (/[a-zäöüñ]/.test(c) ? c.toUpperCase() : c)).join(" ");
+/** The language learned most recently; a course that was chosen but not started counts too. */
+function currentDeck() {
+  const last = (deck) => Math.max(0, ...state.cards.filter((c) => c.deckId === deck.id && c.due).map((c) => Date.parse(c.due) / 864e5 - c.interval));
+  return byId(state.decks, state.settings.typeDeck) || state.decks.filter((d) => d.course || state.cards.some((c) => c.deckId === d.id)).map((d) => [last(d), d]).sort(([a], [b]) => b - a)[0]?.[1];
+}
+const VOCAB = 6; // words in one round of typing
+const SAY = () => ({ one: [tr("{word} heißt {meaning}."), tr("Das Wort {word} bedeutet {meaning}.")], two: [tr("{word} heißt {meaning}, und {word2} heißt {meaning2}."), tr("Erst kommt {word}, also {meaning}, dann {word2}, also {meaning2}.")],
+  said: [tr("{word} heißt {meaning}. Das sagte {who}, und {who} heißt {whom}."), tr("{who} heißt {whom} und sagt gern {word}, also {meaning}.")] });
+/** Vocabulary by typing: what is due comes first, then new words, then old ones to freshen up. The answers count for the flashcards. */
+async function typeVocab() {
+  const deck = currentDeck();
+  if (!deck) { go("sprachen"); toast(tr("Fang hier mit einer Sprache an, dann kannst du ihre Wörter tippen.")); return; }
+  const course = deck.course && COURSES[deck.course] ? await loadCourse(deck.course) : null, layout = state.settings.typeLayout;
+  const mine = () => state.cards.filter((c) => c.deckId === deck.id), items = new Map();
+  const take = (cards, max) => { for (const c of cards) { if (items.size >= max) break; const item = !items.has(c.id) && T.vocabItem(c, layout); if (item) items.set(c.id, item); } };
+  take(mine().filter((c) => c.due && c.due <= today()).sort((a, b) => a.due.localeCompare(b.due)), VOCAB);
+  const room = Math.max(0, state.settings.newPerDay - (state.newSeen[today()] || 0)), wanted = Math.min(VOCAB, items.size + room);
+  take(mine().filter((c) => !c.due), wanted);
+  if (course && items.size < wanted) { // the next words of the course become cards now
+    const fresh = L.newCards(course, course.woerter, state.cards, deck.id, language()).slice(0, wanted - items.size).map((c) => ({ id: uid(), ...c }));
+    state.cards.push(...fresh);
+    if (fresh.length) { dirty = true; flush(); }
+    take(fresh, wanted);
+  }
+  take(mine().filter((c) => c.due && c.due > today()).sort((a, b) => a.interval - b.interval || a.due.localeCompare(b.due)), VOCAB);
+  if (!items.size) { toast(mine().length ? tr("Die Wörter dieser Sprache lassen sich auf deiner Tastatur nicht tippen. Eine Umschrift bei den Wörtern hilft.") : tr("Hier gibt es noch keine Wörter.")); return; }
+  const words = [...items.values()], met = mine().filter((c) => c.due || items.has(c.id)).map((c) => items.get(c.id) || T.vocabItem(c, layout)).filter((x) => x?.person);
+  const about = (id) => { const c = byId(state.cards, id); return c && { signs: c.reading && deck.script !== "pinyin" ? c.front : "", word: c.reading || c.front, meaning: c.back, say: () => deck.lang && speak(c.front, deck.lang, true) }; };
+  typeNow(() => ({ title: tr("Vokabeln: {name}", { name: deckName(deck) }), ...T.vocabText(words, met, SAY(), layout), about, next: typeVocab }));
+}
+/** The words typed from memory count like answers in the trainer, but only if they were due or new. */
+function rateTyped(task, run) {
+  const asked = [];
+  for (const w of task.words.filter((x) => x.blank)) {
+    const result = T.recalled(run, w), card = byId(state.cards, w.id);
+    if (!result || !card) continue;
+    asked.push({ ...task.about(w.id), result });
+    if (card.due > today()) continue;
+    if (!card.due) state.newSeen[today()] = (state.newSeen[today()] || 0) + 1;
+    state.reviews[today()] = (state.reviews[today()] || 0) + 1;
+    Object.assign(card, L.rate(card, { right: 2, almost: 1, wrong: 0 }[result], today()));
+  }
+  return asked;
+}
 /** Takes the running practice off the page. */
 function leaveTyping() {
   const el = $("typing");
@@ -1294,9 +1340,10 @@ function typeNow(make) {
   $("toast").replaceChildren(); // nothing old over the keyboard
   const close = () => { leaveTyping(); render(); enter(); };
   const course = T.lessons(layout), at = task.lesson ? course.findIndex((l) => l.id === task.lesson) : -1;
-  const el = practice(task, { settings: set, save: () => { Object.assign(state.settings, { typeHands: set.typeHands, typeKeys: set.typeKeys }); dirty = true; flush(); }, close, again: () => typeNow(make), next: at >= 0 && at < course.length - 1 ? () => typeNow(() => lessonTask(layout, at + 1)) : null,
+  const el = practice(task, { settings: set, save: () => { Object.assign(state.settings, { typeHands: set.typeHands, typeSound: set.typeSound, typeKeys: set.typeKeys }); dirty = true; flush(); }, close, again: () => typeNow(make), next: task.next || (at >= 0 && at < course.length - 1) ? task.next || (() => typeNow(() => lessonTask(layout, at + 1))) : null,
     done: (run, early) => {
       const { wpm, accuracy, seconds } = T.result(run), before = Math.max(0, ...state.typing.filter((x) => x.layout === layout && x.accuracy >= 90).map((x) => x.wpm));
+      const asked = task.words && rateTyped(task, run);
       state.typing.push({ id: uid(), date: today(), layout, title: task.title, wpm, accuracy, seconds });
       state.typing = state.typing.slice(-1000);
       state.typeKeys[layout] = T.addKeys(state.typeKeys[layout], run.keys);
@@ -1307,7 +1354,7 @@ function typeNow(make) {
       }
       dirty = true;
       flush();
-      return { best: before > 0 && wpm > before && accuracy >= 90, learned: Boolean(task.lesson) && learned };
+      return { asked, best: before > 0 && wpm > before && accuracy >= 90, learned: Boolean(task.lesson) && learned };
     } });
   $("main").className = "c-tippen";
   $("main").replaceChildren(el);
@@ -1332,7 +1379,7 @@ function viewTyping() {
   }
   const layout = set.typeLayout, course = T.lessons(layout), mine = state.typing.filter((x) => x.layout === layout), good = mine.filter((x) => x.accuracy >= 90);
   const learned = (l) => lessonDone(layout, l.id)?.accuracy >= T.GOOD, open = course.findIndex((l) => !learned(l)), next = Math.max(0, open);
-  const weak = T.weakKeys(state.typeKeys[layout], layout), last = mine.slice(-10), stories = T.STORIES[T.LAYOUTS[layout].words];
+  const weak = T.weakKeys(state.typeKeys[layout], layout), last = mine.slice(-10), stories = T.STORIES[T.LAYOUTS[layout].words], deck = currentDeck();
   const tapped = Math.round(sum(state.typing.filter((x) => x.date === today()), "seconds") / 60), days = L.streak(state.typing.map((x) => x.date), today());
   const mode = (name, below, onclick) => btn([h("b", null, name), h("small", null, below)], onclick);
   const timed = (min) => typeNow(() => ({ title: tr("Auf Zeit: {n} Min.", { n: min }), text: T.wordsText(layout, Math.random, min * 1200), limit: min * 60 }));
@@ -1342,6 +1389,7 @@ function viewTyping() {
     panel(null, mine.length ? facts([[Math.max(0, ...good.map((x) => x.wpm)), tr("Wörter/Min. Rekord")], [last.length ? Math.round(sum(last, "accuracy") / last.length) : 0, tr("% richtig zuletzt")], [tapped, tr("Min. heute")], [days, tr(days === 1 ? "Tag in Folge" : "Tage in Folge")]])
       : h("p", null, tr("Leg die Zeigefinger auf F und J, dort spürst du kleine Erhebungen. Über dem Text siehst du immer, welcher Finger dran ist. Schau dorthin und nicht auf die Tasten."))),
     h("div", { class: "modes" },
+      mode(tr("Vokabeln"), deck ? tr("{name}: Sätze tippen, dann aus dem Kopf", { name: deckName(deck) }) : tr("Tipp die Sprache, die du gerade lernst"), typeVocab),
       mode(tr("Häufige Wörter"), tr("Kurz und immer neu gemischt"), () => typeNow(() => ({ title: tr("Häufige Wörter"), text: T.wordsText(layout) }))),
       mode(tr("Texte"), tr("Kleine Geschichten mit Satzzeichen"), () => choose(tr("Texte"), stories.map((s) => [s[0], `${s[1].slice(0, 60)} …`, () => typeNow(() => storyTask(layout, s))]))),
       mode(tr("Eigener Text"), tr("Füg ein, was du lernen oder üben willst"), () => ownText(layout)),
@@ -1351,7 +1399,8 @@ function viewTyping() {
       return btn([h("b", { class: "num" }, String(n + 1)), h("span", null, lessonKeys(l))], () => typeNow(() => lessonTask(layout, n)), s, { "aria-label": `${lessonTitle(n)}, ${lessonKeys(l)}, ${{ neu: tr("neu"), dabei: tr("begonnen"), sitzt: tr("sitzt") }[s]}` }); }))),
     panel(tr("So übst du"), h("div", { class: "fields" },
       pick("typeLayout", tr("Deine Tastatur"), Object.entries(T.LAYOUTS).map(([id, l]) => [id, l.name]), layout),
-      pick("typeStrict", tr("Bei einem Fehler"), [["ja", tr("Erst weiter, wenn die Taste stimmt")], ["nein", tr("Weitertippen, mit Rücktaste verbessern")]], set.typeStrict === false ? "nein" : "ja"))),
+      pick("typeStrict", tr("Bei einem Fehler"), [["ja", tr("Erst weiter, wenn die Taste stimmt")], ["nein", tr("Weitertippen, mit Rücktaste verbessern")]], set.typeStrict === false ? "nein" : "ja"),
+      state.decks.length > 1 && pick("typeDeck", tr("Vokabeln aus"), [["", tr("Zuletzt gelernte Sprache")], ...state.decks.map((d) => [d.id, deckName(d)])], byId(state.decks, set.typeDeck) ? set.typeDeck : ""))),
     mine.length > 0 && panel(tr("Zuletzt geübt"), mine.slice(-8).reverse().map((x) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, x.title), h("p", { class: "soft" }, shortDay(x.date))),
       h("p", { class: "num soft" }, `${tr("{n} Wörter/Min.", { n: x.wpm })} · ${x.accuracy.toLocaleString(locale())} %`))))];
 }
