@@ -398,6 +398,8 @@ export const TEXTS = [
   ["Aus dem Kopf. Bei einer falschen Taste zeige ich dir den Buchstaben.", "From memory. After a wrong key I show you the letter.", "De memoria. Si fallas, te enseño la letra."],
   ["{a} von {b} Wörtern gewusst", "{a} of {b} words remembered", "{a} de {b} palabras recordadas"],
   ["kommt noch mal", "comes again", "vuelve a salir"],
+  ["Akzente", "Accents", "Acentos"],
+  ["Akzente im Text zeigen. Töne wie in nǐ hǎo musst du nie tippen.", "Show accents in the text. You never have to type tones as in nǐ hǎo.", "Mostrar los acentos en el texto. Nunca tienes que escribir tonos como en nǐ hǎo."],
   ["Kurz und immer neu gemischt", "Short and always shuffled", "Cortas y siempre mezcladas"],
   ["Texte", "Texts", "Textos"],
   ["Kleine Geschichten mit Satzzeichen", "Little stories with punctuation", "Pequeñas historias con signos"],

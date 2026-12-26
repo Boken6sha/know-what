@@ -106,11 +106,17 @@ test("the keyboard is recognised", () => {
 });
 
 test("words are typed the way the keyboard can, and shown as they are", () => {
-  assert.deepEqual(T.typable("xièxie", "de", false), { type: "xiexie", show: [..."xièxie"] });
-  assert.equal(T.typable("nǚ'ér", "de", false).type, "nü'er");
-  assert.equal(T.typable("lǜ", "us", false).type, "lv");
+  assert.deepEqual(T.typable("xièxie", "de", "show", true), { type: "xiexie", show: [..."xièxie"] });
+  assert.equal(T.typable("nǚ'ér", "de", "none", true).type, "nü'er");
+  assert.equal(T.typable("lǜ", "us", "none", true).type, "lv");
   assert.deepEqual(T.typable("groß", "us"), { type: "gross", show: ["g", "r", "o", "ß", ""] });
   assert.equal(T.typable("mañana", "de").type, "manana");
+  assert.deepEqual(T.typable("xièxie", "de", "none", true).show, [..."xiexie"]);
+  assert.equal(T.typable("café", "de").type, "café");
+  assert.equal(T.typable("café", "de", "none").show.join(""), "cafe");
+  assert.equal(T.typable("mañana", "es", "none").type, "mañana");
+  assert.equal(T.typable("pingüino", "us").type, "pinguino");
+  assert.equal(T.vocabItem({ id: "a", front: "你好", reading: "nǐhǎo", back: "hallo" }, "de").word.show.join(""), "nihao");
   assert.equal(T.typable("привет", "de"), null);
   assert.equal(T.vocabItem({ id: "a", front: "爷爷", reading: "yéye", back: "Opa (väterlich)" }, "de").person, true);
   assert.equal(T.vocabItem({ id: "a", front: "爷爷", reading: "", back: "Opa" }, "de"), null);

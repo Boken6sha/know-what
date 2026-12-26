@@ -1296,8 +1296,8 @@ async function typeVocab() {
   const deck = currentDeck();
   if (!deck) { go("sprachen"); toast(tr("Fang hier mit einer Sprache an, dann kannst du ihre Wörter tippen.")); return; }
   const course = deck.course && COURSES[deck.course] ? await loadCourse(deck.course) : null, layout = state.settings.typeLayout;
-  const mine = () => state.cards.filter((c) => c.deckId === deck.id), items = new Map();
-  const take = (cards, max) => { for (const c of cards) { if (items.size >= max) break; const item = !items.has(c.id) && T.vocabItem(c, layout); if (item) items.set(c.id, item); } };
+  const mine = () => state.cards.filter((c) => c.deckId === deck.id), accents = deck.accents ?? !(course || mine().some((c) => c.reading)), items = new Map();
+  const take = (cards, max) => { for (const c of cards) { if (items.size >= max) break; const item = !items.has(c.id) && T.vocabItem(c, layout, accents); if (item) items.set(c.id, item); } };
   take(mine().filter((c) => c.due && c.due <= today()).sort((a, b) => a.due.localeCompare(b.due)), VOCAB);
   const room = Math.max(0, state.settings.newPerDay - (state.newSeen[today()] || 0)), wanted = Math.min(VOCAB, items.size + room);
   take(mine().filter((c) => !c.due), wanted);
@@ -1309,9 +1309,10 @@ async function typeVocab() {
   }
   take(mine().filter((c) => c.due && c.due > today()).sort((a, b) => a.interval - b.interval || a.due.localeCompare(b.due)), VOCAB);
   if (!items.size) { toast(mine().length ? tr("Die Wörter dieser Sprache lassen sich auf deiner Tastatur nicht tippen. Eine Umschrift bei den Wörtern hilft.") : tr("Hier gibt es noch keine Wörter.")); return; }
-  const words = [...items.values()], met = mine().filter((c) => c.due || items.has(c.id)).map((c) => items.get(c.id) || T.vocabItem(c, layout)).filter((x) => x?.person);
+  const words = [...items.values()], met = mine().filter((c) => c.due || items.has(c.id)).map((c) => items.get(c.id) || T.vocabItem(c, layout, accents)).filter((x) => x?.person);
   const about = (id) => { const c = byId(state.cards, id); return c && { signs: c.reading && deck.script !== "pinyin" ? c.front : "", word: c.reading || c.front, meaning: c.back, say: () => deck.lang && speak(c.front, deck.lang, true) }; };
-  typeNow(() => ({ title: tr("Vokabeln: {name}", { name: deckName(deck) }), ...T.vocabText(words, met, SAY(), layout), about, next: typeVocab }));
+  typeNow(() => ({ title: tr("Vokabeln: {name}", { name: deckName(deck) }), ...T.vocabText(words, met, SAY(), layout), about, next: typeVocab,
+    accents: { on: accents, swap: () => { const d = byId(state.decks, deck.id); if (d) d.accents = !accents; dirty = true; flush(); typeVocab(); } } }));
 }
 /** The words typed from memory count like answers in the trainer, but only if they were due or new. */
 function rateTyped(task, run) {

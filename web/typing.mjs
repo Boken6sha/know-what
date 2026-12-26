@@ -158,17 +158,19 @@ export const weakText = (weak, id, random = Math.random) => drill(weak, [...new 
 const SPELL = { ß: "ss", æ: "ae", œ: "oe", ø: "o", ł: "l", đ: "d", ı: "i", þ: "th", ð: "d" };
 /**
  * A word the way this keyboard can type it: {type: "xiexie", show: ["x", "i", "è", …]}. show has one entry per key.
- * tones: false leaves out every accent even if the keyboard has it, for Pinyin. null if a letter cannot be typed at all.
+ * accents: "type" them where the keyboard can, only "show" them, or "none" at all. Letters with a key of their own, like
+ * ñ in Spain, always stay. pinyin: v stands for ü if there is no such key. null if a letter cannot be typed at all.
  */
-export function typable(raw, id, tones = true) {
+export function typable(raw, id, accents = "type", pinyin = false) {
   const out = { type: "", show: [] };
   const put = (type, show) => [...type].forEach((ch, i) => { out.type += ch; out.show.push(i ? "" : show); });
   for (const seen of raw.normalize("NFC").replace(/\s+/g, " ").trim()) {
     const quote = { "’": "'", "‘": "'", "“": '"', "”": '"', "„": '"', "–": "-", "—": "-" }[seen] || seen;
     const base = quote.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), umlaut = /u\p{M}*\u0308/u.test(quote.normalize("NFD")) ? "ü" : "";
-    if (!tones && umlaut) put(strokes("ü", id)?.length === 1 ? "ü" : "v", seen);
-    else if ((tones || base === quote) && strokes(quote, id)) put(quote, seen);
-    else if (/^[a-z]$/i.test(base)) put(base, seen);
+    const keys = strokes(quote, id), ue = pinyin && umlaut && (strokes("ü", id)?.length === 1 ? "ü" : "v");
+    if (ue) put(ue, accents === "none" ? ue : seen);
+    else if (keys && (accents === "type" || keys.length === 1)) put(quote, seen);
+    else if (/^[a-z]$/i.test(base)) put(base, accents === "none" ? base : seen);
     else if (SPELL[quote]) put(SPELL[quote], seen);
     else if (/\p{L}|\p{N}/u.test(quote)) return null;
   }
@@ -177,10 +179,11 @@ export function typable(raw, id, tones = true) {
 const firstOf = (text) => text.replace(/\([^)]*\)/g, " ").split(/[,;/、]/).map((x) => x.replace(/\s+/g, " ").trim()).find(Boolean) || text.replace(/[()]/g, "").trim();
 const PERSON = /^(the |der |die |das |el |la )?(ich|i|yo|mama|papa|mutter|vater|eltern|oma|opa|großmutter|großvater|bruder|schwester|.*(bruder|schwester)|sohn|tochter|kind|onkel|tante|freund|freundin|lehrer|lehrerin|arzt|ärztin|frau|mann|chef|chefin|nachbar|kellner|mum|mom|dad|mother|father|grandma|grandpa|grandmother|grandfather|.*(brother|sister)|son|daughter|child|uncle|aunt|friend|teacher|doctor|woman|man|boss|neighbour|neighbor|waiter|mamá|papá|madre|padre|abuela|abuelo|hermano|hermana|hijo|hija|niño|niña|tío|tía|amigo|amiga|profesor|profesora|maestro|maestra|médico|mujer|hombre|jefe|vecino|camarero)$/i;
 /** What typing needs from a flashcard, or null if this keyboard cannot write it. */
-export function vocabItem(card, id) {
-  const word = typable(card.reading ? firstOf(card.reading) : firstOf(card.front), id, !card.reading), back = firstOf(card.back), mean = typable(back, id);
+export function vocabItem(card, id, accents = !card.reading) {
+  const how = !accents ? "none" : card.reading ? "show" : "type"; // the tones of Pinyin are never typed
+  const word = typable(card.reading ? firstOf(card.reading) : firstOf(card.front), id, how, Boolean(card.reading)), back = firstOf(card.back), mean = typable(back, id);
   if (!word || !mean || word.type.length > 40 || mean.type.length > 60) return null;
-  const example = !card.reading && card.example && card.exampleBack && card.example.length + card.exampleBack.length < 110 ? [typable(card.example, id), typable(card.exampleBack, id)] : [];
+  const example = !card.reading && card.example && card.exampleBack && card.example.length + card.exampleBack.length < 110 ? [typable(card.example, id, how), typable(card.exampleBack, id)] : [];
   return { id: card.id, word, mean, example: example[0] && example[1] ? example : null, person: PERSON.test(back) && !/^(ich|i|yo)$/i.test(back) };
 }
 /** Fisher-Yates. Never the same order as before if there are enough. */

@@ -139,7 +139,7 @@ export function practice(task, api) {
       clockTimer = setInterval(() => { if (!el.isConnected) clearInterval(clockTimer); else if (left() <= 0) finish(); else numbers(); }, 200);
     }
     const want = task.text[at], word = wordAt(at);
-    if (task.show && (ch === task.show[at] || (quiet.has(at) && ch.toLowerCase() === want.toLowerCase()))) ch = want; // typed with its accent, or a small letter from memory
+    if (task.show && (ch === task.show[at] || (word && ch !== want && ch.normalize("NFD")[0] === want) || (quiet.has(at) && ch.toLowerCase() === want.toLowerCase()))) ch = want; // typed with its accent, or a small letter from memory
     const ok = T.typeChar(run, ch, now);
     if (word && !ok) for (let i = word.from; i < word.to; i++) mark(i);
     if (ok && word && run.pos === word.to && set.typeSound !== false) task.about(word.id)?.say();
@@ -194,7 +194,8 @@ export function practice(task, api) {
   const el = h("div", { class: "typing", id: "typing" },
     h("div", { class: "typetop" }, h("h1", null, task.title), h("div", { class: "typestats" }, stat(wpm, tr("Wörter/Min.")), stat(right, tr("richtig")), stat(time, task.limit ? tr("übrig") : tr("Zeit"))), btn(tr("Beenden"), () => api.close(), "quiet")),
     bar, stage,
-    h("div", { class: "typefoot" }, h("div", { class: "segment", role: "group", "aria-label": tr("Anzeigen") }, swap("typeHands", tr("Hände"), true), swap("typeKeys", tr("Tastatur"), true), task.words && swap("typeSound", tr("Vorlesen"), true)),
+    h("div", { class: "typefoot" }, h("div", { class: "segment", role: "group", "aria-label": tr("Anzeigen") }, swap("typeHands", tr("Hände"), true), swap("typeKeys", tr("Tastatur"), true), task.words && swap("typeSound", tr("Vorlesen"), true),
+      task.accents && btn(tr("Akzente"), task.accents.swap, null, { "aria-pressed": String(task.accents.on), title: tr("Akzente im Text zeigen. Töne wie in nǐ hǎo musst du nie tippen.") })),
       h("p", { class: "soft" }, run.strict ? tr("Es geht erst weiter, wenn die Taste stimmt.") : tr("Fehler bleiben stehen. Mit der Rücktaste verbesserst du sie."))));
 
   function finish() {
