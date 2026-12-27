@@ -1,0 +1,750 @@
+{
+ "welten": [
+  {
+   "id": "nagi",
+   "titel": {"de": "Bahnhof am Meer", "en": "Station by the sea", "es": "Estación junto al mar"},
+   "bild": "ja1",
+   "bilder": [],
+   "kulisse": "meer",
+   "farbe": ["#2f9fc4", "#14506e", "#ffe08f"],
+   "luecke": -1,
+   "weg": [[240, 1035, 1], [355, 985], [470, 960, 1], [585, 975], [700, 1000, 1], [810, 985], [905, 930, 1], [985, 870], [1015, 795, 1], [950, 735], [855, 705, 1], [755, 680], [690, 610, 1], [745, 540], [840, 505, 1], [950, 515], [1060, 500, 1], [1170, 470], [1275, 452, 1], [1420, 440], [1565, 425, 1]],
+   "stufen": [["neu", 0, 0], ["merken", 0, 0], ["neu", 1, 1], ["hoeren", 0, 1], ["neu", 2, 2], ["schreiben", 0, 2], ["neu", 3, 3], ["neu", 4, 4], ["treffen", 0, 4], ["reden", 0, 4], ["date", 0, 4]],
+   "anfang": {"de": "Früher Nachmittag im Frühsommer. Eine kleine Bucht, Fischerboote und auf der anderen Seite ein Bahnhof direkt am Wasser. Unterwegs hängen Fundzettel. Hier geht offenbar viel verloren.", "en": "Early afternoon in early summer. A small bay, fishing boats and, on the far side, a station right by the water. Lost-property tags hang along the way. People here seem to lose a lot.", "es": "Primeras horas de la tarde, a principios de verano. Una pequeña bahía, barcas de pesca y, al otro lado, una estación justo al borde del agua. Por el camino cuelgan etiquetas de objetos perdidos. Parece que aquí se pierde de todo."},
+   "orte": [
+    {"de": "Haltestelle an der Küstenstraße", "en": "Bus stop on the coast road", "es": "Parada en la carretera de la costa"},
+    {"de": "Hafenmauer", "en": "Harbour wall", "es": "Muro del puerto"},
+    {"de": "Bei den Fischerbooten", "en": "By the fishing boats", "es": "Junto a las barcas de pesca"},
+    {"de": "Trocknende Netze", "en": "Drying nets", "es": "Redes tendidas al sol"},
+    {"de": "Getränkeautomat", "en": "Drinks machine", "es": "Máquina de bebidas"},
+    {"de": "Treppe der Katzen", "en": "Cat steps", "es": "Escalera de los gatos"},
+    {"de": "Gasse mit Hortensien", "en": "Hydrangea lane", "es": "Callejón de las hortensias"},
+    {"de": "Bahnübergang", "en": "Level crossing", "es": "Paso a nivel"},
+    {"de": "Vor dem Bahnhof", "en": "In front of the station", "es": "Delante de la estación"},
+    {"de": "Café im Bahnhof", "en": "Station café", "es": "Café de la estación"},
+    {"de": "Bank am Ende des Bahnsteigs", "en": "Bench at the end of the platform", "es": "Banco al final del andén"}
+   ],
+   "zettel": [
+    {"de": "„Gefunden: ein Regenschirm. Es hat seit neun Tagen nicht geregnet. Bitte trotzdem abholen.“", "en": "“Found: one umbrella. It hasn’t rained for nine days. Please collect it anyway.”", "es": "«Encontrado: un paraguas. Lleva nueve días sin llover. Recójanlo de todos modos»."},
+    {"de": "„Gefunden: ein linker Schuh. Wer so nach Hause gegangen ist, hat hoffentlich eine gute Geschichte.“", "en": "“Found: one left shoe. Whoever walked home like that had better have a good story.”", "es": "«Encontrado: un zapato izquierdo. Quien volvió así a casa tendrá, espero, una buena historia»."},
+    {"de": "„Gefunden: ein Strohhut. Die Möwe behauptet, es ist ihrer. Die Möwe lügt.“", "en": "“Found: one straw hat. The seagull claims it’s hers. The seagull is lying.”", "es": "«Encontrado: un sombrero de paja. La gaviota dice que es suyo. La gaviota miente»."},
+    {"de": "„Gefunden im Netz: eine Teekanne. Der Fischer will sie nicht. Der Fisch auch nicht.“", "en": "“Found in the net: one teapot. The fisherman doesn’t want it. Neither does the fish.”", "es": "«Encontrada en la red: una tetera. El pescador no la quiere. El pez tampoco»."},
+    {"de": "„Gefunden unter dem Automaten: 100 Yen. Davon habe ich mir eine Limonade gekauft. Beschwerden bitte im Café.“", "en": "“Found under the machine: 100 yen. I bought myself a lemonade with it. Please direct complaints to the café.”", "es": "«Encontrados debajo de la máquina: 100 yenes. Me compré una limonada. Quejas, en el café»."},
+    {"de": "„Nicht verloren: diese Katze. Sie wohnt hier. Bitte hört auf, sie bei mir abzugeben.“", "en": "“Not lost: this cat. She lives here. Please stop handing her in.”", "es": "«No se ha perdido: esta gata. Vive aquí. Dejen de traérmela, por favor»."},
+    {"de": "„Gefunden: ein Liebesbrief ohne Namen. Ich habe ihn nicht gelesen. Der dritte Satz ist schön.“", "en": "“Found: one love letter, no name. I didn’t read it. The third sentence is lovely.”", "es": "«Encontrada: una carta de amor sin nombre. No la he leído. La tercera frase es preciosa»."},
+    {"de": "„Gesucht: die Person, die hier alle Zettel liest. Der Kaffee wird kalt. Nicht, dass ich warte.“", "en": "“Wanted: the person reading all these tags. The coffee is getting cold. Not that I’m waiting.”", "es": "«Se busca: a la persona que lee todas estas etiquetas. El café se enfría. No es que esté esperando»."}
+   ],
+   "figur": {
+    "name": "Nagi",
+    "zeichen": "凪",
+    "alter": 25,
+    "farbe": "#0e6687",
+    "grund": ["#dff3fa", "#ffeec2"],
+    "posen": [],
+    "beruf": {"de": "Führt das Café im Bahnhof und das Fundbüro gleich mit", "en": "Runs the station café, and the lost-property office on the side", "es": "Lleva el café de la estación y, de paso, la oficina de objetos perdidos"},
+    "art": {"de": "Die Stachelige", "en": "The prickly one", "es": "La arisca"},
+    "text": {"de": "Ihr Name bedeutet Windstille. Wer sie kennt, muss da lachen. Sie schimpft über alles, was sie mag, und am lautesten über Leute, auf die sie gewartet hat.", "en": "Her name means a calm sea. People who know her find that very funny. She grumbles about everything she likes, and loudest about people she has been waiting for.", "es": "Su nombre significa mar en calma. A quien la conoce le da la risa. Refunfuña por todo lo que le gusta, y más que nada por la gente a la que estaba esperando."},
+    "werte": [2, 4, 3, 1, 5],
+    "mag": {"de": "Starken Kaffee, Krimis, das Meer bei offenem Fenster", "en": "Strong coffee, crime novels, the sea through an open window", "es": "El café fuerte, las novelas policíacas, el mar con la ventana abierta"},
+    "magnicht": {"de": "Möwen und dass man ihr ansieht, wenn sie sich freut", "en": "Seagulls, and people noticing when she is happy", "es": "Las gaviotas y que se le note cuando está contenta"},
+    "traum": {"de": "Selbst in den Zug steigen und bis zur Endstation fahren", "en": "To get on the train herself and ride to the end of the line", "es": "Subirse ella misma al tren y llegar hasta la última estación"},
+    "spricht": {"de": "Erst spitz, dann plötzlich ganz leise", "en": "Sharp at first, then suddenly very quiet", "es": "Primero con pullas y, de pronto, muy bajito"},
+    "geheimnis": {"de": "Der Liebesbrief ohne Namen ist von ihr. Er war für jemanden, den sie damals noch gar nicht kannte.", "en": "The love letter without a name is hers. It was meant for someone she hadn’t even met yet.", "es": "La carta de amor sin nombre es suya. Era para alguien a quien todavía no conocía."},
+    "wort": "待つ",
+    "schluss": {"de": "Nur damit das klar ist: Das war kein Date. … Na gut. Es war eins.", "en": "Just to be clear: that was not a date. … Fine. It was.", "es": "Que quede claro: esto no ha sido una cita. … Vale. Sí lo ha sido."}
+   },
+   "treffen": [
+    {"satz": "こんにちは。", "lesung": "こんにちは。", "de": "Ach. Hallo. Du bist das also mit den Zetteln.", "en": "Oh. Hello. So you’re the one reading the tags.", "es": "Ah. Hola. Así que eres tú, el misterio de las etiquetas.", "pose": "gruss"},
+    {"satz": "", "lesung": "", "de": "Ich bin Nagi. Ich mache hier den Kaffee, und wenn jemand etwas verliert, landet es bei mir. Frag nicht, wie viele Schirme ich habe.", "en": "I’m Nagi. I make the coffee here, and whatever people lose ends up with me. Don’t ask how many umbrellas I own.", "es": "Soy Nagi. Aquí hago el café, y todo lo que la gente pierde acaba conmigo. No preguntes cuántos paraguas tengo.", "pose": "reden"},
+    {"satz": "", "lesung": "", "de": "Gewartet? Ich? Ich habe nur zufällig zwei Stunden lang aus dem Fenster geschaut.", "en": "Waiting? Me? I just happened to be looking out of the window for two hours.", "es": "¿Esperando? ¿Yo? Solo estuve mirando por la ventana dos horas, por casualidad.", "pose": "schmollen"}
+   ],
+   "begegnung": [
+    {
+     "satz": "日本語、分かりますか。",
+     "lesung": "にほんご、わかります か。",
+     "de": "Verstehst du Japanisch?",
+     "en": "Do you understand Japanese?",
+     "es": "¿Entiendes japonés?",
+     "pose": "reden",
+     "woerter": ["はい", "いいえ", "私", "は", "です", "か", "分かる", "ます", "ね", "日本", "日本語", "ちょっと", "本当", "傘"],
+     "antworten": [["はい、ちょっと分かります。", "はい、ちょっと わかります。"], ["いいえ、日本語は傘です。", "いいえ、にほんご は かさ です。"], ["はい、私は日本です。", "はい、わたし は にほん です。"]],
+     "danach": {"satz": "本当ですね。分かりますね。", "lesung": "ほんとう です ね。わかります ね。", "de": "Tatsächlich. Du verstehst mich.", "en": "So you do. You understand me.", "es": "Es verdad. Me entiendes.", "pose": "denken"}
+    },
+    {
+     "satz": "今、何を見ていますか。",
+     "lesung": "いま、なに を みて います か。",
+     "de": "Was schaust du da an?",
+     "en": "What are you looking at?",
+     "es": "¿Qué estás mirando?",
+     "pose": "verwirrt",
+     "woerter": ["はい", "私", "です", "何", "か", "ます", "ません", "も", "が", "好き", "ね", "そう", "を", "よ", "飲む", "見る", "て", "今", "海", "いる", "きれい", "駅"],
+     "antworten": [["海を見ています。きれいですね。", "うみ を みて います。きれい です ね。"], ["はい、見ません。", "はい、みません。"], ["駅を飲んでいます。", "えき を のんで います。"]],
+     "danach": {"satz": "そうですね。私も好きです。…海が、ですよ。", "lesung": "そう です ね。わたし も すき です。…うみ が、です よ。", "de": "Stimmt. Ich mag es auch. … Das Meer, meine ich.", "en": "True. I like it too. … The sea, I mean.", "es": "Es verdad. A mí también me gusta. … El mar, digo.", "pose": "scheu"}
+    },
+    {
+     "satz": "これはいい傘ですよ。どうぞ！",
+     "lesung": "これ は いい かさ です よ。どうぞ！",
+     "de": "Das hier ist ein guter Schirm. Nimm ihn, bitte!",
+     "en": "This is a good umbrella. Please, take it!",
+     "es": "Este paraguas es bueno. ¡Llévatelo, por favor!",
+     "pose": "reden",
+     "woerter": ["ありがとう", "すみません", "は", "です", "これ", "か", "ます", "も", "が", "いい", "日本語", "そう", "を", "に", "よ", "食べる", "て", "今日", "ここ", "いる", "ある", "傘", "でも", "話す", "どうぞ"],
+     "antworten": [["ありがとう。でも、傘はあります。", "ありがとう。でも、かさ は あります。"], ["ありがとう。今日、食べます。", "ありがとう。きょう、たべます。"], ["すみません、傘が日本語を話しています。", "すみません、かさ が にほんご を はなして います。"]],
+     "danach": {"satz": "そうですか。…ここにもあります。ここにも。", "lesung": "そう です か。…ここ に も あります。ここ に も。", "de": "Ach so. … Hier ist noch einer. Und hier auch.", "en": "I see. … Here’s another one. And another.", "es": "Ya veo. … Aquí hay otro. Y aquí también.", "pose": "schmollen"}
+    },
+    {
+     "satz": "じゃあ、コーヒーを飲みますか。",
+     "lesung": "じゃあ、コーヒー を のみます か。",
+     "de": "Na gut. Trinkst du einen Kaffee?",
+     "en": "Well then. Will you have a coffee?",
+     "es": "Bueno. ¿Te tomas un café?",
+     "pose": "kaffee",
+     "woerter": ["はい", "いいえ", "私", "です", "か", "ます", "お願いします", "が", "さん", "いい", "初めまして", "を", "よ", "飲む", "て", "コーヒー", "ください", "待つ", "ちょっと", "じゃあ"],
+     "antworten": [["はい、お願いします。", "はい、おねがいします。"], ["いいえ、コーヒーが私を飲みます。", "いいえ、コーヒー が わたし を のみます。"], ["初めまして、コーヒーさん。", "はじめまして、コーヒー さん。"]],
+     "danach": {"satz": "いいですよ。ちょっと待ってください。", "lesung": "いい です よ。ちょっと まって ください。", "de": "Einverstanden. Warte einen Moment.", "en": "All right. Wait a moment.", "es": "Está bien. Espera un momento.", "pose": "lachen"}
+    }
+   ],
+   "gespraech": [
+    {
+     "satz": "どうぞ。このコーヒー、好きですか。",
+     "lesung": "どうぞ。この コーヒー、すき です か。",
+     "de": "Bitte schön. Magst du den Kaffee?",
+     "en": "Here you are. Do you like the coffee?",
+     "es": "Aquí tienes. ¿Te gusta el café?",
+     "pose": "kaffee",
+     "woerter": ["はい", "いいえ", "ありがとう", "は", "です", "これ", "か", "ます", "も", "好き", "それ", "と", "食べる", "て", "コーヒー", "この", "いる", "ください", "待つ", "ちょっと", "本当", "電車", "じゃあ", "話す", "どうぞ"],
+     "antworten": [["はい、好きです。ありがとう。", "はい、すき です。ありがとう。"], ["いいえ、それは電車です。", "いいえ、それ は でんしゃ です。"], ["ちょっと待ってください。コーヒーと話しています。", "ちょっと まって ください。コーヒー と はなして います。"]],
+     "danach": {"satz": "本当ですか。じゃあ、これも食べてください。", "lesung": "ほんとう です か。じゃあ、これ も たべて ください。", "de": "Wirklich? Dann iss das hier auch noch.", "en": "Really? Then have this as well.", "es": "¿De verdad? Entonces come esto también.", "pose": "lachen"}
+    },
+    {
+     "satz": "海はきれいです。でも、人が来ません。",
+     "lesung": "うみ は きれい です。でも、ひと が きません。",
+     "de": "Das Meer ist schön. Nur kommt niemand her.",
+     "en": "The sea is beautiful. But nobody comes here.",
+     "es": "El mar es bonito. Pero no viene nadie.",
+     "pose": "denken",
+     "woerter": ["私", "は", "です", "ます", "ません", "も", "が", "ね", "人", "そう", "を", "行く", "来る", "食べる", "た", "て", "今日", "海", "ください", "大丈夫", "きれい", "駅", "じゃあ", "でも"],
+     "antworten": [["大丈夫です。今日、私が来ました。", "だいじょうぶ です。きょう、わたし が きました。"], ["大丈夫です。海も行きました。", "だいじょうぶ です。うみ も いきました。"], ["じゃあ、駅を食べてください。", "じゃあ、えき を たべて ください。"]],
+     "danach": {"satz": "…そうですね。来ましたね。", "lesung": "…そう です ね。きました ね。", "de": "… Stimmt. Da bist du.", "en": "… That’s true. Here you are.", "es": "… Es verdad. Has venido.", "pose": "scheu"}
+    },
+    {
+     "satz": "これも傘、それも傘…。",
+     "lesung": "これ も かさ、それ も かさ…。",
+     "de": "Das hier: ein Schirm. Das da: auch ein Schirm …",
+     "en": "This one: an umbrella. That one: also an umbrella …",
+     "es": "Esto, un paraguas. Eso, otro paraguas…",
+     "pose": "verwirrt",
+     "woerter": ["私", "は", "です", "これ", "か", "ます", "お願いします", "も", "それ", "よろしく", "を", "飲む", "見る", "大丈夫", "一緒に", "傘", "じゃあ"],
+     "antworten": [["大丈夫ですか。私も一緒に見ます。", "だいじょうぶ です か。わたし も いっしょに みます。"], ["じゃあ、傘を飲みますか。", "じゃあ、かさ を のみます か。"], ["私は傘です。よろしく。", "わたし は かさ です。よろしく。"]],
+     "danach": {"satz": "大丈夫です。…じゃあ、お願いします。", "lesung": "だいじょうぶ です。…じゃあ、おねがいします。", "de": "Das schaffe ich schon. … Na gut, bitte.", "en": "I can manage. … Fine, yes please.", "es": "Puedo sola. … Bueno, vale, por favor.", "pose": "schmollen"}
+    },
+    {
+     "satz": "電車が好きです。でも、私はここにいます。",
+     "lesung": "でんしゃ が すき です。でも、わたし は ここ に います。",
+     "de": "Ich mag Züge. Aber ich bleibe immer hier.",
+     "en": "I like trains. But I’m the one who stays here.",
+     "es": "Me gustan los trenes. Pero yo me quedo aquí.",
+     "pose": "denken",
+     "woerter": ["いいえ", "私", "は", "です", "何", "か", "ます", "が", "好き", "それ", "を", "に", "で", "行く", "食べる", "ここ", "どこ", "いる", "明日", "たい", "駅", "電車", "でも", "話す", "また"],
+     "antworten": [["電車でどこに行きたいですか。", "でんしゃ で どこ に いきたい です か。"], ["電車は何を食べますか。", "でんしゃ は なに を たべます か。"], ["いいえ、私が駅です。", "いいえ、わたし が えき です。"]],
+     "danach": {"satz": "それは…また明日、話します。", "lesung": "それ は…また あした、はなします。", "de": "Das … erzähle ich dir morgen.", "en": "That … I’ll tell you tomorrow.", "es": "Eso… te lo cuento mañana.", "pose": "scheu"}
+    },
+    {
+     "satz": "あ、待ってください！…今、行きますか。",
+     "lesung": "あ、まって ください！…いま、いきます か。",
+     "de": "Halt, warte! … Gehst du jetzt?",
+     "en": "Wait! … Are you leaving now?",
+     "es": "¡Espera! … ¿Te vas ya?",
+     "pose": "verwirrt",
+     "woerter": ["はい", "いいえ", "私", "は", "です", "か", "ます", "ません", "が", "いい", "ね", "そう", "を", "に", "行く", "て", "今", "コーヒー", "海", "ここ", "いる", "ください", "待つ"],
+     "antworten": [["いいえ、ここにいます。", "いいえ、ここ に います。"], ["はい、海が私を待っています。", "はい、うみ が わたし を まって います。"], ["いいえ、コーヒーは行きません。", "いいえ、コーヒー は いきません。"]],
+     "danach": {"satz": "そうですか。…いいですね。", "lesung": "そう です か。…いい です ね。", "de": "Ach so. … Schön.", "en": "I see. … Good.", "es": "Ah. … Qué bien.", "pose": "lachen"}
+    },
+    {
+     "satz": "明日も、来ますか。",
+     "lesung": "あした も、きます か。",
+     "de": "Kommst du morgen wieder?",
+     "en": "Will you come again tomorrow?",
+     "es": "¿Vendrás mañana también?",
+     "pose": "scheu",
+     "woerter": ["はい", "いいえ", "は", "です", "か", "ます", "ません", "も", "が", "来る", "て", "いる", "待つ", "明日", "たい", "傘", "じゃあ", "また", "ごめんなさい"],
+     "antworten": [["はい、また来たいです。", "はい、また きたい です。"], ["ごめんなさい、明日は傘です。", "ごめんなさい、あした は かさ です。"], ["いいえ、明日が来ます。", "いいえ、あした が きます。"]],
+     "danach": {"satz": "じゃあ、待っています。…あ、待っていません！", "lesung": "じゃあ、まって います。…あ、まって いません！", "de": "Dann warte ich auf dich. … Nein, ich warte nicht!", "en": "Then I’ll be waiting. … No, I won’t be waiting!", "es": "Entonces te espero. … ¡No, no te espero!", "pose": "schmollen"}
+    }
+   ],
+   "date": [
+    {
+     "satz": "来ましたね。…私は待っていませんよ。",
+     "lesung": "きました ね。…わたし は まって いません よ。",
+     "de": "Da bist du ja. … Gewartet habe ich nicht.",
+     "en": "There you are. … I wasn’t waiting.",
+     "es": "Ya estás aquí. … Yo no estaba esperando.",
+     "pose": "schmollen",
+     "woerter": ["すみません", "私", "は", "です", "何", "か", "ます", "ません", "も", "ね", "そう", "を", "よ", "来る", "飲む", "た", "て", "今日", "この", "いる", "待つ", "明日", "電車", "じゃあ", "また"],
+     "antworten": [["私は待っていました。今日を。", "わたし は まって いました。きょう を。"], ["すみません、この電車は何を飲みますか。", "すみません、この でんしゃ は なに を のみます か。"], ["じゃあ、また明日！", "じゃあ、また あした！"]],
+     "danach": {"satz": "そう…ですか。…私もです。", "lesung": "そう…です か。…わたし も です。", "de": "Ach … ja? … Ich auch.", "en": "Oh … you were? … So was I.", "es": "Ah… ¿sí? … Yo también.", "pose": "scheu"}
+    },
+    {
+     "satz": "見てください。海がきれいですね。",
+     "lesung": "みて ください。うみ が きれい です ね。",
+     "de": "Schau. Das Meer ist schön, nicht wahr?",
+     "en": "Look. The sea is beautiful, isn’t it?",
+     "es": "Mira. El mar está precioso, ¿verdad?",
+     "pose": "reden",
+     "woerter": ["はい", "いいえ", "私", "は", "です", "か", "が", "好き", "ね", "人", "に", "見る", "て", "海", "ここ", "どこ", "ください", "本当", "きれい"],
+     "antworten": [["はい、本当にきれいです。", "はい、ほんとう に きれい です。"], ["海？どこですか。", "うみ？どこ です か。"], ["いいえ、海は人です。", "いいえ、うみ は ひと です。"]],
+     "danach": {"satz": "ね？私、ここが好きです。", "lesung": "ね？わたし、ここ が すき です。", "de": "Siehst du? Ich mag diesen Platz.", "en": "See? I like it here.", "es": "¿Ves? Me gusta este sitio.", "pose": "lachen"}
+    },
+    {
+     "satz": "コーヒーとお茶があります。何を飲みたいですか。",
+     "lesung": "コーヒー と おちゃ が あります。なに を のみたい です か。",
+     "de": "Es gibt Kaffee und Tee. Was möchtest du trinken?",
+     "en": "There’s coffee and tea. What would you like to drink?",
+     "es": "Hay café y té. ¿Qué quieres beber?",
+     "pose": "kaffee",
+     "woerter": ["です", "何", "か", "ます", "が", "いい", "ね", "を", "と", "飲む", "コーヒー", "お茶", "海", "ある", "一緒に", "たい", "電車", "じゃあ", "話す"],
+     "antworten": [["コーヒーを一緒に飲みたいです。", "コーヒー を いっしょに のみたい です。"], ["海を飲みたいです。", "うみ を のみたい です。"], ["電車と話したいです。", "でんしゃ と はなしたい です。"]],
+     "danach": {"satz": "いいですね。じゃあ、一緒に。", "lesung": "いい です ね。じゃあ、いっしょに。", "de": "Gern. Also dann, zusammen.", "en": "Good. Together, then.", "es": "Bien. Entonces, tú y yo.", "pose": "lachen"}
+    },
+    {
+     "satz": "電車が来ませんね。",
+     "lesung": "でんしゃ が きません ね。",
+     "de": "Es kommt kein Zug mehr.",
+     "en": "No more trains are coming.",
+     "es": "Ya no viene ningún tren.",
+     "pose": "denken",
+     "woerter": ["ありがとう", "私", "は", "です", "ます", "ません", "が", "ね", "それ", "を", "に", "来る", "飲む", "て", "今", "コーヒー", "ここ", "いる", "大丈夫", "ちょっと", "たい", "電車", "どうぞ"],
+     "antworten": [["大丈夫です。ここにいたいです。", "だいじょうぶ です。ここ に いたい です。"], ["私が電車です。どうぞ！", "わたし が でんしゃ です。どうぞ！"], ["電車は今、コーヒーを飲んでいます。", "でんしゃ は いま、コーヒー を のんで います。"]],
+     "danach": {"satz": "それは…ちょっと…。ありがとう。", "lesung": "それ は…ちょっと…。ありがとう。", "de": "Also, das … ach, du … Danke.", "en": "That’s … oh, you … Thank you.", "es": "Eso… ay, bueno… Gracias.", "pose": "scheu"}
+    },
+    {
+     "satz": "私も、電車でどこかに行きたいです。でも…。",
+     "lesung": "わたし も、でんしゃ で どこ か に いきたい です。でも…。",
+     "de": "Ich würde auch gern mal mit dem Zug wegfahren. Aber …",
+     "en": "I’d like to go somewhere by train too. But …",
+     "es": "A mí también me gustaría irme en tren. Pero…",
+     "pose": "denken",
+     "woerter": ["はい", "私", "は", "です", "か", "ません", "も", "が", "好き", "を", "に", "で", "行く", "食べる", "て", "どこ", "ください", "一緒に", "たい", "駅", "電車", "じゃあ", "でも"],
+     "antworten": [["一緒に行きませんか。", "いっしょに いきません か。"], ["じゃあ、電車を食べてください。", "じゃあ、でんしゃ を たべて ください。"], ["でも、駅は電車が好きですか。", "でも、えき は でんしゃ が すき です か。"]],
+     "danach": {"satz": "一緒に？…はい。行きたいです。", "lesung": "いっしょに？…はい。いきたい です。", "de": "Zusammen? … Ja. Das möchte ich.", "en": "Together? … Yes. I’d like that.", "es": "¿Contigo? … Sí. Me gustaría.", "pose": "liebe"}
+    },
+    {
+     "satz": "私といて、楽しいですか。",
+     "lesung": "わたし と いて、たのしい です か。",
+     "de": "Hast du Spaß, wenn du mit mir zusammen bist?",
+     "en": "Do you enjoy being with me?",
+     "es": "¿Lo pasas bien conmigo?",
+     "pose": "scheu",
+     "woerter": ["はい", "いいえ", "私", "です", "か", "いい", "ね", "に", "と", "た", "て", "いる", "たい", "本当", "駅", "傘", "楽しい"],
+     "antworten": [["はい、本当に楽しいです。", "はい、ほんとう に たのしい です。"], ["いいえ、傘といたいです。", "いいえ、かさ と いたい です。"], ["はい、楽しい駅ですね。", "はい、たのしい えき です ね。"]],
+     "danach": {"satz": "本当ですか。…よかった。", "lesung": "ほんとう です か。…よかった。", "de": "Wirklich? … Da bin ich froh.", "en": "Really? … I’m glad.", "es": "¿De verdad? … Menos mal.", "pose": "liebe"}
+    },
+    {
+     "satz": "好きです。…あ、海が！海が好きです！",
+     "lesung": "すき です。…あ、うみ が！うみ が すき です！",
+     "de": "Ich mag dich. … Äh, das Meer! Ich mag das Meer!",
+     "en": "I like you. … I mean the sea! I like the sea!",
+     "es": "Me gustas. … ¡El mar, digo! ¡Me gusta el mar!",
+     "pose": "scheu",
+     "woerter": ["すみません", "私", "は", "です", "か", "の", "も", "が", "さん", "好き", "そう", "水", "海", "どこ", "じゃあ"],
+     "antworten": [["私も好きです。海も、凪さんも。", "わたし も すき です。うみ も、なぎ さん も。"], ["すみません、どこの海ですか。", "すみません、どこ の うみ です か。"], ["そうですか。私は水が好きです。", "そう です か。わたし は みず が すき です。"]],
+     "danach": {"satz": "…そうですか。じゃあ、海も好きです。", "lesung": "…そう です か。じゃあ、うみ も すき です。", "de": "… Ach so. Na dann: Das Meer mag ich auch.", "en": "… I see. Well then: I like the sea, too.", "es": "… Ya veo. Pues entonces: el mar también me gusta.", "pose": "liebe"}
+    },
+    {
+     "satz": "明日も、ここで待っています。",
+     "lesung": "あした も、ここ で まって います。",
+     "de": "Ich warte morgen wieder hier auf dich.",
+     "en": "I’ll be waiting for you here again tomorrow.",
+     "es": "Mañana te espero aquí otra vez.",
+     "pose": "reden",
+     "woerter": ["はい", "すみません", "は", "です", "何", "か", "ます", "ません", "も", "名前", "に", "で", "よ", "行く", "来る", "て", "海", "ここ", "いる", "待つ", "明日", "本当", "どうぞ"],
+     "antworten": [["はい、明日も来ます。", "はい、あした も きます。"], ["すみません、お名前は何ですか。", "すみません、おなまえ は なん です か。"], ["どうぞ。海は行きません。", "どうぞ。うみ は いきません。"]],
+     "danach": {"satz": "はい。…待っていますよ。本当に。", "lesung": "はい。…まって います よ。ほんとう に。", "de": "Gut. … Ich warte. Wirklich.", "en": "Good. … I’ll be waiting. I really will.", "es": "Bien. … Te estaré esperando. De verdad.", "pose": "liebe"}
+    }
+   ]
+  },
+  {
+   "id": "hibiki",
+   "titel": {"de": "Sommerfest", "en": "Summer festival", "es": "Fiesta de verano"},
+   "bild": "ja2",
+   "bilder": [],
+   "kulisse": "stadt",
+   "farbe": ["#ff7f6b", "#6a2c70", "#ffd36b"],
+   "luecke": -1,
+   "weg": [[1765, 1030, 1], [1665, 985], [1560, 965, 1], [1455, 985], [1345, 995, 1], [1235, 965], [1130, 935, 1], [1030, 950], [925, 965, 1], [815, 945], [715, 895, 1], [610, 850], [560, 775, 1], [610, 705], [715, 670, 1], [810, 650], [895, 600, 1], [985, 550], [1085, 515, 1], [1185, 455], [1290, 375, 1]],
+   "stufen": [["neu", 0, 0], ["merken", 0, 0], ["neu", 1, 1], ["hoeren", 0, 1], ["neu", 2, 2], ["schreiben", 0, 2], ["neu", 3, 3], ["neu", 4, 4], ["treffen", 0, 4], ["reden", 0, 4], ["date", 0, 4]],
+   "anfang": {"de": "Ein heißer Sommerabend, der Himmel ist noch rosa. In der alten Ladenstraße ist Fest: Laternen, Stände, Trommeln. Aus den Lautsprechern an den Masten spricht eine Frau, und sie hat eindeutig Spaß daran.", "en": "A hot summer evening, the sky still pink. There’s a festival in the old shopping street: lanterns, stalls, drums. A woman is talking through the loudspeakers on the poles, and she is clearly enjoying it.", "es": "Una calurosa tarde de verano, con el cielo aún rosado. La vieja calle comercial está de fiesta: farolillos, puestos, tambores. Por los altavoces de los postes habla una mujer, y está claro que lo disfruta."},
+   "orte": [
+    {"de": "Unter dem Straßentor", "en": "Under the street gate", "es": "Bajo el arco de la calle"},
+    {"de": "Stand mit den Bratnudeln", "en": "Fried noodle stall", "es": "Puesto de fideos fritos"},
+    {"de": "Stand mit den Wasserballons", "en": "Water balloon stall", "es": "Puesto de globos de agua"},
+    {"de": "Stand mit dem Schabeeis", "en": "Shaved ice stall", "es": "Puesto de hielo raspado"},
+    {"de": "Stand mit den Masken", "en": "Mask stall", "es": "Puesto de máscaras"},
+    {"de": "Alte Spielhalle", "en": "Old arcade", "es": "Viejo salón recreativo"},
+    {"de": "Platz mit der Trommelbühne", "en": "Square with the drum stage", "es": "Plaza del escenario de tambores"},
+    {"de": "Am Badehaus", "en": "By the bathhouse", "es": "Junto a la casa de baños"},
+    {"de": "Vor dem Plattenladen", "en": "In front of the record shop", "es": "Delante de la tienda de discos"},
+    {"de": "Im Plattenladen", "en": "In the record shop", "es": "En la tienda de discos"},
+    {"de": "Steinstufen am Fluss", "en": "Stone steps by the river", "es": "Escalones de piedra junto al río"}
+   ],
+   "zettel": [
+    {"de": "Durchsage: „Willkommen beim Sommerfest! Da kommt gerade jemand durchs Tor. Hallo, du! Ja, genau du!“", "en": "Announcement: “Welcome to the summer festival! Someone is just coming through the gate. Hello, you! Yes, you!”", "es": "Aviso: «¡Bienvenidos a la fiesta de verano! Alguien acaba de pasar bajo el arco. ¡Hola! ¡Sí, a ti te digo!»"},
+    {"de": "Durchsage: „Bitte streitet nicht mit dem Nudelkoch. Er gewinnt immer. Er hat den Pfannenwender.“", "en": "Announcement: “Please don’t argue with the noodle cook. He always wins. He has the spatula.”", "es": "Aviso: «No discutan con el cocinero de los fideos. Siempre gana. Tiene la espátula»."},
+    {"de": "Durchsage: „Ein Wasserballon ist geplatzt. Der Bürgermeister ist inzwischen wieder trocken. Fast.“", "en": "Announcement: “A water balloon has burst. The mayor is dry again by now. Almost.”", "es": "Aviso: «Ha reventado un globo de agua. El alcalde ya está seco. Casi»."},
+    {"de": "Durchsage: „Von blauem Eis bekommt man eine blaue Zunge. Das ist kein Notfall. Bitte ruft nicht mehr an.“", "en": "Announcement: “Blue ice turns your tongue blue. This is not an emergency. Please stop calling.”", "es": "Aviso: «El hielo azul deja la lengua azul. No es una emergencia. Dejen de llamar, por favor»."},
+    {"de": "Durchsage: „Der Fuchs am Maskenstand ist eine Maske. Der Bär daneben ist mein Onkel.“", "en": "Announcement: “The fox at the mask stall is a mask. The bear next to it is my uncle.”", "es": "Aviso: «El zorro del puesto de máscaras es una máscara. El oso de al lado es mi tío»."},
+    {"de": "Durchsage: „Den Rekord in der Spielhalle hält seit Jahren eine gewisse HBK. Wer das ist, weiß niemand. Sie soll toll sein.“", "en": "Announcement: “The arcade record has been held for years by a certain HBK. Nobody knows who she is. I hear she’s brilliant.”", "es": "Aviso: «El récord del salón recreativo lo tiene desde hace años una tal HBK. Nadie sabe quién es. Dicen que es genial»."},
+    {"de": "Durchsage: „Die Trommeln machen kurz Pause. Das Klopfen, das ihr noch hört, ist mein … äh. Technische Störung.“", "en": "Announcement: “The drums are taking a short break. The thumping you can still hear is my … uh. Technical fault.”", "es": "Aviso: «Los tambores hacen una pausa. Los latidos que aún se oyen son de mi… eh. Fallo técnico»."},
+    {"de": "Durchsage: „Wer bis hierher alle Durchsagen gehört hat, bitte zum Plattenladen kommen. Das ist nicht offiziell. Nur dringend.“", "en": "Announcement: “Would the person who has listened to every announcement please come to the record shop. This is not official. Just urgent.”", "es": "Aviso: «Se ruega a quien haya escuchado todos los avisos que venga a la tienda de discos. No es oficial. Solo urgente»."}
+   ],
+   "figur": {
+    "name": "Hibiki",
+    "zeichen": "響",
+    "alter": 23,
+    "farbe": "#b8324f",
+    "grund": ["#ffe4dc", "#ffe9b0"],
+    "posen": [],
+    "beruf": {"de": "Verkauft Schallplatten und ist die Stimme der Ladenstraße", "en": "Sells records and is the voice of the shopping street", "es": "Vende discos y es la voz de la calle comercial"},
+    "art": {"de": "Der Wirbelwind", "en": "The whirlwind", "es": "El torbellino"},
+    "text": {"de": "Laut, herzlich und nie um einen Satz verlegen, solange ein Mikrofon dazwischen ist. Steht man vor ihr, redet sie doppelt so schnell und versteckt sich hinter der nächsten Schallplatte.", "en": "Loud, warm and never lost for words, as long as there’s a microphone in between. When you stand in front of her, she talks twice as fast and hides behind the nearest record.", "es": "Ruidosa, cariñosa y nunca se queda sin palabras, mientras haya un micrófono de por medio. Si te tiene delante, habla el doble de rápido y se esconde detrás del primer disco que encuentra."},
+    "werte": [5, 5, 1, 2, 3],
+    "mag": {"de": "Alte Platten, Schabeeis, Feuerwerk", "en": "Old records, shaved ice, fireworks", "es": "Los discos viejos, el hielo raspado, los fuegos artificiales"},
+    "magnicht": {"de": "Funkstille, Kopfhörer, die nur links gehen", "en": "Dead air, headphones that only work on the left", "es": "El silencio en antena, los auriculares que solo suenan por la izquierda"},
+    "traum": {"de": "Eine eigene Radiosendung, live und vor Publikum", "en": "Her own radio show, live and in front of an audience", "es": "Su propio programa de radio, en directo y con público"},
+    "spricht": {"de": "Schnell und fröhlich, gern in Durchsagen", "en": "Fast and cheerful, often in announcements", "es": "Rápido y con alegría, a menudo en forma de aviso"},
+    "geheimnis": {"de": "Sie hat furchtbares Lampenfieber. Für euer Date stand auf ihrer Hand: „Atmen. Lächeln. Nicht winken.“ Darum hat sie nie gewunken.", "en": "She has terrible stage fright. For your date she had written on her palm: “Breathe. Smile. Don’t wave.” That’s why she never waved.", "es": "Tiene un miedo escénico terrible. Para vuestra cita llevaba escrito en la mano: «Respira. Sonríe. No saludes». Por eso no saludó con la mano ni una vez."},
+    "wort": "声",
+    "schluss": {"de": "Letzte Durchsage für heute: Die Sprecherin ist nicht mehr zu erreichen. Sie ist glücklich.", "en": "Last announcement for today: the announcer can no longer be reached. She is happy.", "es": "Último aviso de hoy: la locutora ya no está disponible. Es feliz."}
+   },
+   "treffen": [
+    {"satz": "あ！本当に来た！", "lesung": "あ！ほんとう に きた！", "de": "Oh! Du bist wirklich gekommen! Also … in echt. Moment, wo ist mein Mikrofon?", "en": "Oh! You really came! I mean … in person. Hang on, where’s my microphone?", "es": "¡Oh! ¡Has venido de verdad! O sea… en persona. Un momento, ¿dónde está mi micrófono?", "pose": "verstecken"},
+    {"satz": "", "lesung": "", "de": "Ich bin Hibiki. Tagsüber verkaufe ich Platten, und beim Fest bin ich der Lautsprecher. Also, die Stimme darin. Ich passe da gar nicht rein.", "en": "I’m Hibiki. By day I sell records, and at the festival I’m the loudspeaker. The voice in it, I mean. I wouldn’t fit.", "es": "Soy Hibiki. De día vendo discos y en la fiesta soy el altavoz. La voz, quiero decir. Yo no quepo.", "pose": "reden"},
+    {"satz": "", "lesung": "", "de": "Du hast alles gehört? Auch das mit dem Klopfen? Das war … das waren die Trommeln. Bestimmt.", "en": "You heard all of it? Even the thumping? That was … that was the drums. Definitely.", "es": "¿Lo has oído todo? ¿También lo de los latidos? Eran… eran los tambores. Seguro.", "pose": "scheu"}
+   ],
+   "begegnung": [
+    {
+     "satz": "私の声、聞きましたか。",
+     "lesung": "わたし の こえ、ききました か。",
+     "de": "Hast du meine Stimme gehört?",
+     "en": "Did you hear my voice?",
+     "es": "¿Has oído mi voz?",
+     "pose": "verstecken",
+     "woerter": ["はい", "いいえ", "私", "は", "です", "か", "ます", "の", "を", "食べる", "た", "ちょっと", "聞く", "すごい", "いくら", "二つ", "たくさん", "怖い", "声"],
+     "antworten": [["はい、たくさん聞きました。", "はい、たくさん ききました。"], ["はい、声を二つ食べました。", "はい、こえ を ふたつ たべました。"], ["いいえ、声はいくらですか。", "いいえ、こえ は いくら です か。"]],
+     "danach": {"satz": "たくさん？すごい！…ちょっと怖いです。", "lesung": "たくさん？すごい！…ちょっと こわい です。", "de": "So viel? Toll! … Jetzt habe ich ein bisschen Angst.", "en": "That much? Wow! … Now I’m a little scared.", "es": "¿Tanto? ¡Qué bien! … Ahora me da un poco de miedo.", "pose": "scheu"}
+    },
+    {
+     "satz": "今日は、誰に会いに来ましたか。",
+     "lesung": "きょう は、だれ に あい に きました か。",
+     "de": "Und wen möchtest du heute treffen?",
+     "en": "So who have you come to see today?",
+     "es": "¿Y a quién has venido a ver hoy?",
+     "pose": "verwirrt",
+     "woerter": ["私", "は", "です", "か", "ます", "の", "それ", "人", "に", "来る", "た", "今日", "水", "この", "たい", "昨日", "ご飯", "誰", "古い", "会う", "たぶん", "声"],
+     "antworten": [["この声の人に会いたいです。", "この こえ の ひと に あいたい です。"], ["昨日のご飯に会いたいです。", "きのう の ごはん に あいたい です。"], ["古い水に会いに来ました。", "ふるい みず に あい に きました。"]],
+     "danach": {"satz": "それ、私です！…たぶん。", "lesung": "それ、わたし です！…たぶん。", "de": "Das bin ich! … Glaube ich.", "en": "That’s me! … I think.", "es": "¡Esa soy yo! … Creo.", "pose": "lachen"}
+    },
+    {
+     "satz": "もう何か食べましたか。祭りの食べ物はおいしいですよ！",
+     "lesung": "もう なに か たべました か。まつり の たべもの は おいしい です よ！",
+     "de": "Hast du schon etwas gegessen? Das Essen auf dem Fest ist lecker!",
+     "en": "Have you eaten anything yet? The festival food is delicious!",
+     "es": "¿Ya has comido algo? ¡La comida de la fiesta está muy rica!",
+     "pose": "reden",
+     "woerter": ["はい", "は", "です", "何", "か", "ます", "の", "人", "を", "に", "よ", "食べる", "た", "一緒に", "たい", "祭り", "嬉しい", "おいしい", "もう", "まだ", "食べ物", "帰る", "家"],
+     "antworten": [["まだです。一緒に食べたいです。", "まだ です。いっしょに たべたい です。"], ["はい、祭りの人を食べました。", "はい、まつり の ひと を たべました。"], ["食べ物はもう家に帰りました。", "たべもの は もう いえ に かえりました。"]],
+     "danach": {"satz": "一緒に？はい！…嬉しいです。", "lesung": "いっしょに？はい！…うれしい です。", "de": "Mit mir? Ja! … Das freut mich.", "en": "With me? Yes! … That makes me happy.", "es": "¿Conmigo? ¡Sí! … Me alegro mucho.", "pose": "scheu"}
+    },
+    {
+     "satz": "ここが私の店です。ちょっと見ますか。",
+     "lesung": "ここ が わたし の みせ です。ちょっと みます か。",
+     "de": "Das ist mein Laden. Magst du kurz reinschauen?",
+     "en": "This is my shop. Would you like to take a look?",
+     "es": "Esta es mi tienda. ¿Quieres echar un vistazo?",
+     "pose": "gruss",
+     "woerter": ["はい", "いいえ", "私", "です", "か", "ます", "の", "が", "を", "よ", "見る", "て", "ここ", "いる", "ください", "ちょっと", "たい", "楽しい", "どうぞ", "音楽", "店", "とても", "一つ", "古い"],
+     "antworten": [["はい、見たいです。", "はい、みたい です。"], ["はい、店を一つください。", "はい、みせ を ひとつ ください。"], ["いいえ、音楽が私を見ています。", "いいえ、おんがく が わたし を みて います。"]],
+     "danach": {"satz": "どうぞ！古い店ですが、とても楽しいですよ！", "lesung": "どうぞ！ふるい みせ です が、とても たのしい です よ！", "de": "Komm rein! Der Laden ist alt, aber hier ist immer was los!", "en": "Come in! It’s an old shop, but a really fun one!", "es": "¡Adelante! La tienda es vieja, ¡pero muy divertida!", "pose": "lachen"}
+    }
+   ],
+   "gespraech": [
+    {
+     "satz": "古い音楽は好きですか。",
+     "lesung": "ふるい おんがく は すき です か。",
+     "de": "Magst du alte Musik?",
+     "en": "Do you like old music?",
+     "es": "¿Te gusta la música antigua?",
+     "pose": "reden",
+     "woerter": ["はい", "いいえ", "私", "は", "です", "か", "ます", "の", "好き", "を", "飲む", "た", "水", "一緒に", "たい", "じゃあ", "どうぞ", "だ", "音楽", "歌", "聞く", "食べ物", "新しい", "古い", "一番"],
+     "antworten": [["はい、好きです。一緒に聞きたいです。", "はい、すき です。いっしょに ききたい です。"], ["いいえ、私は新しい食べ物です。", "いいえ、わたし は あたらしい たべもの です。"], ["はい、古い水を飲みました。", "はい、ふるい みず を のみました。"]],
+     "danach": {"satz": "じゃあ、私の一番好きな歌です。どうぞ！", "lesung": "じゃあ、わたし の いちばん すき な うた です。どうぞ！", "de": "Dann kommt jetzt mein Lieblingslied. Bitte schön!", "en": "Then here comes my favourite song. Enjoy!", "es": "Entonces, aquí va mi canción favorita. ¡Disfruta!", "pose": "mikro"}
+    },
+    {
+     "satz": "いい歌ですね！踊りますか？",
+     "lesung": "いい うた です ね！おどります か？",
+     "de": "Gutes Lied, oder? Tanzen wir?",
+     "en": "Great song, right? Shall we dance?",
+     "es": "Buena canción, ¿eh? ¿Bailamos?",
+     "pose": "lachen",
+     "woerter": ["はい", "いいえ", "です", "か", "ます", "が", "いい", "ね", "を", "た", "一緒に", "たい", "じゃあ", "歌", "店", "すごい", "買う", "一", "二", "三", "円", "踊る"],
+     "antworten": [["はい、一緒に踊りたいです。", "はい、いっしょに おどりたい です。"], ["いいえ、歌が店を買いました。", "いいえ、うた が みせ を かいました。"], ["はい、三円です。", "はい、さんえん です。"]],
+     "danach": {"satz": "すごい！じゃあ、一、二、三！", "lesung": "すごい！じゃあ、いち、に、さん！", "de": "Super! Also, eins, zwei, drei!", "en": "Amazing! Then one, two, three!", "es": "¡Genial! Pues uno, dos, ¡tres!", "pose": "lachen"}
+    },
+    {
+     "satz": "私も歌を書きました。でも、まだ誰も聞いていません。",
+     "lesung": "わたし も うた を かきました。でも、まだ だれ も きいて いません。",
+     "de": "Ich habe auch ein Lied geschrieben. Aber gehört hat es noch niemand.",
+     "en": "I’ve written a song too. But nobody has heard it yet.",
+     "es": "Yo también he escrito una canción. Pero aún no la ha oído nadie.",
+     "pose": "verstecken",
+     "woerter": ["私", "は", "です", "ます", "ません", "も", "を", "に", "で", "行く", "食べる", "た", "て", "今", "ここ", "いる", "ください", "たい", "じゃあ", "でも", "歌", "聞く", "まだ", "言う", "小さい", "誰", "歌う", "読む", "書く", "仕事", "もっと", "声"],
+     "antworten": [["聞きたいです。歌ってください。", "ききたい です。うたって ください。"], ["歌は今、仕事に行っています。", "うた は いま、しごと に いって います。"], ["じゃあ、歌を読んで、食べてください。", "じゃあ、うた を よんで、たべて ください。"]],
+     "danach": {"satz": "今？ここで？もっと小さい声で言ってください！", "lesung": "いま？ここ で？もっと ちいさい こえ で いって ください！", "de": "Jetzt? Hier? Sag das doch nicht so laut!", "en": "Now? Here? Don’t say it so loud!", "es": "¿Ahora? ¿Aquí? ¡No lo digas tan alto!", "pose": "scheu"}
+    },
+    {
+     "satz": "今日は人がたくさんいて、ちょっと怖いです。",
+     "lesung": "きょう は ひと が たくさん いて、ちょっと こわい です。",
+     "de": "Heute sind so viele Leute da. Das macht mir ein bisschen Angst.",
+     "en": "There are so many people today. It scares me a little.",
+     "es": "Hoy hay muchísima gente. Me da un poco de miedo.",
+     "pose": "denken",
+     "woerter": ["ありがとう", "すみません", "私", "は", "です", "ます", "が", "人", "を", "に", "て", "今日", "ここ", "いる", "ください", "大丈夫", "ちょっと", "じゃあ", "とても", "たくさん", "高い", "もっと", "怖い", "頑張る"],
+     "antworten": [["大丈夫。私がここにいます。", "だいじょうぶ。わたし が ここ に います。"], ["すみません、怖い人をもっとください。", "すみません、こわい ひと を もっと ください。"], ["大丈夫。人はとても高いです。", "だいじょうぶ。ひと は とても たかい です。"]],
+     "danach": {"satz": "ありがとう。…じゃあ、頑張ります！", "lesung": "ありがとう。…じゃあ、がんばります！", "de": "Danke. … Dann gebe ich mein Bestes!", "en": "Thank you. … Then I’ll do my best!", "es": "Gracias. … ¡Entonces voy a darlo todo!", "pose": "mikro"}
+    },
+    {
+     "satz": "私、たくさん話しますね。ごめんなさい。",
+     "lesung": "わたし、たくさん はなします ね。ごめんなさい。",
+     "de": "Ich rede ganz schön viel, was? Tut mir leid.",
+     "en": "I talk a lot, don’t I? I’m sorry.",
+     "es": "Hablo muchísimo, ¿verdad? Lo siento.",
+     "pose": "scheu",
+     "woerter": ["私", "は", "です", "か", "ます", "ね", "と", "て", "今", "水", "ください", "大丈夫", "たい", "じゃあ", "話す", "ごめんなさい", "聞く", "昨日", "嬉しい", "もう", "何時", "たくさん", "帰る", "もっと"],
+     "antworten": [["大丈夫です。もっと聞きたいです。", "だいじょうぶ です。もっと ききたい です。"], ["今、何時ですか。もう帰りたいです。", "いま、なんじ です か。もう かえりたい です。"], ["じゃあ、水と話してください。", "じゃあ、みず と はなして ください。"]],
+     "danach": {"satz": "もっと？嬉しい！じゃあ、昨日はね…。", "lesung": "もっと？うれしい！じゃあ、きのう は ね…。", "de": "Noch mehr? Wie schön! Also, gestern …", "en": "More? Yay! So, yesterday …", "es": "¿Más? ¡Qué alegría! Pues mira, ayer…", "pose": "lachen"}
+    },
+    {
+     "satz": "今日の夜、まだ時間がありますか。",
+     "lesung": "きょう の よる、まだ じかん が あります か。",
+     "de": "Hast du heute Abend noch Zeit?",
+     "en": "Do you still have time tonight?",
+     "es": "¿Tienes tiempo esta noche?",
+     "pose": "reden",
+     "woerter": ["はい", "いいえ", "は", "です", "か", "分かる", "ます", "ません", "の", "が", "で", "食べる", "た", "今日", "どこ", "ある", "本当", "夜", "昨日", "すごい", "まだ", "時間", "高い", "会う"],
+     "antworten": [["はい、あります。どこで会いますか。", "はい、あります。どこ で あいます か。"], ["いいえ、夜は高いです。", "いいえ、よる は たかい です。"], ["時間は昨日、食べました。", "じかん は きのう、たべました。"]],
+     "danach": {"satz": "本当？すごい！…あ、まだ分かりません！", "lesung": "ほんとう？すごい！…あ、まだ わかりません！", "de": "Echt? Super! … Äh, das weiß ich noch gar nicht!", "en": "Really? Great! … Uh, I don’t know yet!", "es": "¿En serio? ¡Genial! … ¡Eh, aún no lo sé!", "pose": "lachen"}
+    }
+   ],
+   "date": [
+    {
+     "satz": "来ましたね！私、元気です！とても元気です！",
+     "lesung": "きました ね！わたし、げんき です！とても げんき です！",
+     "de": "Da bist du ja! Mir geht’s gut! Sehr, sehr gut!",
+     "en": "You’re here! I’m fine! I’m very, very fine!",
+     "es": "¡Has venido! ¡Estoy bien! ¡Estoy muy, muy bien!",
+     "pose": "reden",
+     "woerter": ["すみません", "私", "です", "か", "ます", "も", "ね", "を", "よ", "来る", "た", "ください", "たい", "言う", "いくら", "とても", "一つ", "誰", "元気", "会う"],
+     "antworten": [["私も元気です。会いたかったです。", "わたし も げんき です。あいたかった です。"], ["すみません、誰ですか。", "すみません、だれ です か。"], ["元気を一つください。いくらですか。", "げんき を ひとつ ください。いくら です か。"]],
+     "danach": {"satz": "私も会いたかった！…言った！言いましたよ！", "lesung": "わたし も あいたかった！…いった！いいました よ！", "de": "Ich wollte dich auch sehen! … Ich hab’s gesagt! Wirklich gesagt!", "en": "I wanted to see you too! … I said it! I actually said it!", "es": "¡Yo también quería verte! … ¡Lo he dicho! ¡Lo he dicho de verdad!", "pose": "scheu"}
+    },
+    {
+     "satz": "大きい！見ましたか？きれいですね！",
+     "lesung": "おおきい！みました か？きれい です ね！",
+     "de": "War das groß! Hast du es gesehen? Schön, oder?",
+     "en": "That was huge! Did you see it? Beautiful, isn’t it?",
+     "es": "¡Qué grande! ¿Lo has visto? Qué bonito, ¿no?",
+     "pose": "lachen",
+     "woerter": ["いいえ", "です", "か", "ます", "の", "が", "ね", "飲む", "見る", "た", "今", "きれい", "大きい", "とても", "二つ", "帰る", "一番", "もっと", "声"],
+     "antworten": [["見ました！とてもきれいです。", "みました！とても きれい です。"], ["いいえ、二つ飲みました。", "いいえ、ふたつ のみました。"], ["大きい声ですね。帰ります。", "おおきい こえ です ね。かえります。"]],
+     "danach": {"satz": "ね！今のが一番大きい！…あ、もっと大きい！", "lesung": "ね！いま の が いちばん おおきい！…あ、もっと おおきい！", "de": "Ja, oder? Das war das größte! … Oh, das ist noch größer!", "en": "Right? That was the biggest! … Oh, that one’s even bigger!", "es": "¿A que sí? ¡Ese ha sido el más grande! … ¡Oh, ese es aún mayor!", "pose": "lachen"}
+    },
+    {
+     "satz": "一つ買いました。二人で食べますか。",
+     "lesung": "ひとつ かいました。ふたり で たべます か。",
+     "de": "Ich habe eins gekauft. Essen wir es zu zweit?",
+     "en": "I bought one. Shall we share it?",
+     "es": "He comprado uno. ¿Lo compartimos?",
+     "pose": "reden",
+     "woerter": ["はい", "いいえ", "は", "です", "か", "ます", "も", "ね", "で", "食べる", "た", "一緒に", "たい", "じゃあ", "店", "おいしい", "もう", "買う", "とても", "一つ", "二人", "高い"],
+     "antworten": [["はい、一緒に食べたいです。", "はい、いっしょに たべたい です。"], ["いいえ、二人はとても高いです。", "いいえ、ふたり は とても たかい です。"], ["じゃあ、店も食べます。", "じゃあ、みせ も たべます。"]],
+     "danach": {"satz": "おいしい！もう一つ買いたいですね！", "lesung": "おいしい！もう ひとつ かいたい です ね！", "de": "Lecker! Am liebsten würde ich noch eins kaufen!", "en": "Delicious! I want to buy another one!", "es": "¡Qué rico! ¡Me compraría otro!", "pose": "lachen"}
+    },
+    {
+     "satz": "今はもう、みんなに話しません。二人です。",
+     "lesung": "いま は もう、みんな に はなしません。ふたり です。",
+     "de": "Ab jetzt keine Durchsagen mehr. Wir sind zu zweit.",
+     "en": "No more announcements now. It’s just the two of us.",
+     "es": "Ahora ya no hay más avisos. Estamos solo tú y yo.",
+     "pose": "mikro",
+     "woerter": ["いいえ", "私", "は", "です", "ます", "ません", "も", "が", "ね", "人", "に", "で", "よ", "来る", "今", "たい", "じゃあ", "話す", "嬉しい", "もう", "言う", "小さい", "三", "二人", "彼", "みんな", "もっと", "声"],
+     "antworten": [["嬉しいです。もっと二人で話したいです。", "うれしい です。もっと ふたり で はなしたい です。"], ["いいえ、三人です。彼も来ますよ。", "いいえ、さんにん です。かれ も きます よ。"], ["じゃあ、私がみんなに言います！", "じゃあ、わたし が みんな に いいます！"]],
+     "danach": {"satz": "私も。…じゃあ、小さい声で話しますね。", "lesung": "わたし も。…じゃあ、ちいさい こえ で はなします ね。", "de": "Ich auch. … Dann rede ich mal ganz leise.", "en": "Me too. … Then I’ll speak very softly.", "es": "Yo también. … Entonces hablaré muy bajito.", "pose": "scheu"}
+    },
+    {
+     "satz": "この歌、私が書きました。…今、歌います！",
+     "lesung": "この うた、わたし が かきました。…いま、うたいます！",
+     "de": "Das Lied hier ist von mir. … Ich singe es jetzt!",
+     "en": "I wrote this song. … I’m going to sing it now!",
+     "es": "Esta canción la escribí yo. … ¡Voy a cantarla ahora!",
+     "pose": "denken",
+     "woerter": ["私", "は", "です", "ます", "が", "に", "食べる", "た", "て", "今", "この", "たい", "本当", "じゃあ", "歌", "聞く", "もう", "その", "歌う", "書く", "帰る", "頑張る"],
+     "antworten": [["聞きたいです。頑張って！", "ききたい です。がんばって！"], ["じゃあ、私は帰ります。", "じゃあ、わたし は かえります。"], ["その歌はもう食べました。", "その うた は もう たべました。"]],
+     "danach": {"satz": "…歌った！私、本当に歌いました！", "lesung": "…うたった！わたし、ほんとう に うたいました！", "de": "… Ich hab gesungen! Ich hab wirklich gesungen!", "en": "… I sang! I really sang!", "es": "… ¡He cantado! ¡He cantado de verdad!", "pose": "lachen"}
+    },
+    {
+     "satz": "とても怖かったです。でも、楽しかった！",
+     "lesung": "とても こわかった です。でも、たのしかった！",
+     "de": "Ich hatte solche Angst. Aber es war schön!",
+     "en": "I was so scared. But it was fun!",
+     "es": "He pasado mucho miedo. ¡Pero ha sido divertido!",
+     "pose": "reden",
+     "woerter": ["私", "です", "か", "の", "も", "が", "ね", "そう", "た", "て", "ください", "電車", "楽しい", "でも", "歌", "昨日", "嬉しい", "すごい", "言う", "とても", "上手", "もっと", "怖い"],
+     "antworten": [["すごかったです。とても上手ですね。", "すごかった です。とても じょうず です ね。"], ["私も歌が怖かったです。", "わたし も うた が こわかった です。"], ["そうですか。昨日の電車ですね。", "そう です か。きのう の でんしゃ です ね。"]],
+     "danach": {"satz": "嬉しい…。もっと言ってください！", "lesung": "うれしい…。もっと いって ください！", "de": "Wie schön … Sag ruhig noch mehr!", "en": "That makes me so happy … Go on, say more!", "es": "Qué ilusión… ¡Dime más, dime más!", "pose": "scheu"}
+    },
+    {
+     "satz": "好きです。…あ、もう言いました！",
+     "lesung": "すき です。…あ、もう いいました！",
+     "de": "Ich mag dich. … Oh, jetzt ist es raus!",
+     "en": "I like you. … Oh, now I’ve said it!",
+     "es": "Me gustas. … ¡Ay, ya lo he dicho!",
+     "pose": "verstecken",
+     "woerter": ["ありがとう", "私", "です", "か", "ます", "も", "が", "さん", "好き", "た", "て", "嬉しい", "もう", "言う", "いくら", "小さい", "とても", "彼", "誰", "声"],
+     "antworten": [["私も、響さんが好きです。", "わたし も、ひびき さん が すき です。"], ["ありがとう。いくらですか。", "ありがとう。いくら です か。"], ["誰が？彼ですか。", "だれ が？かれ です か。"]],
+     "danach": {"satz": "嬉しくて、声が…とても小さいです。", "lesung": "うれしくて、こえ が…とても ちいさい です。", "de": "Ich freue mich so, dass meine Stimme … ganz klein ist.", "en": "I’m so happy that my voice … has gone very small.", "es": "Estoy tan contenta que la voz… me sale muy bajita.", "pose": "liebe"}
+    },
+    {
+     "satz": "明日は仕事です。…でも、会いたい。",
+     "lesung": "あした は しごと です。…でも、あいたい。",
+     "de": "Morgen muss ich arbeiten. … Aber ich will dich sehen.",
+     "en": "I have to work tomorrow. … But I want to see you.",
+     "es": "Mañana trabajo. … Pero quiero verte.",
+     "pose": "scheu",
+     "woerter": ["は", "です", "ます", "ません", "に", "行く", "て", "ください", "明日", "たい", "本当", "じゃあ", "でも", "店", "もう", "言う", "みんな", "古い", "仕事", "会う"],
+     "antworten": [["じゃあ、明日、店に行きます。", "じゃあ、あした、みせ に いきます。"], ["じゃあ、仕事に会ってください。", "じゃあ、しごと に あって ください。"], ["明日はもう古いです。", "あした は もう ふるい です。"]],
+     "danach": {"satz": "本当？みんなに言います！…あ、言いません！", "lesung": "ほんとう？みんな に いいます！…あ、いいません！", "de": "Echt? Das sage ich allen durch! … Nein, doch nicht!", "en": "Really? I’m going to tell everyone! … No, I’m not!", "es": "¿De verdad? ¡Se lo digo a todos! … ¡No, mejor no!", "pose": "mikro"}
+    }
+   ]
+  },
+  {
+   "id": "akane",
+   "titel": {"de": "Gasthaus im Schnee", "en": "Inn in the snow", "es": "Posada en la nieve"},
+   "bild": "ja3",
+   "bilder": [],
+   "kulisse": "berge",
+   "farbe": ["#7fa6d9", "#2f3f6b", "#ffc98a"],
+   "luecke": -1,
+   "weg": [[985, 1035, 1], [885, 1020], [780, 985, 1], [680, 965], [570, 930, 1], [465, 900], [385, 840, 1], [320, 770], [345, 690, 1], [410, 635], [510, 620, 1], [605, 645], [705, 650, 1], [805, 635], [905, 595, 1], [1000, 570], [1090, 515, 1], [1190, 490], [1290, 465, 1], [1395, 425], [1480, 360, 1]],
+   "stufen": [["neu", 0, 0], ["merken", 0, 0], ["neu", 1, 1], ["hoeren", 0, 1], ["neu", 2, 2], ["schreiben", 0, 2], ["neu", 3, 3], ["reden", 0, 3], ["neu", 4, 4], ["alles", 0, 4], ["date", 0, 4]],
+   "anfang": {"de": "In der Nacht ist der erste Schnee gefallen, jetzt ist es Nachmittag und ganz still. Weit oben am Hang dampft ein kleines Gasthaus mit heißen Quellen. An der Haltestelle wartet jemand auf dich.", "en": "The first snow fell overnight, and now it is afternoon and very quiet. High on the slope steam rises from a small inn with hot springs. Someone is waiting for you at the bus stop.", "es": "Esta noche ha caído la primera nieve; ahora es por la tarde y todo está en silencio. En lo alto de la ladera humea una pequeña posada con aguas termales. En la parada hay alguien esperándote."},
+   "orte": [
+    {"de": "Bushaltestelle im Tal", "en": "Bus stop in the valley", "es": "Parada de autobús en el valle"},
+    {"de": "Zaun am verschneiten Feld", "en": "Fence by the snowy field", "es": "Valla junto al campo nevado"},
+    {"de": "Holzbrücke", "en": "Wooden bridge", "es": "Puente de madera"},
+    {"de": "Wassermühle", "en": "Water mill", "es": "Molino de agua"},
+    {"de": "Unter dem Kakibaum", "en": "Under the persimmon tree", "es": "Bajo el caqui"},
+    {"de": "Dorfladen", "en": "Village shop", "es": "Tienda del pueblo"},
+    {"de": "Alte Zeder", "en": "Old cedar", "es": "Cedro viejo"},
+    {"de": "Fußbad am Weg", "en": "Footbath by the path", "es": "Baño de pies junto al camino"},
+    {"de": "Treppe mit den Laternen", "en": "Lantern steps", "es": "Escalera de los faroles"},
+    {"de": "Tor zum Gasthaus", "en": "Gate of the inn", "es": "Portón de la posada"},
+    {"de": "Veranda am Garten", "en": "Veranda by the garden", "es": "Veranda junto al jardín"}
+   ],
+   "zettel": [
+    {"de": "Schild an einem Schneemann: „Ich warte auf den Bus nach Hawaii. Ja, ich habe mir das gut überlegt.“", "en": "Sign on a snowman: “I’m waiting for the bus to Hawaii. Yes, I have thought this through.”", "es": "Cartel en un muñeco de nieve: «Espero el autobús a Hawái. Sí, lo he pensado bien»."},
+    {"de": "Schild an einem Schneemann: „Urlaubsvertretung für die Vogelscheuche. Die Vögel sind sehr nett zu mir. Das ist das Problem.“", "en": "Sign on a snowman: “Filling in for the scarecrow. The birds are very nice to me. That’s the problem.”", "es": "Cartel en un muñeco de nieve: «Sustituyo al espantapájaros. Los pájaros son muy amables conmigo. Ese es el problema»."},
+    {"de": "Schild an einem Schneemann mit schiefer Nase: „Vorsicht, glatt. Fragt nicht, woher ich das weiß.“", "en": "Sign on a snowman with a crooked nose: “Careful, slippery. Don’t ask how I know.”", "es": "Cartel en un muñeco de nieve con la nariz torcida: «Cuidado, resbala. No pregunten cómo lo sé»."},
+    {"de": "Schild an einem Schneemann: „Das Rad dreht sich den ganzen Tag. Mir ist schon vom Zusehen schwindlig.“", "en": "Sign on a snowman: “The wheel turns all day long. Just watching it makes me dizzy.”", "es": "Cartel en un muñeco de nieve: «La rueda gira todo el día. Me mareo solo de mirarla»."},
+    {"de": "Schild an einem Schneemann: „Die letzten Kakis gehören den Vögeln. Meine Nase gehört mir.“", "en": "Sign on a snowman: “The last persimmons belong to the birds. My nose belongs to me.”", "es": "Cartel en un muñeco de nieve: «Los últimos caquis son para los pájaros. Mi nariz es mía»."},
+    {"de": "Schild an einem Schneemann: „Drinnen ist ein Ofen. Alle sagen, ich soll mich doch mal aufwärmen. Ich traue ihnen nicht.“", "en": "Sign on a snowman: “There’s a stove inside. Everyone tells me to come in and warm up. I don’t trust them.”", "es": "Cartel en un muñeco de nieve: «Dentro hay una estufa. Todos me dicen que entre en calor. No me fío»."},
+    {"de": "Schild an einem Schneemann: „Die Zeder ist vierhundert Jahre alt. Ich bin von heute Morgen. Wir verstehen uns trotzdem.“", "en": "Sign on a snowman: “The cedar is four hundred years old. I’m from this morning. We still get along.”", "es": "Cartel en un muñeco de nieve: «El cedro tiene cuatrocientos años. Yo soy de esta mañana. Aun así, nos llevamos bien»."},
+    {"de": "Schild an einem Schneemann ohne Füße: „Das Fußbad ist wunderbar. Nur ein bisschen zu warm.“", "en": "Sign on a snowman with no feet: “The footbath is wonderful. Just a little too warm.”", "es": "Cartel en un muñeco de nieve sin pies: «El baño de pies es una maravilla. Solo un poco caliente»."},
+    {"de": "Schild an einem Schneemann: „Noch vierzig Stufen. Die Chefin schafft sie in einer Minute. Mit deinem Gepäck.“", "en": "Sign on a snowman: “Forty more steps. The boss does them in one minute. With your luggage.”", "es": "Cartel en un muñeco de nieve: «Quedan cuarenta escalones. La jefa los sube en un minuto. Con tu equipaje»."},
+    {"de": "Schild an einem Schneemann mit Fliege: „Für heute Abend ist die Veranda reserviert. Die Chefin hat sich freigenommen. Zum ersten Mal.“", "en": "Sign on a snowman in a bow tie: “The veranda is reserved tonight. The boss has taken the evening off. For the first time.”", "es": "Cartel en un muñeco de nieve con pajarita: «La veranda está reservada para esta noche. La jefa se ha tomado la noche libre. Por primera vez»."}
+   ],
+   "figur": {
+    "name": "Akane",
+    "zeichen": "茜",
+    "alter": 28,
+    "farbe": "#9a2f45",
+    "grund": ["#e6eefb", "#ffe0c4"],
+    "posen": [],
+    "beruf": {"de": "Wirtin eines Gasthauses, früher Skirennfahrerin", "en": "Innkeeper, formerly a ski racer", "es": "Dueña de una posada, antes esquiadora de competición"},
+    "art": {"de": "Die Unerschütterliche", "en": "The unshakeable one", "es": "La imperturbable"},
+    "text": {"de": "Elegant, gelassen und immer drei Schritte voraus. Hilfe annehmen kann sie nicht. Und sobald es irgendwo warm und gemütlich ist, schläft sie mitten im Satz ein.", "en": "Elegant, composed and always three steps ahead. She is hopeless at accepting help. And as soon as it’s warm and cosy anywhere, she falls asleep in mid-sentence.", "es": "Elegante, serena y siempre tres pasos por delante. No sabe aceptar ayuda. Y en cuanto un sitio es cálido y cómodo, se queda dormida a mitad de frase."},
+    "werte": [4, 2, 5, 5, 2],
+    "mag": {"de": "Neuschnee, Mandarinen, Mittagsschlaf", "en": "Fresh snow, mandarins, afternoon naps", "es": "La nieve recién caída, las mandarinas, la siesta"},
+    "magnicht": {"de": "Halbe Sachen und Hausschuhe im falschen Zimmer", "en": "Half measures, and slippers in the wrong room", "es": "Las cosas a medias y las zapatillas en la habitación equivocada"},
+    "traum": {"de": "Einmal selbst Gast sein", "en": "To be the guest herself for once", "es": "Ser, por una vez, la huésped"},
+    "spricht": {"de": "Ruhig und höflich, mit Witz an der Stelle, wo man ihn nicht erwartet", "en": "Calm and polite, with a joke where you least expect it", "es": "Con calma y cortesía, y una broma donde menos te la esperas"},
+    "geheimnis": {"de": "Die Schneemänner baut sie nachts um drei und trägt sie dann ins Gästebuch ein. Als zahlende Gäste.", "en": "She builds the snowmen at three in the morning and then enters them in the guest book. As paying guests.", "es": "Hace los muñecos de nieve a las tres de la madrugada y luego los apunta en el libro de huéspedes. Como clientes de pago."},
+    "wort": "休む",
+    "schluss": {"de": "Heute war ich zum ersten Mal selbst zu Gast. Ich gebe dir fünf Sterne.", "en": "Today I was the guest for the first time. I’m giving you five stars.", "es": "Hoy, por primera vez, la huésped he sido yo. Te doy cinco estrellas."}
+   },
+   "treffen": [
+    {"satz": "こんにちは。", "lesung": "こんにちは。", "de": "Guten Tag. Du bist also mein Gast. Ist das dein ganzes Gepäck? Gib her. Nein, keine Widerrede.", "en": "Good afternoon. So you’re my guest. Is that all your luggage? Hand it over. No, don’t argue.", "es": "Buenas tardes. Así que vienes a mi posada. ¿Es todo tu equipaje? Dámelo. No, no hay discusión.", "pose": "gruss"},
+    {"satz": "", "lesung": "", "de": "Ich bin Akane. Mir gehört das Gasthaus ganz oben. Ich fahre das Gepäck hoch, und du nimmst den Weg. Der ist zu schön für ein Auto.", "en": "I’m Akane. The inn at the very top is mine. I’ll drive the luggage up, and you take the path. It’s too beautiful for a car.", "es": "Soy Akane. La posada de arriba del todo es mía. Yo subo el equipaje en coche y tú ve por el camino. Es demasiado bonito para ir en coche.", "pose": "reden"},
+    {"satz": "", "lesung": "", "de": "Falls dich unterwegs Schneemänner ansprechen: Mit denen habe ich nichts zu tun.", "en": "If any snowmen talk to you on the way: they have nothing to do with me.", "es": "Si por el camino te hablan unos muñecos de nieve: yo no tengo nada que ver con ellos.", "pose": "denken"}
+   ],
+   "begegnung": [],
+   "gespraech": [
+    {
+     "satz": "来ましたね。寒かったですか。",
+     "lesung": "きました ね。さむかった です か。",
+     "de": "Da bist du ja. War es kalt?",
+     "en": "There you are. Was it cold?",
+     "es": "Ya estás aquí. ¿Has pasado frío?",
+     "pose": "gruss",
+     "woerter": ["はい", "いいえ", "私", "は", "です", "か", "ます", "も", "が", "いい", "ね", "を", "来る", "食べる", "た", "きれい", "でも", "二つ", "雪", "山", "寒い", "道", "歩く", "犬", "よく", "優しい"],
+     "antworten": [["はい、でも、雪がきれいでした。", "はい、でも、ゆき が きれい でした。"], ["いいえ、雪は優しい犬です。", "いいえ、ゆき は やさしい いぬ です。"], ["はい、山を二つ食べました。", "はい、やま を ふたつ たべました。"]],
+     "danach": {"satz": "いい道ですね。私もよく歩きます。", "lesung": "いい みち です ね。わたし も よく あるきます。", "de": "Ein schöner Weg, nicht wahr? Ich gehe ihn oft.", "en": "It’s a lovely path, isn’t it? I often walk it.", "es": "Es un camino bonito, ¿verdad? Yo lo hago a menudo.", "pose": "reden"}
+    },
+    {
+     "satz": "どうぞ、座ってください。暖かいですよ。",
+     "lesung": "どうぞ、すわって ください。あたたかい です よ。",
+     "de": "Bitte, setz dich. Hier ist es warm.",
+     "en": "Please, sit down. It’s warm here.",
+     "es": "Siéntate, por favor. Aquí se está calentito.",
+     "pose": "reden",
+     "woerter": ["いいえ", "ありがとう", "私", "は", "です", "ます", "も", "いい", "ね", "と", "よ", "て", "いる", "ください", "ちょっと", "たい", "でも", "話す", "どうぞ", "雪", "暖かい", "休む", "座る", "魚"],
+     "antworten": [["ありがとう。ちょっと休みたいです。", "ありがとう。ちょっと やすみたい です。"], ["いいえ、私は魚です。", "いいえ、わたし は さかな です。"], ["ありがとう。でも、雪と話しています。", "ありがとう。でも、ゆき と はなして います。"]],
+     "danach": {"satz": "いいですね。私もちょっと休みます。…ちょっと。", "lesung": "いい です ね。わたし も ちょっと やすみます。…ちょっと。", "de": "Gute Idee. Ich ruhe mich auch kurz aus. … Ganz kurz.", "en": "Good idea. I’ll rest for a moment too. … Just a moment.", "es": "Buena idea. Yo también descanso un momento. … Solo un momento.", "pose": "lachen"}
+    },
+    {
+     "satz": "…。あ、すみません。私、寝ていましたか。",
+     "lesung": "…。あ、すみません。わたし、ねて いました か。",
+     "de": "… Oh, Verzeihung. Habe ich geschlafen?",
+     "en": "… Oh, excuse me. Was I asleep?",
+     "es": "… Ay, perdona. ¿Me he dormido?",
+     "pose": "muede",
+     "woerter": ["はい", "いいえ", "すみません", "私", "です", "か", "ます", "お願いします", "が", "ね", "た", "て", "いる", "ください", "大丈夫", "でも", "もう", "三", "円", "たぶん", "山", "ゆっくり", "寝る", "起きる", "休む", "優しい"],
+     "antworten": [["大丈夫です。ゆっくり休んでください。", "だいじょうぶ です。ゆっくり やすんで ください。"], ["はい、三円お願いします。", "はい、さんえん おねがいします。"], ["いいえ、山が寝ていました。", "いいえ、やま が ねて いました。"]],
+     "danach": {"satz": "優しいですね。でも、もう起きました。…たぶん。", "lesung": "やさしい です ね。でも、もう おきました。…たぶん。", "de": "Das ist lieb. Aber ich bin schon wach. … Glaube ich.", "en": "That’s kind. But I’m awake now. … I think.", "es": "Qué amable. Pero ya estoy despierta. … Creo.", "pose": "scheu"}
+    },
+    {
+     "satz": "道で、雪の人に会いましたか。",
+     "lesung": "みち で、ゆき の ひと に あいました か。",
+     "de": "Bist du unterwegs Leuten aus Schnee begegnet?",
+     "en": "Did you meet any snow people on the way?",
+     "es": "¿Te has encontrado con gente de nieve por el camino?",
+     "pose": "denken",
+     "woerter": ["はい", "いいえ", "私", "は", "です", "何", "か", "ます", "ません", "の", "も", "人", "そう", "に", "で", "食べる", "た", "電車", "みんな", "会う", "知る", "雪", "道", "父", "面白い"],
+     "antworten": [["はい、みんな面白かったです。", "はい、みんな おもしろかった です。"], ["はい、みんな食べました。", "はい、みんな たべました。"], ["いいえ、雪は父の電車です。", "いいえ、ゆき は ちち の でんしゃ です。"]],
+     "danach": {"satz": "そうですか。私は何も知りません。", "lesung": "そう です か。わたし は なに も しりません。", "de": "So, so. Ich weiß von nichts.", "en": "Is that so. I know nothing about it.", "es": "Vaya, vaya. Yo no sé nada.", "pose": "denken"}
+    },
+    {
+     "satz": "仕事は好きです。でも、休む時間がありません。",
+     "lesung": "しごと は すき です。でも、やすむ じかん が ありません。",
+     "de": "Ich mag meine Arbeit. Aber zum Ausruhen fehlt mir die Zeit.",
+     "en": "I like my work. But I have no time to rest.",
+     "es": "Me gusta mi trabajo. Pero no tengo tiempo para descansar.",
+     "pose": "reden",
+     "woerter": ["私", "は", "です", "か", "ます", "ません", "が", "好き", "いい", "ね", "を", "する", "て", "今日", "いる", "ある", "ください", "一緒に", "じゃあ", "でも", "時間", "仕事", "もっと", "休む", "猫", "持つ", "難しい"],
+     "antworten": [["じゃあ、今日は一緒に休みませんか。", "じゃあ、きょう は いっしょに やすみません か。"], ["じゃあ、もっと仕事をしてください。", "じゃあ、もっと しごと を して ください。"], ["時間は猫が持っています。", "じかん は ねこ が もって います。"]],
+     "danach": {"satz": "私が休む？難しいですね。…でも、いいですね。", "lesung": "わたし が やすむ？むずかしい です ね。…でも、いい です ね。", "de": "Ich und freinehmen? Schwierig. … Klingt aber gut.", "en": "Me, taking time off? Difficult. … Sounds nice, though.", "es": "¿Descansar yo? Difícil. … Pero suena bien.", "pose": "verwirrt"}
+    },
+    {
+     "satz": "もう行きます。夜、また会いますね。",
+     "lesung": "もう いきます。よる、また あいます ね。",
+     "de": "Ich muss los. Wir sehen uns heute Abend.",
+     "en": "I have to go. We’ll meet again tonight.",
+     "es": "Tengo que irme. Nos vemos esta noche.",
+     "pose": "gruss",
+     "woerter": ["はい", "いいえ", "は", "です", "ます", "ね", "に", "で", "行く", "来る", "て", "ここ", "ください", "たい", "でも", "また", "夜", "もう", "早い", "会う", "ゆっくり", "寝る", "おやすみなさい", "男の人"],
+     "antworten": [["はい、また夜に会いたいです。", "はい、また よる に あいたい です。"], ["おやすみなさい。ここで寝ます。", "おやすみなさい。ここ で ねます。"], ["いいえ、夜は男の人です。", "いいえ、よる は おとこのひと です。"]],
+     "danach": {"satz": "ゆっくり来てください。…でも、早く。", "lesung": "ゆっくり きて ください。…でも、はやく。", "de": "Lass dir Zeit. … Aber komm bald.", "en": "Take your time. … But come soon.", "es": "Ven con calma. … Pero pronto.", "pose": "scheu"}
+    }
+   ],
+   "date": [
+    {
+     "satz": "どうぞ、座ってください。寒くないですか。",
+     "lesung": "どうぞ、すわって ください。さむくない です か。",
+     "de": "Bitte, setz dich. Ist dir nicht kalt?",
+     "en": "Please, sit down. Aren’t you cold?",
+     "es": "Siéntate, por favor. ¿No tienes frío?",
+     "pose": "gruss",
+     "woerter": ["はい", "いいえ", "私", "は", "です", "か", "ます", "いい", "よろしく", "を", "来る", "た", "て", "お茶", "ここ", "ください", "大丈夫", "じゃあ", "どうぞ", "ない", "雪", "寒い", "暖かい", "座る", "犬", "持つ", "夏"],
+     "antworten": [["大丈夫です。ここは暖かいです。", "だいじょうぶ です。ここ は あたたかい です。"], ["はい、私は雪です。よろしく。", "はい、わたし は ゆき です。よろしく。"], ["いいえ、夏は犬です。", "いいえ、なつ は いぬ です。"]],
+     "danach": {"satz": "よかった。じゃあ、お茶を持って来ます。", "lesung": "よかった。じゃあ、おちゃ を もって きます。", "de": "Gut. Dann hole ich uns Tee.", "en": "Good. Then I’ll bring us some tea.", "es": "Bien. Entonces traigo té.", "pose": "reden"}
+    },
+    {
+     "satz": "大丈夫、私が持ちます。いつも一人でできます。",
+     "lesung": "だいじょうぶ、わたし が もちます。いつも ひとり で できます。",
+     "de": "Lass nur, ich trage das. Ich schaffe immer alles allein.",
+     "en": "It’s fine, I’ll carry it. I always manage on my own.",
+     "es": "Deja, lo llevo yo. Siempre puedo sola.",
+     "pose": "tee",
+     "woerter": ["はい", "私", "は", "です", "分かる", "ます", "も", "が", "ね", "に", "で", "た", "て", "今日", "お茶", "ください", "大丈夫", "もう", "一人", "帰る", "山", "休む", "いつも", "持つ", "難しい", "できる"],
+     "antworten": [["今日は私が持ちます。休んでください。", "きょう は わたし が もちます。やすんで ください。"], ["はい、私も持ってください。", "はい、わたし も もって ください。"], ["お茶はもう山に帰りました。", "おちゃ は もう やま に かえりました。"]],
+     "danach": {"satz": "私が休む？…分かりました。難しいですね。", "lesung": "わたし が やすむ？…わかりました。むずかしい です ね。", "de": "Ich soll mich ausruhen? … Verstanden. Gar nicht so leicht.", "en": "Me, rest? … Understood. This is harder than it looks.", "es": "¿Que descanse yo? … Entendido. No es nada fácil.", "pose": "verwirrt"}
+    },
+    {
+     "satz": "おいしいです。もう一つ、もらえますか。",
+     "lesung": "おいしい です。もう ひとつ、もらえます か。",
+     "de": "Köstlich, diese Mandarine. Bekomme ich noch eine?",
+     "en": "This mandarin is delicious. May I have another one?",
+     "es": "Qué rica está esta mandarina. ¿Me das otra?",
+     "pose": "lachen",
+     "woerter": ["はい", "いいえ", "です", "か", "ます", "ません", "ね", "を", "た", "て", "ある", "ください", "どうぞ", "おいしい", "もう", "一つ", "たくさん", "帰る", "雪", "熱い", "あげる", "もらう", "優しい", "忘れる", "終わる"],
+     "antworten": [["はい、たくさんあります。どうぞ。", "はい、たくさん あります。どうぞ。"], ["いいえ、もう終わりました。帰ってください。", "いいえ、もう おわりました。かえって ください。"], ["はい、熱い雪をあげます。", "はい、あつい ゆき を あげます。"]],
+     "danach": {"satz": "優しいですね。…忘れません。", "lesung": "やさしい です ね。…わすれません。", "de": "Das ist lieb von dir. … Das vergesse ich nicht.", "en": "That’s kind of you. … I won’t forget it.", "es": "Qué amable eres. … No lo olvidaré.", "pose": "liebe"}
+    },
+    {
+     "satz": "昔は毎日、雪の山にいました。楽しかったです。",
+     "lesung": "むかし は まいにち、ゆき の やま に いました。たのしかった です。",
+     "de": "Früher war ich jeden Tag oben im Schnee. Das war schön.",
+     "en": "I used to be up on the snowy mountain every day. It was fun.",
+     "es": "Antes estaba cada día en la montaña nevada. Era divertido.",
+     "pose": "denken",
+     "woerter": ["はい", "私", "は", "です", "か", "ます", "の", "に", "行く", "た", "いる", "一緒に", "たい", "楽しい", "また", "小さい", "何時", "雪", "山", "寝る", "魚", "昔", "毎日", "次"],
+     "antworten": [["山に、また行きたいですか。", "やま に、また いきたい です か。"], ["山は何時に寝ますか。", "やま は なんじ に ねます か。"], ["昔、私は小さい魚でした。", "むかし、わたし は ちいさい さかな でした。"]],
+     "danach": {"satz": "はい。…次は、一緒に。", "lesung": "はい。…つぎ は、いっしょに。", "de": "Ja. … Nächstes Mal mit dir.", "en": "Yes. … Next time, with you.", "es": "Sí. … La próxima vez, contigo.", "pose": "scheu"}
+    },
+    {
+     "satz": "静かで、暖かくて…もう…寝ます…。",
+     "lesung": "しずか で、あたたかくて…もう…ねます…。",
+     "de": "So still und so warm … gleich … schlafe ich …",
+     "en": "So quiet, so warm … I’m about … to fall asleep …",
+     "es": "Tanto silencio, tan calentito… me… duermo…",
+     "pose": "muede",
+     "woerter": ["ありがとう", "私", "は", "です", "ます", "ません", "が", "に", "で", "よ", "来る", "た", "て", "ここ", "いる", "ください", "おはよう", "でも", "どうぞ", "ない", "もう", "まだ", "仕事", "暖かい", "朝", "静か", "寝る", "魚"],
+     "antworten": [["どうぞ。私はここにいます。", "どうぞ。わたし は ここ に います。"], ["おはよう！朝ですよ！仕事ですよ！", "おはよう！あさ です よ！しごと です よ！"], ["寝ないでください！魚が来ました！", "ねないで ください！さかな が きました！"]],
+     "danach": {"satz": "…まだ寝ていません。…でも、ありがとう。", "lesung": "…まだ ねて いません。…でも、ありがとう。", "de": "… Ich schlafe noch nicht. … Aber danke.", "en": "… I’m not asleep yet. … But thank you.", "es": "… Aún no duermo. … Pero gracias.", "pose": "scheu"}
+    },
+    {
+     "satz": "私の手、冷たいですか。",
+     "lesung": "わたし の て、つめたい です か。",
+     "de": "Ist meine Hand kalt?",
+     "en": "Is my hand cold?",
+     "es": "¿Tengo la mano fría?",
+     "pose": "reden",
+     "woerter": ["はい", "いいえ", "ありがとう", "私", "は", "です", "か", "ます", "の", "いい", "ね", "を", "ある", "ちょっと", "どうぞ", "もう", "二つ", "冷たい", "魚", "手"],
+     "antworten": [["ちょっと冷たいです。私の手をどうぞ。", "ちょっと つめたい です。わたし の て を どうぞ。"], ["いいえ、手は二つあります。", "いいえ、て は ふたつ あります。"], ["はい、魚の手ですね。", "はい、さかな の て です ね。"]],
+     "danach": {"satz": "ありがとう。…もうちょっと、いいですか。", "lesung": "ありがとう。…もう ちょっと、いい です か。", "de": "Danke. … Noch ein bisschen, ja?", "en": "Thank you. … A little longer, if I may?", "es": "Gracias. … Un poquito más, ¿vale?", "pose": "liebe"}
+    },
+    {
+     "satz": "今日は幸せです。どうしてか、分かりますか。",
+     "lesung": "きょう は しあわせ です。どうして か、わかります か。",
+     "de": "Heute bin ich glücklich. Weißt du, warum?",
+     "en": "I’m happy today. Do you know why?",
+     "es": "Hoy soy feliz. ¿Sabes por qué?",
+     "pose": "liebe",
+     "woerter": ["私", "は", "です", "か", "分かる", "ます", "も", "が", "そう", "よ", "今日", "いる", "一緒に", "ない", "から", "どうして", "まだ", "とても", "高い", "仕事", "魚", "大好き", "終わる", "幸せ"],
+     "antworten": [["一緒にいるから？私も幸せです。", "いっしょに いる から？わたし も しあわせ です。"], ["魚がとても高いからです。", "さかな が とても たかい から です。"], ["仕事がまだ終わらないからです。", "しごと が まだ おわらない から です。"]],
+     "danach": {"satz": "そうです。…大好きですよ。", "lesung": "そう です。…だいすき です よ。", "de": "Genau. … Ich habe dich sehr lieb.", "en": "Exactly. … I’m very fond of you.", "es": "Eso es. … Te quiero mucho.", "pose": "scheu"}
+    },
+    {
+     "satz": "春も来てくれますか。約束ですよ。",
+     "lesung": "はる も きて くれます か。やくそく です よ。",
+     "de": "Kommst du auch im Frühling? Versprochen?",
+     "en": "Will you come in spring too? Promise?",
+     "es": "¿Vendrás también en primavera? ¿Me lo prometes?",
+     "pose": "reden",
+     "woerter": ["はい", "いいえ", "は", "です", "か", "ます", "の", "も", "よ", "来る", "する", "た", "て", "ください", "もう", "二つ", "冬", "おやすみなさい", "くれる", "約束", "忘れる", "次", "春", "夏"],
+     "antworten": [["はい、約束します。春も、夏も。", "はい、やくそく します。はる も、なつ も。"], ["いいえ、春は二つください。", "いいえ、はる は ふたつ ください。"], ["約束はもう忘れました。", "やくそく は もう わすれました。"]],
+     "danach": {"satz": "次の冬もですよ。…おやすみなさい…。", "lesung": "つぎ の ふゆ も です よ。…おやすみなさい…。", "de": "Und im nächsten Winter auch. … Gute Nacht …", "en": "And next winter too. … Good night …", "es": "Y el próximo invierno también. … Buenas noches…", "pose": "muede"}
+    }
+   ]
+  }
+ ]
+}

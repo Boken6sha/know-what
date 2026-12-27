@@ -1,0 +1,89 @@
+/* The flame: a row on the start page and above the languages, its drawing, the dialog and the short sign when the goal is reached. */
+.flamebox { --c: var(--orange); display: grid; grid-template-columns: 92px minmax(180px, 1fr) auto auto; align-items: center; gap: 6px 24px; padding: 14px 20px 14px 16px; }
+.flamebox > .flame { width: 92px; }
+.fmain h2 { font-size: 24px; letter-spacing: -.02em; line-height: 1.2; }
+.fmain p { font-size: 13.5px; }
+.fgoal { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 13px; font-weight: 500; }
+.fgoal .bar { flex: 1; min-width: 60px; max-width: 220px; height: 7px; margin: 0; border-radius: 4px; }
+.fgoal .bar i { border-radius: 4px; background: linear-gradient(90deg, #ff6a1a, #ffb52e); transition: width .4s; }
+.fside { display: grid; gap: 6px; }
+.fdays { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.fdays li { position: relative; display: grid; justify-items: center; gap: 2px; width: 32px; padding: 4px 0 5px; border-radius: 11px; font-size: 11.5px; color: var(--soft); }
+.fdays .now { background: var(--fill); color: var(--text); font-weight: 600; }
+.sign { width: 22px; height: 22px; fill: none; stroke: var(--soft); stroke-width: 2; stroke-linecap: round; }
+.sign.gelernt { fill: light-dark(#f56a00, #ff9a2e); stroke: none; }
+.sign.ruhe { fill: light-dark(#5e63c9, #a5abff); stroke: none; }
+.sign.offen { stroke-dasharray: 3.2 4.6; }
+.sign.leer { opacity: .6; }
+.frest { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-left: 5px; font-size: 12.5px; }
+.frest span { display: inline-flex; align-items: center; gap: 4px; } .frest .sign { width: 15px; height: 15px; }
+.fdo { display: flex; align-items: center; gap: 6px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 1180px) {
+  .flamebox { grid-template-columns: 92px minmax(0, 1fr) auto; }
+  .flamebox > .flame { grid-row: 1 / 3; }
+  .fside { grid-column: 2; } .fdo { grid-column: 3; grid-row: 1 / 3; }
+}
+@media (max-width: 760px) {
+  .flamebox { grid-template-columns: 78px minmax(0, 1fr); gap: 10px 14px; padding: 14px; }
+  .flamebox > .flame { grid-row: auto; width: 78px; }
+  .fside { grid-column: 1 / -1; } .fdays { justify-content: space-between; } .frest { justify-content: space-between; }
+  .fdo { grid-column: 1 / -1; grid-row: auto; } .fdo button:first-child { flex: 1; min-height: 40px; }
+}
+
+@media (max-width: 359px) { .fgoal { display: grid; gap: 4px; } .fgoal .bar { max-width: none; } }
+
+/* The drawing */
+.flame { display: block; overflow: visible; }
+.flame .halo { opacity: .75; }
+.flame.klein .halo { opacity: .28; } .flame.aus .halo { opacity: 0; }
+.s-glow0 { stop-color: #ff9d2e; stop-opacity: .62; } .s-glow1 { stop-color: #ff8a1f; stop-opacity: .2; } .s-glow2 { stop-color: #ff7a10; stop-opacity: 0; }
+.s-outer0 { stop-color: #e8300c; } .s-outer1 { stop-color: #ff6a12; } .s-outer2 { stop-color: #ffa227; }
+.s-mid0 { stop-color: #ff7d12; } .s-mid1 { stop-color: #ffb11f; } .s-mid2 { stop-color: #ffd650; }
+.s-core0 { stop-color: #ffd34d; } .s-core1 { stop-color: #fff0a6; } .s-core2 { stop-color: #fffbe6; }
+.s-blue0 { stop-color: #2f6bff; } .s-blue1 { stop-color: #5cc4ff; } .s-blue2 { stop-color: #e6fbff; }
+.s-wax0 { stop-color: light-dark(#e6d3b1, #b9a684); } .s-wax1 { stop-color: light-dark(#f4e8cf, #d9c9a8); } .s-wax2 { stop-color: light-dark(#fff6e2, #f0e2c4); }
+.s-sun0 { stop-color: #ff9a1c; } .s-sun1 { stop-color: #ffc735; } .s-sun2 { stop-color: #fff1a8; }
+.flame .ash { fill: light-dark(#28385f24, #00000059); }
+.flame .coal { fill: light-dark(#4b4552, #57505f); }
+.flame :is(.ember, .wick, .grain, .shine, .rim, .smoke) { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.flame .ember { stroke: #ff7a2b; } .flame .wick { stroke: light-dark(#4a4048, #6d6169); }
+.flame .smoke { stroke: var(--soft); opacity: .45; }
+.flame .melt { fill: light-dark(#fffaf0, #fff3da); }
+.flame .wood { fill: #8a5630; } .flame .grain { stroke: #6b3f20; stroke-width: 1.8; }
+.flame .iron { fill: light-dark(#4d5468, #6d7690); } .flame .shine { stroke: light-dark(#8e98b3, #a9b3cf); stroke-width: 1.8; }
+.flame .log { fill: none; stroke: #7d4b28; stroke-width: 12; stroke-linecap: round; }
+.flame .ring { fill: #c68f57; } .flame .ring.in { fill: none; stroke: #8f5d33; stroke-width: 1.3; }
+.flame .spark { fill: #ffb02e; } .flame .rim { stroke: #ffb02e; opacity: .7; } .flame .emblem { opacity: .85; }
+.flame .moon { fill: light-dark(#aeb4c6, #4b5168); }
+
+/* The dialog */
+.frules { display: grid; gap: 10px; margin: 16px 0 0; padding: 0 0 0 18px; font-size: 14px; }
+dialog:has(.fstages) { width: min(560px, 92vw); }
+.fstages { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px 4px; margin: 18px 0 0; padding: 0; list-style: none; }
+.fstages li { position: relative; display: grid; justify-items: center; align-content: start; gap: 1px; padding: 10px 2px 8px; border-radius: 14px; text-align: center; }
+.fstages .now { background: var(--group); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--orange) 70%, transparent); }
+.fstages .flame { width: 58px; margin-bottom: 5px; } .fstages li:not(.had) .flame { opacity: .6; }
+.fstages b { font-size: 12.5px; } .fstages small { font-size: 11.5px; } .fnext { margin-top: 12px; text-align: center; font-size: 13.5px; }
+@media (max-width: 560px) { .fstages { grid-template-columns: repeat(3, 1fr); column-gap: 0; } .fstages li { padding-inline: 0; } .fstages b { font-size: 12px; } }
+
+/* The goal is reached: at the top, where no answer buttons are. */
+#flame { position: fixed; top: 14px; left: calc(50% + 126px); z-index: 9; transform: translateX(-50%); pointer-events: none; }
+@media (max-width: 760px) { #flame { left: 50%; } }
+.fcard { display: flex; align-items: center; gap: 12px; width: max-content; max-width: 92vw; padding: 8px 24px 8px 14px; border-radius: 26px; }
+.fcard .flame { width: 50px; } .fcard b { font-size: 15.5px; } .fcard p { font-size: 13.5px; }
+.fcard.glass { background: light-dark(#ffffffd9, #2a2c3ae0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .flame :is(.l1, .l2, .l3) { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 2.6s ease-in-out infinite alternate; }
+  .flame .l2 { animation-duration: 1.9s; animation-delay: -.7s; } .flame .l3 { animation-duration: 1.4s; animation-delay: -.3s; }
+  .flame .p2 :is(.l1, .l2, .l3) { animation-delay: -1.3s; } .flame .p3 :is(.l1, .l2, .l3) { animation-delay: -2s; }
+  .flame .corona :is(.l1, .l2) { animation-name: swell; }
+  .flame .spark { animation: rise 3.4s ease-out infinite; } .flame .spark.p2 { animation-delay: -1.2s; } .flame .spark.p3 { animation-delay: -2.3s; }
+  .fcard { animation: popped .5s cubic-bezier(.2, .9, .3, 1.1); } .fcard .fire { transform-box: fill-box; transform-origin: 50% 100%; animation: ignite .7s cubic-bezier(.2, .9, .3, 1.2); }
+  .fstages .flame * { animation: none; }
+}
+@keyframes flicker { from { transform: scale(1.02, .97) skewX(-1.5deg); } to { transform: scale(.97, 1.03) skewX(1.8deg); } }
+@keyframes swell { from { transform: scaleY(.94); } to { transform: scaleY(1.06); } }
+@keyframes rise { 0% { transform: translateY(12px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+@keyframes ignite { from { transform: scale(.4, .2); } }

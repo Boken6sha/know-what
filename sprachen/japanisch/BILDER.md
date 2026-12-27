@@ -23,7 +23,7 @@ Style: high-quality hand-painted Japanese anime background and character art for
 
 ## Welt 1: Bahnhof am Meer, mit Nagi (凪)
 
-Frühsommer, früher Nachmittag. Das Date spielt am selben Tag bei Sonnenuntergang.
+Frühsommer, früher Nachmittag. Das Date ist am nächsten Abend bei Sonnenuntergang.
 
 ### Karte: `spiel-ja1-karte.webp`
 

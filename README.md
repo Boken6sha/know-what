@@ -25,6 +25,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Japanisch- und Italienisch-Kurs:** genauso aufgebaut, Japanisch mit Rōmaji oder Kana und einem Trainer für die Schrift
 - **Spiel:** In „Sprachen“ von Karteikarten auf Spiel umschalten und dieselben Wörter auf gemalten Karten lernen. Eine Figur läuft von Level zu Level, zwei von drei Sternen öffnen das nächste, den dritten gibt es für Wörter, die du an einem anderen Tag noch weißt. Drei Welten mit je 75 Wörtern, für Chinesisch mit Mei, Ray und Yin: Zettel am Weg, Gespräche nur aus gelernten Wörtern und am Ende jeder Welt ein Date mit Steckbrief. Alles läuft offline
 - **Tippen:** Zehnfingersystem lernen. Zwei Hände über dem Text zeigen den Finger für den nächsten Buchstaben, weiter geht es erst mit der richtigen Taste. 20 Lektionen, Vokabeln der Sprache, die du gerade lernst (erst in Sätzen, dann aus dem Kopf, mit Wirkung auf die Wiederholung), häufige Wörter, kleine Texte, eigener Text, auf Zeit und Übungen für deine schwierigen Tasten; für deutsche, amerikanische, britische und spanische Tastaturen
+- **Flamme:** Wer sein Tagesziel von 5, 10 oder 20 Minuten in den Sprachen schafft, hält sie am Brennen. Für 7 Lerntage gibt es einen Ruhetag, der einen freien Tag von selbst auffängt. Sie wächst über sechs Stufen und lässt sich in den Einstellungen ausschalten
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
 - **Bücher:** ein paar Wörter tippen, etwa „Dostoevski crime and punishment“, und das Buch mit Cover und Seitenzahl übernehmen (Suche über Open Library). Lesefortschritt in Prozent und nötige Seiten pro Tag bis zum Zieldatum
@@ -88,7 +89,7 @@ python -m unittest discover tests
 ## Datenschutz
 
 Der Entwickler bekommt keine Daten von dir. Es gibt kein Konto, keine Werbung und keine Statistik.
-Die App speichert deine Einträge unverschlüsselt im Ordner `Lernplaner` in deinem Benutzerordner: Termine, To-dos, Ideen, Pläne, Lernstand,
+Die App speichert deine Einträge unverschlüsselt im Ordner `Lernplaner` in deinem Benutzerordner: Termine, To-dos, Ideen, Pläne, Lernstand, Lernzeit pro Tag,
 Bücher, geholte Kalendertermine und den iCloud-Link, dazu bis zu 14 Tagessicherungen und Buchcover.
 Gelöschte Einträge können deshalb noch in einer Sicherung stehen. Wer alles löschen will, löscht diesen Ordner.
 

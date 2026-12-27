@@ -13,10 +13,13 @@ export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
 export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
 
 export const emptyState = () => ({
-  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte" },
+  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte", flame: "10" },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, timer: null,
+  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
 });
+
+const realDay = (x) => isDay(x) && addDays(x, 0) === x; // 30 February is none
+export const FLAME_GOALS = [5, 10, 20]; // minutes a day, see flamme.mjs
 
 /** Fill missing parts, so older files and imports always open. */
 export function normalise(data) {
@@ -50,6 +53,12 @@ export function normalise(data) {
   }
   const whole = (x, max) => Math.min(max, Math.max(0, Math.round(Number(x) || 0)));
   out.game = Object.fromEntries(Object.entries(out.game).filter(([, x]) => object(x) && Number.isFinite(Number(x.stars ?? NaN))).map(([k, x]) => [k, { stars: whole(x.stars, 3), best: whole(x.best, 100), day: isDay(x.day) ? x.day : "" }]));
+  // Days in the future stay: it may be the clock that is wrong now.
+  const kept = (map, ok) => Object.fromEntries(Object.entries(map).filter(([k, n]) => ok(k, n)));
+  out.learned = kept(out.learned, (k, n) => /^.{10}(~[\w-]{1,36})?$/.test(k) && realDay(k.slice(0, 10)) && Number.isFinite(n) && n >= 1);
+  for (const k of Object.keys(out.learned)) out.learned[k] = Math.min(86400, Math.round(out.learned[k]));
+  out.flameGoals = kept(out.flameGoals, (k, n) => realDay(k) && FLAME_GOALS.includes(n));
+  if (!["", ...FLAME_GOALS.map(String)].includes(out.settings.flame)) out.settings.flame = base.settings.flame;
   for (const plan of out.plans) for (const key of ["notes", "links", "stickies"]) plan[key] = Array.isArray(plan[key]) ? plan[key].filter(object) : [];
   for (const plan of out.plans) {
     for (const x of plan.notes) { x.id ||= crypto.randomUUID(); text(x, "title"); text(x, "note"); }

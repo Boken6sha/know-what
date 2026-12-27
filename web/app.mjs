@@ -10,6 +10,7 @@ import { glass } from "./glass.mjs";
 import * as T from "./typing.mjs";
 import { practice } from "./tippen.mjs";
 import { mapPage } from "./abenteuer.mjs";
+import * as F from "./flamme.mjs";
 import { told } from "./spiel.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
@@ -140,6 +141,35 @@ async function flush() {
   }
   busy = false;
 }
+// ---- The flame: time spent learning languages, day by day (flamme.mjs) ----
+const watch = F.stopwatch(), windowId = uid().slice(0, 8), others = new BroadcastChannel("know-what-flame");
+others.onmessage = () => watch.elsewhere();
+const withFlame = () => state.settings.flame !== "";
+let goalJustReached = false, learnedTimer;
+/** An answer was given: the time since the one before counts for today. */
+function answered(cap) {
+  const seconds = watch.take(cap), t = today(), key = `${t}~${windowId}`;
+  others.postMessage(0);
+  if (!seconds || !withFlame()) return;
+  const before = F.isReached(state.learned, state.flameGoals, t);
+  state.learned[key] = (state.learned[key] || 0) + seconds;
+  if (!before && F.isReached(state.learned, state.flameGoals, t)) goalJustReached = true;
+  dirty = true;
+  learnedTimer ||= setTimeout(() => { learnedTimer = null; flush(); }, 1000);
+}
+/** Say that the goal is reached, but not over a running level or a text being typed. */
+function showGoal(now) {
+  if (!goalJustReached || (!now && ($("game") || $("typing")))) return;
+  goalJustReached = false;
+  if (withFlame()) F.celebrate(state, today());
+}
+const flameRow = () => withFlame() && F.flamePanel(state, today(), { round: shortRound, about: () => F.aboutFlame(state, today(), $("dialog"), settings) });
+/** One tap: a handful of what is due, or else new words. */
+function shortRound() {
+  const queue = () => L.studyQueue(state, today()).slice(0, L.BATCH);
+  if (queue().length) begin(queue(), () => queue().length > 0, shortRound); else learnLanguage();
+}
+
 function commit() { dirty = true; try { render(); } finally { flush(); } }
 /** Show what an agent has entered, but never while the user is typing. */
 async function refresh() {
@@ -486,6 +516,7 @@ function render() {
   const onWall = !study && view === "planung" && byId(state.plans, openPlan), typing = document.activeElement?.id === "pad" && [$("pad").selectionStart, $("pad").selectionEnd, $("pad").scrollTop];
   const onBook = !study && view === "instrument" && openBook;
   if (!onWall && !onBook && wide) setWide(false);
+  showGoal();
   if ((view === "tippen" && $("typing")) || $("game")) return; // these look after themselves
   if (onBook && $("reader")) return; // it looks after itself and keeps its place
   const back = keepPlace();
@@ -594,6 +625,7 @@ function viewToday() {
   return [
     head(capital(fmt(today(), { weekday: "long", day: "numeric", month: "long" })), btn(tr("Deadline"), () => editDeadline()), btn(tr("Lerntermin"), () => editBlock(), "main")),
     stage(),
+    flameRow(),
     goalsPanel(),
     h("div", { class: "two" },
       panel(tr("Dein Plan"), events.map((e) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, e.title), h("p", { class: "soft" }, `${tr("Kalender")} · ${eventTime(e)}`)))),
@@ -1164,7 +1196,7 @@ function gameOf({ deck, course: id }) {
       dirty = true;
       flush();
     },
-    open: (el) => { $("main").className = "c-sprachen"; $("main").replaceChildren(el); $("main").scrollTop = 0; },
+    answered, open: (el) => { watch.start(); $("main").className = "c-sprachen"; $("main").replaceChildren(el); $("main").scrollTop = 0; },
     close: () => { render(); enter(); },
   };
 }
@@ -1184,23 +1216,24 @@ function gameList() {
   })), h("p", { class: "soft" }, tr("Lauf über die Karte, lern in jedem Level ein paar Wörter und hol dir Sterne. Was du hier kannst, zählt auch bei den Karteikarten."))];
 }
 
+const underHead = ([top, ...page]) => [top, flameRow(), ...page];
 function viewLanguages() {
   if (playing()) {
     const x = allLanguages().find((l) => (openCourse ? l.course === openCourse : openDeck && l.deck?.id === openDeck && !l.course));
     if (x && (x.course ? courses[x.course] && stories[STORIES[x.course] ? x.course : "chinesisch"] : stories.chinesisch)) return viewGame(x);
-    return gameList();
+    return underHead(gameList());
   }
   if (openCourse) return openLesson !== null ? viewLesson(courses[openCourse]) : openTopic !== null ? viewTopic(courses[openCourse]) : viewCourse(courses[openCourse]);
   const deck = byId(state.decks, openDeck);
   if (deck) return viewDeck(deck);
-  return [head(tr("Sprachen"), langTabs(), btn(tr("Importieren"), () => importCards()), btn(tr("Sprache hinzufügen"), addLanguage), btn(tr("Sprache lernen"), learnLanguage, "main")),
+  return underHead([head(tr("Sprachen"), langTabs(), btn(tr("Importieren"), () => importCards()), btn(tr("Sprache hinzufügen"), addLanguage), btn(tr("Sprache lernen"), learnLanguage, "main")),
     h("div", { class: "two" }, allLanguages().map((x) => {
       const cards = x.deck ? state.cards.filter((c) => c.deckId === x.deck.id) : [];
       const due = cards.filter((c) => c.due && c.due <= today()).length;
       return h("section", { class: "panel lang" },
         h("div", { class: "top" }, sign(x), h("div", { class: "grow" }, h("h2", null, x.name), h("p", { class: "soft" }, due > 0 ? tr("{n} heute dran", { n: due }) : x.course ? tr("Fertiger Kurs") : cards.length ? tr("Alles geübt") : tr("Noch keine Wörter"))), x.deck?.level && h("span", { class: "level" }, x.deck.level)),
         h("div", { class: "line" }, btn(tr("Lernen"), () => learnWhat(x)), btn(tr("Öffnen"), () => (x.course ? startCourse(x.course) : openPage(() => { openDeck = x.deck.id; openTopic = null; })))));
-    }))];
+    }))]);
 }
 function viewDeck(deck) {
   const all = wordCards(deck.id), groups = L.byGroup(all);
@@ -1223,6 +1256,7 @@ const newTurn = () => ({ shown: false, seen: false, typed: "", result: null, fli
 /** more() says whether there is another round to offer, again() starts it. */
 function begin(cards, more, again) {
   study = { queue: cards.map((c) => c.id), whole: cards.length, first: new Map(), last: new Map(), more, again, ...newTurn() };
+  watch.start();
   render();
 }
 const startStudy = (deckId) => begin(L.studyQueue(state, today(), deckId));
@@ -1262,6 +1296,7 @@ function rateCard(card, result) {
   Object.assign(card, L.rate(card, { right: 2, almost: 1, wrong: 0 }[result], today()));
 }
 function finishWord(card, result) {
+  answered();
   rateCard(card, result);
   study.queue.shift();
   if (result === "wrong") study.queue.push(card.id);
@@ -1505,6 +1540,7 @@ function typeNow(make) {
   const close = () => { leaveTyping(); render(); enter(); };
   const course = T.lessons(layout), at = task.lesson ? course.findIndex((l) => l.id === task.lesson) : -1;
   const el = practice(task, { settings: set, save: () => { Object.assign(state.settings, { typeHands: set.typeHands, typeSound: set.typeSound, typeKeys: set.typeKeys }); dirty = true; flush(); }, close, again: () => typeNow(make), next: task.next || (at >= 0 && at < course.length - 1) ? task.next || (() => typeNow(() => lessonTask(layout, at + 1))) : null,
+    typed: () => task.words && answered(5), // a longer gap between two letters is a break
     done: (run, early) => {
       const { wpm, accuracy, seconds } = T.result(run), before = Math.max(0, ...state.typing.filter((x) => x.layout === layout && x.accuracy >= 90 && !x.early).map((x) => x.wpm));
       const asked = task.words && rateTyped(task, run);
@@ -1518,11 +1554,13 @@ function typeNow(make) {
       }
       dirty = true;
       flush();
+      if (!early) showGoal(true);
       return { asked, best: !early && before > 0 && wpm > before && accuracy >= 90, learned: Boolean(task.lesson) && learned };
     } });
   $("main").className = "c-tippen";
   $("main").replaceChildren(el);
   enter();
+  watch.start();
   el.start();
 }
 const lessonTask = (layout, n) => { const l = T.lessons(layout)[n]; return { title: `${lessonTitle(n)}: ${lessonKeys(l)}`, text: T.lessonText(layout, n), lesson: l.id }; };
@@ -1662,12 +1700,14 @@ function settings() {
     { key: "language", label: tr("Sprache der App"), options: Object.entries(LANGUAGES) },
     { key: "dailyCap", label: tr("Lernzeit pro Tag, höchstens (Minuten)"), type: "number", min: 15, max: 960, required: true },
     { key: "newPerDay", label: tr("Neue Wörter pro Tag"), type: "number", min: 0, max: 500, required: true },
+    { key: "flame", label: tr("Flamme: Tagesziel in Sprachen"), options: [...L.FLAME_GOALS.map((n) => [String(n), tr("{n} Minuten", { n })]), ["", tr("Aus")]] },
     { key: "practiceGoal", label: tr("Übungsziel Instrument (Minuten pro Tag)"), type: "number", min: 1, max: 600, required: true },
     { key: "ideaPrompt", label: tr("Vorgabe für Claude bei Ideen ({idee}, {notiz} und {id} werden ersetzt; leer lassen für den Standard)"), type: "textarea", rows: 5 },
     { key: "onlineVoice", label: tr("Online-Stimmen beim Vorlesen"), options: [["", tr("Vorher fragen")], ["ja", tr("Erlaubt")]] },
   ], { ...state.settings, ideaPrompt: state.settings.ideaPrompt || L.IDEA_PROMPTS[language()] }, (v) => {
     if (Object.values(L.IDEA_PROMPTS).includes(v.ideaPrompt.replace(/\r/g, ""))) v.ideaPrompt = ""; // follow later improvements of the standard text
     state.settings = { ...state.settings, ...v };
+    if (v.flame) state.flameGoals = F.withGoal(state.flameGoals, state.learned, today(), Number(v.flame));
     commit();
   });
   $("dialog").querySelector(".foot").before(h("hr"), h("p", { class: "soft" }, tr("Deine Daten liegen auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt. Nach außen geht nur etwas, wenn du den iCloud-Link, die Buchsuche, Online-Stimmen, Claude oder einen verbundenen KI-Agenten benutzt.")),
@@ -1714,7 +1754,9 @@ addEventListener("beforeunload", (e) => { if (dirty || busy || boardWriting()) e
 ping();
 let broken = false; // the data file cannot be read
 load().then(() => {
-  if (state.plans.filter(L.dropEmpty).length) { dirty = true; setTimeout(flush); }
+  const folded = F.fold(state.learned, today()), tidy = folded !== state.learned;
+  state.learned = folded;
+  if (state.plans.filter(L.dropEmpty).length || tidy) { dirty = true; setTimeout(flush); }
   render();
 }).catch((err) => {
   broken = true;
