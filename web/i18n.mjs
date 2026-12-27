@@ -508,7 +508,7 @@ export const TEXTS = [
   ["Wer hier wohl wohnt? Du triffst sie auf dem Weg.", "Who might live here? You will meet her along the way.", "¿Quién vivirá aquí? La conocerás por el camino."],
   ["Wärme", "Warmth", "Calidez"],
   ["Zurück zur Karte", "Back to the map", "Volver al mapa"],
-  ["Mit zwei Sternen hast du diese Welt geschafft.", "Two stars complete this world.", "Con dos estrellas completas este mundo."], ["Zwei Sterne öffnen das nächste Level.", "Two stars open the next level.", "Dos estrellas abren el siguiente nivel."],
+  ["Die Bilder dieser Welt sind noch nicht gemalt. Spielen kannst du sie schon.", "The pictures of this world are not painted yet. You can already play it.", "Las imágenes de este mundo aún no están pintadas. Ya puedes jugarlo."], ["Mit zwei Sternen hast du diese Welt geschafft.", "Two stars complete this world.", "Con dos estrellas completas este mundo."], ["Zwei Sterne öffnen das nächste Level.", "Two stars open the next level.", "Dos estrellas abren el siguiente nivel."],
   ["noch zu", "still closed", "aún cerrado"],
   ["{a} von {b} gleich beim ersten Mal richtig", "{a} of {b} right the first time", "{a} de {b} bien a la primera"],
   ["{name} mag dich jetzt noch mehr.", "{name} likes you even more now.", "Ahora le gustas aún más a {name}."],
