@@ -49,10 +49,10 @@ Wo die Orte im Bild liegen, in Prozent von links und von oben:
 | 10 | Café im Bahnhof | 64 | 40 |
 | 11 | Bank am Ende des Bahnsteigs | 78 | 38 |
 
-### Szene Vor dem Bahnhof: `spiel-ja1-treffen.webp`
+### Szene Treppe der Katzen: `spiel-ja1-treffen.webp`
 
 ```text
-Visual novel background, wide 16:9. The forecourt of a small old wooden Japanese seaside railway station in early summer, early afternoon, seen at eye level. Tiled roof, a round clock without numbers above the entrance, a wooden shelf outside filled with lost things: many umbrellas, one straw hat, one single shoe, a teapot, each with a blank paper tag. Blue hydrangeas in pots, a sleeping cat on the step, blue sea and bright sky behind the platform. The middle of the picture is calm and empty from top to bottom, because a character will be placed there later; furniture and details stay at the sides. No people. All signs and labels are blank.
+Visual novel background, wide 16:9. A narrow old stone stairway in a small Japanese fishing village in early summer, early afternoon, seen at eye level. Several cats sleep on the steps and on a low wall, a small bowl of food beside them, blue hydrangeas in pots, wooden houses with tiled roofs at both sides, a blank paper tag tied to the handrail, blue sea and bright sky between the houses. The middle of the picture is calm and empty from top to bottom, because a character will be placed there later; furniture and details stay at the sides. No people. All signs and labels are blank.
 ```
 
 ### Szene Café im Bahnhof: `spiel-ja1-reden.webp`
@@ -159,10 +159,10 @@ Wo die Orte im Bild liegen, in Prozent von links und von oben:
 | 10 | Im Plattenladen | 54 | 46 |
 | 11 | Steinstufen am Fluss | 64 | 33 |
 
-### Szene Vor dem Plattenladen: `spiel-ja2-treffen.webp`
+### Szene Alte Spielhalle: `spiel-ja2-treffen.webp`
 
 ```text
-Visual novel background, wide 16:9. In front of a small retro record shop on the corner of an old Japanese shopping street, summer festival at dusk, pink and violet sky, seen at eye level. Wide open shutters, wooden crates full of records with abstract covers without text, a loudspeaker on a utility pole, red and cream paper lanterns, wind chimes, a folding chair with a paper fan, warm light from inside. The middle of the picture is calm and empty from top to bottom, because a character will be placed there later; furniture and details stay at the sides. No people. All signs and labels are blank.
+Visual novel background, wide 16:9. In front of an old Japanese arcade on a small shopping street, summer festival at dusk, pink and violet sky, seen at eye level. Wide open front with a row of retro arcade cabinets glowing softly inside, their screens showing only abstract colours, small round stools, a loudspeaker on a utility pole, red and cream paper lanterns above the street. The middle of the picture is calm and empty from top to bottom, because a character will be placed there later; furniture and details stay at the sides. No people. All signs and labels are blank.
 ```
 
 ### Szene Im Plattenladen: `spiel-ja2-reden.webp`

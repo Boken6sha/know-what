@@ -26,7 +26,7 @@ from store import DEFAULT_FOLDER, Store, replace  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".json": "application/json",
-         ".md": "text/markdown", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".pdf": "application/pdf"}
+         ".md": "text/markdown", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".pdf": "application/pdf", ".ogg": "audio/ogg"}
 PORT = 47631
 MAX_BODY = 50_000_000
 MAX_CALENDAR = 20_000_000

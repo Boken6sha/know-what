@@ -13,12 +13,14 @@ export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
 export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
 
 export const emptyState = () => ({
-  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte", flame: "10" },
+  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte", flame: "10", gameSound: "alles", gameVolume: "mittel" },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
   reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
 });
 
 const realDay = (x) => isDay(x) && addDays(x, 0) === x; // 30 February is none
+/** The apps in the side bar, in the learner's order; without a choice all of them. */
+export const barOf = (settings, all) => (Array.isArray(settings.bar) ? [...new Set(settings.bar)].filter((x) => all.includes(x)) : [...all]);
 export const FLAME_GOALS = [5, 10, 20]; // minutes a day, see flamme.mjs
 
 /** Fill missing parts, so older files and imports always open. */
@@ -343,6 +345,23 @@ export function freeSpot(boxes, x, y, size = STICKY) {
   return { x, y };
 }
 export const planBoxes = (plan, heights = new Map()) => [...plan.notes.map((n) => ({ x: n.x, y: n.y, w: NOTE_W, h: heights.get(n.id) || NOTE_H })), ...(plan.stickies || []).filter((s) => Number.isFinite(s.x)).map((s) => ({ x: s.x, y: s.y, w: STICKY, h: STICKY }))];
+/** Ideas from elsewhere have no place on their wall yet: they hang in rows below the others. True if one got a place. */
+export function placeIdeas(ideas) {
+  const lost = ideas.filter((t) => !Number.isFinite(t.x) || !Number.isFinite(t.y)), there = ideas.filter((t) => !lost.includes(t)), step = STICKY + 34;
+  const left = there.length ? Math.min(...there.map((t) => t.x)) : 0, top = there.length ? Math.max(...there.map((t) => t.y)) + step + 20 : 0;
+  lost.forEach((t, i) => { t.x = left + (i % 5) * step; t.y = top + Math.floor(i / 5) * step; });
+  return lost.length > 0;
+}
+/** The lanes of the to-do wall. What is late belongs to today. */
+export const LANES = ["heute", "morgen", "spaeter", "ohne"];
+export const todoLane = (t, today) => (!t.due ? "ohne" : t.due <= today ? "heute" : t.due === addDays(today, 1) ? "morgen" : "spaeter");
+/** The date a to-do gets in a lane. */
+export const laneDue = (lane, today) => ({ heute: today, morgen: addDays(today, 1), spaeter: addDays(today, 7), ohne: "" })[lane];
+export function todoLanes(todos, today) {
+  const out = Object.fromEntries(LANES.map((lane) => [lane, []]));
+  for (const t of [...todos].sort((a, b) => (a.due || "").localeCompare(b.due || ""))) out[todoLane(t, today)].push(t);
+  return out;
+}
 /** A free idea becomes a step: its first line is the title, the rest the note. */
 export function stickyToStep(plan, id) {
   const s = plan.stickies.find((x) => x.id === id), [title, ...rest] = s.text.trim().split("\n");
@@ -661,6 +680,18 @@ export function signCards(course, n, cards, deckId, lang) {
   return signs.filter(([sign]) => !known.has(sign)).map(([sign, sound]) => ({ deckId, ...newCard(sign, sound), reading: "", group: { de, en, es }[lang], sign: true }));
 }
 /** "neu", "dabei" (at least one word started) or "sitzt" (every word known for weeks) */
+/** Rough levels by the number of words learned until then, as the usual lists count them: 500 for A1, 1,000 for A2, 2,000 for B1, 4,000 for B2. */
+const LEVEL_WORDS = [["A1", 500], ["A2", 1000], ["B1", 2000], ["B2", 4000], ["C1", 8000]];
+export const lessonLevel = (course, n) => (LEVEL_WORDS.find(([, words]) => (course.lektionen[n].von + course.lektionen[n].bis) / 2 <= words) || ["C2"])[0];
+/** The lessons of the core vocabulary by level: [name, first lesson, lesson after the last]. */
+export function lessonLevels(course) {
+  const out = [];
+  for (let n = 0; n < course.grund; n++) {
+    const name = lessonLevel(course, n);
+    if (out.at(-1)?.[0] === name) out.at(-1)[2] = n + 1; else out.push([name, n, n + 1]);
+  }
+  return out;
+}
 export function wordsState(words, byWord) {
   const mine = words.map(([w]) => byWord.get(w));
   if (mine.every((c) => !c)) return "neu";

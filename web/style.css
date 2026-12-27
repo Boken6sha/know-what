@@ -67,7 +67,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 
 /* Each area has its own colour. */
 .c-heute { --c: var(--blue); } .c-deadlines { --c: var(--red); } .c-todos { --c: var(--orange); } .c-plan { --c: var(--purple); }
-.c-sprachen { --c: var(--green); } .c-instrument { --c: var(--pink); } .c-buecher { --c: var(--brown); } .c-einkauf { --c: var(--teal); } .c-ideen { --c: var(--yellow); } .c-einstellungen { --c: var(--gray); }
+.c-sprachen { --c: var(--green); } .c-instrument { --c: var(--pink); } .c-buecher { --c: var(--brown); } .c-einkauf { --c: var(--teal); } .c-ideen { --c: var(--yellow); } .c-einstellungen, .c-info { --c: var(--gray); } .c-apps { --c: var(--blue); } .c-daten { --c: var(--green); }
 .tile { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; background: linear-gradient(color-mix(in srgb, var(--c), white 14%), var(--c)); color: #fff; }
 .tile .icon { width: 16px; height: 16px; }
 
@@ -78,6 +78,12 @@ nav > button:hover { background: var(--fill); }
 nav > button[aria-current] { background: light-dark(#ffffff8f, #ffffff24); box-shadow: var(--rim), 0 2px 8px light-dark(#28385f1f, #00000040); }
 nav .badge { min-width: 20px; padding: 1px 6px; border-radius: 10px; background: #d70015; color: #fff; font-size: 12px; font-weight: 600; text-align: center; }
 nav .gap { flex: 1; }
+nav > button { flex: none; }
+.dragged { position: relative; z-index: 3; cursor: grabbing; transition: none; } nav > .dragged { background: light-dark(#ffffffd9, #ffffff30); box-shadow: 0 6px 20px #00000040; }
+.applist { position: relative; } .applist .row { padding: 4px 0; gap: 6px; } .applist .row::before { left: 0; right: 0; } .applist .dragged { background: var(--menu); border-radius: 14px; box-shadow: 0 8px 26px #00000045; } .applist .dragged::before { display: none; }
+.applist .goto { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 12px; background: none; box-shadow: none; text-align: left; color: var(--text); white-space: normal; } .applist .goto:hover { background: var(--fill); }
+.applist .tile { width: 34px; height: 34px; border-radius: 9px; } .applist .tile .icon { width: 21px; height: 21px; } .applist :is(b, small) { display: block; } .applist b { font-weight: 600; } .applist small { color: var(--soft); font-size: 13px; font-weight: 400; line-height: 1.35; }
+.applist .grip { cursor: grab; touch-action: none; color: var(--soft); } .apps { align-items: start; }
 
 main { overflow: auto; padding: 10px 30px 48px; outline: 0; }
 main > * { max-width: 1080px; margin-inline: auto; }
@@ -293,6 +299,16 @@ dialog label > input { margin-top: 5px; color: var(--text); }
 .fields .side > :is(input, select) { width: auto; max-width: 55%; text-align: right; color: var(--link); }
 .fields .side > input[type=number] { width: 90px; }
 .fields .side > select { padding-right: 20px; background-position: right 2px center; text-overflow: ellipsis; }
+.settings .sethead { position: relative; min-height: 32px; display: grid; place-items: center; } .settings .sethead .round { position: absolute; left: -6px; top: 0; }
+.settings .lead { margin: 14px 2px 0; } .settings .line { margin-top: 14px; } .sources { margin-top: 18px; display: grid; gap: 10px; }
+.fields .more { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 9px 14px; border-radius: 0; background: none; box-shadow: none; color: var(--text); font-size: 15px; font-weight: 400; text-align: left; } .fields .more:hover { background: var(--fill); }
+.fields .more .grow { flex: 1; } .fields .more > .icon { width: 16px; height: 16px; color: var(--soft); } .fields * + .more { border-top: 1px solid var(--line); }
+@supports (appearance: base-select) { /* the list that opens looks like the menus of the app */
+  .fields select, .fields select::picker(select) { appearance: base-select; }
+  .fields select { border: 0; } .fields select::picker-icon { display: none; }
+  .fields select::picker(select) { margin: 6px 0; padding: 6px; border: 0; border-radius: 16px; color: var(--text); background: var(--menu); box-shadow: 0 0 0 .5px var(--btn-line), 0 14px 44px #00000047; }
+  .fields option { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 14px 4px 8px; border-radius: 11px; font-size: 15px; text-align: left; } .fields option:is(:hover, :focus-visible) { background: var(--fill); outline: 0; } .fields option::checkmark { color: var(--accent); }
+}
 dialog .foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 dialog .foot span { flex: 1; }
 #ask { width: min(300px, 88vw); text-align: center; padding: 22px 18px 18px; }

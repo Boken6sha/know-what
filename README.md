@@ -10,11 +10,12 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 
 ## Was sie kann
 
+- **Apps:** selbst wählen, was in der Leiste steht, und die Reihenfolge durch Ziehen ändern. „Heute“ und die Einstellungen zeigen nur, was zu deinen Apps gehört
 - **Heute:** Plan, To-dos, nahe Deadlines, fällige Wörter, Übungszeit und aktuelles Buch auf einen Blick
 - **Deadlines:** Aufwand schätzen und mit „Einplanen“ auf die Tage davor verteilen
-- **To-dos:** Aufgabe tippen, Enter, abhaken; Datum optional
+- **To-dos:** Klebezettel an einer Tafel mit den Spalten Heute, Morgen, Später und Ohne Datum. Wer einen Zettel verschiebt, ändert das Datum. Auf Wunsch als Liste
 - **Wochenplan:** Lerntermine pro Tag, Verpasstes auf heute verschieben
-- **Ideen:** aufschreiben und selbst planen oder mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der die Schritte auf die Tafel legt
+- **Ideen:** als Klebezettel frei an eine Tafel hängen (oder als Liste), aufschreiben und selbst planen oder mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der die Schritte auf die Tafel legt
 - **Der Denker auf der Startseite:** Er zeigt, wie dein Tag läuft, von Ruhe und Fokus bis Legende oder Alarm. Offene Deadlines kreisen als Blätter um ihn, Erledigtes als Sterne
 - **Alles verknüpft:** Deadlines, Termine und To-dos kennen ihre Idee und ihren Plan. Beim Löschen fragt die App, was davon mit weg soll, und „Rückgängig“ holt alles zurück
 - **Planung:** Tafel mit verbundenen Schritten und losen Klebezetteln, Notizblock, Vollbild und drei Looks (Glas, Detektiv-Korkwand, Sternkarte). Die App zeigt, was als Nächstes dran ist
@@ -24,7 +25,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Chinesisch-Kurs:** 1.419 Wörter, nach 33 Themen oder in 95 Lektionen, aus 48 Millionen Wörtern freier Texte ausgezählt und [statistisch geprüft](sprachen/chinesisch/TEST.md), mit Aussprache, Satzbau, Beispielsätzen und Terminen für den Wochenplan
 - **Japanisch-Kurs:** 1.528 Wörter in 102 Lektionen, mit Rōmaji oder Kana und einem Trainer für Hiragana und Katakana ([Test](sprachen/japanisch/TEST.md))
 - **Italienisch-Kurs:** 1.477 Wörter in 98 Lektionen, mit Artikeln und Tabellen für die Verbformen ([Test](sprachen/italienisch/TEST.md))
-- **Spiel:** In „Sprachen“ von Karteikarten auf Spiel umschalten und dieselben Wörter auf gemalten Karten lernen. Eine Figur läuft von Level zu Level, zwei von drei Sternen öffnen das nächste, den dritten gibt es für Wörter, die du an einem anderen Tag noch weißt. Je Sprache drei Welten mit je 75 Wörtern: Chinesisch mit Mei, Ray und Yin, Japanisch mit Nagi, Hibiki und Akane, Italienisch mit Nina, Bianca und Livia (für Japanisch und Italienisch sind die Bilder noch Platzhalter). Zettel am Weg, Gespräche nur aus gelernten Wörtern und am Ende jeder Welt ein Date mit Steckbrief. Alles läuft offline
+- **Spiel:** In „Sprachen“ von Karteikarten auf Spiel umschalten und dieselben Wörter auf gemalten Karten lernen. Eine Figur läuft von Level zu Level, zwei von drei Sternen öffnen das nächste, den dritten gibt es für Wörter, die du an einem anderen Tag noch weißt. Je Sprache drei Welten mit je 75 Wörtern: Chinesisch mit Mei, Ray und Yin, Japanisch mit Nagi, Hibiki und Akane, Italienisch mit Nina, Bianca und Livia (für Japanisch und Italienisch sind die Bilder noch Platzhalter). Zettel am Weg, Gespräche nur aus gelernten Wörtern und am Ende jeder Welt ein Date mit Steckbrief. Dazu ruhige Musik für jede Welt, abschaltbar. Alles läuft offline
 - **Tippen:** Zehnfingersystem lernen. Zwei Hände über dem Text zeigen den Finger für den nächsten Buchstaben, weiter geht es erst mit der richtigen Taste. 20 Lektionen, Vokabeln der Sprache, die du gerade lernst (erst in Sätzen, dann aus dem Kopf, mit Wirkung auf die Wiederholung), häufige Wörter, kleine Texte, eigener Text, auf Zeit und Übungen für deine schwierigen Tasten; für deutsche, amerikanische, britische und spanische Tastaturen
 - **Flamme:** Wer sein Tagesziel von 5, 10 oder 20 Minuten in den Sprachen schafft, hält sie am Brennen. Für 7 Lerntage gibt es einen Ruhetag, der einen freien Tag von selbst auffängt. Sie wächst über sechs Stufen und lässt sich in den Einstellungen ausschalten
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
@@ -115,7 +116,7 @@ Für diese Dienste gelten die Datenschutzregeln der Anbieter.
 | Beispielsätze in den Kursen, von Tatoeba | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) | Autorinnen und Autoren: [Chinesisch](sprachen/chinesisch/tatoeba-autoren.tsv), [Japanisch](sprachen/japanisch/tatoeba-autoren.tsv), [Italienisch](sprachen/italienisch/tatoeba-autoren.tsv) |
 | Lernbücher (`web/noten-*`) | je Buch: GNU FDL / CC BY 3.0 US, CC BY-SA 4.0 oder gemeinfrei | [noten/QUELLEN.md](noten/QUELLEN.md) |
 | pdf.js mit OpenJPEG (`web/pdf*.mjs`) | [Apache 2.0](noten/pdfjs-LICENSE), [BSD-2-Clause](noten/openjpeg-LICENSE) | [noten/QUELLEN.md](noten/QUELLEN.md) |
-| Gemalte Karten, Szenen und Figuren im Spiel (`web/spiel-*.webp`) | mit KI-Werkzeugen erzeugt (Picsart, ElevenLabs), nicht unter MIT; außerhalb von Know What bitte erst nachfragen | |
+| Gemalte Karten, Szenen, Figuren und Lieder im Spiel (`web/spiel-*.webp`, `web/lied-*.ogg`) | mit KI-Werkzeugen erzeugt (Picsart, ElevenLabs, ChatGPT, Gemini), nicht unter MIT; außerhalb von Know What bitte erst nachfragen | |
 | Zeichnung der saudischen Flagge aus [flag-icons](https://github.com/lipis/flag-icons) | [MIT](web/flags-LICENSE.txt) | |
 
 Know What ist ein unabhängiges Projekt. Es ist nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden und wird von ihnen nicht unterstützt.

@@ -536,3 +536,9 @@ test("Japanese patterns are read with the words of the course, and only kanji ha
   assert.deepEqual(L.inKana(c, "Setz は nach 犬.", "romaji"), { text: "Setz wa nach 犬.", whole: false });
   assert.deepEqual(L.wordFamilies(c, 0).map(([k]) => k), ["学"]);
 });
+
+test("the bar shows the chosen apps in their order, each once, and all without a choice", () => {
+  assert.deepEqual(L.barOf({}, ["a", "b"]), ["a", "b"]);
+  assert.deepEqual(L.barOf({ bar: ["b", "gone", "b", "a"] }, ["a", "b", "c"]), ["b", "a"]);
+  assert.deepEqual(L.barOf({ bar: [] }, ["a"]), []);
+});

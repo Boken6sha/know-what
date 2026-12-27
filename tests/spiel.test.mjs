@@ -91,6 +91,27 @@ test("the characters only use words their world has taught", () => {
   assert.deepEqual(wrong, []);
 });
 
+/** Learning and meeting take turns: never two meetings in a row, the first one by the middle of the way, no note where she stands herself. */
+function spaced(w) {
+  const near = w.stufen.flatMap(([k], l) => (["treffen", "reden", "date"].includes(k) ? [l] : [])), starts = w.stufen.some(([k]) => k === "treffen");
+  assert.ok(near.every((l, i) => !i || l - near[i - 1] > 1), `${w.id} ${near}`);
+  if (starts) assert.ok(near[0] >= 3 && near[0] <= 5, w.id);
+  assert.equal(w.zettel.length, 10);
+  assert.deepEqual(w.zettel.flatMap((z, l) => (z ? [] : [l])), starts ? near.slice(0, -1) : [], w.id);
+  assert.deepEqual(w.stufen.map((s, l) => s[3] ?? l).sort((a, b) => a - b), G.LEVELS.map((_, l) => l), w.id);
+}
+
+test("stars stay with a level that was moved", () => {
+  const order = welten[0].stufen, game = {}; // someone who had done the first eight levels of the old order
+  for (let n = 0; n < 8; n++) game[`x:${n}`] = { stars: 2 };
+  const at = order.findIndex(([k]) => k === "treffen");
+  assert.equal(G.nextLevel(game, "x", 0, order), at);
+  assert.ok(G.levelOpen(game, "x", 0, at, order) && !G.levelOpen(game, "x", 0, at + 1, order));
+  assert.equal(G.starsOf(game, "x", 0, order.findIndex(([k]) => k === "schreiben"), order), 2);
+  game[G.key("x", 0, at, order)] = { stars: 2 };
+  assert.equal(order[G.nextLevel(game, "x", 0, order)][0], "reden");
+});
+
 test("every world is complete", () => {
   const texts = (x) => { for (const l of ["de", "en", "es"]) assert.ok(x[l]?.trim(), JSON.stringify(x)); };
   for (const [n, w] of welten.entries()) {
@@ -100,10 +121,12 @@ test("every world is complete", () => {
     assert.ok(existsSync(file(`spiel-${w.id}.webp`)));
     assert.ok(w.figur.alter >= 21 && w.figur.werte.length === 5);
     for (const key of ["beruf", "art", "text", "mag", "magnicht", "traum", "spricht", "geheimnis", "schluss"]) texts(w.figur[key]);
-    for (const line of [w.titel, w.anfang, ...w.orte, ...w.zettel, ...w.treffen, ...[...(w.begegnung || []), ...w.gespraech, ...w.date].flatMap((s) => [s, s.danach])]) texts(line);
+    for (const line of [w.titel, w.anfang, ...w.orte, ...w.zettel.filter(Boolean), ...w.treffen, ...[...(w.begegnung || []), ...w.gespraech, ...w.date].flatMap((s) => [s, s.danach])]) texts(line);
     assert.deepEqual([w.stufen.length, w.orte.length, w.stufen.at(-1)[0]], [G.LEVELS.length, G.LEVELS.length, "date"]);
     assert.deepEqual(w.stufen.filter(([k]) => k === "neu").map((l) => l[1]), [0, 1, 2, 3, 4]);
-    assert.equal(w.zettel.length, w.stufen.findIndex(([k]) => k === "treffen") < 0 ? 10 : 8); // she cannot leave notes once you are with her
+    spaced(w);
+    if ("innen" in w) assert.ok(existsSync(file(`spiel-${n + 1}-innen.webp`)));
+    for (const pose of w.figur.posen) assert.ok(existsSync(file(`spiel-${w.id}-${pose}.webp`)), `${w.id} ${pose}`);
     assert.deepEqual([w.gespraech.length, w.date.length], [6, 8]);
   }
 });
@@ -140,5 +163,17 @@ test("stand-ins for pictures are valid drawings", () => {
   for (const kulisse of ["meer", "stadt", "berge"]) for (const part of ["karte", "treffen", "reden", "date"]) {
     const look = { id: `x${kulisse}`, kulisse, farbe: ["#3fae91", "#17594d", "#ffd98a"], figur: { farbe: "#c2306b" } };
     for (const src of [K.backdrop(look, part), K.silhouette(look)]) { const text = decodeURIComponent(src.slice(src.indexOf(",") + 1)); assert.match(text, /^<svg .*<\/svg>$/s); assert.doesNotMatch(text, /NaN|undefined/); }
+  }
+});
+
+test("the way can have several gaps, and none of it is lost", () => {
+  const way = [1, 2, 3, 4, 5, 6];
+  assert.deepEqual(G.pieces(way, [1, 3]), [[1, 2], [3, 4], [5, 6]]);
+  assert.deepEqual([G.pieces(way, 2), G.pieces(way, -1), G.pieces(way)], [[[1, 2, 3], [4, 5, 6]], [way], [way]]);
+  for (const w of welten) {
+    const parts = G.pieces(w.weg, w.luecke), spots = w.weg.filter((p) => p[2]);
+    assert.equal(parts.flat().length, w.weg.length);
+    assert.ok(parts.every((p) => p.length > 1), w.id);
+    for (const [i, a] of spots.entries()) for (const b of spots.slice(i + 1)) assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 95 * G.near(Math.min(a[1], b[1])), `${w.id} ${a} ${b}`);
   }
 });

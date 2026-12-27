@@ -18,13 +18,14 @@ export function worldsOf(words, max) {
 export const levelWords = (world, [, from, to]) => world.slice(from, to + 1).flat();
 
 // ---- Progress is kept as game["chinesisch:12"] = { stars, best, day }; day is when two stars were first reached. ----
-export const key = (id, world, level) => `${id}:${world * LEVELS.length + level}`;
-export const starsOf = (game, id, world, level) => game[key(id, world, level)]?.stars || 0;
+// A level that was moved inside its world keeps the number it had, as a fourth value, and with it the stars.
+export const key = (id, world, level, order = LEVELS) => `${id}:${world * LEVELS.length + (order[level][3] ?? level)}`;
+export const starsOf = (game, id, world, level, order) => game[key(id, world, level, order)]?.stars || 0;
 export const worldOpen = (game, id, world) => world === 0 || starsOf(game, id, world - 1, LAST) >= PASS;
-export const levelOpen = (game, id, world, level) => (level === 0 ? worldOpen(game, id, world) : levelOpen(game, id, world, level - 1) && starsOf(game, id, world, level - 1) >= PASS);
+export const levelOpen = (game, id, world, level, order) => (level === 0 ? worldOpen(game, id, world) : levelOpen(game, id, world, level - 1, order) && starsOf(game, id, world, level - 1, order) >= PASS);
 /** The first level that still needs stars, or the date if all is done. */
-export function nextLevel(game, id, world) {
-  const n = LEVELS.findIndex((_, level) => starsOf(game, id, world, level) < PASS);
+export function nextLevel(game, id, world, order) {
+  const n = LEVELS.findIndex((_, level) => starsOf(game, id, world, level, order) < PASS);
   return n < 0 ? LAST : n;
 }
 export const worldStars = (game, id, world) => LEVELS.reduce((sum, _, level) => sum + starsOf(game, id, world, level), 0);
@@ -88,5 +89,10 @@ export const curve = (points) => points.map(([x, y], i) => {
   const a = points[i - 2] || points[i - 1], b = points[i - 1], d = points[i + 1] || points[i];
   return `C${b[0] + (x - a[0]) / 6} ${b[1] + (y - a[1]) / 6} ${x - (d[0] - b[0]) / 6} ${y - (d[1] - b[1]) / 6} ${x} ${y}`;
 }).join("");
+/** The way in pieces: gaps are the places after which it goes on somewhere else (one number, a list, or -1 for none). */
+export function pieces(way, gaps) {
+  const cuts = [0, ...[gaps ?? []].flat().filter((n) => n >= 0).map((n) => n + 1), way.length];
+  return cuts.slice(1).map((end, i) => way.slice(cuts[i], end)).filter((p) => p.length);
+}
 /** Things further away are smaller. */
 export const near = (y) => 0.5 + (y / 1125) * 0.5;

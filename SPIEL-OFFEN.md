@@ -1,16 +1,17 @@
 # Spiel: was noch kommt
 
-Das Spiel ist spielbar. Bilder der Figuren und Musik entstehen später mit Gemini und werden dann hier eingebaut.
+Das Spiel ist spielbar.
 Die Texte zum Einfügen für die Posen von Mei, Ray und Yin liegen auf der privaten Prompt-Seite des Entwicklers.
 
 ## Bilder der Figuren
 
-Bisher hat jede Figur ein Bild. Diese Posen kommen in den Dialogen schon vor, die häufigsten zuerst:
+Gemacht mit ChatGPT, jede Pose mit eigenem Stand. Der erste Eintrag bleibt offen, bis das Bild da ist:
 
-- [ ] **Mei:** lachen, scheu, reden, gruss, tee, denken, liebe, verwirrt. Dazu ein neues Grundbild, beim jetzigen ist der Kopf oben abgeschnitten
-- [ ] **Ray:** lachen, reden, frech, scheu, gruss, ungeduldig, foto, liebe, verwirrt
-- [ ] **Yin:** reden, scheu, lachen, sterne, liebe, gruss, denken, verwirrt, lesen
-- [ ] **Chibi-Figur, die auf der Karte läuft:** mit Gemini im Stil der Karten. Gebraucht werden Stehen von vorn, zwei Laufbilder von der Seite und zwei von hinten, alle gleich groß und mit einfarbig grünem Hintergrund. Bis dahin läuft die gezeichnete Figur (`walker()` in `web/abenteuer.mjs`)
+- [x] **Mei:** neues Grundbild und alle acht Posen
+- [x] **Ray:** alle neun Posen
+- [x] **Yin:** reden, scheu, lachen, sterne, liebe, gruss, verwirrt, lesen, denken
+- [x] **Figur auf der Karte:** `web/spiel-lauf.webp`, vier Bilder je Reihe: zur Seite gehen, nach hinten gehen, stehen (nur das erste)
+- [x] **Laternen und Sockel:** je Welt eigene (`web/spiel-lampe-1.webp` bis `-3`, `web/spiel-stein-1.webp` bis `-3`). Japanisch und Italienisch benutzen bis auf Weiteres dieselben
 
 Einbauen: freigestellt als `web/spiel-<name>-<pose>.webp` ablegen, etwa `spiel-mei-lachen.webp`, und die Pose in `web/spiel.json` bei `figur` eintragen: `"posen": ["lachen"]`. Fehlt eine Pose, zeigt das Spiel das Grundbild.
 
@@ -23,10 +24,13 @@ Bis dahin zeigt das Spiel einfache Kulissen und Schattenrisse. Alle Texte zum Ei
 
 ## Musik
 
-- [ ] Je Welt ein ruhiges Stück für die Karte: Teehaus am Abend, Nachtmarkt nach dem Regen, Sternwarte bei Nacht
-- [ ] Je Welt ein Stück für das Date
-- [ ] Kurze Klänge für richtig, falsch und Sterne
-- [ ] In der App: Schalter und Lautstärke, leiser beim Vorlesen und bei Hör-Leveln, nahtlose Schleife. Der Server in `lernplaner.pyw` kennt noch keine Tondateien (`TYPES`)
+Die sechs Lieder kommen aus Gemini (`web/lied-<Welt>-karte.ogg` und `-date.ogg`). Sie sind so geschnitten, dass das Ende in den Anfang übergeht. Die kurzen Klänge berechnet `web/klang.mjs` selbst.
+
+- [x] Lieder mit Gemini machen und einbauen
+- [x] Je Welt ein ruhiges Stück für die Karte: Teehaus am Abend, Nachtmarkt nach dem Regen, Sternwarte bei Nacht
+- [x] Je Welt ein Stück für das Date
+- [x] Kurze Klänge für richtig, falsch und Sterne
+- [x] In der App: Schalter und Lautstärke, leiser beim Vorlesen, still in Hör-Leveln, nahtlose Schleife
 
 ## Film (`video/know-what.mp4`, 46 Sekunden)
 
@@ -41,7 +45,7 @@ Gebaut ohne Schnittprogramm, alles aus Code (Quellen liegen auf dem PC im Ordner
 
 ## Prüfen
 
-- [ ] Chinesische Sätze in `web/spiel.json` von jemandem lesen lassen, der gut Chinesisch kann
+- [ ] Chinesische Sätze in `web/spiel.json` von jemandem lesen lassen, der gut Chinesisch kann. Claude hat sie durchgesehen und acht steife oder falsche Sätze verbessert, das ersetzt keinen Muttersprachler
 - [ ] Dasselbe für Japanisch und Italienisch. Die Sätze, bei denen es sich am meisten lohnt, stehen in `PRUEFUNG.md` im Ordner der Sprache
 - [ ] Unter Windows und mit echter Vorlesestimme testen
 - [ ] Bei Picsart, ElevenLabs und Gemini nachsehen, ob Bilder und Musik im öffentlichen Repo stehen dürfen

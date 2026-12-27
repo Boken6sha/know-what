@@ -129,10 +129,10 @@ Bird's-eye view over an old northern Italian city of brick and terracotta at nig
 
 ### Szenen
 
-**`spiel-it2-treffen.webp`** – Tür unter der roten Lampe
+**`spiel-it2-treffen.webp`** – Haus mit den Geranien
 
 ```
-Eye-level view of a dark green studio door in an old brick facade at night in spring, a round red lamp glowing above it, the door half open with warm light falling onto the pavement. Beside it a large window with a view of a dim radio studio with a microphone. A brick arcade on the left, a leaning medieval tower against the deep blue night sky in the distance. Calm open space in the right half where a character will be added later.
+Eye-level view of a quiet cobbled street in an old Italian city at night in spring, in front of a brick house whose balconies and window boxes are full of red geraniums. One window stands open with warm light, a wrought iron street lamp, a stone bench by the wall with a small old portable radio on it. A brick arcade on the left, a leaning medieval tower against the deep blue night sky in the distance. Calm open space in the right half where a character will be added later.
 ```
 
 **`spiel-it2-reden.webp`** – im Studio
@@ -197,10 +197,10 @@ Wide view of an Italian vineyard hill in October, late afternoon, golden low sun
 
 ### Szenen
 
-**`spiel-it3-treffen.webp`** – vor dem Steinhaus, Conte ist im Bild
+**`spiel-it3-treffen.webp`** – unter der alten Eiche, Conte ist im Bild
 
 ```
-Eye-level view of the front yard of an old Italian stone farmhouse in October, late golden afternoon. A heavy wooden door stands ajar with warm light inside, baskets of chestnuts beside it, muddy boots in a row, a paint pot with a brush next to a blank wooden sign. On the doorstep at the left sits a medium-sized curly cream and brown Lagotto Romagnolo dog with a rust-red neckerchief, looking proud. Behind the house golden vines and mist in the valley. Calm open space in the right half where a character will be added later.
+Eye-level view of a huge three-hundred-year-old oak beside a country path in the Italian hills in October, late golden afternoon. Fallen leaves, a wicker basket with chestnuts and truffles, a blank wooden sign leaning crookedly against the trunk. At the left between the roots sits a medium-sized curly cream and brown Lagotto Romagnolo dog with a rust-red neckerchief, looking proud. Behind them golden vines, mist in the valley and a small stone farmhouse with a smoking chimney on the hill. Calm open space in the right half where a character will be added later.
 ```
 
 **`spiel-it3-reden.webp`** – in der Küche

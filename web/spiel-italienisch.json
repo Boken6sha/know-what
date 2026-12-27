@@ -590,222 +590,47 @@
     },
     "posen": []
    },
-   "stufen": [
-    ["neu",0,0],
-    ["merken",0,0],
-    ["neu",1,1],
-    ["hoeren",0,1],
-    ["neu",2,2],
-    ["schreiben",0,2],
-    ["neu",3,3],
-    ["neu",4,4],
-    ["treffen",0,4],
-    ["reden",0,4],
-    ["date",0,4]
-   ],
+   "stufen": [["neu", 0, 0], ["merken", 0, 0], ["neu", 1, 1], ["hoeren", 0, 1], ["neu", 2, 2], ["treffen", 0, 2, 8], ["neu", 3, 3], ["neu", 4, 4], ["reden", 0, 4, 9], ["schreiben", 0, 4, 5], ["date", 0, 4]],
    "anfang": {
     "de": "Eine Stadt voller Bogengänge, eine Frühlingsnacht, der letzte Bus ist weg. Auf der Bank an der Haltestelle steht ein kleines Radio. Es läuft. Eine Frauenstimme sagt: „Wer jetzt noch wach ist, gehört zu mir.“",
     "en": "A city full of arcades, a spring night, the last bus has gone. On the bench at the stop stands a small radio. It is on. A woman’s voice says: “If you’re still awake, you belong with me.”",
     "es": "Una ciudad llena de soportales, una noche de primavera, el último autobús ya se ha ido. En el banco de la parada hay una radio pequeña. Está encendida. Una voz de mujer dice: «Quien siga en vela a estas horas es de mi gente»."
    },
    "orte": [
-    {
-     "de": "Leere Haltestelle",
-     "en": "Empty bus stop",
-     "es": "Parada vacía"
-    },
-    {
-     "de": "Langer Bogengang",
-     "en": "Long arcade",
-     "es": "Soportal largo"
-    },
-    {
-     "de": "Buchladen mit Nachtlicht",
-     "en": "Bookshop with a night light",
-     "es": "Librería con luz de noche"
-    },
-    {
-     "de": "Alte Markthalle",
-     "en": "Old market hall",
-     "es": "Mercado antiguo"
-    },
-    {
-     "de": "Platz mit dem Steinlöwen",
-     "en": "Square with the stone lion",
-     "es": "Plaza del león de piedra"
-    },
-    {
-     "de": "Haus mit den Geranien",
-     "en": "House with the geraniums",
-     "es": "Casa de los geranios"
-    },
-    {
-     "de": "Vor dem Theater",
-     "en": "In front of the theatre",
-     "es": "Delante del teatro"
-    },
-    {
-     "de": "Schiefer Turm",
-     "en": "Leaning tower",
-     "es": "Torre inclinada"
-    },
-    {
-     "de": "Tür unter der roten Lampe",
-     "en": "Door under the red lamp",
-     "es": "Puerta bajo la lámpara roja"
-    },
-    {
-     "de": "Im Studio",
-     "en": "In the studio",
-     "es": "En el estudio"
-    },
-    {
-     "de": "Tische vor der Bar",
-     "en": "Tables outside the bar",
-     "es": "Mesas delante del bar"
-    }
+    {"de": "Leere Haltestelle", "en": "Empty bus stop", "es": "Parada vacía"},
+    {"de": "Langer Bogengang", "en": "Long arcade", "es": "Soportal largo"},
+    {"de": "Buchladen mit Nachtlicht", "en": "Bookshop with a night light", "es": "Librería con luz de noche"},
+    {"de": "Alte Markthalle", "en": "Old market hall", "es": "Mercado antiguo"},
+    {"de": "Platz mit dem Steinlöwen", "en": "Square with the stone lion", "es": "Plaza del león de piedra"},
+    {"de": "Haus mit den Geranien", "en": "House with the geraniums", "es": "Casa de los geranios"},
+    {"de": "Vor dem Theater", "en": "In front of the theatre", "es": "Delante del teatro"},
+    {"de": "Schiefer Turm", "en": "Leaning tower", "es": "Torre inclinada"},
+    {"de": "Im Studio", "en": "In the studio", "es": "En el estudio"},
+    {"de": "Tür unter der roten Lampe", "en": "Door under the red lamp", "es": "Puerta bajo la lámpara roja"},
+    {"de": "Tische vor der Bar", "en": "Tables outside the bar", "es": "Mesas delante del bar"}
    ],
    "zettel": [
-    {
-     "de": "Im Radio: „Der letzte Bus ist weg. Das ist kein Unglück. Das ist ein Anfang.“",
-     "en": "On the radio: “The last bus has gone. That is no disaster. That is a beginning.”",
-     "es": "En la radio: «El último autobús se ha ido. No es una desgracia. Es un comienzo»."
-    },
-    {
-     "de": "Im Radio: „Unter den Bögen klingen Schritte wichtiger. Geh langsam, du hast Publikum.“",
-     "en": "On the radio: “Footsteps sound more important under the arches. Walk slowly, you have an audience.”",
-     "es": "En la radio: «Bajo los arcos los pasos suenan más importantes. Camina despacio, tienes público»."
-    },
-    {
-     "de": "Im Radio: „Ein Fan aus Modena schreibt: Ihre Stimme ist ein Ereignis. Danke, Modena. Endlich sagt es jemand.“",
-     "en": "On the radio: “A fan from Modena writes: Your voice is an event. Thank you, Modena. Finally someone says it.”",
-     "es": "En la radio: «Un fan de Módena escribe: Su voz es un acontecimiento. Gracias, Módena. Por fin alguien lo dice»."
-    },
-    {
-     "de": "Im Radio: „Das nächste Lied ist für die Artischocken in der Markthalle. Die haben wenigstens ein Herz.“",
-     "en": "On the radio: “The next song is for the artichokes in the market hall. At least they have a heart.”",
-     "es": "En la radio: «La próxima canción es para las alcachofas del mercado. Ellas al menos tienen corazón»."
-    },
-    {
-     "de": "Im Radio: „Der Löwe auf dem Platz ist seit vierhundert Jahren beleidigt. Mein Rekord liegt bei neun Tagen.“",
-     "en": "On the radio: “The lion on the square has been sulking for four hundred years. My record is nine days.”",
-     "es": "En la radio: «El león de la plaza lleva cuatrocientos años de morros. Mi récord son nueve días»."
-    },
-    {
-     "de": "Im Radio: „Bei den Geranien hat jemand das Fenster geöffnet, um mich zu hören. Oder zum Lüften. Nein. Um mich zu hören.“",
-     "en": "On the radio: “Someone by the geraniums has opened a window to hear me. Or to let some air in. No. To hear me.”",
-     "es": "En la radio: «En la casa de los geranios han abierto una ventana para oírme. O para ventilar. No. Para oírme»."
-    },
-    {
-     "de": "Im Radio: „Vor dem Theater bitte verbeugen. Es sieht ja niemand. Genau das ist die Tragödie.“",
-     "en": "On the radio: “Please take a bow in front of the theatre. Nobody is watching. That is precisely the tragedy.”",
-     "es": "En la radio: «Delante del teatro, una reverencia, por favor. No mira nadie. Ahí está la tragedia»."
-    },
-    {
-     "de": "Im Radio: „Vom schiefen Turm sind es noch neunzig Schritte zu mir. Die Tür klemmt. Ich sage das ganz ohne Hintergedanken.“",
-     "en": "On the radio: “From the leaning tower it’s ninety steps to me. The door sticks. I mention this for no reason at all.”",
-     "es": "En la radio: «Desde la torre inclinada hay noventa pasos hasta mí. La puerta se atasca. Lo digo sin ninguna intención»."
-    }
+    {"de": "Im Radio: „Der letzte Bus ist weg. Das ist kein Unglück. Das ist ein Anfang.“", "en": "On the radio: “The last bus has gone. That is no disaster. That is a beginning.”", "es": "En la radio: «El último autobús se ha ido. No es una desgracia. Es un comienzo»."},
+    {"de": "Im Radio: „Unter den Bögen klingen Schritte wichtiger. Geh langsam, du hast Publikum.“", "en": "On the radio: “Footsteps sound more important under the arches. Walk slowly, you have an audience.”", "es": "En la radio: «Bajo los arcos los pasos suenan más importantes. Camina despacio, tienes público»."},
+    {"de": "Im Radio: „Ein Fan aus Modena schreibt: Ihre Stimme ist ein Ereignis. Danke, Modena. Endlich sagt es jemand.“", "en": "On the radio: “A fan from Modena writes: Your voice is an event. Thank you, Modena. Finally someone says it.”", "es": "En la radio: «Un fan de Módena escribe: Su voz es un acontecimiento. Gracias, Módena. Por fin alguien lo dice»."},
+    {"de": "Im Radio: „Das nächste Lied ist für die Artischocken in der Markthalle. Die haben wenigstens ein Herz.“", "en": "On the radio: “The next song is for the artichokes in the market hall. At least they have a heart.”", "es": "En la radio: «La próxima canción es para las alcachofas del mercado. Ellas al menos tienen corazón»."},
+    {"de": "Im Radio: „Der Löwe auf dem Platz ist seit vierhundert Jahren beleidigt. Mein Rekord liegt bei neun Tagen.“", "en": "On the radio: “The lion on the square has been sulking for four hundred years. My record is nine days.”", "es": "En la radio: «El león de la plaza lleva cuatrocientos años de morros. Mi récord son nueve días»."},
+    null,
+    {"de": "Im Radio: „Vor dem Theater bitte verbeugen. Es sieht ja niemand. Genau das ist die Tragödie.“", "en": "On the radio: “Please take a bow in front of the theatre. Nobody is watching. That is precisely the tragedy.”", "es": "En la radio: «Delante del teatro, una reverencia, por favor. No mira nadie. Ahí está la tragedia»."},
+    {"de": "Im Radio: „Vom schiefen Turm sind es noch neunzig Schritte zu mir. Die Tür klemmt. Ich sage das ganz ohne Hintergedanken.“", "en": "On the radio: “From the leaning tower it’s ninety steps to me. The door sticks. I mention this for no reason at all.”", "es": "En la radio: «Desde la torre inclinada hay noventa pasos hasta mí. La puerta se atasca. Lo digo sin ninguna intención»."},
+    null,
+    {"de": "Im Radio: „Morgen sitze ich vielleicht in der Bar nebenan. Vielleicht warte ich dort sogar. Vielleicht.“", "en": "On the radio: “Tomorrow I may be sitting in the bar next door. I may even be waiting there. Maybe.”", "es": "En la radio: “Puede que mañana esté en el bar de al lado. Puede que hasta esté esperando. Puede.”"}
    ],
    "treffen": [
-    {
-     "satz": "Buonasera!",
-     "lesung": "",
-     "de": "Guten Abend! Leise bitte, das Lied dauert noch zwei Minuten vierzig.",
-     "en": "Good evening! Quietly, please, the song has two minutes forty left.",
-     "es": "¡Buenas noches! Sin hacer ruido, a la canción le quedan dos minutos cuarenta.",
-     "pose": "gruss"
-    },
-    {
-     "satz": "",
-     "lesung": "",
-     "de": "Ich bin Bianca. Ja, die Stimme. Im Radio bin ich größer.",
-     "en": "I’m Bianca. Yes, the voice. I’m taller on the radio.",
-     "es": "Soy Bianca. Sí, la voz. En la radio soy más alta.",
-     "pose": "drama"
-    },
-    {
-     "satz": "",
-     "lesung": "",
-     "de": "Du hast mein kleines Radio mitgebracht! Das habe ich an der Haltestelle vergessen. Schon zum vierten Mal. Bisher kam es immer allein zurück.",
-     "en": "You’ve brought my little radio! I left it at the bus stop. For the fourth time now. Until today, nobody ever came with it.",
-     "es": "¡Has traído mi radio pequeña! Me la olvidé en la parada. Ya van cuatro veces. Hasta hoy nunca había venido nadie con ella.",
-     "pose": "scheu"
-    }
+    {"satz": "Buonasera!", "lesung": "", "de": "Guten Abend! Leise bitte, das Lied dauert noch zwei Minuten vierzig. So lange darf ich an die Luft.", "en": "Good evening! Quietly, please, the song has two minutes forty left. That’s how long I get for fresh air.", "es": "¡Buenas noches! Sin hacer ruido, a la canción le quedan dos minutos cuarenta. Es lo que tengo para tomar el aire.", "pose": "gruss"},
+    {"satz": "", "lesung": "", "de": "Ich bin Bianca. Ja, die Stimme. Im Radio bin ich größer.", "en": "I’m Bianca. Yes, the voice. I’m taller on the radio.", "es": "Soy Bianca. Sí, la voz. En la radio soy más alta.", "pose": "drama"},
+    {"satz": "", "lesung": "", "de": "Du hast mein kleines Radio mitgebracht! Das habe ich an der Haltestelle vergessen. Schon zum vierten Mal. Bisher kam es immer allein zurück.", "en": "You’ve brought my little radio! I left it at the bus stop. For the fourth time now. Until today, nobody ever came with it.", "es": "¡Has traído mi radio pequeña! Me la olvidé en la parada. Ya van cuatro veces. Hasta hoy nunca había venido nadie con ella.", "pose": "scheu"}
    ],
    "begegnung": [
-    {
-     "satz": "Allora, hai ascoltato la radio?",
-     "lesung": "",
-     "de": "Und, hast du Radio gehört?",
-     "en": "So, have you been listening to the radio?",
-     "es": "Bueno, ¿has escuchado la radio?",
-     "pose": "gruss",
-     "antworten": [["Sì. La tua voce è molto bella.",""],["Sì. Ho mangiato la radio.",""],["No, la radio ha ascoltato me.",""]],
-     "danach": {
-      "satz": "Lo so. … Ma dillo ancora!",
-      "lesung": "",
-      "de": "Ich weiß. … Aber sag es noch mal!",
-      "en": "I know. … But say it again!",
-      "es": "Lo sé. … ¡Pero dilo otra vez!",
-      "pose": "lachen"
-     },
-     "woerter": ["sì","no","essere","la","avere","lo","molto","bello","ma","tuo","la voce","la radio","ascoltare","sapere","dire","me","ancora","mangiare","allora"]
-    },
-    {
-     "satz": "È tardi. Perché non sei a casa?",
-     "lesung": "",
-     "de": "Es ist spät. Warum bist du nicht zu Hause?",
-     "en": "It’s late. Why aren’t you at home?",
-     "es": "Es tarde. ¿Por qué no estás en casa?",
-     "pose": "denken",
-     "antworten": [["Perché ho sentito la tua voce.",""],["Perché la casa è andata al bar.",""],["Perché il tavolo non mi ama.",""]],
-     "danach": {
-      "satz": "Oh. … Questo lo dico alla radio.",
-      "lesung": "",
-      "de": "Oh. … Das sage ich im Radio.",
-      "en": "Oh. … I’m going to say that on the radio.",
-      "es": "Oh. … Eso lo digo por la radio.",
-      "pose": "scheu"
-     },
-     "woerter": ["essere","non","il","la","a","avere","questo","mi","lo","andare","tuo","perché","la casa","la voce","la radio","sentire","dire","il bar","il tavolo","tardi","amare"]
-    },
-    {
-     "satz": "Sono sola, e il caffè è freddo!",
-     "lesung": "",
-     "de": "Ich bin allein, und der Kaffee ist kalt!",
-     "en": "I’m alone, and the coffee is cold!",
-     "es": "¡Estoy sola y el café está frío!",
-     "pose": "drama",
-     "antworten": [["Prendiamo un altro caffè insieme?",""],["Ciao, caffè! Io sono la pizza.",""],["Bene! Arrivederci!",""]],
-     "danach": {
-      "satz": "Insieme? … Sì! Ma caldo, per favore!",
-      "lesung": "",
-      "de": "Zusammen? … Ja! Aber heiß, bitte!",
-      "en": "Together? … Yes! But hot, please!",
-      "es": "¿Tú y yo? … ¡Sí! ¡Pero caliente, por favor!",
-      "pose": "lachen"
-     },
-     "woerter": ["ciao","sì","per favore","io","essere","arrivederci","il","la","un","e","bene","il caffè","ma","insieme","solo","prendere","la pizza","caldo","freddo","altro"]
-    },
-    {
-     "satz": "Vuoi vedere dove faccio radio?",
-     "lesung": "",
-     "de": "Möchtest du sehen, wo ich Radio mache?",
-     "en": "Would you like to see where I make radio?",
-     "es": "¿Quieres ver dónde hago la radio?",
-     "pose": "reden",
-     "antworten": [["Sì, grazie! Posso venire adesso?",""],["Sì, ma prima devo bere la strada.",""],["No, la radio vuole mangiare me.",""]],
-     "danach": {
-      "satz": "Vieni! E non dire niente: ci sentono tutti!",
-      "lesung": "",
-      "de": "Komm! Und sag nichts: Alle hören uns!",
-      "en": "Come in! And don’t say a word: everyone can hear us!",
-      "es": "¡Ven! Y no digas nada: ¡nos oye todo el mundo!",
-      "pose": "lachen"
-     },
-     "woerter": ["sì","no","grazie","non","la","e","dove","venire","volere","ma","fare","potere","adesso","la radio","sentire","dire","me","ci","niente","tutto","dovere","vedere","bere","mangiare","la strada","prima"]
-    }
+    {"satz": "E tu, hai ascoltato la radio?", "lesung": "", "de": "Und du, hast du Radio gehört?", "en": "And you, have you been listening to the radio?", "es": "Y tú, ¿has escuchado la radio?", "pose": "gruss", "antworten": [["Sì. La tua voce è molto bella.", ""], ["Sì. Ho mangiato la radio.", ""], ["No, la radio ha ascoltato me.", ""]], "danach": {"satz": "Lo so. … Ma dillo ancora!", "lesung": "", "de": "Ich weiß. … Aber sag es noch mal!", "en": "I know. … But say it again!", "es": "Lo sé. … ¡Pero dilo otra vez!", "pose": "lachen"}, "woerter": ["sì", "no", "essere", "la", "avere", "lo", "molto", "bello", "ma", "tuo", "la voce", "la radio", "ascoltare", "sapere", "dire", "me", "ancora", "mangiare", "e", "tu"]},
+    {"satz": "È notte. Perché non sei a casa?", "lesung": "", "de": "Es ist Nacht. Warum bist du nicht zu Hause?", "en": "It’s night. Why aren’t you at home?", "es": "Es de noche. ¿Por qué no estás en casa?", "pose": "denken", "antworten": [["Perché ho sentito la tua voce.", ""], ["Perché la casa è andata al bar.", ""], ["Perché il tavolo non mi vuole.", ""]], "danach": {"satz": "Oh. … Questo lo dico alla radio.", "lesung": "", "de": "Oh. … Das sage ich im Radio.", "en": "Oh. … I’m going to say that on the radio.", "es": "Oh. … Eso lo digo por la radio.", "pose": "scheu"}, "woerter": ["essere", "non", "il", "la", "a", "avere", "questo", "mi", "lo", "andare", "volere", "tuo", "perché", "la casa", "la notte", "la voce", "la radio", "sentire", "dire", "il bar", "il tavolo"]},
+    {"satz": "Sono sola, e il caffè è freddo!", "lesung": "", "de": "Ich bin allein, und der Kaffee ist kalt!", "en": "I’m alone, and the coffee is cold!", "es": "¡Estoy sola y el café está frío!", "pose": "drama", "antworten": [["Prendiamo un caffè insieme?", ""], ["Ciao, caffè! Io sono la pizza.", ""], ["Bene! Arrivederci!", ""]], "danach": {"satz": "Insieme? … Sì! Ma caldo, per favore!", "lesung": "", "de": "Zusammen? … Ja! Aber heiß, bitte!", "en": "Together? … Yes! But hot, please!", "es": "¿Tú y yo? … ¡Sí! ¡Pero caliente, por favor!", "pose": "lachen"}, "woerter": ["ciao", "sì", "per favore", "io", "essere", "arrivederci", "il", "la", "un", "e", "bene", "il caffè", "ma", "insieme", "solo", "prendere", "la pizza", "caldo", "freddo"]},
+    {"satz": "Vuoi vedere dove faccio radio?", "lesung": "", "de": "Möchtest du sehen, wo ich Radio mache?", "en": "Would you like to see where I make radio?", "es": "¿Quieres ver dónde hago la radio?", "pose": "reden", "antworten": [["Sì, grazie! Posso venire?", ""], ["Sì, ma devo bere la strada.", ""], ["No, la radio vuole mangiare me.", ""]], "danach": {"satz": "Sì, è qui vicino! … Oh no, la canzone!", "lesung": "", "de": "Ja, es ist gleich in der Nähe! … Oh nein, das Lied!", "en": "Yes, it’s close by! … Oh no, the song!", "es": "¡Sí, está aquí cerca! … ¡Ay, no, la canción!", "pose": "drama"}, "woerter": ["sì", "no", "grazie", "essere", "la", "dove", "venire", "volere", "ma", "fare", "potere", "qui", "la radio", "la canzone", "me", "dovere", "vedere", "bere", "mangiare", "la strada", "vicino"]}
    ],
    "gespraech": [
     {
@@ -1154,222 +979,47 @@
     },
     "posen": []
    },
-   "stufen": [
-    ["neu",0,0],
-    ["merken",0,0],
-    ["neu",1,1],
-    ["hoeren",0,1],
-    ["neu",2,2],
-    ["schreiben",0,2],
-    ["neu",3,3],
-    ["neu",4,4],
-    ["treffen",0,4],
-    ["reden",0,4],
-    ["date",0,4]
-   ],
+   "stufen": [["neu", 0, 0], ["merken", 0, 0], ["neu", 1, 1], ["hoeren", 0, 1], ["neu", 2, 2], ["treffen", 0, 2, 8], ["neu", 3, 3], ["neu", 4, 4], ["reden", 0, 4, 9], ["schreiben", 0, 4, 5], ["date", 0, 4]],
    "anfang": {
     "de": "Ein Weinberg im Oktober, spät am Nachmittag. Im Tal liegt Nebel, oben auf dem Hügel raucht der Schornstein eines Steinhauses. Am Tor hängt ein Schild: „Zum Haus immer bergauf.“ Der Pfeil zeigt nach unten.",
     "en": "A vineyard in October, late in the afternoon. Mist lies in the valley, and up on the hill smoke rises from the chimney of a stone house. There is a sign on the gate: “To the house: always uphill.” The arrow points down.",
     "es": "Un viñedo en octubre, a última hora de la tarde. Hay niebla en el valle y, en lo alto de la colina, humea la chimenea de una casa de piedra. En el portón hay un letrero: «A la casa, siempre cuesta arriba». La flecha señala hacia abajo."
    },
    "orte": [
-    {
-     "de": "Tor am Weinberg",
-     "en": "Vineyard gate",
-     "es": "Portón del viñedo"
-    },
-    {
-     "de": "Zwischen den Reben",
-     "en": "Among the vines",
-     "es": "Entre las viñas"
-    },
-    {
-     "de": "Kakibaum",
-     "en": "Persimmon tree",
-     "es": "El caqui"
-    },
-    {
-     "de": "Weggabelung",
-     "en": "Fork in the path",
-     "es": "Bifurcación"
-    },
-    {
-     "de": "Am Kastanienwald",
-     "en": "By the chestnut wood",
-     "es": "Junto al castañar"
-    },
-    {
-     "de": "Alte Eiche",
-     "en": "Old oak",
-     "es": "Roble viejo"
-    },
-    {
-     "de": "Steinhütte",
-     "en": "Stone hut",
-     "es": "Cabaña de piedra"
-    },
-    {
-     "de": "Zypressenweg",
-     "en": "Cypress path",
-     "es": "Camino de los cipreses"
-    },
-    {
-     "de": "Vor dem Steinhaus",
-     "en": "In front of the stone house",
-     "es": "Delante de la casa de piedra"
-    },
-    {
-     "de": "In der Küche",
-     "en": "In the kitchen",
-     "es": "En la cocina"
-    },
-    {
-     "de": "Tisch unter dem Nussbaum",
-     "en": "Table under the walnut tree",
-     "es": "Mesa bajo el nogal"
-    }
+    {"de": "Tor am Weinberg", "en": "Vineyard gate", "es": "Portón del viñedo"},
+    {"de": "Zwischen den Reben", "en": "Among the vines", "es": "Entre las viñas"},
+    {"de": "Kakibaum", "en": "Persimmon tree", "es": "El caqui"},
+    {"de": "Weggabelung", "en": "Fork in the path", "es": "Bifurcación"},
+    {"de": "Am Kastanienwald", "en": "By the chestnut wood", "es": "Junto al castañar"},
+    {"de": "Alte Eiche", "en": "Old oak", "es": "Roble viejo"},
+    {"de": "Steinhütte", "en": "Stone hut", "es": "Cabaña de piedra"},
+    {"de": "Zypressenweg", "en": "Cypress path", "es": "Camino de los cipreses"},
+    {"de": "In der Küche", "en": "In the kitchen", "es": "En la cocina"},
+    {"de": "Vor dem Steinhaus", "en": "In front of the stone house", "es": "Delante de la casa de piedra"},
+    {"de": "Tisch unter dem Nussbaum", "en": "Table under the walnut tree", "es": "Mesa bajo el nogal"}
    ],
    "zettel": [
-    {
-     "de": "Schild mit Pfotenabdruck: „Der Pfeil war falsch. Verzeihung. Gezeichnet: Conte, Hund.“",
-     "en": "Sign with a paw print: “The arrow was wrong. Apologies. Signed: Conte, dog.”",
-     "es": "Letrero con una huella de pata: «La flecha estaba mal. Perdón. Firmado: Conte, perro»."
-    },
-    {
-     "de": "Schild mit Pfotenabdruck: „Die Trauben sind schon im Keller. Die letzte gehört der Amsel. Das ist so abgemacht.“",
-     "en": "Sign with a paw print: “The grapes are already in the cellar. The last one belongs to the blackbird. That’s the deal.”",
-     "es": "Letrero con una huella de pata: «Las uvas ya están en la bodega. La última es para el mirlo. Ese es el trato»."
-    },
-    {
-     "de": "Schild mit Pfotenabdruck: „Das sind Kakis, keine Tomaten. Es gab da mal eine Soße.“",
-     "en": "Sign with a paw print: “These are persimmons, not tomatoes. There was once a sauce.”",
-     "es": "Letrero con una huella de pata: «Son caquis, no tomates. Una vez hubo una salsa»."
-    },
-    {
-     "de": "Schild mit Pfotenabdruck: „Links: zum Haus. Rechts: auch zum Haus, aber erst morgen.“",
-     "en": "Sign with a paw print: “Left: to the house. Right: also to the house, but not until tomorrow.”",
-     "es": "Letrero con una huella de pata: «Izquierda: a la casa. Derecha: también a la casa, pero mañana»."
-    },
-    {
-     "de": "Schild mit Pfotenabdruck: „Fund des Tages: vier Trüffel. Drei davon waren Kastanien.“",
-     "en": "Sign with a paw print: “Today’s finds: four truffles. Three of them were chestnuts.”",
-     "es": "Letrero con una huella de pata: «Hallazgos de hoy: cuatro trufas. Tres eran castañas»."
-    },
-    {
-     "de": "Schild mit Pfotenabdruck: „Diese Eiche ist dreihundert Jahre alt. Sie hat sich noch nie verlaufen. Angeberin.“",
-     "en": "Sign with a paw print: “This oak is three hundred years old. It has never once got lost. Show-off.”",
-     "es": "Letrero con una huella de pata: «Este roble tiene trescientos años. Nunca se ha perdido. Presumido»."
-    },
-    {
-     "de": "Schild mit Pfotenabdruck: „Du kommst hier schon zum dritten Mal vorbei? Das passiert auch sehr klugen Leuten.“",
-     "en": "Sign with a paw print: “Third time you’ve passed this hut? It happens to very clever people too.”",
-     "es": "Letrero con una huella de pata: «¿Ya es la tercera vez que pasas por aquí? También le ocurre a gente muy lista»."
-    },
-    {
-     "de": "Schild, die Farbe noch feucht: „Fast da. Es gibt Suppe. Conte freut sich. Nur Conte. Na gut.“",
-     "en": "Sign, the paint still wet: “Nearly there. There is soup. Conte is looking forward to it. Only Conte. Oh, all right.”",
-     "es": "Letrero con la pintura aún fresca: «Ya casi. Hay sopa. A Conte le hace ilusión. Solo a Conte. Bueno, vale»."
-    }
+    {"de": "Schild mit Pfotenabdruck: „Der Pfeil war falsch. Verzeihung. Gezeichnet: Conte, Hund.“", "en": "Sign with a paw print: “The arrow was wrong. Apologies. Signed: Conte, dog.”", "es": "Letrero con una huella de pata: «La flecha estaba mal. Perdón. Firmado: Conte, perro»."},
+    {"de": "Schild mit Pfotenabdruck: „Die Trauben sind schon im Keller. Die letzte gehört der Amsel. Das ist so abgemacht.“", "en": "Sign with a paw print: “The grapes are already in the cellar. The last one belongs to the blackbird. That’s the deal.”", "es": "Letrero con una huella de pata: «Las uvas ya están en la bodega. La última es para el mirlo. Ese es el trato»."},
+    {"de": "Schild mit Pfotenabdruck: „Das sind Kakis, keine Tomaten. Es gab da mal eine Soße.“", "en": "Sign with a paw print: “These are persimmons, not tomatoes. There was once a sauce.”", "es": "Letrero con una huella de pata: «Son caquis, no tomates. Una vez hubo una salsa»."},
+    {"de": "Schild mit Pfotenabdruck: „Links: zum Haus. Rechts: auch zum Haus, aber erst morgen.“", "en": "Sign with a paw print: “Left: to the house. Right: also to the house, but not until tomorrow.”", "es": "Letrero con una huella de pata: «Izquierda: a la casa. Derecha: también a la casa, pero mañana»."},
+    {"de": "Schild mit Pfotenabdruck: „Fund des Tages: vier Trüffel. Drei davon waren Kastanien.“", "en": "Sign with a paw print: “Today’s finds: four truffles. Three of them were chestnuts.”", "es": "Letrero con una huella de pata: «Hallazgos de hoy: cuatro trufas. Tres eran castañas»."},
+    null,
+    {"de": "Schild mit Pfotenabdruck: „Du kommst hier schon zum dritten Mal vorbei? Das passiert auch sehr klugen Leuten.“", "en": "Sign with a paw print: “Third time you’ve passed this hut? It happens to very clever people too.”", "es": "Letrero con una huella de pata: «¿Ya es la tercera vez que pasas por aquí? También le ocurre a gente muy lista»."},
+    {"de": "Schild, die Farbe noch feucht: „Fast da. Es gibt Suppe. Conte freut sich. Nur Conte. Na gut.“", "en": "Sign, the paint still wet: “Nearly there. There is soup. Conte is looking forward to it. Only Conte. Oh, all right.”", "es": "Letrero con la pintura aún fresca: «Ya casi. Hay sopa. A Conte le hace ilusión. Solo a Conte. Bueno, vale»."},
+    null,
+    {"de": "Schild mit Pfotenabdruck: „Draußen ist der Tisch gedeckt. Für zwei und einen Hund. Der Hund war zuerst da.“", "en": "Sign with a paw print: “The table outside is laid. For two and a dog. The dog was here first.”", "es": "Cartel con la huella de una pata: “La mesa de fuera está puesta. Para dos y un perro. El perro llegó antes.”"}
    ],
    "treffen": [
-    {
-     "satz": "Buonasera!",
-     "lesung": "",
-     "de": "Oh, guten Abend! Du hast hergefunden? Gleich beim ersten Mal?",
-     "en": "Oh, good evening! You found your way here? At the first try?",
-     "es": "¡Oh, buenas tardes! ¿Has encontrado el camino? ¿A la primera?",
-     "pose": "gruss"
-    },
-    {
-     "satz": "",
-     "lesung": "",
-     "de": "Ich bin Livia. Ich suche Trüffel. Das ist Conte. Er findet sie.",
-     "en": "I’m Livia. I look for truffles. This is Conte. He finds them.",
-     "es": "Soy Livia. Busco trufas. Este es Conte. Él las encuentra.",
-     "pose": "hund"
-    },
-    {
-     "satz": "",
-     "lesung": "",
-     "de": "Die Schilder? Die hat alle Conte geschrieben. Er … hat eine schöne Schrift.",
-     "en": "The signs? Conte wrote them all. He … has lovely handwriting.",
-     "es": "¿Los letreros? Los ha escrito todos Conte. Tiene… muy buena letra.",
-     "pose": "scheu"
-    }
+    {"satz": "Buonasera!", "lesung": "", "de": "Oh, guten Abend! Weißt du zufällig, wo wir hier sind? Ich frage für Conte.", "en": "Oh, good evening! Do you happen to know where we are? Asking for Conte.", "es": "¡Ah, buenas tardes! ¿No sabrás por casualidad dónde estamos? Lo pregunta Conte.", "pose": "gruss"},
+    {"satz": "", "lesung": "", "de": "Ich bin Livia. Ich suche Trüffel. Das ist Conte. Er findet sie.", "en": "I’m Livia. I look for truffles. This is Conte. He finds them.", "es": "Soy Livia. Busco trufas. Este es Conte. Él las encuentra.", "pose": "hund"},
+    {"satz": "", "lesung": "", "de": "Die Schilder? Die hat alle Conte geschrieben. Er … hat eine schöne Schrift.", "en": "The signs? Conte wrote them all. He … has lovely handwriting.", "es": "¿Los letreros? Los ha escrito todos Conte. Tiene… muy buena letra.", "pose": "scheu"}
    ],
    "begegnung": [
-    {
-     "satz": "Hai trovato la strada! Chi ti ha aiutato?",
-     "lesung": "",
-     "de": "Du hast den Weg gefunden! Wer hat dir geholfen?",
-     "en": "You found the way! Who helped you?",
-     "es": "¡Has encontrado el camino! ¿Quién te ha ayudado?",
-     "pose": "gruss",
-     "antworten": [["Il tuo cane. È molto bravo.",""],["Un uovo molto gentile.",""],["Mia nonna è un albero, grazie.",""]],
-     "danach": {
-      "satz": "Conte? … Sì, lui è bravo. Io no.",
-      "lesung": "",
-      "de": "Conte? … Ja, er kann das gut. Ich nicht.",
-      "en": "Conte? … Yes, he’s good at that. I’m not.",
-      "es": "¿Conte? … Sí, a él se le da bien. A mí no.",
-      "pose": "verwirrt"
-     },
-     "woerter": ["sì","no","grazie","io","essere","il","la","un","avere","ti","chi","molto","lui","mio","tuo","la strada","il cane","l'albero","trovare","aiutare","gentile","il nonno, la nonna","l'uovo","bravo"]
-    },
-    {
-     "satz": "Conte ti guarda. Forse vuole conoscerti.",
-     "lesung": "",
-     "de": "Conte schaut dich an. Vielleicht möchte er dich kennenlernen.",
-     "en": "Conte is looking at you. Maybe he wants to get to know you.",
-     "es": "Conte te está mirando. Quizás quiere conocerte.",
-     "pose": "hund",
-     "antworten": [["Ciao, Conte! Piacere!",""],["Conte, hai cucinato tu la luna?",""],["No, io sono solo un formaggio.",""]],
-     "danach": {
-      "satz": "Gli piaci! … Lo dice lui, non io.",
-      "lesung": "",
-      "de": "Er mag dich! … Das sagt er, nicht ich.",
-      "en": "He likes you! … He says so, not me.",
-      "es": "¡Le gustas! … Lo dice él, no yo.",
-      "pose": "scheu"
-     },
-     "woerter": ["ciao","no","io","tu","essere","non","la","un","avere","piacere","ti","lo","volere","lui","dire","solo","forse","gli","guardare","conoscere","cucinare","il formaggio","la luna"]
-    },
-    {
-     "satz": "Qui fuori c'è vento. Hai freddo?",
-     "lesung": "",
-     "de": "Hier draußen ist es windig. Ist dir kalt?",
-     "en": "It’s windy out here. Are you cold?",
-     "es": "Aquí fuera hace viento. ¿Tienes frío?",
-     "pose": "reden",
-     "antworten": [["Un po', ma sto bene.",""],["No, grazie, non mangio il vento.",""],["Sì, il mio piatto è triste.",""]],
-     "danach": {
-      "satz": "Vieni in cucina. Lì c'è la luce … e la cena.",
-      "lesung": "",
-      "de": "Komm in die Küche. Dort ist Licht … und Abendessen.",
-      "en": "Come into the kitchen. There’s light in there … and dinner.",
-      "es": "Ven a la cocina. Allí hay luz… y cena.",
-      "pose": "lachen"
-     },
-     "woerter": ["sì","no","grazie","essere","non","il","la","e","in","avere","stare","bene","venire","qui","c'è","ma","mio","mangiare","freddo","un po'","la cucina","il vento","fuori","triste","lì","il piatto","la cena","la luce"]
-    },
-    {
-     "satz": "Ho cucinato per due. Non so perché.",
-     "lesung": "",
-     "de": "Ich habe für zwei gekocht. Ich weiß gar nicht, warum.",
-     "en": "I’ve cooked for two. I don’t know why.",
-     "es": "He cocinado para dos. No sé por qué.",
-     "pose": "scheu",
-     "antworten": [["Allora mangiamo insieme?",""],["Perché i piatti hanno paura.",""],["Per due? Allora buonanotte!",""]],
-     "danach": {
-      "satz": "Sì! … Conte è molto contento.",
-      "lesung": "",
-      "de": "Ja! … Conte freut sich sehr.",
-      "en": "Yes! … Conte is very happy.",
-      "es": "¡Sí! … Conte está muy contento.",
-      "pose": "hund"
-     },
-     "woerter": ["sì","essere","non","avere","i","molto","per","perché","insieme","sapere","mangiare","due","allora","buonanotte","contento","la paura","cucinare","il piatto"]
-    }
+    {"satz": "Hai trovato la strada! Chi ti ha aiutato?", "lesung": "", "de": "Du hast den Weg gefunden! Wer hat dir geholfen?", "en": "You found the way! Who helped you?", "es": "¡Has encontrado el camino! ¿Quién te ha ayudado?", "pose": "gruss", "antworten": [["Il tuo cane. È molto gentile.", ""], ["La pioggia. Ha mangiato con me.", ""], ["Mia nonna è un albero, grazie.", ""]], "danach": {"satz": "Conte? … Sì, lui conosce la strada. Io no.", "lesung": "", "de": "Conte? … Ja, er kennt den Weg. Ich nicht.", "en": "Conte? … Yes, he knows the way. I don’t.", "es": "¿Conte? … Sí, él conoce el camino. Yo no.", "pose": "verwirrt"}, "woerter": ["sì", "no", "grazie", "io", "essere", "il", "la", "un", "avere", "con", "me", "ti", "chi", "molto", "lui", "mio", "tuo", "mangiare", "la strada", "il cane", "l'albero", "la pioggia", "trovare", "aiutare", "gentile", "conoscere", "il nonno, la nonna"]},
+    {"satz": "Conte ti guarda. Forse vuole conoscerti.", "lesung": "", "de": "Conte schaut dich an. Vielleicht möchte er dich kennenlernen.", "en": "Conte is looking at you. Maybe he wants to get to know you.", "es": "Conte te está mirando. Quizás quiere conocerte.", "pose": "hund", "antworten": [["Ciao, Conte! Piacere!", ""], ["Conte, hai mangiato tu il vento?", ""], ["No, io sono solo un gelato.", ""]], "danach": {"satz": "Gli piaci! … Lo dice lui, non io.", "lesung": "", "de": "Er mag dich! … Das sagt er, nicht ich.", "en": "He likes you! … He says so, not me.", "es": "¡Le gustas! … Lo dice él, no yo.", "pose": "scheu"}, "woerter": ["ciao", "no", "io", "tu", "essere", "non", "il", "un", "avere", "piacere", "ti", "lo", "volere", "lui", "dire", "solo", "forse", "gli", "guardare", "conoscere", "mangiare", "il vento", "il gelato"]},
+    {"satz": "Qui fuori c'è vento. Hai freddo?", "lesung": "", "de": "Hier draußen ist es windig. Ist dir kalt?", "en": "It’s windy out here. Are you cold?", "es": "Aquí fuera hace viento. ¿Tienes frío?", "pose": "reden", "antworten": [["Un po', ma sto bene.", ""], ["No, grazie, non mangio il vento.", ""], ["Sì, il mio tavolo è triste.", ""]], "danach": {"satz": "Lì c'è la mia casa. In cucina fa caldo.", "lesung": "", "de": "Dort drüben ist mein Haus. In der Küche ist es warm.", "en": "My house is over there. It’s warm in the kitchen.", "es": "Allí está mi casa. En la cocina se está caliente.", "pose": "lachen"}, "woerter": ["sì", "no", "grazie", "essere", "non", "il", "la", "in", "avere", "stare", "bene", "qui", "fare", "c'è", "ma", "mio", "la casa", "mangiare", "freddo", "caldo", "il tavolo", "un po'", "la cucina", "il vento", "fuori", "triste", "lì"]},
+    {"satz": "Vuoi mangiare qualcosa con me? … E con Conte?", "lesung": "", "de": "Möchtest du etwas mit mir essen? … Und mit Conte?", "en": "Would you like to eat something with me? … And with Conte?", "es": "¿Quieres comer algo conmigo? … ¿Y con Conte?", "pose": "scheu", "antworten": [["Sì, grazie! Ho molta fame.", ""], ["No, grazie, mangio la strada.", ""], ["Sì, ma il pane ha paura di me.", ""]], "danach": {"satz": "Che bello! La casa è lì. … O forse lì.", "lesung": "", "de": "Wie schön! Das Haus ist dort. … Oder vielleicht dort.", "en": "How lovely! The house is over there. … Or maybe over there.", "es": "¡Qué bien! La casa está allí. … O quizás allí.", "pose": "hund"}, "woerter": ["sì", "no", "grazie", "essere", "il", "la", "e", "di", "con", "me", "avere", "volere", "molto", "che", "bello", "ma", "la casa", "mangiare", "qualcosa", "la fame", "il pane", "la strada", "forse", "o", "lì", "la paura"]}
    ],
    "gespraech": [
     {

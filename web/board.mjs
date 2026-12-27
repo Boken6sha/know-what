@@ -13,6 +13,11 @@ export const boardBusy = () => ui.drag || ui.writing !== null || document.active
 export const boardHeld = () => ui.drag || ui.writing !== null;
 let redrawing = false;
 /** Run draw(). A text field that is replaced by it loses the focus, which does not mean that typing has ended. */
+export const isRedrawing = () => redrawing;
+/** Another wall is being dragged on (zettel.mjs). */
+export const holdBoard = (on) => { ui.drag = on; };
+const PAPER = ["gelb", "blau", "gruen", "rosa", "lila", "grau"];
+export const nextColor = (color) => PAPER[(PAPER.indexOf(color) + 1) % PAPER.length];
 export function whileRedrawing(draw) { redrawing = true; try { draw(); } finally { redrawing = false; } }
 let pressed = null; // what the pointer is on while it is down
 document.addEventListener("pointerdown", (e) => { pressed = e.target; }, true);
@@ -42,7 +47,7 @@ function thread(a, b, tallA, tallB) {
   const angle = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
   return { d: `M${from}Q${mid} ${to}`, tip: "M7 0L-6 -6L-3 0L-6 6z", turn: `translate(${spot}) rotate(${angle})`, x: (from[0] + to[0]) / 2, y: (from[1] + to[1]) / 2 + Math.min(9, far * 0.025), pins: [below && from, above && to].filter(Boolean) };
 }
-const tiltOf = (id) => ([...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 997, 7) / 997 - 0.5) * 2; // -1 to 1, always the same for a note
+export const tiltOf = (id) => ([...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 997, 7) / 997 - 0.5) * 2; // -1 to 1, always the same for a note
 
 /** A small picture of a plan for the overview. */
 export function thumbnail(plan) {
@@ -55,8 +60,16 @@ export function thumbnail(plan) {
     ...steps.map((n) => svg("rect", { x: n.x, y: n.y, width: L.NOTE_W, height: 90, rx: plan.style === "detektiv" ? 3 : 18, class: `n-${n.color || "gelb"} ${n.done ? "done" : ""}` })));
 }
 
-/** save() stores and redraws, edit(note) opens its form, remove(note) asks first. */
-export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, record }) {
+/** save() stores and redraws, edit(note) opens its form, remove(note) asks first.
+ *  free: a wall of loose notes only, whose text is their title. It has make(note), keep(note), drop(note), body(note) and acts(note). */
+export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, record, free }) {
+  const TEXT = free ? "title" : "text";
+  /** What was typed belongs to the note now. An empty one goes. */
+  const settle = (s) => {
+    s[TEXT] = ui.draft.trim() || s[TEXT];
+    if (free) { (s.title ? free.keep : free.drop)(s); return; }
+    if (!s.text) plan.stickies = plan.stickies.filter((x) => x !== s);
+  };
   ui.drag = false; // a gesture on the wall before this one is over
   const at = new Map([...plan.notes, ...plan.stickies].map((n) => [n.id, n])), ropes = plan.style === "detektiv", states = L.noteStates(plan);
   const world = h("div", { class: "world" }), lines = svg("svg", { class: "lines", "aria-hidden": "true" }), threads = svg("svg", { class: "lines threads", "aria-hidden": "true" });
@@ -111,9 +124,10 @@ export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, 
     save();
   }
   function stick(x, y, color, text = "") {
-    const s = { id: uid(), x: Math.round(x), y: Math.round(y), text, color: color || ui.color, tilt: Math.round(Math.random() * 80 - 40) / 10 };
+    const s = { id: uid(), x: Math.round(x), y: Math.round(y), [TEXT]: text, color: color || ui.color, tilt: Math.round(Math.random() * 80 - 40) / 10 };
     ui.color = s.color;
     plan.stickies.push(s);
+    free?.make(s);
     ui.fresh = s.id;
     if (!text) startWriting(s);
     save();
@@ -130,9 +144,8 @@ export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, 
     if (!note) return;
     ui.writing = null;
     if (plan.stickies.includes(note)) {
-      note.text = ui.draft.trim() || note.text;
-      if (!note.text) plan.stickies = plan.stickies.filter((x) => x !== note);
-      else if (next) { const { x, y } = L.freeSpot(L.planBoxes(plan), note.x + L.STICKY + 30, note.y); stick(x, y, note.color); return; }
+      settle(note);
+      if (note[TEXT] && next) { const { x, y } = L.freeSpot(L.planBoxes(plan), note.x + L.STICKY + 30, note.y); stick(x, y, note.color); return; }
       ui.focus = true;
       save();
       return;
@@ -148,13 +161,12 @@ export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, 
     const note = at.get(ui.writing);
     ui.writing = null;
     if (plan.stickies.includes(note)) {
-      note.text = ui.draft.trim() || note.text;
-      if (!note.text) plan.stickies = plan.stickies.filter((x) => x !== note);
+      settle(note);
     } else if (note) {
       note.title = ui.draft.trim() || note.title;
       if (!note.title) L.removeNote(plan, note.id);
     }
-    record();
+    record?.();
     const redraw = () => { for (const type of ["pointerup", "pointercancel"]) document.removeEventListener(type, redraw); setTimeout(save); };
     for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, redraw);
   }
@@ -188,11 +200,11 @@ export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, 
   }
   function stickyEl(s) {
     const writing = ui.writing === s.id;
-    const x = h("div", { class: `sticky n-${s.color} ${ui.picked === s.id ? "picked" : ""} ${ui.fresh === s.id ? "fresh" : ""} ${ui.landed === s.id ? "landed" : ""}`, tabindex: writing ? null : 0, role: "group", "aria-label": tr("Zettel: {text}", { text: s.text }), onkeydown: keys(s, peel), onfocus: () => pick(s.id) },
-      writing ? writeIn(s, s.text, tr("Idee …"), tr("Zettel")) : h("p", null, s.text),
-      !writing && h("div", { class: "acts" }, iconBtn("check", tr("Zu einem Schritt machen"), () => { L.stickyToStep(plan, s.id); save(); }),
-        iconBtn("drop", tr("Farbe wechseln"), () => { const all = ["gelb", "blau", "gruen", "rosa", "lila", "grau"]; s.color = all[(all.indexOf(s.color) + 1) % all.length]; ui.color = s.color; ui.picked = s.id; save(); }),
-        iconBtn("cross", tr("Zettel abnehmen"), () => peel(s))));
+    const x = h("div", { class: `sticky n-${s.color} ${ui.picked === s.id ? "picked" : ""} ${ui.fresh === s.id ? "fresh" : ""} ${ui.landed === s.id ? "landed" : ""}`, tabindex: writing ? null : 0, role: "group", "aria-label": tr("Zettel: {text}", { text: s[TEXT] }), onkeydown: keys(s, free ? remove : peel), onfocus: () => pick(s.id) },
+      writing ? writeIn(s, s[TEXT], tr("Idee …"), tr("Zettel")) : free ? free.body(s) : h("p", null, s.text),
+      !writing && h("div", { class: "acts" }, !free && iconBtn("check", tr("Zu einem Schritt machen"), () => { L.stickyToStep(plan, s.id); save(); }),
+        iconBtn("drop", tr("Farbe wechseln"), () => { s.color = nextColor(s.color); ui.color = s.color; ui.picked = s.id; save(); }),
+        ...(free ? free.acts(s) : [iconBtn("cross", tr("Zettel abnehmen"), () => peel(s))])));
     x.style.setProperty("--tilt", `${s.tilt ?? tiltOf(s.id) * 4}deg`);
     return place(x, s);
   }
@@ -274,7 +286,7 @@ export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, 
     const hit = document.elementFromPoint(e.clientX, e.clientY); // the event itself names the wall, which holds the pointer
     if (hit?.closest("button, input, textarea, .tools, .link")) return;
     const note = at.get(hit?.closest(".note, .sticky")?.dataset.id), to = onWall(e);
-    if (note) { startWriting(note); save(); } else addNote(to.x - L.NOTE_W / 2, to.y - PORT);
+    if (note) { startWriting(note); save(); } else if (free) stick(to.x - L.STICKY / 2, to.y - 30); else addNote(to.x - L.NOTE_W / 2, to.y - PORT);
   });
   el.addEventListener("wheel", (e) => {
     e.preventDefault();
@@ -288,7 +300,7 @@ export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, 
   ui.fresh = ui.landed = null;
   world.append(lines, ...els.values(), threads);
   el.append(h("div", { class: "tools" }, iconBtn("minus", tr("Kleiner"), () => zoom(1 / 1.2)), zoomText, iconBtn("plus", tr("Größer"), () => zoom(1.2)), btn(tr("Alles zeigen"), fit, "quiet"),
-    iconBtn("undo", tr("Rückgängig"), undo), iconBtn("redo", tr("Wiederholen, was rückgängig war"), redo)));
+    ...(free ? [] : [iconBtn("undo", tr("Rückgängig"), undo), iconBtn("redo", tr("Wiederholen, was rückgängig war"), redo)])));
   drawLines();
   queueMicrotask(() => { // the wall is on the page now, so sizes are known
     if (!el.isConnected) return;

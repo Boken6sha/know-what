@@ -1,6 +1,7 @@
 // The learning game on the page: painted maps with a walking figure, the levels, talks, dates and character sheets.
 import { btn, h, icon, iconBtn, svg } from "./dom.mjs";
 import * as G from "./spiel.mjs";
+import * as K from "./klang.mjs";
 import { backdrop, silhouette } from "./kulisse.mjs";
 import { language, tr } from "./i18n.mjs";
 
@@ -13,7 +14,7 @@ const image = (src, cls, alt) => h("img", { src, class: cls, alt, draggable: "fa
 /** What a world names in "bilder" is painted; a world without that list has everything. */
 const painted = (look, name) => !look.bilder || look.bilder.includes(name);
 const view = (look, part, cls, alt = "") => image(painted(look, part) ? `spiel-${look.bild}-${part}.webp` : backdrop(look, part), cls, alt);
-const portrait = (look, alt = "", pose = "") => image(painted(look, "figur") ? `spiel-${look.id}${pose && `-${pose}`}.webp` : silhouette(look), "", alt);
+const portrait = (look, alt = "", pose = "") => image(painted(look, "figur") ? `spiel-${look.id}${pose && `-${pose}`}.webp` : silhouette(look), pose && "pose", alt);
 
 // ---- Drawings ----
 const STAR = "M12 1.8l3.1 6.5 7 .9-5.1 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.9 9.2l7-.9z";
@@ -23,44 +24,28 @@ const HEART = "M12 20.6C5.6 16 2.4 12.3 2.4 8.3 2.4 5.3 4.7 3.2 7.4 3.2c1.9 0 3.
 const heart = (on) => svg("svg", { class: `gheart ${on ? "on" : ""}`, viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: HEART }));
 const heartRow = (n) => h("span", { class: "ghearts", role: "img", "aria-label": tr("{n} von 5 Herzen", { n }) }, [1, 2, 3, 4, 5].map((i) => heart(i <= n)));
 
-/** A level: a stone in the ground and a paper lantern over it that is lit once the way is open. */
-function lantern(state, text) {
-  const p = (d, cls) => svg("path", { d, class: cls }), label = svg("text", { x: 50, y: 62, class: "num" });
+/** A level: a painted pedestal and a lantern over it, one kind per world: [height of 300 wide, middle of its light, height of the pedestal]. */
+const LAMPS = [[496, 0.41, 204], [429, 0.4, 162], [525, 0.47, 203]], LAMP_H = 104, STONE_W = 72;
+function lantern(state, text, kind) {
+  const [tall, middle, stone] = LAMPS[kind], wide = (LAMP_H * 300) / tall, y = 2 + LAMP_H * middle, label = svg("text", { x: 50, y: y + 11, class: "num" });
+  const img = (name, box) => svg("image", { href: `spiel-${name}-${kind + 1}.webp`, ...box });
   label.textContent = text;
   return svg("svg", { class: "lantern", viewBox: "0 0 100 150", "aria-hidden": "true" },
-    svg("g", { class: "stone" }, svg("ellipse", { cx: 50, cy: 131, rx: 43, ry: 15, class: "side" }), svg("ellipse", { cx: 50, cy: 126, rx: 43, ry: 15, class: "top" }), svg("ellipse", { cx: 50, cy: 126, rx: 32, ry: 10, class: "ring" })),
-    svg("g", { class: "lamp" }, svg("circle", { cx: 50, cy: 52, r: 47, class: "glow" }),
-      p("M50 2v14", "cord"), p("M50 90v9M44 99h12l-2 17h-8z", "tassel"),
-      p("M28 20C8 32 8 74 28 86h44c20-12 20-54 0-66z", "paper"), p("M28 20C8 32 8 74 28 86h12c-14-14-14-52 0-66z", "dark"), p("M37 20c-9 18-9 48 0 66M63 20c9 18 9 48 0 66", "ribs"), p("M62 27c9 5 13 14 13 24", "shine"),
-      p("M27 13h46v9H27zM27 84h46v9H27z", "cap"),
-      state === "zu" ? p("M39 50h22v18H39zM43 50v-5a7 7 0 0 1 14 0v5", "lock") : text === "♥" ? svg("path", { d: HEART, class: "love", transform: "translate(29 32) scale(1.75)" }) : label));
+    img("stein", { x: 50 - STONE_W / 2, y: 113, width: STONE_W, height: (STONE_W * stone) / 300, class: "stone" }),
+    svg("g", { class: "lamp" }, svg("circle", { cx: 50, cy: y, r: 46, class: "glow" }), img("lampe", { x: 50 - wide / 2, y: 2, width: wide, height: LAMP_H, class: "body" }),
+      state === "zu" ? svg("path", { d: "M39 50h22v18H39zM43 50v-5a7 7 0 0 1 14 0v5", class: "lock", transform: `translate(0 ${y - 55})` }) : text === "♥" ? svg("path", { d: HEART, class: "love", transform: `translate(30.8 ${y - 19}) scale(1.6)` }) : label));
 }
 
-/** The learner's figure, drawn like the maps: dark outlines, two tones and a light edge. */
-export function walker() {
-  const g = (cls, ...kids) => svg("g", { class: cls }, ...kids), p = (d, cls) => svg("path", { d, class: cls });
-  const leg = (cls, x) => g(cls, p(`M${x - 8} 128h16l-1 36h-13z`, "w-trousers ink"), p(`M${x + 1} 129h7l-1 35h-5z`, "w-trousers2"), p(`M${x - 9} 160h17l3 14q1 7-7 7h-10q-6 0-5-7z`, "w-shoe ink"), p(`M${x - 11} 176h22`, "w-sole"));
-  const arm = (cls, x, s) => g(cls, p(`M${x} 91q${s * 13} 4 ${s * 14} 20l${s * 2} 16q${-s * 6} 5 ${-s * 13} 2l${-s * 5}-24z`, "w-coat ink"), p(`M${x + s * 3} 127q${s * 1} 10 ${s * 7} 10t${s * 6}-11z`, "w-skin ink"));
-  const front = g("w-front",
-    p("M33 84q-5 24 1 38h8V84zM87 84q5 24-1 38h-8V84z", "w-bag ink"),
-    arm("w-armL", 41, -1), arm("w-armR", 79, 1),
-    p("M42 86q18-8 36 0l7 48q-25 9-50 0z", "w-coat ink"), p("M66 84l12 2 7 48q-8 3-16 4z", "w-coat2"),
-    p("M50 85l12 24 9-25M62 109l-1 28", "w-trim"), p("M36 118q24 8 48 0l1 8q-25 8-50 0z", "w-belt ink"),
-    p("M43 80q17 12 35 0l3 9q-20 12-41 0z", "w-scarf ink"), p("M70 89l13 5 3 23-10-3-5 5-6-24z", "w-scarf ink"),
-    p("M25 50q-5-1-5 6t8 9M95 50q5-1 5 6t-8 9", "w-skin ink"),
-    p("M27 44q0-26 33-26t33 26q1 22-10 32-11 9-23 9t-23-9Q26 66 27 44z", "w-skin ink"),
-    p("M27 50q8-14 16-20 20 8 47 1 3 8 3 18 3-31-33-32-34 1-33 33z", "w-skin2"),
-    p("M38 51q6-6 14-1M69 50q8-5 14 1", "w-lash"), svg("ellipse", { cx: 46, cy: 59, rx: 5.2, ry: 8, class: "w-eye" }), svg("ellipse", { cx: 76, cy: 59, rx: 5.2, ry: 8, class: "w-eye" }),
-    svg("ellipse", { cx: 46, cy: 63, rx: 3.3, ry: 3.6, class: "w-iris" }), svg("ellipse", { cx: 76, cy: 63, rx: 3.3, ry: 3.6, class: "w-iris" }), svg("circle", { cx: 44.4, cy: 55.4, r: 2.1, class: "w-white" }), svg("circle", { cx: 74.4, cy: 55.4, r: 2.1, class: "w-white" }),
-    p("M33 69h8M81 69h7", "w-blush"), p("M56 73q5 5 10 0", "w-mouth"), p("M38 43q7-4 13-1M70 42q7-3 13 1", "w-brow"),
-    p("M24 54Q14 8 57 7q12-7 20 2 25 9 19 45-4-5-5-14-4-1-9-9-3 7-10 11 1-6-1-11-7 9-20 12 3-5 3-9-9 9-19 9-5 5-5 11z", "w-hair ink"), p("M34 27q9-13 27-12M69 15q12 2 17 11", "w-shine"));
-  const back = g("w-back",
-    arm("w-armL", 41, -1), arm("w-armR", 79, 1), p("M42 86q18-8 36 0l7 48q-25 9-50 0z", "w-coat ink"),
-    p("M37 90q23-8 46 0l2 34q-25 9-50 0z", "w-bag ink"), p("M38 102q22 7 44 0l1 6q-23 7-46 0zM54 112h13v9H54z", "w-bag2 ink"),
-    p("M41 78q19 9 38 0l3 11q-22 9-44 0z", "w-scarf ink"),
-    p("M22 52Q14 8 57 7q12-7 20 2 26 9 21 45 0 15-9 24l-6-3-5 8-9-5-9 7-9-7-9 5-5-8-7 3q-9-12-8-26z", "w-hair ink"), p("M62 22q-9 5-8 14M36 30q8-11 20-13M71 17q12 3 17 13", "w-shine"));
-  return svg("svg", { class: "walker", viewBox: "0 0 120 190", "aria-hidden": "true" },
-    svg("ellipse", { cx: 60, cy: 180, rx: 33, ry: 7, class: "w-shadow" }), g("w-all", leg("w-legL", 50), leg("w-legR", 71), g("w-body", front, back)));
+/** The learner's figure: painted frames in one picture. Rows: walking to the side, walking away, standing. */
+const walker = () => h("div", { class: "walker", "aria-hidden": "true" }, h("div", { class: "w-shadow" }), h("div", { class: "w-frames" }));
+
+// ---- Music: every world has a song for its map and one for the date ----
+const song = (w, part) => `${(w % 3) + 1}-${part}`;
+/** again: starts the music that belongs here */
+function musicBtn(ctx, again) {
+  const el = iconBtn("instrument", tr("Musik im Spiel"), () => { ctx.sound.toggle(); el.setAttribute("aria-pressed", String(ctx.sound.on)); if (ctx.sound.on) again(); }, "round gmusic");
+  el.setAttribute("aria-pressed", String(ctx.sound.on));
+  return el;
 }
 
 // ---- The map ----
@@ -70,7 +55,9 @@ const worldName = (ctx, w) => (ctx.story ? said(ctx.maps[w].titel) : tr("Welt {n
 const levelName = (ctx, w, l) => (ctx.story ? said(ctx.maps[w].orte[l]) : KIND()[orderOf(ctx, w)[l][0]]);
 /** She is known once the level where you meet is done, or from the start if she stands there right away. */
 const meetsAt = (ctx, w) => Math.max(0, orderOf(ctx, w).findIndex(([k]) => k === "treffen"));
-const met = (ctx, w) => Boolean(ctx.story) && G.starsOf(ctx.game, ctx.id, w, meetsAt(ctx, w)) > 0;
+const met = (ctx, w) => Boolean(ctx.story) && G.starsOf(ctx.game, ctx.id, w, meetsAt(ctx, w), orderOf(ctx, w)) > 0;
+/** She stands where you will talk to her. */
+const waits = (ctx, w, l) => Boolean(ctx.story) && (["treffen", "reden", "date"].includes(orderOf(ctx, w)[l][0]) || (l === 0 && meetsAt(ctx, w) === 0));
 /** For the list of languages: how far the game is there. */
 export function progress(ctx) {
   const worlds = G.worldsOf(ctx.words, ctx.maps.length), stars = worlds.reduce((n, _, w) => n + G.worldStars(ctx.game, ctx.id, w), 0);
@@ -83,19 +70,19 @@ export function mapPage(ctx) {
   const newest = worlds.findLastIndex((_, w) => G.worldOpen(ctx.game, id, w));
   shown[id] = Math.min(shown[id] ?? newest, worlds.length - 1);
   const w = shown[id], look = ctx.maps[w], open = G.worldOpen(ctx.game, id, w), spots = look.weg.flatMap(([x, y, l], i) => (l ? [{ x, y, i }] : [])), key = `${id}:${w}`;
-  const next = G.nextLevel(ctx.game, id, w);
+  const next = G.nextLevel(ctx.game, id, w, orderOf(ctx, w));
   at[key] ??= next;
   const svgBox = svg("svg", { class: "gways", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" });
-  // Two pieces if the way goes through a door: in between nobody is to be seen.
-  const cut = look.luecke < 0 ? look.weg.length : look.luecke + 1, parts = [look.weg.slice(0, cut), look.weg.slice(cut)].filter((p) => p.length);
+  // Several pieces if the way goes through a door or behind something: in between nobody is to be seen.
+  const parts = G.pieces(look.weg, look.luecke);
   const ways = parts.map((p) => svg("path", { d: G.curve(p), class: "gway" })), lit = parts.map((p) => svg("path", { d: G.curve(p), class: "gway lit" }));
   svgBox.append(...ways, ...lit);
   const figure = h("div", { class: "gfigure" }, walker()), card = h("div", { class: `gcard ${spots[0].x > W * 0.6 ? `away ${spots.at(-1).x > W / 2 ? "left" : ""}` : ""}`, "aria-live": "polite" }), nodes = [];
   const board = h("div", { class: `gmap w${w + 1} ${open ? "" : "shut"}` }, view(look, "karte", "gpic", worldName(ctx, w)), svgBox, figure);
   look.farbe.forEach((c, i) => board.style.setProperty(`--g${i + 1}`, c));
   orderOf(ctx, w).forEach(([kind], l) => {
-    const can = open && G.levelOpen(ctx.game, id, w, l), stars = G.starsOf(ctx.game, id, w, l), state = !can ? "zu" : stars >= G.PASS ? "gut" : "offen", spot = spots[l];
-    const el = btn([lantern(state, kind === "date" ? "♥" : String(l + 1)), stars > 0 && starRow(stars)], () => choose(l), `gnode ${state} ${l === next ? "next" : ""} ${spot.y < 250 ? "high" : ""}`,
+    const stars = G.starsOf(ctx.game, id, w, l, orderOf(ctx, w)), can = open && (stars > 0 || G.levelOpen(ctx.game, id, w, l, orderOf(ctx, w))), state = !can ? "zu" : stars >= G.PASS ? "gut" : "offen", spot = spots[l];
+    const el = btn([lantern(state, kind === "date" ? "♥" : String(l + 1), w % LAMPS.length), stars > 0 && starRow(stars), waits(ctx, w, l) && h("span", { class: `gface gwait ${look.id} ${met(ctx, w) ? "" : "secret"}`, "aria-hidden": "true" }, portrait(look))], () => choose(l), `gnode ${state} ${l === next ? "next" : ""} ${spot.y < 250 ? "high" : ""} ${spot.y < 125 ? "top" : ""}`,
       { "aria-label": `${tr("Level {n}", { n: l + 1 })}, ${levelName(ctx, w, l)}, ${KIND()[kind]}, ${can ? tr("{n} von 3 Sternen", { n: stars }) : tr("noch zu")}` });
     place(el, spot.x, spot.y).style.setProperty("--near", G.near(spot.y));
     el.style.zIndex = Math.round(spot.y);
@@ -119,11 +106,12 @@ export function mapPage(ctx) {
   }
   function put(length, forward) {
     pos = length;
-    const first = ways[0].getTotalLength(), i = parts.length > 1 && length > first ? 1 : 0, inside = length - (i ? first : 0);
+    let i = 0, inside = length;
+    while (i < ways.length - 1 && inside > ways[i].getTotalLength()) inside -= ways[i++].getTotalLength();
     const a = ways[i].getPointAtLength(inside), b = ways[i].getPointAtLength(inside + (forward ? 6 : -6));
     place(figure, a.x, a.y).style.setProperty("--near", G.near(a.y));
     figure.style.zIndex = Math.round(a.y) + 1;
-    if (forward !== undefined) { figure.classList.toggle("left", b.x < a.x - 1); figure.classList.toggle("up", b.y < a.y - 1.5); }
+    if (forward !== undefined) { figure.classList.toggle("left", b.x < a.x - 1); figure.classList.toggle("up", a.y - b.y > Math.abs(b.x - a.x) * 1.2); }
     return a;
   }
   function follow(smooth) {
@@ -152,19 +140,19 @@ export function mapPage(ctx) {
     const from = pos, to = marks[l], way = Math.abs(to - from), time = Math.min(4200, 350 + way * 2.2), start = performance.now(), forward = to > from;
     if (calm() || way < 2) { put(to); arrive(); return; }
     figure.classList.add("walk");
-    const door = parts.length > 1 ? ways[0].getTotalLength() : -1;
+    const doors = ways.slice(0, -1).map((_, i) => ways.slice(0, i + 1).reduce((n, p) => n + p.getTotalLength(), 0));
     const step = (now) => {
       if (!board.isConnected) return;
       const t = Math.min(1, (now - start) / time), eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
       put(from + (to - from) * eased, forward);
-      figure.classList.toggle("gone", door > 0 && Math.abs(pos - door) < 26);
+      figure.classList.toggle("gone", doors.some((door) => Math.abs(pos - door) < 26));
       follow(false);
       if (t < 1) timer = requestAnimationFrame(step); else { timer = 0; arrive(); }
     };
     timer = requestAnimationFrame(step);
   }
   function tell(l) {
-    const [kind] = orderOf(ctx, w)[l], stars = G.starsOf(ctx.game, id, w, l), entry = ctx.game[G.key(id, w, l)];
+    const [kind] = orderOf(ctx, w)[l], stars = G.starsOf(ctx.game, id, w, l, orderOf(ctx, w)), entry = ctx.game[G.key(id, w, l, orderOf(ctx, w))];
     const note = stars > 0 && ctx.story && look.zettel[l];
     card.replaceChildren(h("div", null, h("small", null, tr("Level {n}", { n: l + 1 }), " · ", KIND()[kind]), h("b", null, levelName(ctx, w, l)),
       h("p", null, note ? said(note) : l === 0 && !stars && ctx.story ? said(look.anfang) : stars === 3 ? tr("Das sitzt. Du kannst es jederzeit auffrischen.") : stars === 2 && entry.day === ctx.today() ? tr("Komm morgen wieder und hol den dritten Stern.") : stars === 2 ? tr("Weißt du es noch? Der dritte Stern wartet.") : l === G.LAST ? tr("Mit zwei Sternen hast du diese Welt geschafft.") : tr("Zwei Sterne öffnen das nächste Level."))),
@@ -183,7 +171,8 @@ export function mapPage(ctx) {
       measure();
       put(marks[goal]);
       const reached = marks[next];
-      lit.forEach((p, i) => { const len = p.getTotalLength(), before = i ? lit[0].getTotalLength() : 0; p.setAttribute("stroke-dasharray", `${Math.max(0, Math.min(len, reached - before))} ${total() * 2}`); });
+      let before = 0;
+      lit.forEach((p) => { const len = p.getTotalLength(); p.setAttribute("stroke-dasharray", `${Math.max(0, Math.min(len, reached - before))} ${total() * 2}`); before += len; });
       arrive();
       follow(false);
     });
@@ -192,10 +181,12 @@ export function mapPage(ctx) {
   const hero = ctx.story && look.figur, knows = met(ctx, w), done = G.starsOf(ctx.game, id, w, G.LAST) >= G.PASS;
   const arrow = (name, text, n) => { const b = iconBtn(name, text, turn(n), "round"); b.disabled = !worlds[w + n]; return b; };
   const turn = (n) => () => { shown[id] = w + n; ctx.render(); };
+  const tune = () => K.music(song(w, "karte"));
+  tune();
   return [h("section", { class: "gworld" },
     h("div", { class: "gtop" },
       arrow("left", tr("Welt davor"), -1), h("div", { class: "gname" }, h("small", null, tr("Welt {n}", { n: w + 1 })), h("h2", null, worldName(ctx, w))), arrow("right", tr("Nächste Welt"), 1),
-      h("span", { class: "gsum num" }, star(true), `${G.worldStars(ctx.game, id, w)} / ${G.LEVELS.length * 3}`),
+      h("span", { class: "gsum num" }, star(true), `${G.worldStars(ctx.game, id, w)} / ${G.LEVELS.length * 3}`), musicBtn(ctx, tune),
       hero && h("button", { type: "button", class: `ghero ${knows ? "" : "secret"}`, onclick: () => (done ? sheet(ctx, w) : card.replaceChildren(h("div", null, h("b", null, knows ? hero.name : "???"), h("p", null, knows ? tr("Den ganzen Steckbrief bekommst du beim Date.") : tr("Wer hier wohl wohnt? Du triffst sie auf dem Weg."))))) },
         h("span", { class: `gface ${look.id}` }, portrait(look)), h("span", null, h("b", null, knows ? `${hero.name} ${hero.zeichen}` : "???"), heartRow(knows ? G.hearts(ctx.game, id, w) : 0)))),
     h("div", { class: "gframe" }, scroller, card)),
@@ -209,8 +200,9 @@ function play(ctx, w, l, worlds) {
   const asked = G.questions(kind, words, pool, ctx.weak), talk = ctx.story && { treffen: look.begegnung, reden: look.gespraech, date: look.date }[kind];
   const first = [], whole = asked.length + (talk?.length || 0); // first: whether each first try was right
   const fill = h("i"), bar = h("div", { class: "bar gbar" }, fill), stage = h("div", { class: "gstage" }), counter = h("span", { class: "num" });
-  const el = h("div", { id: "game", class: `w${w + 1}` }, view(look, "karte", "gback"),
-    h("div", { class: "gtop" }, iconBtn("cross", tr("Zurück zur Karte"), leave, "round"), h("div", { class: "gname" }, h("small", null, tr("Level {n}", { n: l + 1 }), " · ", KIND()[kind]), h("h2", null, levelName(ctx, w, l))), bar, counter), stage);
+  const tune = () => (kind === "hoeren" ? K.stop() : K.music(song(w, kind === "date" ? "date" : "karte"))); // silence where you have to listen
+  const el = h("div", { id: "game", class: `w${w + 1}` }, view(look, look.innen === l ? "innen" : "karte", "gback"),
+    h("div", { class: "gtop" }, iconBtn("cross", tr("Zurück zur Karte"), leave, "round"), h("div", { class: "gname" }, h("small", null, tr("Level {n}", { n: l + 1 }), " · ", KIND()[kind]), h("h2", null, levelName(ctx, w, l))), bar, counter, kind !== "hoeren" && musicBtn(ctx, tune)), stage);
   look.farbe.forEach((c, i) => el.style.setProperty(`--g${i + 1}`, c));
   let keys = null, sound = false, gone = false;
   const count = () => { fill.style.width = `${(first.length / whole) * 100}%`; counter.textContent = `${first.length} / ${whole}`; };
@@ -250,6 +242,7 @@ function play(ctx, w, l, worlds) {
     const end = (right, close = false) => {
       ctx.answered();
       mark(right);
+      K.effect(right ? "richtig" : "falsch");
       if (ctx.lang && how !== "hoeren") ctx.speakQuiet(word.front);
       verdict.replaceChildren(h("p", null, h("b", null, close ? tr("Fast richtig") : right ? tr("Richtig") : tr("Leider falsch")), " ", h("span", { lang: ctx.lang }, word.front), word.reading ? ` · ${ctx.reads(word.reading, word.front)}` : "", " · ", word.back), go(tr("Weiter"), () => done(right)));
       verdict.className = `gverdict ${right ? "yes" : "no"}`;
@@ -317,7 +310,10 @@ function play(ctx, w, l, worlds) {
       if (x.satz) ctx.speakQuiet(x.satz);
     };
     const box = h("div", { class: "gbox" }, h("div", { class: "gline" }, name, h("span", { class: "grow" }), iconBtn("sound", tr("Vorlesen"), () => box.dataset.say && ctx.speak(box.dataset.say), "quiet round"), love), text, foot);
-    const page = h("div", { class: "gscene" }, view(look, sort, "gpic"), girl, box);
+    // The scene begins on the map, right where the learner's figure stands, and goes in from there.
+    const [x, y] = look.weg.filter((p) => p[2])[l], here = !calm() && h("div", { class: "gnear", onanimationend: (e) => e.target.remove() }, view(look, "karte", "gpic"));
+    if (here) here.style.transformOrigin = `${(x / W) * 100}% ${(y / H) * 100}%`;
+    const page = h("div", { class: "gscene" }, view(look, sort, "gpic"), girl, here, box);
     show(page);
     const say = (line, plain) => { box.dataset.say = line.satz || ""; box.classList.toggle("mute", !line.satz); speech(line, plain); };
     const meeting = sort === "treffen" ? [...look.treffen] : [];
@@ -335,7 +331,8 @@ function play(ctx, w, l, worlds) {
         if (buttons[i].disabled) return;
         ctx.answered();
         if (!tried) { first.push(right); count(); tried = true; }
-        if (!right) { buttons[i].disabled = true; buttons[i].classList.add("no"); pose("verwirrt", "shy"); hint.textContent = tr("{name} schaut dich fragend an. Versuch es noch einmal.", { name: hero.name }); return; }
+        if (!right) { buttons[i].disabled = true; buttons[i].classList.add("no"); pose("verwirrt", "shy"); K.effect("falsch"); hint.textContent = tr("{name} schaut dich fragend an. Versuch es noch einmal.", { name: hero.name }); return; }
+        K.effect("herz");
         ctx.speakQuiet(answer);
         pose(step.danach.pose, "hop");
         burst(girl, HEART);
@@ -353,11 +350,11 @@ function play(ctx, w, l, worlds) {
   }
 
   function finish() {
-    const right = first.filter(Boolean).length, key = G.key(ctx.id, w, l), before = ctx.game[key], { got, later, entry } = G.result(before, right, whole, ctx.today());
+    const right = first.filter(Boolean).length, key = G.key(ctx.id, w, l, orderOf(ctx, w)), before = ctx.game[key], { got, later, entry } = G.result(before, right, whole, ctx.today());
     const felt = G.hearts(ctx.game, ctx.id, w);
     ctx.game[key] = entry;
     ctx.save();
-    const passed = got >= G.PASS, more = l < G.LAST ? l + 1 : null, open = more !== null && G.levelOpen(ctx.game, ctx.id, w, more), note = passed && ctx.story && look.zettel[l];
+    const passed = got >= G.PASS, more = l < G.LAST ? l + 1 : null, open = more !== null && G.levelOpen(ctx.game, ctx.id, w, more, orderOf(ctx, w)), note = passed && ctx.story && look.zettel[l];
     const hearts = G.hearts(ctx.game, ctx.id, w), grown = met(ctx, w) && hearts > felt;
     const nextWorld = l === G.LAST && passed && worlds[w + 1];
     const big = h("div", { class: "gresult", role: "img", "aria-label": tr("{n} von 3 Sternen", { n: got }) }, [1, 2, 3].map((i) => star(i <= got)));
@@ -365,7 +362,7 @@ function play(ctx, w, l, worlds) {
     const paper = () => { show(h("div", { class: "gpaper gend" }, big, h("h1", null, got === 3 ? tr("Perfekt behalten") : passed ? tr("Geschafft") : tr("Fast")), h("p", { class: "soft" }, tr("{a} von {b} gleich beim ersten Mal richtig", { a: right, b: whole })),
       entry.stars < G.PASS && h("p", null, tr("Für das nächste Level brauchst du zwei Sterne. Die falschen Wörter kommen jetzt öfter dran.")), later && h("p", null, tr("Den dritten Stern gibt es, wenn du es an einem anderen Tag noch weißt.")),
       note && h("p", { class: "gnote" }, said(note)), grown && h("p", { class: "ggrown" }, heartRow(hearts), " ", tr("{name} mag dich jetzt noch mehr.", { name: look.figur.name })),
-      h("div", { class: "line" }, btn(tr("Noch einmal"), () => { gone = true; removeEventListener("keydown", onKey); el.remove(); play(ctx, w, l, worlds); }), kind === "date" && passed && talk && btn(tr("Steckbrief"), () => sheet(ctx, w)), go(nextWorld ? tr("Nächste Welt") : tr("Weiter"), on)))); if (passed) burst(big, STAR); };
+      h("div", { class: "line" }, btn(tr("Noch einmal"), () => { gone = true; removeEventListener("keydown", onKey); el.remove(); play(ctx, w, l, worlds); }), kind === "date" && passed && talk && btn(tr("Steckbrief"), () => sheet(ctx, w)), go(nextWorld ? tr("Nächste Welt") : tr("Weiter"), on)))); K.effect(passed ? "geschafft" : "fast"); if (passed) burst(big, STAR); };
     if (kind === "date" && passed && talk) { // the evening ends with what she has never told anyone
       show(h("div", { class: "gpaper gsheet" }, sheetBody(ctx, w), go(tr("Weiter"), paper)));
       return;
@@ -375,10 +372,11 @@ function play(ctx, w, l, worlds) {
 
   count();
   ctx.open(el);
+  tune();
   const start = () => {
     if (gone) return;
     if (ctx.story && kind !== "treffen" && l === 0 && meetsAt(ctx, w) === 0) { scene("treffen", [], wordsPart); return; }
-    if (talk) { const before = { treffen: tr("Bevor du klopfst: Was weißt du noch vom Weg?"), reden: tr("Erst ein paar Wörter zum Warmwerden."), date: tr("Ein paar Wörter, dann beginnt der Abend.") }[kind];
+    if (talk) { const before = { treffen: tr("Da vorn wartet jemand. Was weißt du noch vom Weg?"), reden: tr("Erst ein paar Wörter zum Warmwerden."), date: tr("Ein paar Wörter, dann beginnt der Abend.") }[kind];
       show(h("div", { class: "gpaper gend" }, h("h1", null, levelName(ctx, w, l)), h("p", null, before), go(tr("Los"), wordsPart))); return; }
     wordsPart();
   };

@@ -52,9 +52,12 @@ for (const id of names) {
       assert.deepEqual([w.stufen.length, w.orte.length, w.stufen.at(-1)[0]], [11, 11, "date"]);
       assert.deepEqual(w.stufen.filter(([k]) => k === "neu").map((l) => l[1]), [0, 1, 2, 3, 4]);
       const meets = w.stufen.findIndex(([k]) => k === "treffen");
-      assert.equal(w.zettel.length, meets < 0 ? 10 : meets);
+      const near = w.stufen.flatMap(([k], l) => (["treffen", "reden", "date"].includes(k) ? [l] : []));
+      assert.ok(near.every((l, i) => !i || l - near[i - 1] > 1) && near[0] <= 7, `${w.id} ${near}`);
+      assert.deepEqual([w.zettel.length, w.zettel.flatMap((z, l) => (z ? [] : [l]))], [10, meets < 0 ? [] : near.slice(0, -1)]);
+      assert.deepEqual(w.stufen.map((s, l) => s[3] ?? l).sort((a, b) => a - b), G.LEVELS.map((_, l) => l));
       assert.deepEqual([w.gespraech.length, w.date.length], [6, 8]);
-      for (const x of [w.titel, w.anfang, ...w.orte, ...w.zettel, ...w.treffen]) all(x);
+      for (const x of [w.titel, w.anfang, ...w.orte, ...w.zettel.filter(Boolean), ...w.treffen]) all(x);
       for (const x of w.treffen) if (x.satz) assert.ok(reads(x.lesung), x.satz);
       assert.ok(place.get(w.figur.wort) >= n * 75 && place.get(w.figur.wort) < n * 75 + 75, w.figur.wort);
       for (const [part, kind] of [["begegnung", "treffen"], ["gespraech", "reden"], ["date", "date"]]) {
@@ -73,3 +76,13 @@ for (const id of names) {
     assert.deepEqual(early, []);
   });
 }
+
+test("lessons are grouped by level without a gap", async () => {
+  const { lessonLevels } = await import("../web/logic.mjs"), { readFileSync } = await import("node:fs");
+  for (const id of ["chinesisch", "japanisch", "italienisch"]) {
+    const course = JSON.parse(readFileSync(new URL(`../web/kurs-${id}.json`, import.meta.url), "utf8")), levels = lessonLevels(course);
+    assert.deepEqual(levels.map(([name]) => name), ["A1", "A2", "B1"]);
+    assert.deepEqual([levels[0][1], levels.at(-1)[2]], [0, course.grund]);
+    levels.slice(1).forEach(([, from], i) => assert.equal(from, levels[i][2]));
+  }
+});
