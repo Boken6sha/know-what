@@ -1178,12 +1178,12 @@ const langTabs = () => h("div", { class: "segment tabs langtabs", role: "group",
 const plainWord = (c) => ({ front: c.front, reading: c.reading || "", back: c.back });
 /** What the game needs to know about a language: a course brings all its words, a list of one's own the words in it. */
 function gameOf({ deck, course: id }) {
-  const own = stories[id], worlds = own ? told(own, id === "chinesisch" ? spoken(courses[id]) : () => "") : stories.chinesisch;
+  const own = stories[id], names = own?.map((w) => w.figur.name) || [], worlds = own ? told(own, id === "chinesisch" ? spoken(courses[id]) : () => "") : stories.chinesisch;
   const course = id && courses[id], lang = deck?.lang || COURSES[id]?.lang || "", find = (word) => { const d = id ? courseDeck(id) : deck; return d && wordCards(d.id).find((c) => c.front === word.front); };
   return {
     id: id || deck.id, lang, course, maps: worlds, story: own ? worlds : null, get game() { return state.game; }, script: (id ? scriptOf(id) : "") || "beides", today,
     words: course ? course.woerter.map((w) => ({ front: w[0], reading: w[1], back: meaning(w, 2) })) : wordCards(deck?.id).map(plainWord),
-    reads: (reading, text) => L.showReading(reading, text, id ? courseStyle(id) : ""), readsAs: (reading) => readingLang(reading, lang), hint: (word) => answerHint(word, lang),
+    reads: (reading, text) => names.reduce((s, n) => s.replace(new RegExp(`\\b${n}\\b`, "gi"), n), L.showReading(reading, text, id ? courseStyle(id) : "")), readsAs: (reading) => readingLang(reading, lang), hint: (word) => answerHint(word, lang),
     render, save: () => { dirty = true; flush(); },
     speak: (text) => lang && speak(text, lang), speakQuiet: (text) => lang && speak(text, lang, true), hasVoice: () => hasVoice(lang),
     weak: (word) => { const c = find(word); return !c?.due ? 1 : !c.interval ? 4 : c.due <= today() ? 3 : 1 / c.interval; },

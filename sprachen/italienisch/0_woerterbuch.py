@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 URL = "https://kaikki.org/dictionary/Italian/kaikki.org-dictionary-Italian.jsonl"
 WORD = re.compile(r"[a-zàèéìíòóùú']+")
 KINDS = {"noun", "verb", "adj", "adv", "pron", "prep", "conj", "det", "intj", "num", "article", "contraction", "particle", "phrase", "prep_phrase"}
-DEAD = {"obsolete", "archaic", "alt-of", "misspelling", "nonstandard", "dialectal"}
+DEAD = {"alt-of", "misspelling"}  # "archaic" says little here: one old sense marks the whole entry
 ACCENTS = str.maketrans("àèéìíòóùú", "aeeiioouu")
 
 
