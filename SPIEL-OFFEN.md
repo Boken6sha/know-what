@@ -40,7 +40,7 @@ Gebaut ohne Schnittprogramm, alles aus Code (Quellen liegen auf dem PC im Ordner
 
 - [ ] Zeigt noch weder das Spiel noch das Tippen. Neue Szenen nach „1,419 Chinese words“ (etwa bei Sekunde 24): die drei Karten mit laufender Figur, ein Gespräch, ein Date, danach kurz das Tippen
 - [ ] Am besten erst mit den neuen Posen, der Chibi-Figur und der Musik drehen
-- [ ] Abspann ergänzen: Die Bilder des Spiels stehen nicht unter MIT
+- [ ] Abspann ergänzen: Die Bilder und Lieder des Spiels stehen unter CC BY 4.0
 - [ ] Danach `video/vorschau.webp` und die Länge in der README anpassen
 
 ## Prüfen
@@ -48,7 +48,7 @@ Gebaut ohne Schnittprogramm, alles aus Code (Quellen liegen auf dem PC im Ordner
 - [ ] Chinesische Sätze in `web/spiel.json` von jemandem lesen lassen, der gut Chinesisch kann. Claude hat sie durchgesehen und acht steife oder falsche Sätze verbessert, das ersetzt keinen Muttersprachler
 - [ ] Dasselbe für Japanisch und Italienisch. Die Sätze, bei denen es sich am meisten lohnt, stehen in `PRUEFUNG.md` im Ordner der Sprache
 - [ ] Unter Windows und mit echter Vorlesestimme testen
-- [ ] Bei Picsart, ElevenLabs und Gemini nachsehen, ob Bilder und Musik im öffentlichen Repo stehen dürfen
+- [x] Bedingungen von OpenAI, Picsart und Google gelesen (27.12.2026): Keiner beansprucht die erzeugten Bilder und Lieder. Von ElevenLabs ist nichts im Repo
 
 ## Später
 

@@ -196,6 +196,20 @@ def cap(data):
     return (data.get("settings") or {}).get("dailyCap", 120)
 
 
+WORK = ("08:00", "16:30")  # the work mode of the app, Monday to Friday; the same hours stand in web/logic.mjs
+
+
+def works_on(data, day):
+    return (data.get("settings") or {}).get("work") is True and datetime.date.fromisoformat(day).weekday() < 5
+
+
+def in_work(data, block):
+    if not block.get("time") or not works_on(data, block["date"]):
+        return False
+    start, begin, end = (int(t[:2]) * 60 + int(t[3:5]) for t in (block["time"], *WORK))
+    return start < end and start + block["minutes"] > begin
+
+
 # ---- Tools ----
 def overview(store, tage=14):
     data = tidy(store.load()["data"] or {})
@@ -209,7 +223,8 @@ def overview(store, tage=14):
     return {
         "heute": today(), "wochentag": "Mo Di Mi Do Fr Sa So".split()[first.weekday()],
         "tageslimit_minuten": cap(data),
-        "tage": [{"tag": d, "eingeplant": busy.get(d, 0), "frei": max(0, cap(data) - busy.get(d, 0))} for d in days],
+        "tage": [{"tag": d, "eingeplant": busy.get(d, 0), "frei": max(0, cap(data) - busy.get(d, 0)),
+                  **({"arbeit": "–".join(WORK)} if works_on(data, d) else {})} for d in days],
         "deadlines": rows("deadlines", lambda x: not x.get("done"), "title", "due", "area", "effort", "note", "planId", "stepId"),
         "todos": rows("todos", lambda x: not x.get("done"), "title", "due", "planId", "stepId"),
         "lerntermine": rows("blocks", lambda x: days[0] <= x["date"] <= days[-1] or (not x.get("done") and x["date"] < days[0]),
@@ -245,7 +260,8 @@ def make_plan(store, termine, deadline_id="", plan_id="", idee_id=""):
         new = add(data, "blocks", linked(data, termine, plan_id, idee_id, inherited), {"time": "", "deadlineId": deadline_id, "done": False})
         busy = daily_minutes(data)
         full = [f"{d}: {busy[d]} Min." for d in sorted({t["date"] for t in termine}) if busy[d] > cap(data)]
-        return {"eingetragen": new, **({"ueber_dem_tageslimit": full} if full else {})}
+        work = [f"{t['date']} {t['time']}" for t in termine if in_work(data, t)]
+        return {"eingetragen": new, **({"ueber_dem_tageslimit": full} if full else {}), **({"in_der_arbeitszeit": work} if work else {})}
     return update(store, change)
 
 

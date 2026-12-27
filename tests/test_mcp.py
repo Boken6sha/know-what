@@ -30,6 +30,15 @@ class McpTest(unittest.TestCase):
     def data(self):
         return self.store.load()["data"]
 
+    def test_work_mode_is_told_and_checked(self):
+        monday = next(day(n) for n in range(1, 8) if (datetime.date.today() + datetime.timedelta(n)).weekday() == 0)
+        termine = [{"title": "A", "date": monday, "time": "10:00", "minutes": 30}, {"title": "B", "date": monday, "time": "17:00", "minutes": 30}]
+        self.assertNotIn("in_der_arbeitszeit", mcp.make_plan(self.store, termine))
+        self.assertFalse(any("arbeit" in t for t in mcp.overview(self.store)["tage"]))
+        mcp.update(self.store, lambda d: d.setdefault("settings", {}).update(work=True))
+        self.assertEqual(mcp.make_plan(self.store, termine)["in_der_arbeitszeit"], [f"{monday} 10:00"])
+        self.assertEqual(sum(t.get("arbeit") == "08:00–16:30" for t in mcp.overview(self.store)["tage"]), 10)
+
     def test_entries_have_all_fields_the_app_needs(self):
         self.call("todos_eintragen", todos=[{"title": "Mail"}, {"title": "Buch", "due": day(2)}])
         self.call("deadlines_eintragen", deadlines=[{"title": "Mathe", "due": day(5), "effort": 3}])

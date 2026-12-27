@@ -13,13 +13,20 @@ export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
 export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
 
 export const emptyState = () => ({
-  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte", flame: "10", gameSound: "alles", gameVolume: "mittel" },
+  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte", flame: "10", gameSound: "alles", gameVolume: "mittel", work: false },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
   reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
 });
 
 const realDay = (x) => isDay(x) && addDays(x, 0) === x; // 30 February is none
 /** The apps in the side bar, in the learner's order; without a choice all of them. */
+// ---- Work mode: one switch, fixed hours from Monday to Friday. The same hours stand in lernplaner_mcp.py. ----
+export const WORK = ["08:00", "16:30"];
+export const worksOn = (settings, day) => settings.work === true && ![0, 6].includes(new Date(`${day}T12:00`).getDay());
+const clock = (time) => { const [a, b] = time.split(":").map(Number); return a * 60 + b; };
+/** Whether a session with a time runs into the working hours. */
+export const inWork = (settings, { date, time, minutes }) => Boolean(time) && worksOn(settings, date) && clock(time) < clock(WORK[1]) && clock(time) + (Number(minutes) || 0) > clock(WORK[0]);
+
 export const barOf = (settings, all) => (Array.isArray(settings.bar) ? [...new Set(settings.bar)].filter((x) => all.includes(x)) : [...all]);
 export const FLAME_GOALS = [5, 10, 20]; // minutes a day, see flamme.mjs
 
@@ -69,6 +76,7 @@ export function normalise(data) {
   out.learned = kept(out.learned, (k, n) => /^.{10}(~[\w-]{1,36})?$/.test(k) && realDay(k.slice(0, 10)) && Number.isFinite(n) && n >= 1);
   for (const k of Object.keys(out.learned)) out.learned[k] = Math.min(86400, Math.round(out.learned[k]));
   out.flameGoals = kept(out.flameGoals, (k, n) => realDay(k) && FLAME_GOALS.includes(n));
+  out.settings.work = out.settings.work === true;
   if (!["", ...FLAME_GOALS.map(String)].includes(out.settings.flame)) out.settings.flame = base.settings.flame;
   for (const plan of out.plans) for (const key of ["notes", "links", "stickies"]) plan[key] = Array.isArray(plan[key]) ? plan[key].filter(object) : [];
   for (const plan of out.plans) {

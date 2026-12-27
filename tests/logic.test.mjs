@@ -542,3 +542,11 @@ test("the bar shows the chosen apps in their order, each once, and all without a
   assert.deepEqual(L.barOf({ bar: ["b", "gone", "b", "a"] }, ["a", "b", "c"]), ["b", "a"]);
   assert.deepEqual(L.barOf({ bar: [] }, ["a"]), []);
 });
+
+test("work mode: fixed hours on weekdays, and only when it is on", () => {
+  const on = { work: true }, at = (date, time, minutes = 45) => L.inWork(on, { date, time, minutes });
+  assert.deepEqual(L.WORK, ["08:00", "16:30"]);
+  assert.deepEqual(["2026-12-27", "2026-12-28", "2027-01-01", "2027-01-02"].map((d) => L.worksOn(on, d)), [false, true, true, false]);
+  assert.ok(!L.worksOn({}, "2026-12-28") && !L.normalise({}).settings.work && !L.normalise({ settings: { work: "x" } }).settings.work && L.normalise({ settings: on }).settings.work);
+  assert.deepEqual([at("2026-12-28", "07:15"), at("2026-12-28", "07:30"), at("2026-12-28", "16:29"), at("2026-12-28", "16:30"), at("2026-12-28", ""), at("2026-12-27", "10:00")], [false, true, true, false, false, false]);
+});

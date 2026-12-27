@@ -320,6 +320,7 @@ function edit(list, item, title, fields, defaults, off) {
       Object.assign(now, v);
     } else state[list].push({ id: uid(), ...defaults, ...v });
     commit();
+    if (list === "blocks" && L.inWork(state.settings, { ...item, ...v })) toast(tr("Achtung, das liegt in deiner Arbeitszeit ({a} bis {b}).", { a: L.WORK[0], b: L.WORK[1] }));
   }, item && ((close) => remove(list, [item], close, off?.())));
 }
 /** The plan an entry belongs to, to choose and to open. */
@@ -500,6 +501,7 @@ function go(name) {
   leaveTyping();
   $("game")?.remove();
   view = name;
+  arranging = false;
   leaveBoard();
   leaveLanes();
   study = adding = openBook = null;
@@ -523,9 +525,14 @@ function render() {
   const entry = (key, name, onclick, extra) => h("button", { type: "button", onclick, ...extra }, tile(key), h("span", { class: "name" }, tr(name)), counts[key] ? h("span", { class: `num ${key === "deadlines" ? "badge" : "count soft"}` }, String(counts[key])) : null);
   const shown = inBar(), here = shown.includes(view) ? view : "apps";
   if (!moving) $("nav").replaceChildren(
-    ...shown.map((key) => entry(key, views[key][0], () => go(key), { "aria-current": here === key ? "page" : null, "data-key": key, oncontextmenu: (e) => { e.preventDefault(); barMenu(e.currentTarget, key); } })),
+    ...shown.map((key, n) => {
+      const el = entry(key, views[key][0], (e) => (!arranging ? go(key) : e.target.closest(".mark") ? takeOut(key) : barMenu(el, key)), { "aria-current": here === key ? "page" : null, "data-key": key, oncontextmenu: (e) => { e.preventDefault(); barMenu(el, key); }, onkeydown: (e) => { const by = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (arranging && by) { e.preventDefault(); moveBy(key, by); $("nav").querySelector(`[data-key=${key}]`).focus(); } } });
+      if (arranging) { el.append(h("span", { class: "mark", title: tr("Aus der Leiste nehmen") }, icon("minus"))); el.style.setProperty("--n", n); }
+      return el;
+    }),
     h("div", { class: "gap" }),
     entry("apps", "Apps", () => go("apps"), { "aria-current": here === "apps" ? "page" : null }), entry("einstellungen", "Einstellungen", () => settings()));
+  $("nav").classList.toggle("arranging", arranging);
   const onWall = !study && ((view === "planung" && byId(state.plans, openPlan)) || (view === "ideen" && onNotes("ideas"))), typing = document.activeElement?.id === "pad" && [$("pad").selectionStart, $("pad").selectionEnd, $("pad").scrollTop];
   const onBook = !study && view === "instrument" && openBook;
   if (!onWall && !onBook && wide) setWide(false);
@@ -550,6 +557,7 @@ const setBar = (keys) => { state.settings.bar = keys; commit(); };
 function takeOut(key) {
   const before = state.settings.bar;
   setBar(inBar().filter((x) => x !== key));
+  if (arranging) return; // it is seen landing in the corner
   toast(tr("„{name}“ findest du weiter unter „Apps“.", { name: tr(views[key][0]) }), [tr("Rückgängig"), () => { if (before) setBar(before); else { delete state.settings.bar; commit(); } }]);
 }
 function moveBy(key, step) {
@@ -561,51 +569,69 @@ function moveBy(key, step) {
 function barMenu(el, key) {
   const keys = inBar(), at = keys.indexOf(key);
   menu(el, [at > 0 && ["up", tr("Nach oben"), () => moveBy(key, -1)], at < keys.length - 1 && ["down", tr("Nach unten"), () => moveBy(key, 1)],
-    ["cross", tr("Aus der Leiste nehmen"), () => takeOut(key)], ["apps", tr("Leiste anpassen"), () => go("apps")]].filter(Boolean));
+    ["cross", tr("Aus der Leiste nehmen"), () => takeOut(key)], !arranging && ["apps", tr("Leiste anpassen"), () => { go("apps"); setArranging(true); }]].filter(Boolean));
 }
-/** Drag the children with a data-key up and down. grip: only there, otherwise anywhere with the mouse. */
-function sortable(list, grip) {
-  list.addEventListener("pointerdown", (e) => {
-    const el = e.target.closest("[data-key]");
-    if (!el || e.button || (grip ? !e.target.closest(grip) : e.pointerType !== "mouse" || getComputedStyle(list).flexDirection !== "column")) return;
-    const keys = () => [...list.querySelectorAll("[data-key]")].map((x) => x.dataset.key), before = String(keys()), top = el.offsetTop, scroller = grip ? $("main") : list, from = e.clientY + scroller.scrollTop;
+let arranging = false; // the entries of the bar jiggle and can be taken out
+const setArranging = (on) => { arranging = on; render(); };
+/** Carry an app: along the bar, from the desktop into it, or out of it. box holds elements with a data-key. */
+function carrying(box) {
+  box.addEventListener("pointerdown", (e) => {
+    const from = e.target.closest("[data-key]"), nav = $("nav");
+    if (!from || e.button || (e.pointerType !== "mouse" && !arranging)) return;
+    const key = from.dataset.key, had = inBar().includes(key), before = String(inBar());
+    let ghost, slot;
+    const items = () => [...nav.querySelectorAll("[data-key]")], keys = () => items().map((x) => x.dataset.key);
     const move = (m) => {
-      const y = top + m.clientY + scroller.scrollTop - from;
-      if (!moving && Math.abs(y - top) < 6) return;
-      moving = true;
-      el.classList.add("dragged");
-      const near = (x) => x?.dataset.key && x;
-      let x;
-      while ((x = near(el.previousElementSibling)) && y < x.offsetTop + x.offsetHeight / 2) el.after(x); // the others make room, the dragged one stays in the page
-      while ((x = near(el.nextElementSibling)) && y + el.offsetHeight > x.offsetTop + x.offsetHeight / 2) el.before(x);
-      el.style.transform = `translateY(${y - el.offsetTop}px)`;
+      if (!moving) {
+        if (Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 6) return;
+        moving = true;
+        slot = items().find((x) => x.dataset.key === key) || h("button", { type: "button", "data-key": key }, tile(key), h("span", { class: "name" }, tr(views[key][0])));
+        slot.classList.add("slot");
+        ghost = h("div", { class: "ghost", "aria-hidden": "true" }, tile(key));
+        document.body.append(ghost);
+        document.body.classList.add("carrying");
+      }
+      ghost.style.translate = `${m.clientX}px ${m.clientY}px`;
+      const r = nav.getBoundingClientRect(), over = m.clientX > r.left - 20 && m.clientX < r.right + 20 && m.clientY > r.top - 20 && m.clientY < r.bottom + 20;
+      nav.classList.toggle("drop", over);
+      if (!over) { slot.remove(); return; }
+      const row = getComputedStyle(nav).flexDirection === "row";
+      const next = items().find((x) => { if (x === slot) return false; const q = x.getBoundingClientRect(); return row ? m.clientX < q.left + q.width / 2 : m.clientY < q.top + q.height / 2; }) || nav.querySelector(".gap");
+      if (slot.parentNode !== nav || slot.nextElementSibling !== next) nav.insertBefore(slot, next);
     };
     const end = (u) => {
       for (const [type, f] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) removeEventListener(type, f);
       if (!moving) return;
       moving = false;
-      el.classList.remove("dragged");
-      el.style.transform = "";
+      ghost.remove();
+      document.body.classList.remove("carrying");
+      nav.classList.remove("drop");
       const stop = (c) => { c.stopPropagation(); c.preventDefault(); };
       addEventListener("click", stop, { capture: true, once: true }); // letting go is not a click
       setTimeout(() => removeEventListener("click", stop, { capture: true }));
-      if (u.type === "pointerup" && String(keys()) !== before) setBar(keys()); else render();
+      const now = keys();
+      if (u.type !== "pointerup" || String(now) === before || (!now.includes(key) && (!had || box !== nav))) render(); // an icon put down on the desktop changes nothing
+      else if (!now.includes(key)) takeOut(key);
+      else setBar(now);
     };
     for (const [type, f] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) addEventListener(type, f);
   });
-  return list;
+  return box;
 }
-sortable($("nav"));
+carrying($("nav"));
+/** All apps, always, like the icons on a desktop. What is needed often is put into the bar. */
 function viewApps() {
-  const shown = inBar(), rest = APPS.filter((key) => !shown.includes(key)), about = ABOUT();
-  const open = (key) => btn([tile(key), h("span", { class: "grow" }, h("b", null, tr(views[key][0])), h("small", null, about[key]))], () => go(key), "goto");
-  const grip = (key) => btn(icon("grip"), null, "quiet round grip", { "aria-label": tr("{name} verschieben", { name: tr(views[key][0]) }), title: tr("Ziehen, oder Pfeiltasten hoch und runter"), onkeydown: (e) => { const step = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (step) { e.preventDefault(); moveBy(key, step); } } });
-  return [head(tr("Apps"), state.settings.bar && btn(tr("Zurücksetzen"), () => { delete state.settings.bar; commit(); })),
-    h("p", { class: "soft below" }, tr("Nimm in die Leiste, was du brauchst. Alles andere bleibt hier, mit allen Einträgen.")),
-    h("div", { class: "two apps" },
-      panel(tr("In der Leiste"), shown.length ? sortable(h("div", { class: "applist" }, shown.map((key) => h("div", { class: "row", "data-key": key }, grip(key), open(key), iconBtn("minus", tr("{name} aus der Leiste nehmen", { name: tr(views[key][0]) }), () => takeOut(key))))), ".grip") : hint(tr("Die Leiste ist leer."))),
-      panel(tr("Weitere Apps"), rest.length ? h("div", { class: "applist" }, rest.map((key) => h("div", { class: "row" }, open(key), iconBtn("plus", tr("{name} in die Leiste", { name: tr(views[key][0]) }), () => setBar([...inBar(), key]))))) : hint(tr("Alle Apps sind schon in der Leiste."))))];
+  const shown = inBar(), about = ABOUT(), name = (key) => tr(views[key][0]);
+  const app = (key) => {
+    const add = arranging && !shown.includes(key);
+    return h("div", { class: `app ${arranging && !add ? "in" : ""}`, "data-key": key }, btn([tile(key), h("b", null, name(key)), add && h("span", { class: "mark add" }, icon("plus"))].filter(Boolean),
+      () => (add ? setBar([...inBar(), key]) : !arranging && go(key)), "appicon", { title: about[key], ...(add && { "aria-label": tr("{name} in die Leiste", { name: name(key) }) }) }));
+  };
+  return [head(tr("Apps"), arranging && state.settings.bar && btn(tr("Zurücksetzen"), () => { delete state.settings.bar; commit(); }), btn(arranging ? tr("Fertig") : tr("Leiste anpassen"), () => setArranging(!arranging), arranging && "main", { "aria-pressed": String(arranging) })),
+    carrying(h("div", { class: `desk ${arranging ? "arranging" : ""}` }, APPS.map(app))),
+    h("p", { class: "soft deskhint" }, tr("Hier liegen alle Apps. Was du oft brauchst, ziehst du in die Leiste."))];
 }
+addEventListener("keydown", (e) => { if (e.key === "Escape" && arranging && !document.querySelector("dialog[open], .menu")) setArranging(false); });
 /** Someone new: nothing chosen and nothing entered yet. */
 const isNew = () => !state.settings.bar && ["deadlines", "blocks", "todos", "ideas", "cards", "decks", "books", "pieces", "shopping"].every((key) => !state[key].length);
 const welcome = () => panel(tr("Wofür willst du Know What benutzen?"), hint(tr("Du siehst dann nur, was du brauchst. Unter „Apps“ kannst du es jederzeit ändern.")),
@@ -700,7 +726,7 @@ function goalsPanel() {
 }
 function viewToday() {
   const blocks = dayBlocks(today());
-  const events = dayEvents(today());
+  const events = dayEvents(today()), works = L.worksOn(state.settings, today());
   const soon = openDeadlines().filter((d) => d.due <= L.addDays(today(), 7));
   const reading = state.books.filter((b) => b.status === "lese");
   const todos = openTodos().filter((t) => !t.due || t.due <= today());
@@ -711,8 +737,8 @@ function viewToday() {
     uses("sprachen") && flameRow(),
     goalsPanel(),
     h("div", { class: "two" },
-      uses("plan") && panel(tr("Dein Plan"), events.map((e) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, e.title), h("p", { class: "soft" }, `${tr("Kalender")} · ${eventTime(e)}`)))),
-        blocks.map(blockRow), !blocks.length && !events.length && hint(tr("Für heute ist nichts eingeplant."))),
+      uses("plan") && panel(tr("Dein Plan"), works && h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, tr("Arbeit")), h("p", { class: "soft num" }, workTime()))), events.map((e) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, e.title), h("p", { class: "soft" }, `${tr("Kalender")} · ${eventTime(e)}`)))),
+        blocks.map(blockRow), !works && !blocks.length && !events.length && hint(tr("Für heute ist nichts eingeplant."))),
       uses("todos") && panel(tr("To-dos"), todos.length ? todos.slice(0, 6).map(todoRow) : hint(tr("Nichts offen.")),
         todos.length > 6 && h("div", { class: "line" }, btn(tr("Alle {n} zeigen", { n: todos.length }), () => go("todos")))),
       uses("deadlines") && panel(tr("Nächste 7 Tage"), soon.length ? soon.map((d) => deadlineRow(d)) : hint(tr("Keine Deadline in den nächsten 7 Tagen."))),
@@ -970,6 +996,10 @@ function viewPlanning() {
     iconBtn("full", wide ? tr("Vollbild beenden") : tr("Vollbild"), () => setWide(!wide), "round end")), h("div", { class: "wallrow" }, wall, tools.el)];
 }
 
+const workTime = () => L.WORK.join("–");
+/** The one switch of the work mode; it stands above the week and in the settings. */
+const workSwitch = () => h("input", { type: "checkbox", role: "switch", name: "work", checked: state.settings.work, onchange: (e) => setSetting("work", e.target.checked) });
+
 function viewWeek() {
   const days = Array.from({ length: 7 }, (_, i) => L.addDays(week, i));
   const late = state.blocks.filter((b) => !b.done && b.date < today());
@@ -977,6 +1007,7 @@ function viewWeek() {
   return [
     head(tr("{a} bis {b}", { a: fmt(days[0], { day: "numeric", month: "short" }), b: fmt(days[6], { day: "numeric", month: "short", year: "numeric" }) }),
       h("div", { class: "segment" }, iconBtn("left", tr("Vorige Woche"), move(-7), "round"), btn(tr("Diese Woche"), () => { week = L.monday(today()); render(); }), iconBtn("right", tr("Nächste Woche"), move(7), "round")),
+      h("label", { class: "worksw", title: tr("Montag bis Freitag, {time}", { time: workTime() }) }, tr("Arbeitsmodus"), workSwitch()),
       btn(tr("Kalender"), calendarDialog),
       btn(tr("Neuer Termin"), () => editBlock(null, days.includes(today()) ? today() : days[0]), "main")),
     late.length > 0 && h("div", { class: "panel row" }, h("p", { class: "grow" }, tr(late.length === 1 ? "{n} alter Termin ist noch offen." : "{n} alte Termine sind noch offen.", { n: late.length })),
@@ -986,6 +1017,7 @@ function viewWeek() {
       return h("section", { class: `day ${day === today() ? "today" : ""}` },
         h("header", null, h("span", { class: "soft" }, fmt(day, { weekday: "short" })), h("h2", { class: "num" }, String(Number(day.slice(8)))), h("span", { class: "soft sum num" }, blocks.length ? short(sum(blocks, "minutes")) : "")),
         state.deadlines.filter((d) => d.due === day && !d.done).map((d) => h("div", { class: "block due" }, h("button", { type: "button", onclick: () => editDeadline(d) }, tr("Fällig: {name}", { name: d.title })))),
+        L.worksOn(state.settings, day) && h("div", { class: "block work" }, h("b", null, tr("Arbeit")), h("div", { class: "soft num" }, workTime())),
         dayEvents(day).map((e) => h("div", { class: "block event" }, h("button", { type: "button", onclick: () => removeEvent(e) }, e.title), h("div", { class: "soft" }, eventTime(e)))),
         blocks.map((b) => h("div", { class: `block ${b.done ? "done" : ""}` },
           h("button", { type: "button", onclick: () => editBlock(b) }, b.title),
@@ -1830,13 +1862,13 @@ const sources = () => h("div", { class: "sources" }, h("h3", null, tr("Quellen u
   h("p", { class: "soft" }, h("b", null, tr("Japanisch-Kurs")), ": ", ...courseSources("japanisch")),
   h("p", { class: "soft" }, h("b", null, tr("Italienisch-Kurs")), ": ", ...courseSources("italienisch")),
   h("p", { class: "soft" }, h("b", null, tr("Lernbücher")), ": ", ...SCORES().flatMap((s, i) => [i ? " · " : "", `${s.title}, ${s.by} (`, away(s.licence, s.from), ")"])),
-  h("p", { class: "soft" }, h("b", null, tr("Bilder und Musik im Spiel")), ": ", tr("mit KI-Werkzeugen erzeugt (Picsart, ElevenLabs, ChatGPT, Gemini), nicht unter der MIT-Lizenz")),
+  h("p", { class: "soft" }, h("b", null, tr("Bilder und Musik im Spiel")), ": ", tr("mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini)"), ", ", away("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")),
   h("p", { class: "soft" }, h("b", null, "Software"), ": pdf.js © Mozilla (", away("Apache 2.0", "https://github.com/mozilla/pdf.js"), ") · OpenJPEG (", away("BSD-2-Clause", "https://github.com/uclouvain/openjpeg"), ") · flag-icons (", away("MIT", "https://github.com/lipis/flag-icons"), ")"),
   h("p", { class: "soft" }, tr("Know What ist ein unabhängiges Projekt und nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden.")));
 
 /** What can be set for an app: [key, label, options] or [key, label, "number", min, max]. */
 const SETTINGS = () => ({
-  plan: [["dailyCap", tr("Geplante Zeit pro Tag, höchstens (Minuten)"), "number", 15, 960]],
+  plan: [["work", tr("Arbeitsmodus"), "switch"], ["dailyCap", tr("Geplante Zeit pro Tag, höchstens (Minuten)"), "number", 15, 960]],
   ideen: [["ideaPrompt", tr("Vorgabe für Claude"), "textarea"]],
   sprachen: [["newPerDay", tr("Neue Wörter pro Tag"), "number", 0, 500], ["flame", tr("Flamme: Tagesziel"), [...L.FLAME_GOALS.map((n) => [String(n), tr("{n} Minuten", { n })]), ["", tr("Aus")]]],
     ["onlineVoice", tr("Online-Stimmen beim Vorlesen"), [["", tr("Vorher fragen")], ["ja", tr("Erlaubt")]]], ["gameSound", tr("Töne im Spiel"), [["alles", tr("Musik und Klänge")], ["klaenge", tr("Nur Klänge")], ["aus", tr("Aus")]]],
@@ -1857,6 +1889,7 @@ function setSetting(key, value) {
 function settings(page = "") {
   const dlg = $("dialog"), all = SETTINGS();
   const field = ([key, name, kind, min, max]) => {
+    if (kind === "switch") return h("label", { class: "side" }, h("span", null, name, h("small", { class: "soft" }, tr("Montag bis Freitag, {time}", { time: workTime() }))), workSwitch());
     const value = key === "ideaPrompt" ? state.settings.ideaPrompt || L.IDEA_PROMPTS[language()] : state.settings[key] ?? "", list = Array.isArray(kind);
     const save = () => {
       if (kind !== "number") setSetting(key, el.value.trim());

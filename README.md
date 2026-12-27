@@ -10,11 +10,11 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 
 ## Was sie kann
 
-- **Apps:** selbst wählen, was in der Leiste steht, und die Reihenfolge durch Ziehen ändern. „Heute“ und die Einstellungen zeigen nur, was zu deinen Apps gehört
+- **Apps:** alle Apps liegen wie auf einem Desktop. Was du oft brauchst, ziehst du in die Leiste, dort verschiebst du es oder ziehst es wieder heraus. „Heute“ und die Einstellungen zeigen nur, was zu deinen Apps gehört
 - **Heute:** Plan, To-dos, nahe Deadlines, fällige Wörter, Übungszeit und aktuelles Buch auf einen Blick
 - **Deadlines:** Aufwand schätzen und mit „Einplanen“ auf die Tage davor verteilen
 - **To-dos:** Klebezettel an einer Tafel mit den Spalten Heute, Morgen, Später und Ohne Datum. Wer einen Zettel verschiebt, ändert das Datum. Auf Wunsch als Liste
-- **Wochenplan:** Lerntermine pro Tag, Verpasstes auf heute verschieben
+- **Wochenplan:** Termine pro Tag, Verpasstes auf heute verschieben. Der Arbeitsmodus trägt mit einem Schalter Montag bis Freitag 8:00 bis 16:30 Uhr als Arbeit ein
 - **Ideen:** als Klebezettel frei an eine Tafel hängen (oder als Liste), aufschreiben und selbst planen oder mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der die Schritte auf die Tafel legt
 - **Der Denker auf der Startseite:** Er zeigt, wie dein Tag läuft, von Ruhe und Fokus bis Legende oder Alarm. Offene Deadlines kreisen als Blätter um ihn, Erledigtes als Sterne
 - **Alles verknüpft:** Deadlines, Termine und To-dos kennen ihre Idee und ihren Plan. Beim Löschen fragt die App, was davon mit weg soll, und „Rückgängig“ holt alles zurück
@@ -106,7 +106,9 @@ Für diese Dienste gelten die Datenschutzregeln der Anbieter.
 
 ## Lizenz
 
-[MIT](LICENSE): Den eigenen Code darfst du kostenlos nutzen, ändern und weitergeben, auch kommerziell. Für Teile von anderen gelten deren Lizenzen, auch wenn du die App weitergibst:
+Alles in diesem Repo ist frei lizenziert oder gemeinfrei: Du darfst es kostenlos nutzen, ändern und weitergeben, auch kommerziell. Der eigene Code steht unter [MIT](LICENSE). Für die Teile in der Tabelle gelten die Lizenzen dort, auch wenn du die App weitergibst.
+
+Welche Datei welche Lizenz hat, steht maschinenlesbar in [REUSE.toml](REUSE.toml), die Lizenztexte liegen in [LICENSES](LICENSES). Prüfen: `uvx --from reuse[charset-normalizer] reuse lint`
 
 | Teil | Lizenz | Mehr dazu |
 | --- | --- | --- |
@@ -116,7 +118,7 @@ Für diese Dienste gelten die Datenschutzregeln der Anbieter.
 | Beispielsätze in den Kursen, von Tatoeba | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) | Autorinnen und Autoren: [Chinesisch](sprachen/chinesisch/tatoeba-autoren.tsv), [Japanisch](sprachen/japanisch/tatoeba-autoren.tsv), [Italienisch](sprachen/italienisch/tatoeba-autoren.tsv) |
 | Lernbücher (`web/noten-*`) | je Buch: GNU FDL / CC BY 3.0 US, CC BY-SA 4.0 oder gemeinfrei | [noten/QUELLEN.md](noten/QUELLEN.md) |
 | pdf.js mit OpenJPEG (`web/pdf*.mjs`) | [Apache 2.0](noten/pdfjs-LICENSE), [BSD-2-Clause](noten/openjpeg-LICENSE) | [noten/QUELLEN.md](noten/QUELLEN.md) |
-| Gemalte Karten, Szenen, Figuren und Lieder im Spiel (`web/spiel-*.webp`, `web/lied-*.ogg`) | mit KI-Werkzeugen erzeugt (Picsart, ElevenLabs, ChatGPT, Gemini), nicht unter MIT; außerhalb von Know What bitte erst nachfragen | |
+| Gemalte Karten, Szenen, Figuren und Lieder im Spiel (`web/spiel-*.webp`, `web/lied-*.ogg`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini); soweit daran Rechte bestehen |
 | Zeichnung der saudischen Flagge aus [flag-icons](https://github.com/lipis/flag-icons) | [MIT](web/flags-LICENSE.txt) | |
 
 Know What ist ein unabhängiges Projekt. Es ist nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden und wird von ihnen nicht unterstützt.

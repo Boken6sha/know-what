@@ -1,0 +1,99 @@
+# Which licence each file has, in the REUSE format (https://reuse.software). Check it with: uvx --from reuse[charset-normalizer] reuse lint
+# The last block that matches a file counts.
+version = 1
+SPDX-PackageName = "Know What"
+SPDX-PackageDownloadLocation = "https://github.com/Boken6sha/know-what"
+
+[[annotations]]
+path = "**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Boken6sha"
+SPDX-License-Identifier = "MIT"
+
+# Pictures and songs of the game, made with ChatGPT, Picsart and Gemini
+[[annotations]]
+path = ["web/spiel-*.webp", "web/lied-*.ogg"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Boken6sha"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Courses and word lists
+[[annotations]]
+path = ["sprachen/chinesisch/*.txt", "sprachen/chinesisch/rangliste.tsv"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Boken6sha", "CC-CEDICT: MDBG", "1997, 1998 Paul Andrew Denisowski"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["sprachen/japanisch/*.txt", "sprachen/japanisch/rangliste.tsv"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Boken6sha", "JMdict: Electronic Dictionary Research and Development Group"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["sprachen/italienisch/*.txt", "sprachen/italienisch/rangliste.tsv", "sprachen/italienisch/*.json"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Boken6sha", "Wiktionary contributors"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = "web/kurs-chinesisch.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Boken6sha", "CC-CEDICT: MDBG", "1997, 1998 Paul Andrew Denisowski", "Sentences: Tatoeba contributors, see sprachen/chinesisch/tatoeba-autoren.tsv"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-CC-BY-2.0-FR"
+
+[[annotations]]
+path = "web/kurs-japanisch.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Boken6sha", "JMdict: Electronic Dictionary Research and Development Group", "Sentences: Tatoeba contributors, see sprachen/japanisch/tatoeba-autoren.tsv"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-CC-BY-2.0-FR"
+
+[[annotations]]
+path = "web/kurs-italienisch.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Boken6sha", "Wiktionary contributors", "Sentences: Tatoeba contributors, see sprachen/italienisch/tatoeba-autoren.tsv"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-CC-BY-2.0-FR"
+
+[[annotations]]
+path = "sprachen/*/tatoeba-autoren.tsv"
+precedence = "override"
+SPDX-FileCopyrightText = "Tatoeba contributors"
+SPDX-License-Identifier = "LicenseRef-CC-BY-2.0-FR"
+
+# Music books, see noten/QUELLEN.md
+[[annotations]]
+path = "web/noten-ltc.*"
+precedence = "override"
+SPDX-FileCopyrightText = "2003 James Legrand King III"
+SPDX-License-Identifier = "GFDL-1.1-or-later OR CC-BY-3.0-US"
+
+[[annotations]]
+path = "web/noten-hanon.*"
+precedence = "override"
+SPDX-FileCopyrightText = "2015 Steve Taylor, Javier Ruiz-Alma (Mutopia Project)"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["web/noten-carcassi.*", "web/noten-foden.*", "web/noten-eichberg.*"]
+precedence = "override"
+SPDX-FileCopyrightText = "NONE"
+SPDX-License-Identifier = "LicenseRef-Public-Domain"
+
+# Software by others
+[[annotations]]
+path = "web/pdf.min.mjs"
+precedence = "override"
+SPDX-FileCopyrightText = "2024 Mozilla Foundation"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "web/pdf.worker.min.mjs"
+precedence = "override"
+SPDX-FileCopyrightText = ["2024 Mozilla Foundation", "OpenJPEG contributors, see noten/openjpeg-LICENSE"]
+SPDX-License-Identifier = "Apache-2.0 AND BSD-2-Clause"
+
+[[annotations]]
+path = "web/flags.mjs"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Boken6sha", "2013 Panayiotis Lipiridis (Saudi flag, flag-icons)"]
+SPDX-License-Identifier = "MIT"
