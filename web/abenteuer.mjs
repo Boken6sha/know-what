@@ -242,6 +242,7 @@ function play(ctx, w, l, worlds) {
     shownWord.id = "gword";
     const verdict = h("div", { class: "gverdict", role: "status" });
     const end = (right) => {
+      ctx.answered();
       mark(right);
       if (ctx.lang && how !== "hoeren") ctx.speakQuiet(word.front);
       verdict.replaceChildren(h("p", null, h("b", null, right ? tr("Richtig") : tr("Leider falsch")), " ", word.front, word.reading ? ` · ${word.reading}` : "", " · ", word.back), go(tr("Weiter"), () => done(right)));
@@ -325,6 +326,7 @@ function play(ctx, w, l, worlds) {
       const pick = (i) => {
         const [answer, right] = answers[i];
         if (buttons[i].disabled) return;
+        ctx.answered();
         if (!tried) { first.push(right); count(); tried = true; }
         if (!right) { buttons[i].disabled = true; buttons[i].classList.add("no"); pose("verwirrt", "shy"); hint.textContent = tr("{name} schaut dich fragend an. Versuch es noch einmal.", { name: hero.name }); return; }
         ctx.speakQuiet(answer);

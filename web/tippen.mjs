@@ -73,7 +73,7 @@ function keyboard(layout) {
  * One practice on the page. It draws itself and is left alone by render().
  * task: {title, text, limit}, limit in seconds for practice against the clock.
  *   For vocabulary also show, cuts and words from vocabText, and about(id) -> {signs, word, meaning, say()}.
- * api: settings, save(settings), done(run), close(), again(), next (or null)
+ * api: settings, save(settings), typed() after every letter, done(run), close(), again(), next (or null)
  */
 export function practice(task, api) {
   const set = api.settings, layout = set.typeLayout, cuts = task.cuts || T.pieces(task.text), words = task.words || [];
@@ -141,6 +141,7 @@ export function practice(task, api) {
     const want = task.text[at], word = wordAt(at);
     if (task.show && (ch === task.show[at] || (word && ch !== want && ch.normalize("NFD")[0] === want) || (quiet.has(at) && ch.toLowerCase() === want.toLowerCase()))) ch = want; // typed with its accent, or a small letter from memory
     const ok = T.typeChar(run, ch, now);
+    api.typed?.();
     if (word && !ok) for (let i = word.from; i < word.to; i++) mark(i);
     if (ok && word && run.pos === word.to && set.typeSound !== false) task.about(word.id)?.say();
     dead = false;
