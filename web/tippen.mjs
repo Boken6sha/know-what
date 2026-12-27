@@ -118,7 +118,7 @@ export function practice(task, api) {
     const ch = task.text[run.pos], presses = ch === undefined ? [] : T.strokes(ch, layout), now = presses[dead && presses.length > 1 ? 1 : 0];
     const w = wordAt(run.pos), about = w && task.about(w.id), hidden = quiet.has(run.pos) && !known(run.pos);
     if (card) card.replaceChildren(...(!about ? [] : w.blank && slips(w) < 2 ? [h("b", null, about.meaning), h("span", { class: "soft" }, hidden ? tr("Weißt du das Wort noch?") : tr("Fast, weiter so."))]
-      : [about.signs && h("b", { class: "signs" }, about.signs), h("b", null, about.word), h("span", { class: "soft" }, about.meaning)].filter(Boolean)));
+      : [about.signs && h("b", { class: "signs", lang: about.lang }, about.signs), h("b", null, about.word), h("span", { class: "soft" }, about.meaning)].filter(Boolean)));
     if (hidden) { // the hands must not give the answer away
       hand.light(null);
       board.light(null);
@@ -195,7 +195,8 @@ export function practice(task, api) {
     h("div", { class: "typetop" }, h("h1", null, task.title), h("div", { class: "typestats" }, stat(wpm, tr("Wörter/Min.")), stat(right, tr("richtig")), stat(time, task.limit ? tr("übrig") : tr("Zeit"))), btn(tr("Beenden"), () => api.close(), "quiet")),
     bar, stage,
     h("div", { class: "typefoot" }, h("div", { class: "segment", role: "group", "aria-label": tr("Anzeigen") }, swap("typeHands", tr("Hände"), true), swap("typeKeys", tr("Tastatur"), true), task.words && swap("typeSound", tr("Vorlesen"), true),
-      task.accents && btn(tr("Akzente"), task.accents.swap, null, { "aria-pressed": String(task.accents.on), title: tr("Akzente im Text zeigen. Töne wie in nǐ hǎo musst du nie tippen.") })),
+      task.accents && btn(tr("Akzente"), task.accents.swap, null, { "aria-pressed": String(task.accents.on), title: task.accents.title })),
+      task.rule && h("p", { class: "soft" }, task.rule),
       h("p", { class: "soft" }, run.strict ? tr("Es geht erst weiter, wenn die Taste stimmt.") : tr("Fehler bleiben stehen. Mit der Rücktaste verbesserst du sie."))));
 
   function finish() {
@@ -210,7 +211,7 @@ export function practice(task, api) {
       h("h1", null, asked ? tr("{a} von {b} Wörtern gewusst", { a: asked.filter((x) => x.result !== "wrong").length, b: asked.length }) : best ? tr("Neuer Rekord!") : learned ? tr("Lektion sitzt!") : tr("Geschafft")),
       h("div", { class: "typestats big" }, stat(h("b", { class: "num" }, String(speed)), tr("Wörter/Min.")), stat(h("b", { class: "num" }, `${accuracy.toLocaleString(locale())} %`), tr("richtig")), stat(h("b", { class: "num" }, `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`), tr("Zeit"))),
       (worst.length > 0 || !asked) && h("p", { class: "soft" }, worst.length ? tr("Hier hast du dich vertippt: {keys}", { keys: worst.map(keyName).join("  ") }) : tr("Kein einziger Fehler.")),
-      asked && h("ul", { class: "asked" }, asked.map((x) => h("li", { class: x.result }, x.signs && h("b", { class: "signs" }, x.signs), h("b", null, x.word), h("span", { class: "soft" }, x.meaning), h("span", { class: "how" }, { right: tr("Richtig"), almost: tr("Fast richtig"), wrong: tr("kommt noch mal") }[x.result])))),
+      asked && h("ul", { class: "asked" }, asked.map((x) => h("li", { class: x.result }, x.signs && h("b", { class: "signs", lang: x.lang }, x.signs), h("b", null, x.word), h("span", { class: "soft" }, x.meaning), h("span", { class: "how" }, { right: tr("Richtig"), almost: tr("Fast richtig"), wrong: tr("kommt noch mal") }[x.result])))),
       task.lesson && !learned && h("p", { class: "soft" }, tr("Ab {n} % gilt die Lektion als gelernt. Tipp lieber langsamer und dafür richtig.", { n: T.GOOD })),
       h("div", { class: "line" }, btn(tr("Fertig"), api.close, "quiet"), again, next)));
     // Letters typed on in a rush must not press a button.

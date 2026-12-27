@@ -231,7 +231,7 @@ function play(ctx, w, l, worlds) {
   const slip = (e) => e.detail > 1 || (e.detail === 1 && performance.now() - drawn < 300);
   const go = (text, next) => { const b = btn(text, next, "main big"); queueMicrotask(() => { if (b.isConnected) keys = (e) => (e.key === "Enter" || e.key === " ") && !document.activeElement?.closest("button:not(:disabled), a, input:not(:disabled)") && (next(), true); }); return b; };
   const pinyin = ctx.script === "pinyin", quiet = ctx.script === "zeichen";
-  const wordText = (x) => h("span", { class: "gw", lang: pinyin && x.reading ? null : ctx.lang }, pinyin && x.reading ? ctx.reads(x.reading) : x.front, !pinyin && !quiet && x.reading && h("small", null, ctx.reads(x.reading)));
+  const wordText = (x) => h("span", { class: "gw", lang: pinyin && x.reading ? ctx.readsAs(ctx.reads(x.reading, x.front)) : ctx.lang }, pinyin && x.reading ? ctx.reads(x.reading, x.front) : x.front, !pinyin && !quiet && x.reading && h("small", { lang: ctx.readsAs(ctx.reads(x.reading, x.front)) }, ctx.reads(x.reading, x.front)));
   const hear = (x) => iconBtn("sound", tr("Vorlesen"), () => ctx.speak(x.front), "round");
 
   /** New words to look at, five at a time, before they are asked. */
@@ -243,13 +243,13 @@ function play(ctx, w, l, worlds) {
     const mark = (right) => { if (begun) { first.push(right); ctx.rate(word, right ? "right" : "wrong"); count(); } };
     const title = { wort: tr("Was bedeutet das?"), bedeutung: tr("Wie heißt das Wort?"), hoeren: tr("Was hörst du?"), lesen: tr("Was bedeutet das?"), schreiben: tr("Schreib das Wort") }[how];
     const shownWord = how === "hoeren" ? btn(icon("sound"), () => ctx.speak(word.front), "ghear", { "aria-label": tr("Noch einmal hören") })
-      : how === "lesen" ? h("p", { class: "gask", lang: word.reading ? null : ctx.lang }, ctx.reads(word.reading) || word.front) : how === "wort" ? h("p", { class: "gask" }, wordText(word)) : h("p", { class: "gask back" }, word.back);
+      : how === "lesen" ? h("p", { class: "gask", lang: word.reading ? ctx.readsAs(ctx.reads(word.reading, word.front)) : ctx.lang }, ctx.reads(word.reading, word.front) || word.front) : how === "wort" ? h("p", { class: "gask" }, wordText(word)) : h("p", { class: "gask back" }, word.back);
     shownWord.id = "gword";
     const verdict = h("div", { class: "gverdict", role: "status" });
     const end = (right) => {
       mark(right);
       if (ctx.lang && how !== "hoeren") ctx.speakQuiet(word.front);
-      verdict.replaceChildren(h("p", null, h("b", null, right ? tr("Richtig") : tr("Leider falsch")), " ", word.front, word.reading ? ` · ${ctx.reads(word.reading)}` : "", " · ", word.back), go(tr("Weiter"), () => done(right)));
+      verdict.replaceChildren(h("p", null, h("b", null, right ? tr("Richtig") : tr("Leider falsch")), " ", h("span", { lang: ctx.lang }, word.front), word.reading ? ` · ${ctx.reads(word.reading, word.front)}` : "", " · ", word.back), go(tr("Weiter"), () => done(right)));
       verdict.className = `gverdict ${right ? "yes" : "no"}`;
       if (right && begun) burst(verdict);
       verdict.scrollIntoView({ block: "nearest" });
@@ -294,7 +294,7 @@ function play(ctx, w, l, worlds) {
 
   // ---- A scene: her picture changes with the line ----
   function scene(sort, steps, done) {
-    const hero = look.figur, own = pinyin ? null : ctx.lang;
+    const hero = look.figur, own = (reading) => (pinyin ? ctx.readsAs(reading) : ctx.lang);
     const girl = h("div", { class: `ggirl ${look.id}` }), name = h("b", { class: "gwho" }, hero.name), text = h("div", { class: "gsay", "aria-live": "polite" }), foot = h("div", { class: "gfoot" });
     const love = h("span", { class: "glove" }, heartRow(met(ctx, w) ? G.hearts(ctx.game, ctx.id, w) : 0));
     const pose = (p, move) => {
@@ -307,8 +307,8 @@ function play(ctx, w, l, worlds) {
     const speech = (x, plain) => {
       const back = h("p", { class: "gmean" }, said(x)), kids = [];
       if (x.satz) {
-        const reading = ctx.reads(x.lesung);
-        kids.push(h("p", { class: "gzh", lang: reading ? own : ctx.lang }, (pinyin && reading) || x.satz), !pinyin && !quiet && reading && h("p", { class: "gpin" }, reading));
+        const reading = ctx.reads(x.lesung, x.satz);
+        kids.push(h("p", { class: "gzh", lang: reading ? own(reading) : ctx.lang }, (pinyin && reading) || x.satz), !pinyin && !quiet && reading && h("p", { class: "gpin", lang: ctx.readsAs(reading) }, reading));
         if (!plain) { back.hidden = true; kids.push(btn(tr("Übersetzen"), (e) => { back.hidden = false; e.target.remove(); }, "peek")); }
       }
       text.replaceChildren(...kids.filter(Boolean), back);
@@ -327,7 +327,7 @@ function play(ctx, w, l, worlds) {
       let tried = false;
       pose(step.pose);
       say(step, false);
-      const answers = G.shuffle(step.antworten.map((a, i) => [a, i === 0])), buttons = answers.map(([[a, sound]], i) => btn([h("kbd", { "aria-hidden": "true" }, String(i + 1)), h("span", { class: "gw", lang: sound ? own : ctx.lang }, (pinyin && ctx.reads(sound)) || a, !pinyin && !quiet && sound && h("small", null, ctx.reads(sound)))], (e) => { if (!slip(e)) pick(i); }, "gopt"));
+      const answers = G.shuffle(step.antworten.map((a, i) => [a, i === 0])), buttons = answers.map(([[a, sound]], i) => btn([h("kbd", { "aria-hidden": "true" }, String(i + 1)), h("span", { class: "gw", lang: sound ? own(ctx.reads(sound, a)) : ctx.lang }, (pinyin && ctx.reads(sound, a)) || a, !pinyin && !quiet && sound && h("small", { lang: ctx.readsAs(ctx.reads(sound, a)) }, ctx.reads(sound, a)))], (e) => { if (!slip(e)) pick(i); }, "gopt"));
       const pick = (i) => {
         const [[answer], right] = answers[i];
         if (buttons[i].disabled) return;
@@ -406,7 +406,7 @@ function sheetBody(ctx, w) {
     h("div", { class: `gportrait ${look.id}` }, portrait(look, f.name)),
     h("div", null, h("h1", null, f.name, " ", h("span", { lang: ctx.lang }, f.zeichen)), h("p", { class: "gjob" }, [f.alter, said(f.beruf), said(f.art)].join(" · ")), heartRow(G.hearts(ctx.game, ctx.id, w)), h("p", null, said(f.text)),
       h("div", { class: "gtraits" }, traits.map((t, i) => { const bar = h("i"); bar.style.width = `${f.werte[i] * 20}%`; return h("div", { role: "img", "aria-label": tr("{name}: {n} von 5", { name: t, n: f.werte[i] }) }, h("span", null, t), h("span", { class: "gtrait" }, bar)); })),
-      h("dl", null, fact(tr("Mag"), said(f.mag)), fact(tr("Mag nicht"), said(f.magnicht)), fact(tr("Traum"), said(f.traum)), fact(tr("Spricht"), said(f.spricht)), fact(tr("Geheimnis"), said(f.geheimnis)), word && fact(tr("Ihr Wort"), `${[word.front, ctx.reads(word.reading)].filter(Boolean).join(" ")}, ${word.back}`)),
+      h("dl", null, fact(tr("Mag"), said(f.mag)), fact(tr("Mag nicht"), said(f.magnicht)), fact(tr("Traum"), said(f.traum)), fact(tr("Spricht"), said(f.spricht)), fact(tr("Geheimnis"), said(f.geheimnis)), word && fact(tr("Ihr Wort"), `${[word.front, ctx.reads(word.reading, word.front)].filter(Boolean).join(" ")}, ${word.back}`)),
       h("blockquote", null, said(f.schluss))));
   el.style.setProperty("--who", f.farbe);
   el.style.setProperty("--bg1", f.grund[0]);

@@ -455,3 +455,64 @@ test("reading a text aloud in Pinyin: light tones", () => {
   assert.equal(L.inPinyin(c, "我想跟你一起走走"), "wǒ xiǎng gēn nǐ yīqǐ zǒuzou");
   assert.equal(c.woerter.find(([w]) => w === "教授")[1], "jiàoshòu");
 });
+
+test("kana in Latin letters", () => {
+  const table = { とうきょう: "tōkyō", おおさか: "ōsaka", こんにちは: "konnichiwa", こんばんは: "konbanwa", ちいさい: "chiisai", コーヒー: "kōhī", がっこう: "gakkō", まっちゃ: "matcha", ざっし: "zasshi", ほんや: "hon'ya", きんえん: "kin'en", しんぶん: "shinbun",
+    せんせい: "sensei", おかあさん: "okāsan", おねえさん: "onēsan", くうこう: "kūkō", ひゃく: "hyaku", りょこう: "ryokō", じゅぎょう: "jugyō", つづく: "tsuzuku", パーティー: "pātī", ファイル: "fairu", フィルム: "firumu", ウィスキー: "wisukī", ヴァイオリン: "vaiorin",
+    チェック: "chekku", シェフ: "shefu", フォーク: "fōku", ディスコ: "disuko", トゥー: "tū", みずうみ: "mizuumi", ばあい: "baai", おもう: "omou", では: "dewa", "ほん を": "hon o", へや: "heya", ﾃﾚﾋﾞ: "terebi",
+    "わたし は がくせい です。": "Watashi wa gakusei desu.", "どこ へ いきます か？ えき です！": "Doko e ikimasu ka? Eki desu!", "はい、そう です。": "Hai, sō desu.", "「おはよう」 と いいました。": "“Ohayō” to iimashita.", "3じ に おきます": "3ji ni okimasu" };
+  for (const [kana, want] of Object.entries(table)) assert.equal(L.romaji(kana), want, kana);
+  for (const [kana, text, want] of [["は", "歯", "ha"], ["は", "は", "wa"], ["は が いたい", "歯が痛い", "ha ga itai"], ["すう", "吸う", "suu"], ["おう", "追う", "ou"], ["おう", "王", "ō"]]) assert.equal(L.romaji(kana, text), want, text);
+  assert.equal(L.showReading("とうきょう", "東京", "kana"), "とうきょう");
+  assert.equal(L.showReading("nǐhǎo", "你好", "romaji"), "nǐhǎo");
+  assert.deepEqual(["zh-CN", "ja-JP", "it-IT", ""].map(L.readingKind), ["pinyin", "kana", "", ""]);
+});
+
+const jp = (front, reading, back, id = front) => ({ id, deckId: "j", front, reading, back });
+test("Japanese answers: kanji, kana and every usual Rōmaji", () => {
+  const right = [["東京", "とうきょう", "東京 とうきょう トウキョウ tōkyō tokyo toukyou tookyoo Tôkyô to-kyo toukyoo"], ["新聞", "しんぶん", "shinbun sinbun shimbun shinnbunn"], ["土", "つち", "tsuchi tuti"], ["船", "ふね", "fune hune"], ["時間", "じかん", "jikan zikan"], ["写真", "しゃしん", "shashin syasin"],
+    ["お茶", "おちゃ", "ocha otya o-cha お茶"], ["雑誌", "ざっし", "zasshi zassi"], ["コーヒー", "コーヒー", "kōhī koohii kohi こーひー コーヒー"], ["パーティー", "パーティー", "pātī paatii pati pātii"], ["こんにちは", "こんにちは", "konnichiwa kon'nichiwa konnnitiha"], ["本屋", "ほんや", "hon'ya honya honnya"],
+    ["抹茶", "まっちゃ", "matcha maccha mattya"], ["七", "しち、なな", "shichi nana しち なな"], ["歯", "は", "ha"], ["を", "を", "o wo"], ["〜さん", "〜さん", "san"], ["ありがとう ございます", "ありがとう ございます", "arigatogozaimasu"], ["今日", "きょう", "ｋｙｏｕ"], ["はは", "", "haha"]];
+  for (const [front, reading, typed] of right) for (const x of typed.split(" ")) assert.equal(L.checkWord(x, jp(front, reading, "x"), [], "ja-JP"), "right", `${x} / ${front}`);
+  assert.equal(L.checkWord("arigatou gozaimasu", jp("ありがとうございます", "ありがとう ございます", "danke")), "right");
+  for (const [front, reading, typed] of [["叔母さん", "おばさん", "obaasan obāsan おばあさん"], ["来て", "きて", "kitte"], ["切手", "きって", "kite きて"], ["鍵", "かぎ", "kaki かき"], ["思う", "おもう", "omo"], ["小さい", "ちいさい", "chisa"], ["歯", "は", "wa"], ["東京", "とうきょう", "kyoto n ? -"]])
+    for (const x of typed.split(" ")) assert.equal(L.checkWord(x, jp(front, reading, "x"), [], "ja-JP"), "wrong", `${x} / ${front}`);
+  const aunt = jp("おばさん", "おばさん", "Tante"), grandma = jp("おばあさん", "おばあさん", "Großmutter"), no = jp("いいえ", "いいえ", "nein"), no2 = jp("いや", "いや", "nein");
+  assert.deepEqual(["obasan", "obaasan"].map((x) => L.checkWord(x, grandma, [aunt, grandma])), ["almost", "right"]);
+  assert.equal(L.checkWord("obasan", grandma, [grandma]), "right");
+  assert.equal(L.checkWord("iya", no, [no, no2]), "right");
+  const [a, b, sign] = [jp("橋", "はし", "Brücke"), jp("箸", "ハシ", "Stäbchen"), { ...jp("は", "", "ha"), sign: true }];
+  assert.deepEqual(["Brücke", "Stäbchen", "ha"].map((x) => L.checkHeard(x, a, [a, b, sign])), ["right", "right", "wrong"]);
+});
+
+test("Italian answers: articles and accents are small mistakes", () => {
+  const it = (front, back = "x") => ({ id: front, deckId: "i", front, reading: "", back }), check = (x, c, cards = []) => L.checkWord(x, c, cards, "it-IT");
+  for (const [front, typed, want] of [["il libro", "il libro|Il libro", "right"], ["il libro", "libro|lo libro|un libro", "almost"], ["l'amico, l'amica", "l'amico|l'amica|l’amica|l'amico, l'amica", "right"], ["l'amico, l'amica", "amico|lamica|l amico|un amico", "almost"],
+    ["la città", "la citta|la citta'|città|citta", "almost"], ["perché", "perche|perchè", "almost"], ["c'è", "ce|c'e", "almost"], ["l'acqua", "la acqua|acqua", "almost"], ["gli occhi", "occhi|i occhi", "almost"], ["il cane", "il gatto|gatto|il|", "wrong"], ["essere", "avere", "wrong"], ["il", "la", "wrong"]])
+    for (const x of typed.split("|")) assert.equal(check(x, it(front)), want, `${x} / ${front}`);
+  const car = it("la macchina", "Auto"), auto = it("l'auto, l'automobile", "Auto");
+  assert.equal(check("l'automobile", car, [car, auto]), "right");
+  for (const [typed, back] of [["Freund", "Freund (m.), Freundin (f.)"], ["Freundin", "Freund (m.), Freundin (f.)"], ["you", "you (plural)"], ["Kellner", "Kellner (m.)"]]) assert.equal(L.checkAnswer(typed, back), "right", back);
+  assert.equal(L.checkWord("libro", it("il libro")), "wrong"); // only Italian is judged by Italian rules
+});
+
+const SCRIPT = { schrift: [["Hiragana", "Hiragana", "Hiragana", [["し", "shi"], ["は", "ha"], ["きゃ", "kya"]]]], themen: [["Partikel", "Particles", "Partículas", [0]]], woerter: [["は", "は", "(Thema)", "(topic)"]] };
+test("signs of a script are cards but no words", () => {
+  const signs = L.signCards(SCRIPT, 0, [], "j", "es");
+  assert.deepEqual(signs.map((c) => [c.front, c.back, c.reading, c.group, c.sign]), [["し", "shi", "", "Hiragana", true], ["は", "ha", "", "Hiragana", true], ["きゃ", "kya", "", "Hiragana", true]]);
+  assert.equal(L.signCards(SCRIPT, 0, signs.slice(0, 1), "j", "de").length, 2);
+  assert.equal(L.newCards(SCRIPT, SCRIPT.woerter, signs, "j", "de").length, 1);
+  assert.equal(L.signCards(SCRIPT, 0, L.newCards(SCRIPT, SCRIPT.woerter, [], "j", "de"), "j", "de").length, 3);
+  assert.equal(L.addCards(signs, [{ front: "は", back: "(Thema)" }], "j").length, 1);
+  for (const [x, i, want] of [["shi", 0, "right"], ["si", 0, "right"], ["し", 0, "right"], ["chi", 0, "wrong"], ["ha", 1, "right"], ["wa", 1, "wrong"], ["kya", 2, "right"], ["", 2, "wrong"]]) assert.equal(L.checkSign(x, signs[i]), want, x);
+  const kept = L.normalise({ cards: [{ ...signs[0], id: "a" }, { id: "b", front: "x", back: "y", sign: "" }] }).cards;
+  assert.deepEqual(kept.map((c) => c.sign), [true, undefined]);
+});
+
+test("Japanese patterns are read with the words of the course, and only kanji have families", () => {
+  const w = [["私", "わたし"], ["は", "は"], ["です", "です"], ["学校", "がっこう"], ["学生", "がくせい"], ["大学", "だいがく"], ["テレビ", "テレビ"], ["学ぶ", "まなぶ"]].map(([a, b]) => [a, b, "x", "x"]), c = { woerter: w, lektionen: [{ von: 0, bis: 8 }] };
+  assert.deepEqual(L.inKana(c, "A は B です", "romaji"), { text: "A wa B desu", whole: true });
+  assert.deepEqual(L.inKana(c, "私は学生です", "kana"), { text: "わたし は がくせい です", whole: true });
+  assert.deepEqual(L.inKana(c, "Setz は nach 犬.", "romaji"), { text: "Setz wa nach 犬.", whole: false });
+  assert.deepEqual(L.wordFamilies(c, 0).map(([k]) => k), ["学"]);
+});

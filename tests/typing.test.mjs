@@ -157,3 +157,23 @@ test("words with signs or letters the keyboard lacks", () => {
   assert.equal(T.typable("Æble", "de").type, "Aeble");
   for (const x of ["ni ♥ ni", "Æble", " a  b "]) { const t = T.typable(x, "de"); assert.equal(t.type.length, t.show.length); }
 });
+
+test("Japanese is typed as Rōmaji, long vowels as one letter", () => {
+  const word = (front, reading, id = "de") => { const w = T.vocabItem({ id: "a", front, reading, back: "x" }, id, false)?.word; return w && [w.type, w.show.join(""), w.type.length === w.show.length]; };
+  for (const id of ["de", "us", "uk", "es"]) {
+    assert.deepEqual(word("東京", "とうきょう", id), ["tokyo", "tōkyō", true]);
+    assert.deepEqual(word("本屋", "ほんや", id), ["honya", "hon'ya", true]);
+    assert.deepEqual(word("〜さん", "〜さん", id), ["san", "san", true]);
+    assert.deepEqual(word("ありがとうございます", "ありがとう ございます", id), ["arigato gozaimasu", "arigatō gozaimasu", true]);
+    assert.deepEqual(word("歯", "は", id), ["ha", "ha", true]);
+  }
+});
+
+test("Italian accents: typed where the keyboard can, else only shown", () => {
+  for (const id of ["de", "es"]) for (const ch of "àèéìòù") assert.equal(T.strokes(ch, id).length, 2, `${ch} ${id}`);
+  const word = (front, id, accents) => T.vocabItem({ id: "a", front, reading: "", back: "x" }, id, accents).word;
+  assert.equal(word("la città", "de").type, "la città");
+  assert.deepEqual([word("la città", "us").type, word("la città", "us").show.join("")], ["la citta", "la città"]);
+  assert.equal(word("la città", "es", false).show.join(""), "la citta");
+  assert.equal(word("l'amico, l'amica", "de").type, "l'amico");
+});
