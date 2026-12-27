@@ -14,6 +14,13 @@ Bisher hat jede Figur ein Bild. Diese Posen kommen in den Dialogen schon vor, di
 
 Einbauen: freigestellt als `web/spiel-<name>-<pose>.webp` ablegen, etwa `spiel-mei-lachen.webp`, und die Pose in `web/spiel.json` bei `figur` eintragen: `"posen": ["lachen"]`. Fehlt eine Pose, zeigt das Spiel das Grundbild.
 
+## Bilder für Japanisch und Italienisch
+
+Bis dahin zeigt das Spiel einfache Kulissen und Schattenrisse. Alle Texte zum Einfügen und die Dateinamen stehen in den beiden Listen:
+
+- [ ] **Japanisch:** Karten, Szenen und Posen für Nagi, Hibiki und Akane ([BILDER.md](sprachen/japanisch/BILDER.md))
+- [ ] **Italienisch:** Karten, Szenen und Posen für Nina, Bianca und Livia ([BILDER.md](sprachen/italienisch/BILDER.md))
+
 ## Musik
 
 - [ ] Je Welt ein ruhiges Stück für die Karte: Teehaus am Abend, Nachtmarkt nach dem Regen, Sternwarte bei Nacht
@@ -35,6 +42,7 @@ Gebaut ohne Schnittprogramm, alles aus Code (Quellen liegen auf dem PC im Ordner
 ## Prüfen
 
 - [ ] Chinesische Sätze in `web/spiel.json` von jemandem lesen lassen, der gut Chinesisch kann
+- [ ] Dasselbe für Japanisch und Italienisch. Die Sätze, bei denen es sich am meisten lohnt, stehen in `PRUEFUNG.md` im Ordner der Sprache
 - [ ] Unter Windows und mit echter Vorlesestimme testen
 - [ ] Bei Picsart, ElevenLabs und Gemini nachsehen, ob Bilder und Musik im öffentlichen Repo stehen dürfen
 

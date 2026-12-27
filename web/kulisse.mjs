@@ -33,7 +33,7 @@ function houses(random, y, high, fill, light) {
 }
 /** part: karte, treffen, reden or date; each is a little later in the day than the one before. */
 export const backdrop = (look, part) => once(`${look.id}-${part}`, () => {
-  const [main, dark, light] = look.farbe, random = dice(look.id + part), late = { karte: .1, treffen: .2, reden: .35, date: .6 }[part] || 0, map = part === "karte";
+  const [main, dark, light] = look.farbe, random = dice(look.id + part), late = { karte: .1, treffen: .2, reden: .22, date: .6 }[part] || 0, map = part === "karte";
   const night = "#141a38", tone = (t, n = late) => mix(mix(main, t < 0 ? light : dark, Math.abs(t)), night, n * .7), horizon = map ? 330 : 620;
   const sky = `<linearGradient id="s" x2="0" y2="1"><stop stop-color="${mix(mix(main, light, .35), night, late)}"/><stop offset="1" stop-color="${mix(light, main, late * .4)}"/></linearGradient>`;
   const sun = `<circle cx="${1300 + random() * 300}" cy="${horizon * .55}" r="${map ? 60 : 95}" fill="${mix(light, "#ffffff", .5)}" opacity=".9"/><circle cx="1450" cy="${horizon * .55}" r="420" fill="url(#g)"/>`;
@@ -42,7 +42,8 @@ export const backdrop = (look, part) => once(`${look.id}-${part}`, () => {
   const middle = look.kulisse === "stadt" ? houses(random, horizon + 90, map ? 170 : 330, tone(.35), light)
     : look.kulisse === "meer" ? `<path d="M0 ${horizon + 30}h2000V1125H0z" fill="${tone(.05)}"/>${Array.from({ length: 26 }, () => `<path d="M${(random() * 1900).toFixed()} ${(horizon + 50 + random() * 240).toFixed()}q22-9 44 0t44 0" fill="none" stroke="${light}" stroke-width="4" stroke-linecap="round" opacity=".45"/>`).join("")}`
       : range(random, horizon + 130, 130, 5, tone(.2));
-  const near = map ? range(random, 560, 90, 4, tone(.25)) + range(random, 780, 120, 4, tone(.45)) + range(random, 1000, 110, 3, tone(.65)) : range(random, 900, 60, 3, tone(.55)) + range(random, 1040, 40, 3, tone(.75));
+  const land = (t) => (look.kulisse === "meer" ? mix(mix(light, main, .28), dark, t) : tone(.25 + t)); // sand, not water, under the way
+  const near = map ? range(random, 430, 40, 4, land(0)) + range(random, 660, 100, 4, land(.14)) + range(random, 930, 110, 3, land(.3)) : range(random, 900, 60, 3, tone(.55)) + range(random, 1040, 40, 3, tone(.75));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1125" preserveAspectRatio="xMidYMid slice"><defs>${sky}<radialGradient id="g"><stop stop-color="${light}" stop-opacity=".55"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></radialGradient></defs><path fill="url(#s)" d="M0 0h2000v1125H0z"/>${stars}${sun}${far}${middle}${near}</svg>`;
 });
 /** Head, hair and shoulders in her colour; nobody's face. */
