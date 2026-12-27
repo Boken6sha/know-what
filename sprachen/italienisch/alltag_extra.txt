@@ -1,0 +1,107 @@
+uno||eins|one
+sei||sechs|six
+undici||elf|eleven
+quindici||fünfzehn|fifteen
+quaranta||vierzig|forty
+cinquanta||fünfzig|fifty
+sessanta||sechzig|sixty
+settanta||siebzig|seventy
+ottanta||achtzig|eighty
+novanta||neunzig|ninety
+il mercoledì||Mittwoch|Wednesday
+il fine settimana||Wochenende|weekend
+gennaio||Januar|January
+febbraio||Februar|February
+marzo||März|March
+maggio||Mai|May
+giugno||Juni|June
+luglio||Juli|July
+agosto||August|August
+settembre||September|September
+ottobre||Oktober|October
+novembre||November|November
+dicembre||Dezember|December
+dopodomani||übermorgen|the day after tomorrow
+l'altro ieri||vorgestern|the day before yesterday
+mezzogiorno||zwölf Uhr mittags|noon
+il quarto d'ora||Viertelstunde|quarter of an hour
+Pasqua||Ostern|Easter
+la Germania||Deutschland|Germany
+l'Italia||Italien (f.)|Italy (f.)
+l'Austria||Österreich (f.)|Austria (f.)
+la Svizzera||Schweiz|Switzerland
+austriaco||österreichisch, Österreicher|Austrian
+svizzero||schweizerisch, Schweizer|Swiss
+come va?||wie geht's?|how's it going?
+di niente||gern geschehen|you're welcome, not at all
+piacere mio||ganz meinerseits|the pleasure is mine
+permesso||darf ich?, Erlaubnis|excuse me (to get past or come in), permission
+buon appetito||guten Appetit|enjoy your meal
+buon viaggio||gute Reise|have a good trip
+buona fortuna||viel Glück|good luck
+in bocca al lupo||viel Glück (vor einer Prüfung)|break a leg, good luck
+tanti auguri||alles Gute, herzlichen Glückwunsch|best wishes, happy birthday
+il latte||Milch|milk
+il burro||Butter|butter
+il prosciutto||Schinken|ham
+il pomodoro||Tomate|tomato
+la cipolla||Zwiebel|onion
+l'aglio||Knoblauch (m.)|garlic (m.)
+la carota||Karotte|carrot
+il limone||Zitrone|lemon
+l'arancia||Orange (f.)|orange (f.)
+la fragola||Erdbeere|strawberry
+l'uva||Trauben (f.)|grapes (f.)
+la banana||Banane|banana
+il pepe||Pfeffer|pepper
+il cornetto||Hörnchen, Croissant|croissant
+il panino||belegtes Brötchen|sandwich, roll
+il dolce||Nachtisch, Süßigkeit|dessert, sweet
+l'antipasto||Vorspeise (m.)|starter (m.)
+lo spuntino||Imbiss, kleine Mahlzeit|snack
+la forchetta||Gabel|fork
+il cucchiaio||Löffel|spoon
+il tovagliolo||Serviette|napkin
+il menù||Speisekarte|menu
+la mancia||Trinkgeld|tip
+lo scontrino||Kassenbon|receipt
+i contanti||Bargeld|cash
+la carta di credito||Kreditkarte|credit card
+il bancomat||Geldautomat, Bankkarte|cash machine, debit card
+lo sconto||Rabatt|discount
+la taglia||Größe (Kleidung)|size (clothes)
+la cassa||Kasse|checkout
+il sacchetto||Tüte|bag
+la farmacia||Apotheke|pharmacy
+il binario||Gleis|platform, track
+il bagaglio||Gepäck|luggage
+la prenotazione||Reservierung|booking
+la vista||Aussicht, Sehkraft|view, sight
+il francobollo||Briefmarke|stamp
+la cartolina||Postkarte|postcard
+l'ombrello||Regenschirm (m.)|umbrella (m.)
+lo zaino||Rucksack|backpack
+la gonna||Rock|skirt
+il maglione||Pullover|jumper, sweater
+la calza||Socke, Strumpf|sock, stocking
+il cappotto||Mantel|coat
+arancione||orange (Farbe)|orange (colour)
+marrone||braun|brown
+azzurro||hellblau|light blue
+la febbre||Fieber|fever
+la tosse||Husten|cough
+il raffreddore||Erkältung|cold (illness)
+il sapone||Seife|soap
+l'asciugamano||Handtuch (m.)|towel (m.)
+il frigorifero||Kühlschrank|fridge
+il piano terra||Erdgeschoss|ground floor
+il vicolo||Gasse|alley, lane
+la piazza||Platz (in der Stadt)|square
+la fontana||Brunnen|fountain
+il semaforo||Ampel|traffic lights
+la password||Passwort|password
+il caricatore||Ladegerät|charger
+nevicare||schneien|to snow
+la nebbia||Nebel|fog
+la farfalla||Schmetterling|butterfly
+l'ape||Biene (f.)|bee (f.)

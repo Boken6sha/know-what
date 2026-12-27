@@ -1,0 +1,287 @@
+# Verben: Wort|verb|io, tu, lui, noi, voi, loro|Vergangenheit   (zwei Formen: nur lui, loro; eine: nur lui)
+# Hauptwörter: Wort|mehrzahl|Form   Eigenschaften: Wort|form|weiblich|Mehrzahl männlich|Mehrzahl weiblich
+essere|verb|sono, sei, è, siamo, siete, sono|sono stato, sono stata
+capire|verb|capisco, capisci, capisce, capiamo, capite, capiscono|ho capito
+avere|verb|ho, hai, ha, abbiamo, avete, hanno|ho avuto
+stare|verb|sto, stai, sta, stiamo, state, stanno|sono stato, sono stata
+piacere|verb|piace, piacciono|mi è piaciuto
+chiamarsi|verb|mi chiamo, ti chiami, si chiama, ci chiamiamo, vi chiamate, si chiamano|
+andare|verb|vado, vai, va, andiamo, andate, vanno|sono andato, sono andata
+venire|verb|vengo, vieni, viene, veniamo, venite, vengono|sono venuto, sono venuta
+volere|verb|voglio, vuoi, vuole, vogliamo, volete, vogliono|ho voluto
+fare|verb|faccio, fai, fa, facciamo, fate, fanno|ho fatto
+potere|verb|posso, puoi, può, possiamo, potete, possono|ho potuto
+sentire|verb|sento, senti, sente, sentiamo, sentite, sentono|ho sentito
+ascoltare|verb|ascolto, ascolti, ascolta, ascoltiamo, ascoltate, ascoltano|ho ascoltato
+sapere|verb|so, sai, sa, sappiamo, sapete, sanno|ho saputo
+dire|verb|dico, dici, dice, diciamo, dite, dicono|ho detto
+parlare|verb|parlo, parli, parla, parliamo, parlate, parlano|ho parlato
+dovere|verb|devo, devi, deve, dobbiamo, dovete, devono|ho dovuto
+vedere|verb|vedo, vedi, vede, vediamo, vedete, vedono|ho visto
+prendere|verb|prendo, prendi, prende, prendiamo, prendete, prendono|ho preso
+bere|verb|bevo, bevi, beve, beviamo, bevete, bevono|ho bevuto
+mangiare|verb|mangio, mangi, mangia, mangiamo, mangiate, mangiano|ho mangiato
+aspettare|verb|aspetto, aspetti, aspetta, aspettiamo, aspettate, aspettano|ho aspettato
+arrivare|verb|arrivo, arrivi, arriva, arriviamo, arrivate, arrivano|sono arrivato, sono arrivata
+amare|verb|amo, ami, ama, amiamo, amate, amano|ho amato
+ridere|verb|rido, ridi, ride, ridiamo, ridete, ridono|ho riso
+cercare|verb|cerco, cerchi, cerca, cerchiamo, cercate, cercano|ho cercato
+trovare|verb|trovo, trovi, trova, troviamo, trovate, trovano|ho trovato
+camminare|verb|cammino, cammini, cammina, camminiamo, camminate, camminano|ho camminato
+guardare|verb|guardo, guardi, guarda, guardiamo, guardate, guardano|ho guardato
+aiutare|verb|aiuto, aiuti, aiuta, aiutiamo, aiutate, aiutano|ho aiutato
+pensare|verb|penso, pensi, pensa, pensiamo, pensate, pensano|ho pensato
+credere|verb|credo, credi, crede, crediamo, credete, credono|ho creduto
+ricordare|verb|ricordo, ricordi, ricorda, ricordiamo, ricordate, ricordano|ho ricordato
+sperare|verb|spero, speri, spera, speriamo, sperate, sperano|ho sperato
+lavorare|verb|lavoro, lavori, lavora, lavoriamo, lavorate, lavorano|ho lavorato
+abitare|verb|abito, abiti, abita, abitiamo, abitate, abitano|ho abitato
+conoscere|verb|conosco, conosci, conosce, conosciamo, conoscete, conoscono|ho conosciuto
+cucinare|verb|cucino, cucini, cucina, cuciniamo, cucinate, cucinano|ho cucinato
+assaggiare|verb|assaggio, assaggi, assaggia, assaggiamo, assaggiate, assaggiano|ho assaggiato
+restare|verb|resto, resti, resta, restiamo, restate, restano|sono restato, sono restata
+tornare|verb|torno, torni, torna, torniamo, tornate, tornano|sono tornato, sono tornata
+chiedere|verb|chiedo, chiedi, chiede, chiediamo, chiedete, chiedono|ho chiesto
+rispondere|verb|rispondo, rispondi, risponde, rispondiamo, rispondete, rispondono|ho risposto
+dare|verb|do, dai, dà, diamo, date, danno|ho dato
+sembrare|verb|sembro, sembri, sembra, sembriamo, sembrate, sembrano|mi è sembrato
+lasciare|verb|lascio, lasci, lascia, lasciamo, lasciate, lasciano|ho lasciato
+vivere|verb|vivo, vivi, vive, viviamo, vivete, vivono|ho vissuto
+portare|verb|porto, porti, porta, portiamo, portate, portano|ho portato
+mettere|verb|metto, metti, mette, mettiamo, mettete, mettono|ho messo
+morire|verb|muoio, muori, muore, moriamo, morite, muoiono|sono morto, sono morta
+riuscire|verb|riesco, riesci, riesce, riusciamo, riuscite, riescono|sono riuscito, sono riuscita
+succedere|verb|succede, succedono|è successo
+finire|verb|finisco, finisci, finisce, finiamo, finite, finiscono|ho finito
+perdere|verb|perdo, perdi, perde, perdiamo, perdete, perdono|ho perso
+tenere|verb|tengo, tieni, tiene, teniamo, tenete, tengono|ho tenuto
+uscire|verb|esco, esci, esce, usciamo, uscite, escono|sono uscito, sono uscita
+scrivere|verb|scrivo, scrivi, scrive, scriviamo, scrivete, scrivono|ho scritto
+entrare|verb|entro, entri, entra, entriamo, entrate, entrano|sono entrato, sono entrata
+dispiacere|verb|dispiace, dispiacciono|mi è dispiaciuto
+rimanere|verb|rimango, rimani, rimane, rimaniamo, rimanete, rimangono|sono rimasto, sono rimasta
+comprare|verb|compro, compri, compra, compriamo, comprate, comprano|ho comprato
+aprire|verb|apro, apri, apre, apriamo, aprite, aprono|ho aperto
+giocare|verb|gioco, giochi, gioca, giochiamo, giocate, giocano|ho giocato
+rendere|verb|rendo, rendi, rende, rendiamo, rendete, rendono|ho reso
+pagare|verb|pago, paghi, paga, paghiamo, pagate, pagano|ho pagato
+imparare|verb|imparo, impari, impara, impariamo, imparate, imparano|ho imparato
+leggere|verb|leggo, leggi, legge, leggiamo, leggete, leggono|ho letto
+permettere|verb|permetto, permetti, permette, permettiamo, permettete, permettono|ho permesso
+sedere|verb|siedo, siedi, siede, sediamo, sedete, siedono|mi sono seduto, mi sono seduta
+dormire|verb|dormo, dormi, dorme, dormiamo, dormite, dormono|ho dormito
+costruire|verb|costruisco, costruisci, costruisce, costruiamo, costruite, costruiscono|ho costruito
+scoprire|verb|scopro, scopri, scopre, scopriamo, scoprite, scoprono|ho scoperto
+vincere|verb|vinco, vinci, vince, vinciamo, vincete, vincono|ho vinto
+mancare|verb|manco, manchi, manca, manchiamo, mancate, mancano|mi è mancato
+chiudere|verb|chiudo, chiudi, chiude, chiudiamo, chiudete, chiudono|ho chiuso
+cominciare|verb|comincio, cominci, comincia, cominciamo, cominciate, cominciano|ho cominciato
+dimenticare|verb|dimentico, dimentichi, dimentica, dimentichiamo, dimenticate, dimenticano|ho dimenticato
+correre|verb|corro, corri, corre, corriamo, correte, corrono|ho corso
+intendere|verb|intendo, intendi, intende, intendiamo, intendete, intendono|ho inteso
+studiare|verb|studio, studi, studia, studiamo, studiate, studiano|ho studiato
+muovere|verb|muovo, muovi, muove, muoviamo, muovete, muovono|ho mosso
+smettere|verb|smetto, smetti, smette, smettiamo, smettete, smettono|ho smesso
+scegliere|verb|scelgo, scegli, sceglie, scegliamo, scegliete, scelgono|ho scelto
+alzarsi|verb|mi alzo, ti alzi, si alza, ci alziamo, vi alzate, si alzano|mi sono alzato, mi sono alzata
+divertirsi|verb|mi diverto, ti diverti, si diverte, ci divertiamo, vi divertite, si divertono|mi sono divertito, mi sono divertita
+crescere|verb|cresco, cresci, cresce, cresciamo, crescete, crescono|sono cresciuto, sono cresciuta
+preferire|verb|preferisco, preferisci, preferisce, preferiamo, preferite, preferiscono|ho preferito
+nascondere|verb|nascondo, nascondi, nasconde, nascondiamo, nascondete, nascondono|ho nascosto
+parere|verb|pare, paiono|mi è parso
+partire|verb|parto, parti, parte, partiamo, partite, partono|sono partito, sono partita
+nascere|verb|nasco, nasci, nasce, nasciamo, nascete, nascono|sono nato, sono nata
+togliere|verb|tolgo, togli, toglie, togliamo, togliete, tolgono|ho tolto
+decidere|verb|decido, decidi, decide, decidiamo, decidete, decidono|ho deciso
+offrire|verb|offro, offri, offre, offriamo, offrite, offrono|ho offerto
+pulire|verb|pulisco, pulisci, pulisce, puliamo, pulite, puliscono|ho pulito
+costare|verb|costa, costano|è costato
+piangere|verb|piango, piangi, piange, piangiamo, piangete, piangono|ho pianto
+promettere|verb|prometto, prometti, promette, promettiamo, promettete, promettono|ho promesso
+colpire|verb|colpisco, colpisci, colpisce, colpiamo, colpite, colpiscono|ho colpito
+accadere|verb|accade, accadono|è accaduto
+valere|verb|vale, valgono|è valso
+esistere|verb|esiste, esistono|è esistito
+proteggere|verb|proteggo, proteggi, protegge, proteggiamo, proteggete, proteggono|ho protetto
+mantenere|verb|mantengo, mantieni, mantiene, manteniamo, mantenete, mantengono|ho mantenuto
+fingere|verb|fingo, fingi, finge, fingiamo, fingete, fingono|ho finto
+svegliarsi|verb|mi sveglio, ti svegli, si sveglia, ci svegliamo, vi svegliate, si svegliano|mi sono svegliato, mi sono svegliata
+risolvere|verb|risolvo, risolvi, risolve, risolviamo, risolvete, risolvono|ho risolto
+raccogliere|verb|raccolgo, raccogli, raccoglie, raccogliamo, raccogliete, raccolgono|ho raccolto
+scendere|verb|scendo, scendi, scende, scendiamo, scendete, scendono|sono sceso, sono scesa
+sorridere|verb|sorrido, sorridi, sorride, sorridiamo, sorridete, sorridono|ho sorriso
+convincere|verb|convinco, convinci, convince, convinciamo, convincete, convincono|ho convinto
+salire|verb|salgo, sali, sale, saliamo, salite, salgono|sono salito, sono salita
+ammettere|verb|ammetto, ammetti, ammette, ammettiamo, ammettete, ammettono|ho ammesso
+aggiungere|verb|aggiungo, aggiungi, aggiunge, aggiungiamo, aggiungete, aggiungono|ho aggiunto
+scommettere|verb|scommetto, scommetti, scommette, scommettiamo, scommettete, scommettono|ho scommesso
+trasferirsi|verb|mi trasferisco, ti trasferisci, si trasferisce, ci trasferiamo, vi trasferite, si trasferiscono|mi sono trasferito, mi sono trasferita
+riconoscere|verb|riconosco, riconosci, riconosce, riconosciamo, riconoscete, riconoscono|ho riconosciuto
+condividere|verb|condivido, condividi, condivide, condividiamo, condividete, condividono|ho condiviso
+soffrire|verb|soffro, soffri, soffre, soffriamo, soffrite, soffrono|ho sofferto
+riposarsi|verb|mi riposo, ti riposi, si riposa, ci riposiamo, vi riposate, si riposano|mi sono riposato, mi sono riposata
+spingere|verb|spingo, spingi, spinge, spingiamo, spingete, spingono|ho spinto
+bisognare|verb|bisogna|
+dipendere|verb|dipendo, dipendi, dipende, dipendiamo, dipendete, dipendono|
+capitare|verb|capita, capitano|è capitato
+accendere|verb|accendo, accendi, accende, accendiamo, accendete, accendono|ho acceso
+discutere|verb|discuto, discuti, discute, discutiamo, discutete, discutono|ho discusso
+coprire|verb|copro, copri, copre, copriamo, coprite, coprono|ho coperto
+dipingere|verb|dipingo, dipingi, dipinge, dipingiamo, dipingete, dipingono|ho dipinto
+rompere|verb|rompo, rompi, rompe, rompiamo, rompete, rompono|ho rotto
+trascorrere|verb|trascorro, trascorri, trascorre, trascorriamo, trascorrete, trascorrono|ho trascorso
+spendere|verb|spendo, spendi, spende, spendiamo, spendete, spendono|ho speso
+suggerire|verb|suggerisco, suggerisci, suggerisce, suggeriamo, suggerite, suggeriscono|ho suggerito
+impazzire|verb|impazzisco, impazzisci, impazzisce, impazziamo, impazzite, impazziscono|sono impazzito, sono impazzita
+dividere|verb|divido, dividi, divide, dividiamo, dividete, dividono|ho diviso
+rivedere|verb|rivedo, rivedi, rivede, rivediamo, rivedete, rivedono|ho rivisto
+fallire|verb|fallisco, fallisci, fallisce, falliamo, fallite, falliscono|ho fallito
+riflettere|verb|rifletto, rifletti, riflette, riflettiamo, riflettete, riflettono|ho riflesso
+riempire|verb|riempio, riempi, riempie, riempiamo, riempite, riempiono|ho riempito
+rilassarsi|verb|mi rilasso, ti rilassi, si rilassa, ci rilassiamo, vi rilassate, si rilassano|mi sono rilassato, mi sono rilassata
+spegnere|verb|spengo, spegni, spegne, spegniamo, spegnete, spengono|ho spento
+sparire|verb|sparisco, sparisci, sparisce, spariamo, sparite, spariscono|sono sparito, sono sparita
+vestirsi|verb|mi vesto, ti vesti, si veste, ci vestiamo, vi vestite, si vestono|mi sono vestito, mi sono vestita
+piovere|verb|piove|ha piovuto, è piovuto
+tradurre|verb|traduco, traduci, traduce, traduciamo, traducete, traducono|ho tradotto
+esprimere|verb|esprimo, esprimi, esprime, esprimiamo, esprimete, esprimono|ho espresso
+prevedere|verb|prevedo, prevedi, prevede, prevediamo, prevedete, prevedono|ho previsto
+restituire|verb|restituisco, restituisci, restituisce, restituiamo, restituite, restituiscono|ho restituito
+arrendersi|verb|mi arrendo, ti arrendi, si arrende, ci arrendiamo, vi arrendete, si arrendono|mi sono arreso, mi sono arresa
+interrompere|verb|interrompo, interrompi, interrompe, interrompiamo, interrompete, interrompono|ho interrotto
+descrivere|verb|descrivo, descrivi, descrive, descriviamo, descrivete, descrivono|ho descritto
+durare|verb|dura, durano|è durato
+guarire|verb|guarisco, guarisci, guarisce, guariamo, guarite, guariscono|sono guarito, sono guarita
+nevicare|verb|nevica|ha nevicato, è nevicato
+l'amico, l'amica|mehrzahl|gli amici, le amiche
+la barca|mehrzahl|le barche
+il caffè|mehrzahl|i caffè
+la radio|mehrzahl|le radio
+il bar|mehrzahl|i bar
+la città|mehrzahl|le città
+il bosco|mehrzahl|i boschi
+la pioggia|mehrzahl|le piogge
+la mano|mehrzahl|le mani
+l'uomo|mehrzahl|gli uomini
+l'uovo|mehrzahl|le uova
+il problema|mehrzahl|i problemi
+la moglie|mehrzahl|le mogli
+il gioco|mehrzahl|i giochi
+la realtà|mehrzahl|le realtà
+l'auto|mehrzahl|le auto
+il film|mehrzahl|i film
+il sacco|mehrzahl|i sacchi
+la verità|mehrzahl|le verità
+la foto|mehrzahl|le foto
+lo zio, la zia|mehrzahl|gli zii, le zie
+il medico|mehrzahl|i medici
+il papà|mehrzahl|i papà
+il paio|mehrzahl|le paia
+il re|mehrzahl|i re
+il programma|mehrzahl|i programmi
+la possibilità|mehrzahl|le possibilità
+il computer|mehrzahl|i computer
+la ricerca|mehrzahl|le ricerche
+il fuoco|mehrzahl|i fuochi
+il sistema|mehrzahl|i sistemi
+il braccio|mehrzahl|le braccia
+il luogo|mehrzahl|i luoghi
+la bocca|mehrzahl|le bocche
+la banca|mehrzahl|le banche
+l'università|mehrzahl|le università
+la società|mehrzahl|le società
+il dito|mehrzahl|le dita
+il video|mehrzahl|i video
+la spiaggia|mehrzahl|le spiagge
+l'energia|mehrzahl|le energie
+l'età|mehrzahl|le età
+l'attività|mehrzahl|le attività
+il parco|mehrzahl|i parchi
+la serie|mehrzahl|le serie
+l'artista|mehrzahl|gli artisti, le artiste
+il collega, la collega|mehrzahl|i colleghi, le colleghe
+la biblioteca|mehrzahl|le biblioteche
+l'infermiere, l'infermiera|mehrzahl|gli infermieri, le infermiere
+il pianeta|mehrzahl|i pianeti
+l'orecchio|mehrzahl|le orecchie
+il test|mehrzahl|i test
+il lago|mehrzahl|i laghi
+l'opportunità|mehrzahl|le opportunità
+il fantasma|mehrzahl|i fantasmi
+la domenica|mehrzahl|le domeniche
+l'autobus|mehrzahl|gli autobus
+l'hotel|mehrzahl|gli hotel
+il club|mehrzahl|i club
+lo sport|mehrzahl|gli sport
+la tecnologia|mehrzahl|le tecnologie
+la difficoltà|mehrzahl|le difficoltà
+il cinema|mehrzahl|i cinema
+la qualità|mehrzahl|le qualità
+la doccia|mehrzahl|le docce
+il ginocchio|mehrzahl|le ginocchia
+il giornalista, la giornalista|mehrzahl|i giornalisti, le giornaliste
+il gemello, la gemella|mehrzahl|i gemelli, le gemelle
+la valigia|mehrzahl|le valigie
+la moto|mehrzahl|le moto
+il trucco|mehrzahl|i trucchi
+la camicia|mehrzahl|le camicie
+il buco|mehrzahl|i buchi
+la pubblicità|mehrzahl|le pubblicità
+la giacca|mehrzahl|le giacche
+la tasca|mehrzahl|le tasche
+il succo|mehrzahl|i succhi
+il cuoco, la cuoca|mehrzahl|i cuochi, le cuoche
+l'albergo|mehrzahl|gli alberghi
+il musicista, la musicista|mehrzahl|i musicisti, le musiciste
+il fungo|mehrzahl|i funghi
+l'arancia|mehrzahl|le arance
+il menù|mehrzahl|i menù
+la mancia|mehrzahl|le mance
+il bancomat|mehrzahl|i bancomat
+la farmacia|mehrzahl|le farmacie
+la password|mehrzahl|le password
+bello|form|bella|belli, bei|belle
+buono|form|buona|buoni|buone
+questo|form|questa|questi|queste
+quello|form|quella|quelli, quei|quelle
+mio|form|mia|miei|mie
+tuo|form|tua|tuoi|tue
+suo|form|sua|suoi|sue
+nostro|form|nostra|nostri|nostre
+italiano|form|italiana|italiani|italiane
+felice|form|felice|felici|felici
+stanco|form|stanca|stanchi|stanche
+dolce|form|dolce|dolci|dolci
+grande|form|grande|grandi|grandi
+altro|form|altra|altri|altre
+tutto|form|tutta|tutti|tutte
+quanto|form|quanta|quanti|quante
+molto|form|molta|molti|molte
+troppo|form|troppa|troppi|troppe
+poco|form|poca|pochi|poche
+quale|form|quale|quali|quali
+bravo|form|brava|bravi|brave
+bianco|form|bianca|bianchi|bianche
+lungo|form|lunga|lunghi|lunghe
+simpatico|form|simpatica|simpatici|simpatiche
+tedesco|form|tedesca|tedeschi|tedesche
+antico|form|antica|antichi|antiche
+fresco|form|fresca|freschi|fresche
+giovane|form|giovane|giovani|giovani
+facile|form|facile|facili|facili
+forte|form|forte|forti|forti
+verde|form|verde|verdi|verdi
+inglese|form|inglese|inglesi|inglesi
+francese|form|francese|francesi|francesi
+largo|form|larga|larghi|larghe
+unico|form|unica|unici|uniche
+ricco|form|ricca|ricchi|ricche
+greco|form|greca|greci|greche
+sporco|form|sporca|sporchi|sporche
+economico|form|economica|economici|economiche
+romantico|form|romantica|romantici|romantiche
+vecchio|form|vecchia|vecchi|vecchie
+austriaco|form|austriaca|austriaci|austriache
+azzurro|form|azzurra|azzurri|azzurre
+blu|form|blu|blu|blu
+il signore, la signora|kurz|il signor Rossi

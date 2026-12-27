@@ -1,0 +1,130 @@
+Ciao, come stai?|Hallo, wie geht es dir?|Hi, how are you?
+Bene, grazie. E tu?|Gut, danke. Und dir?|Fine, thanks. And you?
+Io sto bene.|Mir geht es gut.|I'm fine.
+Non capisco.|Ich verstehe nicht.|I don't understand.
+Come ti chiami?|Wie heißt du?|What's your name?
+Mi chiamo …|Ich heiße …|My name is …
+Lei come sta?|Wie geht es Ihnen?|How are you? (polite)
+Piacere!|Freut mich!|Nice to meet you!
+Chi sei?|Wer bist du?|Who are you?
+Di dove sei?|Woher kommst du?|Where are you from?
+Dove vai?|Wohin gehst du?|Where are you going?
+Che cosa vuoi?|Was möchtest du?|What do you want?
+Mi piace molto.|Das gefällt mir sehr.|I like it a lot.
+Ti piace?|Gefällt es dir?|Do you like it?
+Anche a me piace.|Mir gefällt es auch.|I like it too.
+Anch'io.|Ich auch.|Me too.
+Che bello!|Wie schön!|How nice!
+Che cosa fai oggi?|Was machst du heute?|What are you doing today?
+Perché no?|Warum nicht?|Why not?
+Sono felice.|Ich bin glücklich.|I'm happy.
+Non posso.|Ich kann nicht.|I can't.
+Andiamo insieme?|Gehen wir zusammen?|Shall we go together?
+A domani!|Bis morgen!|See you tomorrow!
+Non lo so.|Ich weiß es nicht.|I don't know.
+È vero.|Das stimmt.|That's true.
+Mi senti?|Hörst du mich?|Can you hear me?
+Come si dice?|Wie sagt man das?|How do you say it?
+Parli italiano?|Sprichst du Italienisch?|Do you speak Italian?
+Parlo solo un po' di italiano.|Ich spreche nur ein bisschen Italienisch.|I only speak a little Italian.
+Che cosa vuol dire?|Was bedeutet das?|What does it mean?
+Vuoi bere qualcosa?|Möchtest du etwas trinken?|Would you like something to drink?
+Devo andare.|Ich muss gehen.|I have to go.
+Ci vediamo domani.|Wir sehen uns morgen.|See you tomorrow.
+Ci vediamo dopo.|Wir sehen uns später.|See you later.
+Ho fame.|Ich habe Hunger.|I'm hungry.
+Ho sete.|Ich habe Durst.|I'm thirsty.
+Ho freddo.|Mir ist kalt.|I'm cold.
+Fa caldo oggi.|Heute ist es warm.|It's hot today.
+Che tempo fa?|Wie ist das Wetter?|What's the weather like?
+Che ore sono?|Wie spät ist es?|What time is it?
+A che ora?|Um wie viel Uhr?|At what time?
+Sono stanco.|Ich bin müde. (sagt ein Mann)|I'm tired. (said by a man)
+Sono stanca.|Ich bin müde. (sagt eine Frau)|I'm tired. (said by a woman)
+È tardi.|Es ist spät.|It's late.
+Quanto costa?|Wie viel kostet das?|How much is it?
+Aspetta un po'.|Warte ein bisschen.|Wait a bit.
+Che fai stasera?|Was machst du heute Abend?|What are you doing tonight?
+Più piano, per favore.|Langsamer, bitte.|More slowly, please.
+Puoi aiutarmi?|Kannst du mir helfen?|Can you help me?
+Cerco un bar qui vicino.|Ich suche eine Bar hier in der Nähe.|I'm looking for a bar nearby.
+Ti amo.|Ich liebe dich.|I love you.
+Ti voglio bene.|Ich hab dich lieb.|I care about you.
+Davvero?|Wirklich?|Really?
+Così così.|So lala.|So-so.
+Hai paura?|Hast du Angst?|Are you afraid?
+Lo spero.|Das hoffe ich.|I hope so.
+Credo di sì.|Ich glaube ja.|I think so.
+Credo di no.|Ich glaube nicht.|I don't think so.
+Che lavoro fai?|Was machst du beruflich?|What do you do for work?
+Dove abiti?|Wo wohnst du?|Where do you live?
+È troppo!|Das ist zu viel!|That's too much!
+Meglio tardi che mai.|Besser spät als nie.|Better late than never.
+Che cosa mangiamo per cena?|Was essen wir zu Abend?|What are we having for dinner?
+Posso chiederti una cosa?|Darf ich dich etwas fragen?|Can I ask you something?
+Ecco a te.|Hier, bitte. (zu einem Freund)|Here you are. (to a friend)
+Un'altra volta.|Ein anderes Mal.|Another time.
+Mi dispiace.|Es tut mir leid.|I'm sorry.
+Non importa.|Das macht nichts.|It doesn't matter.
+Che cosa è successo?|Was ist passiert?|What happened?
+Va bene.|In Ordnung.|All right.
+Non c'è problema.|Kein Problem.|No problem.
+Certo!|Klar!|Of course!
+Dimmi.|Sag schon. / Ja, bitte?|Tell me. / Yes?
+Dammi un momento.|Gib mir einen Moment.|Give me a moment.
+Sei sicuro?|Bist du sicher?|Are you sure?
+Sono pronto.|Ich bin bereit.|I'm ready.
+Quanti anni hai?|Wie alt bist du?|How old are you?
+Hai ragione.|Du hast recht.|You're right.
+Mi fai un favore?|Tust du mir einen Gefallen?|Can you do me a favour?
+D'accordo.|Einverstanden.|Agreed.
+Che peccato!|Wie schade!|What a pity!
+Non vedo l'ora!|Ich kann es kaum erwarten!|I can't wait!
+Non ti preoccupare.|Mach dir keine Sorgen.|Don't worry.
+Mi manchi.|Du fehlst mir.|I miss you.
+Vieni qui!|Komm her!|Come here!
+Basta così, grazie.|Das reicht, danke.|That's enough, thanks.
+Subito!|Sofort!|Right away!
+Che cosa significa questa parola?|Was bedeutet dieses Wort?|What does this word mean?
+Facciamo un giro?|Drehen wir eine Runde?|Shall we go for a stroll?
+Andiamo al cinema?|Gehen wir ins Kino?|Shall we go to the cinema?
+Non ce la faccio più.|Ich kann nicht mehr.|I can't take it any more.
+Avanti!|Herein!|Come in!
+Mi sono divertito molto.|Ich hatte viel Spaß.|I had a lot of fun.
+Il conto, per favore.|Die Rechnung, bitte.|The bill, please.
+Posso pagare con la carta?|Kann ich mit Karte zahlen?|Can I pay by card?
+Quando parte il treno?|Wann fährt der Zug ab?|When does the train leave?
+Che cosa mi consigli?|Was empfiehlst du mir?|What do you recommend?
+Ho voglia di un gelato.|Ich habe Lust auf ein Eis.|I feel like an ice cream.
+Hai tempo stasera?|Hast du heute Abend Zeit?|Are you free tonight?
+Ti va di uscire?|Hast du Lust auszugehen?|Do you feel like going out?
+Sei molto gentile.|Du bist sehr nett.|You're very kind.
+Che cosa pensi?|Was denkst du?|What do you think?
+Finalmente!|Endlich!|At last!
+Tocca a te.|Du bist dran.|It's your turn.
+Hai fatto un errore.|Du hast einen Fehler gemacht.|You made a mistake.
+Come arrivo alla stazione?|Wie komme ich zum Bahnhof?|How do I get to the station?
+Sempre dritto.|Immer geradeaus.|Straight ahead.
+A destra o a sinistra?|Rechts oder links?|Right or left?
+Mi scusi, dov'è il bagno?|Entschuldigen Sie, wo ist die Toilette?|Excuse me, where is the bathroom?
+Vorrei un tavolo per due.|Ich hätte gern einen Tisch für zwei.|I'd like a table for two.
+Vorrei prenotare una camera.|Ich möchte ein Zimmer buchen.|I'd like to book a room.
+È occupato questo posto?|Ist dieser Platz besetzt?|Is this seat taken?
+Non mi sento bene.|Ich fühle mich nicht gut.|I don't feel well.
+Ho mal di testa.|Ich habe Kopfschmerzen.|I have a headache.
+Chiama un medico!|Ruf einen Arzt!|Call a doctor!
+Buon compleanno!|Alles Gute zum Geburtstag!|Happy birthday!
+Buon Natale!|Frohe Weihnachten!|Merry Christmas!
+Salute!|Prost! / Gesundheit!|Cheers! / Bless you!
+Tutto a posto.|Alles in Ordnung.|Everything's fine.
+Mi sono perso.|Ich habe mich verlaufen.|I'm lost.
+Lasciami in pace.|Lass mich in Ruhe.|Leave me alone.
+Ho cambiato idea.|Ich habe es mir anders überlegt.|I changed my mind.
+Dipende.|Kommt darauf an.|It depends.
+Sbrigati!|Beeil dich!|Hurry up!
+Lascia perdere.|Vergiss es. / Lass gut sein.|Never mind.
+Non fa niente.|Macht nichts.|It doesn't matter.
+In bocca al lupo!|Viel Glück!|Good luck!
+Buona giornata!|Einen schönen Tag noch!|Have a nice day!
+Buona serata!|Einen schönen Abend noch!|Have a nice evening!
+Purtroppo no.|Leider nicht.|Unfortunately not.
