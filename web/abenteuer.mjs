@@ -231,7 +231,7 @@ function play(ctx, w, l, worlds) {
   const slip = (e) => e.detail > 1 || (e.detail === 1 && performance.now() - drawn < 300);
   const go = (text, next) => { const b = btn(text, next, "main big"); queueMicrotask(() => { if (b.isConnected) keys = (e) => (e.key === "Enter" || e.key === " ") && !document.activeElement?.closest("button:not(:disabled), a, input:not(:disabled)") && (next(), true); }); return b; };
   const pinyin = ctx.script === "pinyin", quiet = ctx.script === "zeichen";
-  const wordText = (x) => h("span", { class: "gw", lang: pinyin && x.reading ? ctx.readsAs(ctx.reads(x.reading, x.front)) : ctx.lang }, pinyin && x.reading ? ctx.reads(x.reading, x.front) : x.front, !pinyin && !quiet && x.reading && h("small", { lang: ctx.readsAs(ctx.reads(x.reading, x.front)) }, ctx.reads(x.reading, x.front)));
+  const wordText = (x) => h("span", { class: "gw", lang: pinyin && x.reading ? ctx.readsAs(ctx.reads(x.reading, x.front)) : ctx.lang }, pinyin && x.reading ? ctx.reads(x.reading, x.front) : x.front, !pinyin && !quiet && x.reading && ctx.reads(x.reading, x.front) !== x.front && h("small", { lang: ctx.readsAs(ctx.reads(x.reading, x.front)) }, ctx.reads(x.reading, x.front)));
   const hear = (x) => iconBtn("sound", tr("Vorlesen"), () => ctx.speak(x.front), "round");
 
   /** New words to look at, five at a time, before they are asked. */

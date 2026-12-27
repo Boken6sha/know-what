@@ -943,7 +943,7 @@ const scriptPicker = (course) => { const options = SCRIPTS(course.sprache), styl
 const courseSetup = (course) => form(tr("Wie willst du lernen?"), [
   { key: "perWeek", label: tr("Wie oft pro Woche?"), options: [1, 2, 3, 4, 5, 6, 7].map((n) => [String(n), tr("{n}-mal", { n })]) },
   ...(SCRIPTS(course.sprache) ? [{ key: "script", label: tr("Was willst du lernen?"), options: SCRIPTS(course.sprache) }] : []),
-  ...(courseStyle(course.id) ? [{ key: "reading", label: tr("Lesung schreiben als"), options: [["romaji", tr("Rōmaji (lateinische Buchstaben)")], ["kana", tr("Kana (japanische Silbenschrift)")]] }] : []),
+  ...(courseStyle(course.id) ? [{ key: "reading", label: tr("Lesung schreiben als"), options: [["romaji", "Rōmaji (a, i, u)"], ["kana", "Kana (あ, い, う)"]] }] : []),
 ], { perWeek: String(perWeekOf(course.id)), script: scriptOf(course.id), reading: courseStyle(course.id) }, (v) => { setupDeck(course, { ...v, perWeek: Number(v.perWeek) }); commit(); });
 // ---- Learning: pick a language, pick a topic, go ----
 /** cards() gives the cards to choose from, prepare() may add new ones first. */
@@ -1081,7 +1081,7 @@ function viewTopic(course) {
 }
 const soundsOf = (lang) => ({
   "zh-CN": [tr("Der Strich über dem Buchstaben ist der Ton: ā bleibt hoch, á steigt, ǎ ist tief, à fällt. Ohne Strich ist die Silbe kurz und leicht."), tr("Zwei tiefe Töne hintereinander: Der erste steigt. Nǐ hǎo klingt also wie ní hǎo. Auch 不 und 一 ändern ihren Ton je nach Wort danach.")],
-  "ja-JP": [tr("Die fünf Vokale klingen immer gleich: a wie in „Mann“, i wie in „Kino“, u wie in „Mut“, aber mit lockeren Lippen, e wie in „Bett“, o wie in „Post“."),
+  "ja-JP": [tr("Die fünf Vokale sind kurz und klingen immer gleich: a wie in „Mann“, i wie in „Kino“, u wie in „Mut“, aber mit lockeren Lippen, e wie in „Bett“, o wie in „Post“."),
     tr("Ein Strich macht den Vokal doppelt so lang, und das ändert das Wort: obasan ist die Tante, obāsan die Großmutter."),
     tr("Das kleine っ ist eine kurze Pause vor dem nächsten Laut, in Rōmaji ein doppelter Buchstabe: kite heißt „komm“, kitte „Briefmarke“."),
     tr("Als Partikel liest man は wa, へ e und を o. Deshalb heißt こんにちは konnichiwa.")],
@@ -1095,7 +1095,7 @@ function formTable(course, [word, forms]) {
   const w = course.woerter.find(([x]) => x === word), lang = course.sprache, script = scriptOf(course.id), style = courseStyle(course.id), only = script === "pinyin";
   const show = (text, kana) => { const reading = L.showReading(kana, text, style), below = script === "beides" && under(reading, text), as = readingLang(reading, lang);
     return only && reading ? h("span", { lang: as }, reading) : [h("span", { lang }, text), below && h("span", { class: "reading", lang: as }, " ", reading)].filter(Boolean); };
-  return h("table", { class: "forms" }, h("caption", null, h("b", null, show(word, w?.[1])), w && h("span", { class: "soft" }, ` ${meaning(w, 2)}`)),
+  return h("table", { class: "wordforms" }, h("caption", null, h("b", null, show(word, w?.[1])), w && h("span", { class: "soft" }, ` ${meaning(w, 2)}`)),
     h("tbody", null, forms.map(([de, en, es, form, kana]) => h("tr", null, h("th", { scope: "row" }, mixed({ de, en, es }[language()], lang)), h("td", null, show(form, kana))))));
 }
 function viewLesson(course) {
