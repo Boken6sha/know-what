@@ -212,7 +212,7 @@ Interior of a cosy old Italian farmhouse kitchen in autumn at dusk. A big wooden
 **`spiel-it3-date.webp`** – Tisch unter dem Nussbaum
 
 ```
-A long wooden table under a wide old walnut tree with golden leaves on an Italian hill in October, at nightfall. The table at the left is laid for two with candles in jars, steaming plates of pasta, bread and a small vase of autumn leaves, two chairs with thick woollen blankets, a small fire bowl glowing nearby, a medium-sized curly cream and brown Lagotto Romagnolo dog with a rust-red neckerchief under the table. The valley below is a sea of mist in the last violet light, the lit windows of the stone farmhouse at the edge. Calm open space in the right half where a character will be added later.
+A long wooden table under a wide old walnut tree with golden leaves on an Italian hill in October, at nightfall. The table at the left is laid for two with candles in jars, steaming plates of pasta, bread and a small vase of autumn leaves, two chairs with thick woollen blankets, a small fire bowl glowing nearby, a medium-sized curly cream and brown Lagotto Romagnolo dog with a rust-red neckerchief under the table. The valley below is a sea of mist in the last violet light, the first stars are out above it, the lit windows of the stone farmhouse at the edge. Calm open space in the right half where a character will be added later.
 ```
 
 ### Livia: `spiel-livia.webp` (Grundbild)

@@ -1,0 +1,225 @@
+ciao||hallo, tschüss|hi, bye
+buongiorno||guten Tag, guten Morgen|good morning, hello
+sì||ja|yes
+no||nein|no
+grazie||danke|thank you
+prego||bitte (Antwort auf „danke“), bitte schön|you're welcome, here you are
+per favore||bitte (wenn man um etwas bittet)|please
+scusa||Entschuldigung, entschuldige (zu Leuten, die man duzt)|sorry, excuse me (informal)
+io||ich|I
+tu||du|you (one person, informal)
+essere||sein|to be
+non||nicht|not
+capire||verstehen|to understand
+come||wie|how, like
+arrivederci||auf Wiedersehen|goodbye
+il||der, die, das (männlich)|the (m.)
+la||der, die, das (weiblich), sie (sie sehen)|the (f.), her, it
+un||ein, eine (männlich)|a, an (m.)
+una||ein, eine (weiblich)|a, an (f.)
+e||und|and
+di||von, aus|of, from
+a||in, nach, zu, um (Uhrzeit)|to, at, in
+in||in, nach (Länder)|in, to (countries)
+con||mit|with
+avere||haben|to have
+stare||sein (sich fühlen), bleiben|to be (feeling), to stay
+bene||gut (wie man etwas tut oder wie es geht)|well
+piacere||gefallen, freut mich (beim Kennenlernen)|to be pleasing, nice to meet you
+questo||dieser, das hier|this
+chiamarsi||heißen|to be called
+mi||mich, mir|me, to me, myself
+ti||dich, dir|you, to you, yourself
+lo||der, die, das (vor z oder s + Konsonant), ihn, es|the (m., before z or s + consonant), him, it
+i||die (Mehrzahl, männlich)|the (m. plural)
+le||die (Mehrzahl, weiblich), ihr (ihr geben)|the (f. plural), to her
+che||dass, der, die, das (Nebensatz), was für|that, which, who, what
+cosa||was|what
+chi||wer, wen|who
+dove||wo, wohin|where
+andare||gehen, fahren|to go
+venire||kommen|to come
+volere||wollen, mögen|to want
+molto||sehr, viel|very, much, a lot
+anche||auch|also, too
+qui||hier|here
+lui||er, ihn (betont)|he, him (stressed)
+lei||sie (eine Frau), Sie (höflich)|she, her, you (polite)
+noi||wir, uns (betont)|we, us (stressed)
+c'è||es gibt, da ist|there is
+il nome||Name, Vorname|name, first name
+l'amico, l'amica||Freund, Freundin|friend
+bello||schön|beautiful, nice
+buono||gut, lecker|good, tasty
+il mare||Meer|sea
+la barca||Boot|boat
+il sole||Sonne|sun
+l'acqua||Wasser (f.)|water (f.)
+il caffè||Kaffee, Café|coffee, café
+oggi||heute|today
+ma||aber|but
+fare||machen, tun|to do, to make
+potere||können, dürfen|can, may, to be able to
+da||von, seit, bei|from, since, at (someone's place)
+per||für, um zu|for, in order to
+mio||mein|my, mine
+tuo||dein|your, yours
+quando||wann, wenn|when
+perché||warum, weil|why, because
+adesso||jetzt|now
+domani||morgen|tomorrow
+insieme||zusammen|together
+italiano||italienisch, Italienisch, Italiener|Italian
+la casa||Haus, Zuhause|house, home
+il giorno||Tag|day
+felice||glücklich|happy
+la notte||Nacht|night
+la sera||Abend|evening
+la musica||Musik|music
+la voce||Stimme|voice
+la canzone||Lied|song
+la radio||Radio|radio
+sentire||hören, fühlen|to hear, to feel
+ascoltare||zuhören, anhören|to listen
+sapere||wissen, können (gelernt)|to know (a fact), to know how to
+dire||sagen|to say, to tell
+parlare||sprechen, reden|to speak, to talk
+vero||wahr, echt, stimmt's?|true, real, right?
+solo||nur, allein|only, alone
+me||mich, mir (betont)|me (stressed)
+forse||vielleicht|maybe
+ci||uns, dort, dorthin|us, there
+si||sich, man|himself, herself, oneself, one
+se||wenn, falls, ob|if, whether
+o||oder|or
+più||mehr|more
+ancora||noch, noch einmal|still, again
+qualcosa||etwas|something
+niente||nichts|nothing
+tutto||alles, ganz, alle|everything, all, whole
+dovere||müssen, sollen|must, to have to
+vedere||sehen|to see
+prendere||nehmen|to take
+bere||trinken|to drink
+mangiare||essen|to eat
+buonasera||guten Abend|good evening
+il bar||Bar, Café|bar, café
+il tavolo||Tisch|table
+il vino||Wein|wine
+il pane||Brot|bread
+la pizza||Pizza|pizza
+il gelato||Eis|ice cream
+la fame||Hunger|hunger
+la sete||Durst|thirst
+dolce||süß, sanft|sweet, gentle
+caldo||warm, heiß|warm, hot
+freddo||kalt|cold
+stanco||müde|tired
+la città||Stadt|city, town
+la strada||Straße, Weg|street, road, way
+vicino||nah, in der Nähe, Nachbar|near, close, neighbour
+te||dich, dir (betont)|you (stressed)
+due||zwei|two
+tre||drei|three
+un po'||ein bisschen|a little, a bit
+quanto||wie viel, wie sehr|how much
+l'ora||Stunde, Uhrzeit (f.)|hour, time (f.)
+il tempo||Zeit, Wetter|time, weather
+presto||früh, bald|early, soon
+tardi||spät|late
+prima||vorher, zuerst, früher|before, first, earlier
+dopo||nach, danach, später|after, later
+ieri||gestern|yesterday
+stasera||heute Abend|tonight, this evening
+aspettare||warten, erwarten|to wait, to expect
+arrivare||ankommen|to arrive
+voi||ihr, euch (betont)|you (several people)
+loro||sie (Mehrzahl), ihr (Besitz)|they, them, their
+gli||die (männlich, vor Vokal, z oder s + Konsonant), ihm|the (m. plural, before vowel, z or s + consonant), to him
+su||auf, über, hinauf|on, about, up
+suo||sein, ihr (Besitz)|his, her, its
+quale||welcher, welche|which
+quello||jener, der da, das da|that, that one
+altro||anderer, noch ein|other, another
+nuovo||neu|new
+grande||groß|big, great
+piccolo||klein|small
+allora||also, dann, damals|so, then
+sempre||immer|always
+amare||lieben|to love
+ridere||lachen|to laugh
+il cane||Hund|dog
+la cucina||Küche|kitchen, cooking
+il bosco||Wald|wood, forest
+l'albero||Baum (m.)|tree (m.)
+la pioggia||Regen|rain
+il vento||Wind|wind
+cercare||suchen, versuchen (mit di)|to look for, to try (with di)
+trovare||finden|to find
+camminare||gehen, laufen (zu Fuß)|to walk
+guardare||schauen, ansehen|to look, to watch
+fuori||draußen, hinaus|outside, out
+aiutare||helfen|to help
+buonanotte||gute Nacht|good night
+piano||langsam, leise|slowly, quietly
+attento||vorsichtig, aufmerksam|careful, attentive
+pensare||denken|to think
+credere||glauben|to believe
+ricordare||sich erinnern, erinnern an|to remember, to remind
+sperare||hoffen|to hope
+la mano||Hand|hand
+il cuore||Herz|heart
+l'occhio||Auge (m.)|eye (m.)
+contento||froh, zufrieden|glad, happy, pleased
+triste||traurig|sad
+la paura||Angst|fear
+il sogno||Traum|dream
+davvero||wirklich|really
+così||so|so, like this
+gentile||freundlich, nett|kind, nice
+lì||dort, da|there
+la famiglia||Familie|family
+la madre||Mutter|mother
+il padre||Vater|father
+il fratello||Bruder|brother
+la sorella||Schwester|sister
+il nonno, la nonna||Opa, Oma|grandpa, grandma
+il ragazzo, la ragazza||Junge, Mädchen, Freund, Freundin|boy, girl, boyfriend, girlfriend
+il bambino, la bambina||Kind|child
+la donna||Frau|woman
+l'uomo||Mann, Mensch (m.)|man, human being (m.)
+il lavoro||Arbeit|work, job
+lavorare||arbeiten|to work
+abitare||wohnen|to live (somewhere)
+conoscere||kennen, kennenlernen|to know (someone), to meet
+poi||dann, danach|then, after that
+cucinare||kochen|to cook
+la pasta||Nudeln, Teig|pasta, dough
+il formaggio||Käse|cheese
+l'uovo||Ei (m.)|egg (m.)
+il piatto||Teller, Gericht|plate, dish
+la colazione||Frühstück|breakfast
+il pranzo||Mittagessen|lunch
+la cena||Abendessen|dinner
+assaggiare||probieren, kosten (Essen)|to taste, to try (food)
+troppo||zu, zu viel|too, too much
+meglio||besser|better
+mai||nie, jemals|never, ever
+restare||bleiben|to stay, to remain
+tornare||zurückkommen, zurückkehren|to come back, to return
+la mattina||Morgen, Vormittag|morning
+la luna||Mond|moon
+la stella||Stern|star
+il cielo||Himmel|sky
+il fiore||Blume|flower
+la luce||Licht|light
+chiedere||fragen, bitten um|to ask, to ask for
+rispondere||antworten|to answer, to reply
+la domanda||Frage|question
+la storia||Geschichte|story, history
+ecco||hier ist, da ist, bitte schön|here is, here you are
+importante||wichtig|important
+ogni||jeder|every, each
+bravo||gut (in etwas), tüchtig|good (at something), clever
+la volta||Mal|time (once, twice)
+a presto||bis bald|see you soon
