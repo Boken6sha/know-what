@@ -45,6 +45,7 @@ export function normalise(data) {
     for (const key of ["interval", "reps", "lapses"]) if (!Number.isFinite(x[key])) x[key] = 0;
     if (!Number.isFinite(x.ease)) x.ease = 2.5;
     if (!isDay(x.due)) x.due = null;
+    if (x.sign) x.sign = true; else delete x.sign; // a sign of a script and no word
     if (x.front === "教授" && x.reading === "jiāoshòu") x.reading = "jiàoshòu"; // was wrong in the course up to 0.7
   }
   const whole = (x, max) => Math.min(max, Math.max(0, Math.round(Number(x) || 0)));
@@ -476,22 +477,136 @@ export function checkAnswer(typed, wanted) {
 const meanings = (text) => plain(wide(text).replace(/\([^)]*\)/g, " ")).split(/[,;/、]/).map((x) => x.trim()).filter(Boolean);
 /** Pinyin as people type it: without tones and spaces, v for ü. */
 const typedReading = (s) => bare(plain(s).replace(/ü/g, "v").normalize("NFD").replace(/u(\p{M}*)\u0308/gu, "v$1")).replace(/[\s'0-9]/g, "");
-/** Asked for the foreign word: the word, its reading or another word of this language with the same meaning is right. */
-export function checkWord(typed, card, cards = []) {
-  const reads = (c) => c.reading && typedReading(typed) !== "" && typedReading(typed) === typedReading(c.reading);
-  if (reads(card)) return "right";
-  const direct = checkAnswer(typed, card.front);
+/** Asked for the foreign word: the word, its reading or another word of this language with the same meaning is right. lang: "it-IT" is less strict about articles and accents. */
+export function checkWord(typed, card, cards = [], lang = "") {
+  const reads = (c) => (c.reading && typedReading(typed) !== "" && typedReading(typed) === typedReading(c.reading)) || Boolean(sayJapanese(typed, c));
+  const italian = lang.toLowerCase().startsWith("it"), wanted = meanings(card.back);
+  const others = cards.filter((c) => c.deckId === card.deckId && c.id !== card.id && !c.sign), twin = (c) => meanings(c.back).some((m) => wanted.includes(m));
+  if (reads(card)) return sayJapanese(typed, card) === "short" && others.some((c) => sayJapanese(typed, c) === "right" && !twin(c)) ? "almost" : "right"; // obasan is the aunt, obāsan the grandmother
+  const direct = italian ? checkItalian(typed, card.front) : checkAnswer(typed, card.front);
   if (direct !== "wrong") return direct;
-  const wanted = meanings(card.back);
-  const twin = cards.some((c) => c.deckId === card.deckId && c.id !== card.id && (plain(c.front) === plain(typed) || reads(c)) && meanings(c.back).some((m) => wanted.includes(m)));
-  return twin ? "right" : "wrong";
+  return others.some((c) => (plain(c.front) === plain(typed) || reads(c) || (italian && checkAnswer(typed, c.front) === "right")) && twin(c)) ? "right" : "wrong";
 }
 
 /** Only the reading was shown: words that sound the same (他, 她, 它) are all right. */
 export function checkHeard(typed, card, cards = []) {
-  const same = cards.filter((c) => c.deckId === card.deckId && c.reading === card.reading && c.id !== card.id);
+  const sound = (c) => (hasKana(c.reading) ? romaji(c.reading, c.front) : c.reading), mine = sound(card);
+  const same = cards.filter((c) => c.deckId === card.deckId && !c.sign && c.id !== card.id && sound(c) === mine);
   const results = [card, ...same].map((c) => checkAnswer(typed, c.back));
   return ["right", "almost"].find((r) => results.includes(r)) || "wrong";
+}
+
+// ---- Readings: Pinyin for Chinese, kana for Japanese, none for languages that are written as they sound ----
+
+/** "pinyin", "kana" or "" */
+export const readingKind = (lang) => ({ zh: "pinyin", ja: "kana" })[(lang || "").toLowerCase().split("-")[0]] || "";
+export const hasKana = (s) => /[\u3041-\u3096\u30a1-\u30fa]/.test(s || "");
+const allKana = (s) => hasKana(s) && !/[\p{Script=Han}\p{Script=Latin}]/u.test(s);
+/** Katakana as hiragana, narrow katakana too. */
+const hiragana = (s) => s.replace(/[\uff66-\uff9f]+/g, (x) => x.normalize("NFKC")).normalize("NFC").replace(/[\u30a1-\u30f6]/g, (x) => String.fromCharCode(x.charCodeAt(0) - 0x60));
+
+const KANA = new Map(`あ a い i う u え e お o か ka き ki く ku け ke こ ko が ga ぎ gi ぐ gu げ ge ご go さ sa し shi す su せ se そ so ざ za じ ji ず zu ぜ ze ぞ zo
+た ta ち chi つ tsu て te と to だ da ぢ ji づ zu で de ど do な na に ni ぬ nu ね ne の no は ha ひ hi ふ fu へ he ほ ho ば ba び bi ぶ bu べ be ぼ bo ぱ pa ぴ pi ぷ pu ぺ pe ぽ po
+ま ma み mi む mu め me も mo や ya ゆ yu よ yo ら ra り ri る ru れ re ろ ro わ wa ゐ i ゑ e を o ゔ vu ぁ a ぃ i ぅ u ぇ e ぉ o ゃ ya ゅ yu ょ yo ゎ wa ゕ ka ゖ ke
+しぇ she じぇ je ちぇ che ぢぇ je いぇ ye つぁ tsa つぃ tsi つぇ tse つぉ tso てぃ ti でぃ di とぅ tu どぅ du てゅ tyu でゅ dyu ふぁ fa ふぃ fi ふぇ fe ふぉ fo ふゅ fyu
+うぃ wi うぇ we うぉ wo ゔぁ va ゔぃ vi ゔぇ ve ゔぉ vo ゔゅ vyu くぁ kwa くぃ kwi くぇ kwe くぉ kwo ぐぁ gwa`.split(/\s+/).map((x, i, all) => [x, all[i + 1]]).filter((_, i) => i % 2 === 0));
+for (const [row, starts] of [["きぎにひびぴみり", ["ky", "gy", "ny", "hy", "by", "py", "my", "ry"]], ["しじちぢ", ["sh", "j", "ch", "j"]]]) [...row].forEach((k, i) => [..."ゃゅょ"].forEach((y, j) => KANA.set(k + y, starts[i] + "auo"[j])));
+/** Other ways people type a syllable. */
+const TYPED = { し: "si", ち: "ti", つ: "tu", ふ: "hu", じ: "zi", ぢ: "di zi", づ: "du dzu", を: "wo", ゔ: "bu", てぃ: "thi", でぃ: "dhi", とぅ: "twu", どぅ: "dwu", うぃ: "ui", うぇ: "ue" };
+const otherWays = (kana, say) => [say, ...(TYPED[kana]?.split(" ") || []), ...[["sh", "sy"], ["ch", "ty"], ["ch", "cy"], ["j", "zy"], ["j", "jy"], ["v", "b"]].filter(([a]) => kana.length > 1 && say.startsWith(a)).map(([a, b]) => b + say.slice(a.length))];
+/** Two vowels that meet here belong to two parts of the word, so they do not make a long one. */
+const PARTS = [[/みずうみ/g, "みず|うみ"], [/ばあい/g, "ば|あい"], [/じょおう/g, "じょ|おう"], [/(?<![^\s\p{P}])(おも|さそ|まよ|す|ととの|やと)う(?=$|[\s\p{P}])/gu, "$1|う"]];
+/** Words that end in the particle は, which is read wa. */
+const WA = /^(こんにち|こんばん|で|に|と|の|から|まで|それで|ある[いひ]|また|じつ)は$/;
+/**
+ * The sounds of a kana text. text: the same in normal writing. With it 歯 (は) is told from the particle は, and the end of 思う (おもう) from a long o.
+ * Every sound is { say, typed } with small for っ, n for ん and long for a sound that only makes the vowel before it longer; anything else is { sign }.
+ */
+function sounds(kana, text) {
+  let plainKana = hiragana(kana);
+  for (const [from, to] of PARTS) plainKana = plainKana.replace(from, to);
+  if (/\p{Script=Han}う[\p{P}\s]*$/u.test(text || "")) plainKana = plainKana.replace(/う([\p{P}\s]*)$/u, "|う$1");
+  const out = [], particle = (sign) => text === undefined || hiragana(text).includes(sign);
+  for (const part of plainKana.split(/([^\u3041-\u3096ー|]+)/)) {
+    if (!/[\u3041-\u3096ー]/.test(part)) { if (part.replaceAll("|", "")) out.push({ sign: part }); continue; }
+    const wa = (part === "は" || WA.test(part)) && particle("は"), chars = [...part];
+    let vowel = ""; // the one that can still become long
+    for (let i = 0; i < chars.length; i++) {
+      const c = chars[i], two = KANA.has(c + chars[i + 1]) ? c + chars[i + 1] : c;
+      if (c === "|") { vowel = ""; continue; }
+      if (c === "っ") { out.push({ small: true }); vowel = ""; continue; }
+      if (c === "ん") { out.push({ n: true }); vowel = ""; continue; }
+      if (c === "ー" || (vowel && two === c && { a: "あぁ", u: "うぅ", e: "えぇ", o: "うおぉ" }[vowel]?.includes(c))) { if (vowel) out.push({ long: vowel }); vowel = ""; continue; }
+      let say = KANA.get(two), typed = otherWays(two, say);
+      if (wa && c === "は" && i === chars.length - 1) { say = "wa"; typed = ["wa", "ha"]; }
+      if (part === "へ" && particle("へ")) { say = "e"; typed = ["e", "he"]; }
+      out.push({ say, typed });
+      vowel = say.at(-1);
+      if (two !== c) i += 1;
+    }
+  }
+  return out;
+}
+const MACRON = { a: "ā", i: "ī", u: "ū", e: "ē", o: "ō" };
+/** Kana in Latin letters (Hepburn): とうきょう へ いきます。 becomes "Tōkyō e ikimasu." text: see sounds(). */
+export function romaji(kana, text) {
+  let out = "", small = false;
+  const list = sounds(kana, text);
+  list.forEach((x, i) => {
+    const say = x.say || "";
+    if (x.sign) out += x.sign.normalize("NFC").replace(/[、，]/g, ", ").replace(/[。．]/g, ". ").replace(/[！!]/g, "! ").replace(/[？?]/g, "? ").replace(/：/g, ": ").replace(/[「『]/g, " “").replace(/[」』]/g, "” ").replace(/（/g, " (").replace(/）/g, ") ").replace(/[〜～]/g, "~").replace(/[・\u3000]/g, " ");
+    else if (x.n) out += /^[aiueoy]/.test(list[i + 1]?.say || "") ? "n'" : "n";
+    else if (x.long) out = out.slice(0, -1) + MACRON[x.long];
+    else if (say) out += (small && !/^[aiueo]/.test(say) ? (say.startsWith("ch") ? "t" : say[0]) : "") + say;
+    small = Boolean(x.small);
+  });
+  out = out.replace(/\s+/g, " ").replace(/ (?=[,.!?”:)])/g, "").replace(/([“(]) /g, "$1").trim();
+  return /[.!?]/.test(out) ? out.replace(/(^|[.!?]”? )([“(~ ]*)(\p{L})/gu, (_, before, signs, x) => before + signs + x.toUpperCase()) : out;
+}
+/** A reading the way the learner wants to see it. style "romaji" turns kana into Latin letters; everything else stays as it is. */
+export const showReading = (reading, text, style) => (style === "romaji" && hasKana(reading) ? romaji(reading, text) : reading || "");
+
+const typedKana = (s) => hiragana(s).replace(/[^\u3041-\u3096ー]/g, "").replace(/(.)ー/g, (_, x) => { const v = KANA.get(x)?.at(-1); return x + ({ a: "あ", i: "い", u: "う", e: "え", o: "う" }[v] || "ー"); });
+/** A pattern for a reading typed in Latin letters. exact: long vowels have to be typed long. */
+function soundPattern(kana, text, exact) {
+  let out = "", small = false;
+  const list = sounds(kana, text);
+  list.forEach((x, i) => {
+    if (x.n) out += /^[bmp]/.test(list[i + 1]?.say || "") ? "(?:nn?|m)" : "nn?";
+    else if (x.long) out += `[${x.long}${x.long === "o" ? "u" : ""}:]${exact ? "" : "?"}`;
+    else if (x.say) {
+      const after = out.endsWith("i") && x.say === "i" ? ["i", ":"] : x.typed;
+      out += `(?:${(small ? after.flatMap((t) => (/^[aiueo:]/.test(t) ? [t] : t.startsWith("ch") ? [`t${t}`, `c${t}`] : [t[0] + t])) : after).join("|")})`;
+    }
+    small = Boolean(x.small);
+  });
+  return new RegExp(`^${out}$`);
+}
+/** The ways to say a card, if they are written in kana: "しち、なな" has two. */
+function kanaOf(card) {
+  const source = hasKana(card.reading) ? card.reading : !card.reading && allKana(card.front) ? card.front : "";
+  if (!source) return [];
+  return [...new Set([source.replace(/[()（）]/g, ""), source.replace(/[(（][^)）]*[)）]/g, "")].flatMap((x) => [x, ...x.split(/[,，、;；/／]/)]).map((x) => x.trim()).filter(hasKana))];
+}
+/** Whether a typed text sounds like this card: "right", "short" if only a long vowel was typed short, or "". */
+function sayJapanese(typed, card, text = card.front) {
+  const ways = kanaOf(card);
+  if (!ways.length) return "";
+  if (hasKana(typed)) return !/\p{Script=Han}/u.test(typed) && ways.some((w) => typedKana(w) === typedKana(typed)) ? "right" : "";
+  const mine = wide(typed).toLowerCase().normalize("NFD").replace(/[\u0304\u0302]/g, ":").replace(/[^\p{L}\p{M}:]/gu, "");
+  if (!mine) return "";
+  return ways.some((w) => soundPattern(w, text, true).test(mine)) ? "right" : ways.some((w) => soundPattern(w, text, false).test(mine)) ? "short" : "";
+}
+/** One sign of the script was shown, and its sound typed. */
+export const checkSign = (typed, card) => (sayJapanese(typed, { front: card.front }, "") || checkAnswer(typed, card.back) === "right" ? "right" : "wrong");
+
+const ARTICLE = /^(?:(?:il|lo|la|i|gli|le|un|uno|una|l|dei|degli|delle)\s+|(?:l|un)'\s*)/;
+/** Italian: a missing or wrong article, accent or apostrophe is a small mistake. "l'amico, l'amica" takes either. */
+function checkItalian(typed, front) {
+  const direct = checkAnswer(typed, front);
+  if (direct === "right") return direct;
+  const core = (s) => bare(s.replace(ARTICLE, "")), mine = plain(typed), ways = meanings(front);
+  return mine && core(mine) && ways.some((w) => core(w) === core(mine)) ? "almost" : direct;
 }
 
 // ---- Ready-made courses. A word is [word, reading, German, English]. ----
@@ -501,10 +616,15 @@ export const lessonWords = (course, n) => course.woerter.slice(course.lektionen[
 export const topicWords = (course, n) => course.themen[n][3].map((i) => course.woerter[i]);
 /** The words that are not among the learner's cards yet, as new cards. */
 export function newCards(course, words, cards, deckId, lang) {
-  const known = new Set(cards.filter((c) => c.deckId === deckId).map((c) => c.front));
+  const known = new Set(cards.filter((c) => c.deckId === deckId && !c.sign).map((c) => c.front));
   const topic = new Map(course.themen.flatMap(([de, en, es, list]) => list.map((i) => [course.woerter[i][0], { de, en, es }[lang]])));
   return words.filter(([w]) => !known.has(w))
     .map(([w, reading, de, en]) => ({ deckId, ...newCard(w, lang === "de" ? de : en), reading, group: topic.get(w) || "" }));
+}
+/** The signs of a script as cards: course.schrift is [German, English, Spanish, [[sign, sound], …]]. They are marked, because は is a sign and a word. */
+export function signCards(course, n, cards, deckId, lang) {
+  const known = new Set(cards.filter((c) => c.deckId === deckId && c.sign).map((c) => c.front)), [de, en, es, signs] = course.schrift[n];
+  return signs.filter(([sign]) => !known.has(sign)).map(([sign, sound]) => ({ deckId, ...newCard(sign, sound), reading: "", group: { de, en, es }[lang], sign: true }));
 }
 /** "neu", "dabei" (at least one word started) or "sitzt" (every word known for weeks) */
 export function wordsState(words, byWord) {
@@ -519,7 +639,7 @@ export function wordFamilies(course, lesson, max = 4) {
   const fresh = course.woerter.slice(von, bis);
   const out = [];
   for (const char of new Set(fresh.flatMap(([w]) => ([...w].length > 1 ? [...w] : [])))) {
-    if ("不一的了是有个子么们".includes(char)) continue;
+    if (!/\p{Script=Han}/u.test(char) || "不一的了是有个子么们".includes(char)) continue;
     const words = soFar.filter(([w]) => w.includes(char) && w !== char);
     if (words.length >= 3) out.push([char, soFar.find(([w]) => w === char) || null, words.slice(-6)]);
   }
@@ -538,6 +658,24 @@ export function inPinyin(course, text) {
     }
     return best.at(-1)[1].join(" ").replace(/ guò(?= |$)/g, "guo").replace(/(^| )(zǒu|kàn|xiǎng|shuō|tīng|děng|shì) \2(?= |$)/g, (_, gap, x) => `${gap}${x}${bare(x)}`); // 去过 qùguo, 走走 zǒuzou
   });
+}
+/** The same for Japanese, as {text, whole}: "を ください" in kana, then in the wanted style. whole: every kanji had a reading. */
+export function inKana(course, text, style) {
+  const reading = new Map(course.woerter.map(([w, r]) => [w, r]));
+  let whole = true;
+  const out = text.replace(/[\p{Script=Han}\u3041-\u3096\u30a1-\u30faー]+/gu, (part) => {
+    const best = [[0, 0, []]]; // for every place: signs outside of words, number of pieces, the pieces
+    for (let end = 1; end <= part.length; end++) for (let n = 1; n <= Math.min(10, end); n++) {
+      const word = part.slice(end - n, end), known = reading.has(word), [miss, count, before] = best[end - n];
+      if (n > 1 && !known) continue;
+      const loose = !known && before.at(-1)?.loose, cost = miss + (known ? 0 : 1), pieces = count + (loose ? 0 : 1);
+      if (!best[end] || cost < best[end][0] || (cost === best[end][0] && pieces < best[end][1])) best[end] = [cost, pieces, loose ? [...before.slice(0, -1), { loose, raw: before.at(-1).raw + word }] : [...before, { loose: !known, raw: word }]];
+    }
+    const pieces = best.at(-1)[2];
+    if (pieces.some((p) => p.loose && /\p{Script=Han}/u.test(p.raw))) whole = false;
+    return pieces.map((p) => showReading(p.loose ? p.raw : reading.get(p.raw), p.raw, style)).join(" ");
+  });
+  return { text: out, whole };
 }
 /** Dates for the next lessons, spread evenly over the week from start on. */
 export function lessonDays(start, perWeek, count) {
@@ -612,7 +750,7 @@ export function parseCards(text) {
 }
 /** Add the words to a language. Words that are there already keep their progress and only get what they lack. */
 export function addCards(list, cards, deckId) {
-  const have = new Map(list.filter((c) => c.deckId === deckId).map((c) => [c.front, c]));
+  const have = new Map(list.filter((c) => c.deckId === deckId && !c.sign).map((c) => [c.front, c]));
   const fresh = [];
   for (const c of cards) {
     const old = have.get(c.front);

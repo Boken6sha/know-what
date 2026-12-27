@@ -1,4 +1,6 @@
 // Touch typing: keyboards, fingers, lessons and counting. No screen code, so it can be tested with node.
+import { hasKana, romaji } from "./logic.mjs";
+
 // Fingers: l or r for the hand, then P pinky, R ring, M middle, I index, T thumb.
 
 const ROWS = [
@@ -180,10 +182,17 @@ export function typable(raw, id, accents = "type", pinyin = false) {
 }
 const firstOf = (text) => text.replace(/\([^)]*\)/g, " ").split(/[,;/、]/).map((x) => x.replace(/\s+/g, " ").trim()).find(Boolean) || text.replace(/[()]/g, "").trim();
 const PERSON = /^(the |der |die |das |el |la )?(ich|i|yo|mama|papa|mutter|vater|eltern|oma|opa|großmutter|großvater|bruder|schwester|.*(bruder|schwester)|sohn|tochter|kind|onkel|tante|freund|freundin|lehrer|lehrerin|arzt|ärztin|frau|mann|chef|chefin|nachbar|kellner|mum|mom|dad|mother|father|grandma|grandpa|grandmother|grandfather|.*(brother|sister)|son|daughter|child|uncle|aunt|friend|teacher|doctor|woman|man|boss|neighbour|neighbor|waiter|mamá|papá|madre|padre|abuela|abuelo|hermano|hermana|hijo|hija|niño|niña|tío|tía|amigo|amiga|profesor|profesora|maestro|maestra|médico|mujer|hombre|jefe|vecino|camarero)$/i;
+/** Japanese is typed as Rōmaji. A long vowel is seen with its line and typed as one letter: tōkyō is tokyo, hon'ya is honya. */
+function typableKana(card, id) {
+  const out = typable(romaji(firstOf(card.reading), card.front).replace(/~/g, ""), id, "show");
+  if (!out) return null;
+  for (let i = out.type.length - 1; i > 0; i--) if (out.type[i] === "'") { out.type = out.type.slice(0, i) + out.type.slice(i + 1); out.show[i - 1] += out.show.splice(i, 1)[0]; }
+  return out;
+}
 /** What typing needs from a flashcard, or null if this keyboard cannot write it. */
 export function vocabItem(card, id, accents = !card.reading) {
   const how = !accents ? "none" : card.reading ? "show" : "type"; // the tones of Pinyin are never typed
-  const word = typable(card.reading ? firstOf(card.reading) : firstOf(card.front), id, how, Boolean(card.reading)), back = firstOf(card.back), mean = typable(back, id);
+  const word = hasKana(card.reading) ? typableKana(card, id) : typable(card.reading ? firstOf(card.reading) : firstOf(card.front), id, how, Boolean(card.reading)), back = firstOf(card.back), mean = typable(back, id);
   if (!word || !mean || word.type.length > 40 || mean.type.length > 60) return null;
   const example = !card.reading && card.example && card.exampleBack && card.example.length + card.exampleBack.length < 110 ? [typable(card.example, id, how), typable(card.exampleBack, id)] : [];
   return { id: card.id, word, mean, example: example[0] && example[1] ? example : null, person: PERSON.test(back) && !/^(ich|i|yo)$/i.test(back) };
