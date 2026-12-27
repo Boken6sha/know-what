@@ -2,7 +2,7 @@
 いいえ|いいえ|nein|no
 こんにちは|こんにちは|hallo, guten Tag|hello, good afternoon
 ありがとう|ありがとう|danke|thank you
-すみません|すみません|Entschuldigung, Verzeihung|excuse me, sorry
+すみません|すみません|Entschuldigung (auch zum Ansprechen), Verzeihung|excuse me, sorry
 私|わたし|ich, mich|I, me
 は|は|(Thema des Satzes)|(topic of the sentence)
 です|です|sein, ist (höflich)|to be, is (polite)
@@ -57,7 +57,7 @@
 大丈夫|だいじょうぶ|in Ordnung, okay|all right, okay
 おはよう|おはよう|guten Morgen (locker)|good morning (casual)
 待つ|まつ|warten|to wait
-ちょっと|ちょっと|ein bisschen, kurz|a little, a moment
+ちょっと|ちょっと|ein bisschen (locker), kurz|a bit (casual), a moment
 一緒に|いっしょに|zusammen, gemeinsam|together
 明日|あした|morgen|tomorrow
 たい|たい|möchten (Endung von Verben)|to want to (verb ending)
@@ -66,29 +66,29 @@
 駅|えき|Bahnhof|station
 電車|でんしゃ|Zug, Bahn|train
 傘|かさ|Schirm|umbrella
-楽しい|たのしい|schön, lustig (macht Spaß)|fun, enjoyable
-じゃあ|じゃあ|also dann, na dann|well then
-でも|でも|aber|but
+楽しい|たのしい|Spaß machen, schön (ein Erlebnis)|fun, enjoyable
+じゃあ|じゃあ|also dann, na dann (locker)|well then (casual)
+でも|でも|aber (am Satzanfang)|but (starting a sentence)
 話す|はなす|sprechen, reden|to speak, to talk
 どうぞ|どうぞ|bitte schön, bitte sehr (beim Anbieten)|here you are, go ahead
-また|また|wieder, noch einmal|again
-ごめんなさい|ごめんなさい|es tut mir leid, Entschuldigung|I'm sorry
+また|また|wieder|again
+ごめんなさい|ごめんなさい|es tut mir leid|I'm sorry
 友達|ともだち|Freund, Freundin|friend
 ない|ない|nicht, nicht da sein (locker)|not, there is not (casual)
 だ|だ|sein, ist (locker)|to be, is (casual)
-から|から|von, ab, weil|from, because
+から|から|von, ab, weil (nach dem Grund)|from, because (after the reason)
 音楽|おんがく|Musik|music
-歌|うた|Lied|song
+歌|うた|Lied (mit Gesang)|song
 聞く|きく|hören, fragen|to listen, to hear, to ask
 祭り|まつり|Fest|festival
-店|みせ|Laden, Lokal|shop, restaurant
+店|みせ|Laden, Lokal|shop, place to eat or drink
 夜|よる|Abend, Nacht|evening, night
 昨日|きのう|gestern|yesterday
 あなた|あなた|du, Sie (besser den Namen sagen)|you (better to use the name)
 嬉しい|うれしい|froh, sich freuen|happy, glad
 おいしい|おいしい|lecker|delicious, tasty
 すごい|すごい|toll, unglaublich|amazing, great
-どうして|どうして|warum|why
+どうして|どうして|warum, wieso|why, how come
 いつ|いつ|wann|when
 もう|もう|schon, nicht mehr (mit Verneinung)|already, no longer (with a negative)
 まだ|まだ|noch, noch nicht (mit Verneinung)|still, not yet (with a negative)
@@ -106,8 +106,8 @@
 一|いち|eins|one
 二|に|zwei|two
 三|さん|drei|three
-一つ|ひとつ|eins, ein Stück|one (thing)
-二つ|ふたつ|zwei, zwei Stück|two (things)
+一つ|ひとつ|ein Stück, eins (beim Zählen von Dingen)|one (thing)
+二つ|ふたつ|zwei Stück, zwei (beim Zählen von Dingen)|two (things)
 一人|ひとり|eine Person, allein|one person, alone
 二人|ふたり|zwei Personen, zu zweit|two people
 円|えん|Yen|yen
@@ -117,11 +117,11 @@
 彼女|かのじょ|sie, feste Freundin|she, girlfriend
 誰|だれ|wer|who
 みんな|みんな|alle|everyone, all
-たくさん|たくさん|viel, viele|a lot, many
+たくさん|たくさん|viel, viele (Menge)|a lot, lots of
 歌う|うたう|singen|to sing
 踊る|おどる|tanzen|to dance
 作る|つくる|machen, herstellen, kochen|to make, to cook
-使う|つかう|benutzen|to use
+使う|つかう|benutzen, gebrauchen|to use
 読む|よむ|lesen|to read
 書く|かく|schreiben|to write
 本|ほん|Buch|book
@@ -130,21 +130,21 @@
 新しい|あたらしい|neu|new
 古い|ふるい|alt (Dinge)|old (things)
 高い|たかい|teuer, hoch|expensive, high
-早い|はやい|früh|early
+早い|はやい|früh, schnell (dann meist 速い)|early, fast (then usually 速い)
 上手|じょうず|gut können, geschickt|good at, skilful
 欲しい|ほしい|haben wollen|to want (something)
 元気|げんき|gesund, munter, fit|well, lively, healthy
 仕事|しごと|Arbeit, Beruf|work, job
 忙しい|いそがしい|beschäftigt, viel zu tun haben|busy
 会う|あう|treffen, sich treffen|to meet
-帰る|かえる|nach Hause gehen, zurückkehren|to go home, to return
+帰る|かえる|nach Hause gehen, heimkehren|to go home, to return home
 家|いえ|Haus, Zuhause|house, home
 知る|しる|kennen, wissen, erfahren|to know, to find out
 教える|おしえる|beibringen, erklären, mitteilen|to teach, to tell
 違う|ちがう|anders sein, nicht stimmen|to be different, to be wrong
 一番|いちばん|am meisten, Nummer eins|most, number one
 もっと|もっと|mehr, noch mehr|more
-たぶん|たぶん|wahrscheinlich, vielleicht|probably, maybe
+たぶん|たぶん|wahrscheinlich, vielleicht (am Satzanfang)|probably, maybe (starting a sentence)
 怖い|こわい|Angst haben, unheimlich|scared, scary
 声|こえ|Stimme|voice
 頑張る|がんばる|sich anstrengen, sein Bestes geben|to do one's best, to try hard
@@ -167,14 +167,14 @@
 部屋|へや|Zimmer|room
 静か|しずか|still, ruhig|quiet, calm
 ゆっくり|ゆっくり|langsam, in Ruhe|slowly, at one's leisure
-寝る|ねる|schlafen, ins Bett gehen|to sleep, to go to bed
+寝る|ねる|ins Bett gehen, schlafen|to go to bed, to sleep
 起きる|おきる|aufstehen, aufwachen|to get up, to wake up
 休む|やすむ|sich ausruhen, freinehmen|to rest, to take time off
 疲れる|つかれる|müde werden|to get tired
 座る|すわる|sich setzen, sitzen|to sit, to sit down
 熱い|あつい|heiß (zum Anfassen)|hot (to the touch)
 冷たい|つめたい|kalt (zum Anfassen), abweisend|cold (to the touch), distant
-甘い|あまい|süß|sweet
+甘い|あまい|süß (Geschmack)|sweet (taste)
 魚|さかな|Fisch|fish
 いただきます|いただきます|guten Appetit (vor dem Essen)|(said before eating) thanks for the food
 おやすみなさい|おやすみなさい|gute Nacht|good night

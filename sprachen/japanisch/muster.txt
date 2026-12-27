@@ -41,5 +41,5 @@ A ので、B|weil A, B (höflicher als から)|because A, B (more polite than �
 Verb + られる / える|können (Form des Verbs)|can (form of the verb)|日本語が少し話せます。|にほんご が すこし はなせます。|Ich kann ein bisschen Japanisch.|I can speak a little Japanese.
 Verb + れる / られる|Passiv: etwas wird getan|passive: something is done|先生に呼ばれました。|せんせい に よばれました。|Ich wurde vom Lehrer gerufen.|I was called by the teacher.
 Verb + せる / させる|jemanden etwas tun lassen|to make or let someone do something|子供に本を読ませます。|こども に ほん を よませます。|Ich lasse das Kind ein Buch lesen.|I have the child read a book.
-Verb + ば|wenn (Bedingung)|if|安ければ買います。|やすければ かいます。|Wenn es billig ist, kaufe ich es.|If it's cheap, I'll buy it.
+Verb oder Eigenschaft auf い + ば|wenn (Bedingung)|if|安ければ買います。|やすければ かいます。|Wenn es billig ist, kaufe ich es.|If it's cheap, I'll buy it.
 Verb + てみる|etwas ausprobieren|to try doing something|食べてみてください。|たべて みて ください。|Probieren Sie es mal.|Please try it.

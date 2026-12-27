@@ -4,10 +4,10 @@ Aus rund 23 Millionen Wörtern freier Texte: die Wörter, die in Gesprächen am 
 
 | Quelle | Wörter | Gewicht | Lizenz |
 |---|--:|--:|---|
-| [OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles-v2018.php), jede 2. Zeile | 8,6 Mio. | 35 % | frei ladbar über OPUS, Rechte bei den Urhebern |
+| [OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles-v2018.php), jede 2. Zeile | 8,6 Mio. | 35 % | frei ladbar über OPUS, Rechte bei den Urhebern; Untertitel von [opensubtitles.org](http://www.opensubtitles.org/) |
 | [RealPersonaChat](https://github.com/nu-dialogue/real-persona-chat), Chats zwischen Freiwilligen | 4,4 Mio. | 30 % | CC BY-SA 4.0 |
 | [Tatoeba](https://tatoeba.org) | 2,5 Mio. | 20 % | CC BY 2.0 FR |
-| [TED2020](https://opus.nlpl.eu/TED2020-v1.php) | 7,5 Mio. | 10 % | CC BY-NC-ND (TED) |
+| [TED2020](https://opus.nlpl.eu/TED2020-v1.php) | 7,5 Mio. | 10 % | CC BY-NC-ND 4.0 (TED) |
 | [Aozora Bunko](https://www.aozora.gr.jp): 14 Texte von Dazai, Miyazawa, Niimi, Sakaguchi, Oda, Kajii und Hori | 0,2 Mio. | 5 % | gemeinfrei in Japan (gestorben 1932 bis 1955) |
 
 Aus Untertiteln, Vorträgen, Chats und Büchern steht nichts im Repo, nur wie oft ein Wort vorkommt.
@@ -28,12 +28,12 @@ Aus Untertiteln, Vorträgen, Chats und Büchern steht nichts im Repo, nur wie of
 
 ## Gut zu wissen
 
-- Kein Muttersprachler hat den Kurs geprüft. Bedeutungen, Wendungen und Satzmuster stammen von Claude, die Beispielsätze von Tatoeba.
+- Kein Muttersprachler hat den Kurs geprüft. Bedeutungen, Wendungen und Satzmuster stammen von Claude, die Beispielsätze von Tatoeba. Gegengelesen hat ihn ein zweiter Durchgang mit Claude: [PRUEFUNG.md](PRUEFUNG.md).
 - Jede Lesung der Wörter steht so in JMdict. Die Bedeutungen wurden mit den englischen aus JMdict verglichen.
 - In den Sätzen muss die Lesung des Zerlegers zu der im Kurs passen, sonst fällt der Satz weg. Sätze mit Ziffern und mit Zahlen, die den Laut dahinter ändern (三匹 さんびき), sind deshalb nicht dabei.
 - Der Kurs bringt zuerst die höfliche Sprache mit です und ます. Lockere und sehr höfliche Wörter sind gekennzeichnet.
 - Manche Wörter stehen im Beispielsatz in Kana, obwohl der Kurs sie mit Kanji zeigt. Beides ist üblich.
-- Die Formen stehen nur bei Verben und Eigenschaftswörtern aus den ersten 55 Lektionen.
+- Die Formen stehen nur bei Verben und bei Eigenschaftswörtern auf い, und nur bei denen aus den ersten 55 Lektionen. Endungen wie たい haben keine.
 - Einige Wörter haben noch andere Lesungen (後 auch ご, 開く auch ひらく). Der Kurs zeigt die, die zur Bedeutung gehört.
 - Nur der englische Teil von JMdict wurde benutzt, weil die deutschen Einträge anderen gehören.
 

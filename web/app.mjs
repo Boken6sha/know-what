@@ -1114,7 +1114,7 @@ function viewTopic(course) {
 const soundsOf = (lang) => ({
   "zh-CN": [tr("Der Strich über dem Buchstaben ist der Ton: ā bleibt hoch, á steigt, ǎ ist tief, à fällt. Ohne Strich ist die Silbe kurz und leicht."), tr("Zwei tiefe Töne hintereinander: Der erste steigt. Nǐ hǎo klingt also wie ní hǎo. Auch 不 und 一 ändern ihren Ton je nach Wort danach.")],
   "ja-JP": [tr("Die fünf Vokale sind kurz und klingen immer gleich: a wie in „Mann“, i wie in „Kino“, u wie in „Mut“, aber mit lockeren Lippen, e wie in „Bett“, o wie in „Post“."),
-    tr("Ein Strich macht den Vokal doppelt so lang, und das ändert das Wort: obasan ist die Tante, obāsan die Großmutter."),
+    tr("Ein Strich macht den Vokal doppelt so lang, und das ändert das Wort: obasan ist die Tante, obāsan die Großmutter. In Katakana steht dafür ー: コーヒー ist kōhī."),
     tr("Das kleine っ ist eine kurze Pause vor dem nächsten Laut, in Rōmaji ein doppelter Buchstabe: kite heißt „komm“, kitte „Briefmarke“."),
     tr("Als Partikel liest man は wa, へ e und を o. Deshalb heißt こんにちは konnichiwa.")],
   "it-IT": [tr("c und g sind vor e und i weich: cena beginnt wie „tsch“, gelato wie „dsch“. Sonst sind sie hart: casa, gatto. Mit h bleiben sie auch vor e und i hart: chi, spaghetti."),

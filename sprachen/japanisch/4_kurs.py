@@ -91,8 +91,9 @@ def main():
         if any(set(lesen.one.KANJI.findall("".join(t.surface for t in toks))) - set(w) for w, toks in got):
             continue
         # イヌ for 犬; 何駅 (nobody told us how to read it); だけど at the start
+        # お家 is おうち, 猫嫌い ねこぎらい, 注意深い ちゅういぶかい,
         # and numbers that change the sound of the word behind them (三匹 さんびき)
-        if text.startswith("だけど") or "その後" in text or re.search("[一三四六八十百千何](匹|分|回|歳|百|千)", text) and "何歳" not in text or any(re.fullmatch("[ァ-ヺー]+", toks[0].surface) and not re.search("[ァ-ヺ]", w) for w, toks in got) or re.search("何[\u4e00-\u9fff]", text) and not re.search("何[時人度歳]", text):
+        if text.startswith("だけど") or re.search("その後|お家|[猫犬]嫌い|注意深", text) or re.search("[一三四六八十百千何](匹|分|回|歳|百|千)", text) and "何歳" not in text or any(re.fullmatch("[ァ-ヺー]+", toks[0].surface) and not re.search("[ァ-ヺ]", w) for w, toks in got) or re.search("何[\u4e00-\u9fff]", text) and not re.search("何[時人度歳]", text):
             continue
         n = max(lesson_of[w] for w, _ in got)
         reading, sure = reader.kana(text)
@@ -128,6 +129,9 @@ def script():
         for de, en, es, signs in rows(HERE / "schrift.txt"):
             pairs = [s.split() for s in signs.split(",")]
             out.append([f"{kind}: {de}", f"{kind}: {en}", f"{kind}: {es}", [["".join(chr(ord(c) + shift) for c in k), r] for k, r in pairs]])
+    # Only katakana has these, for words from other languages.
+    out.append(["Katakana: für Fremdwörter", "Katakana: for foreign words", "Katakana: para palabras extranjeras", [s.split() for s in
+                "ファ fa, フィ fi, フェ fe, フォ fo, ティ ti, ディ di, ウィ wi, ウェ we, シェ she, チェ che, ジェ je".split(", ")]])
     return out
 
 

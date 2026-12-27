@@ -23,3 +23,30 @@
 2204350|unnatürlich oder Übersetzung passt nicht
 186805|unnatürlich oder Übersetzung passt nicht
 187466|unnatürlich oder Übersetzung passt nicht
+233934|umständlich
+4950|„Wieso nicht“ steht nicht da
+4913|sehr höflich, die Übersetzung sagt „Willst du“
+80337|englische Übersetzung schief
+179740|„Geld bei haben“ ist Umgangssprache
+10987971|alte Rechtschreibung
+171134|なんに ist hier unüblich, alte Rechtschreibung
+4736|„sie“ steht nicht da
+163606|falsche Lesung (ねこぎらい)
+5259744|Übersetzungen passen nicht zueinander
+1293333|Übersetzung ungenau
+126338|falsche Lesung (ちゅういぶかく)
+121412|sehr höflich, die Übersetzung sagt „Möchtest du“
+8671032|Fehler im Englischen
+5018|Übersetzungen passen nicht zueinander
+102890|Übersetzung ungenau (guter, 素晴らしい)
+88329|服 ist Kleidung, nicht nur ein Kleid
+1585507|Fehler im Deutschen
+2063318|Leder schreibt man 革
+78691|Deutsch holprig
+1117489|学生 ist kein Schüler
+520393|falsche Lesung (おうち)
+85446|unnatürlich (行きます)
+229667|klingt grob (男)
+4212028|sagt nichts aus
+232193|Übersetzung ungenau (妹)
+191208|unnatürlich (でしたかしら)

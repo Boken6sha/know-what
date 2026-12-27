@@ -31,7 +31,7 @@
 もちろんです。|もちろん です。|Natürlich.|Of course.
 どうしてですか。|どうして です か。|Warum?|Why?
 いくらですか。|いくら です か。|Wie viel kostet das?|How much is it?
-そう思います。|そう おもいます。|Das finde ich auch.|I think so.
+そう思います。|そう おもいます。|Ich glaube schon.|I think so.
 まだです。|まだ です。|Noch nicht.|Not yet.
 もう一つください。|もう ひとつ ください。|Noch eins, bitte.|One more, please.
 今、何時ですか。|いま、 なんじ です か。|Wie spät ist es?|What time is it now?
@@ -55,7 +55,7 @@
 面白いですね。|おもしろい です ね。|Das ist interessant.|That's interesting.
 約束します。|やくそく します。|Ich verspreche es.|I promise.
 できました！|できました！|Geschafft!|Done!
-また次に。|また つぎ に。|Dann beim nächsten Mal.|Next time, then.
+次はいつですか。|つぎ は いつ です か。|Wann ist das nächste Mal?|When is the next one?
 どうしましたか。|どう しました か。|Was ist los?|What's the matter?
 どうですか。|どう です か。|Wie ist es?|How is it?
 どういう意味ですか。|どう いう いみ です か。|Was bedeutet das?|What does that mean?
@@ -114,7 +114,7 @@
 おすすめは何ですか。|おすすめ は なん です か。|Was empfehlen Sie?|What do you recommend?
 まっすぐ行ってください。|まっすぐ いって ください。|Gehen Sie geradeaus.|Go straight ahead.
 写真を撮ってもいいですか。|しゃしん を とって も いい です か。|Darf ich ein Foto machen?|May I take a photo?
-ちょうだい。|ちょうだい。|Gib mal her.|Give it to me.
+ちょうだい。|ちょうだい。|Gib mir das bitte. (locker)|Can I have it? (casual)
 カードで払えますか。|カード で はらえます か。|Kann ich mit Karte zahlen?|Can I pay by card?
 お会計をお願いします。|おかいけい を おねがいします。|Die Rechnung, bitte.|The bill, please.
 魚のアレルギーがあります。|さかな の アレルギー が あります。|Ich habe eine Fischallergie.|I'm allergic to fish.
