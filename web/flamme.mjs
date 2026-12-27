@@ -96,7 +96,7 @@ export const stageOf = (count) => Math.max(0, STAGES.findLastIndex((n) => count 
 
 // ---- The drawing: what burns changes with the stage, how it burns with the day ----
 
-const NAMES = () => [tr("Funke"), tr("Kerze"), tr("Fackel"), tr("Lagerfeuer"), tr("Leuchtfeuer"), tr("Sonnenfeuer")];
+const NAMES = () => [tr("Funke"), tr("Kerze"), tr("Fackel"), tr("Lagerfeuer"), tr("Leuchtfeuer"), tr("Sonne")];
 const f = (n) => Math.round(n * 10) / 10;
 /** A tongue of fire that stands on x, y; lean moves its tip to the side. */
 function tongue(x, y, w, t, lean = 0) {
@@ -132,13 +132,13 @@ export function drawFlame(stage, how, label) {
     () => { // a sun: tongues all around a disc
       const ray = (i, n, w, t, r, cls, fill) => svg("g", { transform: `rotate(${f((i * 360) / n)} 60 66)` }, shape(cls, tongue(60, 66 - r, w, t, w * 0.35), fill));
       return [how !== "aus" && svg("g", { class: "corona" }, ...(full ? Array.from({ length: 12 }, (_, i) => ray(i, 12, 20, i % 2 ? 24 : 34, 24, "l1", "outer")) : []), ...Array.from({ length: 12 }, (_, i) => ray(i + 0.5, 12, 14, full ? 20 : 11, 24, "l2", "mid"))),
-        svg("circle", { class: how === "aus" ? "moon" : "disc", cx: 60, cy: 66, r: 30, ...(how !== "aus" && { fill: paint("sun") }) }), how !== "aus" && shape("swirl", "M44 60c5-9 17-12 25-6M48 76c8 7 20 5 26-4M54 66c3-4 9-4 12 0"),
+        svg("circle", { class: how === "aus" ? "moon" : "disc", cx: 60, cy: 66, r: 30, ...(how !== "aus" && { fill: paint("sun") }) }), how === "aus" ? shape("rim", "M34 81a30 30 0 0 0 52 0") : shape("emblem", tongue(60, 84, 27, 38, 3), "core"),
         full && spark(14, 30, 1.7, 1), full && spark(107, 34, 1.8, 2), full && spark(100, 112, 1.5, 3), full && spark(18, 108, 1.4, 2)];
     },
   ][stage]();
   return svg("svg", { class: `flame st${stage} ${how}`, viewBox: "0 0 120 134", ...(label ? { role: "img", "aria-label": label } : { "aria-hidden": "true" }) },
     svg("defs", {}, ...["outer", "mid", "core", "blue", "wax", "glow"].map((n) => fade(id + n, n)), fade(`${id}sun`, "sun")),
-    svg("ellipse", { class: "light", cx: 60, cy: [92, 56, 50, 76, 52, 66][stage], rx: 60, ry: 60, fill: paint("glow") }), ...parts);
+    svg("ellipse", { class: "halo", cx: 60, cy: [92, 56, 50, 76, 52, 66][stage], rx: 60, ry: 60, fill: paint("glow") }), ...parts);
 }
 const HOW = () => ({ voll: tr("brennt"), klein: tr("brennt klein"), aus: tr("noch nicht an") });
 const looks = (x) => (x.lit ? "voll" : x.count ? "klein" : "aus");
@@ -168,7 +168,11 @@ function message(x) {
   if (x.since) { const days = x.since; return tr(days === 1 ? "Gestern war ein Ruhetag. Deine Flamme brennt weiter." : "Du hattest {n} Ruhetage. Deine Flamme brennt weiter.", { n: days }); }
   return tr("Mit deinem Tagesziel brennt sie heute wieder groß.");
 }
-const restText = (x) => { const days = x.rest; return tr(days === 1 ? "{n} Ruhetag übrig" : "{n} Ruhetage übrig", { n: days }); };
+const restText = (x) => {
+  if (!x.rest) { const days = x.next; return tr(days === 1 ? "Nächster Ruhetag in {n} Lerntag" : "Nächster Ruhetag in {n} Lerntagen", { n: days }); }
+  const days = x.rest;
+  return tr(days === 1 ? "{n} Ruhetag übrig" : "{n} Ruhetage übrig", { n: days });
+};
 
 /** The row on the start page and above the languages. does: { round() starts to learn, about() explains } */
 export function flamePanel(state, today, does) {
