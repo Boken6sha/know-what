@@ -1,5 +1,5 @@
 // Touch typing: keyboards, fingers, lessons and counting. No screen code, so it can be tested with node.
-import { hasKana, romaji } from "./logic.mjs";
+import { allKana, hasKana, romaji } from "./logic.mjs";
 
 // Fingers: l or r for the hand, then P pinky, R ring, M middle, I index, T thumb.
 
@@ -191,6 +191,7 @@ function typableKana(card, id) {
 }
 /** What typing needs from a flashcard, or null if this keyboard cannot write it. */
 export function vocabItem(card, id, accents = !card.reading) {
+  if (!card.reading && allKana(card.front)) card = { ...card, reading: card.front };
   const how = !accents ? "none" : card.reading ? "show" : "type"; // the tones of Pinyin are never typed
   const word = hasKana(card.reading) ? typableKana(card, id) : typable(card.reading ? firstOf(card.reading) : firstOf(card.front), id, how, Boolean(card.reading)), back = firstOf(card.back), mean = typable(back, id);
   if (!word || !mean || word.type.length > 40 || mean.type.length > 60) return null;

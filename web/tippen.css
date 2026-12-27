@@ -31,6 +31,7 @@
 .typetext .right { color: var(--text); }
 .typetext .fixed { color: var(--warn); }
 .typetext .wrong { color: var(--alert); background: color-mix(in srgb, var(--alert) 18%, transparent); text-decoration: underline; }
+.typetext .now:empty { padding-left: .5em; } /* the second s of ß */
 .typetext .now { background: var(--c); color: #fff; opacity: 1; }
 .typefield { position: absolute; left: 24px; bottom: 6px; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; resize: none; overflow: hidden; }
 .typebox .resume { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 18px; background: color-mix(in srgb, var(--glass-solid) 82%, transparent); font-weight: 600; }

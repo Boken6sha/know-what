@@ -171,7 +171,7 @@ export function practice(task, api) {
       mark(run.pos);
       look();
     }
-    if (e.key === "Escape") { e.stopPropagation(); api.close(); }
+    if (e.key === "Escape" && !e.isComposing) { e.stopPropagation(); api.close(); }
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && e.key !== task.text[run.pos] && e.key !== task.show?.[run.pos] && !T.strokes(task.text[run.pos] ?? " ", layout).some((s) => s.code === e.code)) board.slip(e.code);
   });
   // The letters come from the text field and not from the keys, so that accents and all keyboards work.

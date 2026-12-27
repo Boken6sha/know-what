@@ -90,7 +90,7 @@ export function mapPage(ctx) {
   const cut = look.luecke < 0 ? look.weg.length : look.luecke + 1, parts = [look.weg.slice(0, cut), look.weg.slice(cut)].filter((p) => p.length);
   const ways = parts.map((p) => svg("path", { d: G.curve(p), class: "gway" })), lit = parts.map((p) => svg("path", { d: G.curve(p), class: "gway lit" }));
   svgBox.append(...ways, ...lit);
-  const figure = h("div", { class: "gfigure" }, walker()), card = h("div", { class: "gcard", "aria-live": "polite" }), nodes = [];
+  const figure = h("div", { class: "gfigure" }, walker()), card = h("div", { class: `gcard ${spots[0].x > W * 0.6 ? `away ${spots.at(-1).x > W / 2 ? "left" : ""}` : ""}`, "aria-live": "polite" }), nodes = [];
   const board = h("div", { class: `gmap w${w + 1} ${open ? "" : "shut"}` }, view(look, "karte", "gpic", worldName(ctx, w)), svgBox, figure);
   look.farbe.forEach((c, i) => board.style.setProperty(`--g${i + 1}`, c));
   orderOf(ctx, w).forEach(([kind], l) => {
@@ -217,6 +217,7 @@ function play(ctx, w, l, worlds) {
   const onKey = (e) => {
     if (!el.isConnected) { removeEventListener("keydown", onKey); return; }
     if (document.querySelector("dialog[open]")) return; // Escape closes only the dialog
+    if (e.isComposing || e.keyCode === 229) return; // Escape here ends the input of a Japanese or Chinese word
     if (e.key === "Escape") { leave(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (keys?.(e)) e.preventDefault();
@@ -246,18 +247,18 @@ function play(ctx, w, l, worlds) {
       : how === "lesen" ? h("p", { class: "gask", lang: word.reading ? ctx.readsAs(ctx.reads(word.reading, word.front)) : ctx.lang }, ctx.reads(word.reading, word.front) || word.front) : how === "wort" ? h("p", { class: "gask" }, wordText(word)) : h("p", { class: "gask back" }, word.back);
     shownWord.id = "gword";
     const verdict = h("div", { class: "gverdict", role: "status" });
-    const end = (right) => {
+    const end = (right, close = false) => {
       ctx.answered();
       mark(right);
       if (ctx.lang && how !== "hoeren") ctx.speakQuiet(word.front);
-      verdict.replaceChildren(h("p", null, h("b", null, right ? tr("Richtig") : tr("Leider falsch")), " ", h("span", { lang: ctx.lang }, word.front), word.reading ? ` · ${ctx.reads(word.reading, word.front)}` : "", " · ", word.back), go(tr("Weiter"), () => done(right)));
+      verdict.replaceChildren(h("p", null, h("b", null, close ? tr("Fast richtig") : right ? tr("Richtig") : tr("Leider falsch")), " ", h("span", { lang: ctx.lang }, word.front), word.reading ? ` · ${ctx.reads(word.reading, word.front)}` : "", " · ", word.back), go(tr("Weiter"), () => done(right)));
       verdict.className = `gverdict ${right ? "yes" : "no"}`;
       if (right && begun) burst(verdict);
       verdict.scrollIntoView({ block: "nearest" });
     };
     if (how === "schreiben") {
       const field = h("input", { autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": tr("Deine Antwort"), placeholder: ctx.hint(word) });
-      const form = h("form", { class: "quick", onsubmit: (e) => { e.preventDefault(); if (!field.value.trim() || field.disabled) return; field.disabled = true; form.querySelector("button").disabled = true; end(ctx.check(field.value.trim(), word, worlds.slice(0, w + 1).flat(2))); } }, field, h("button", { class: "main" }, tr("Prüfen")));
+      const form = h("form", { class: "quick", onsubmit: (e) => { e.preventDefault(); if (!field.value.trim() || field.disabled) return; field.disabled = true; form.querySelector("button").disabled = true; const result = ctx.check(field.value.trim(), word, worlds.slice(0, w + 1).flat(2)); end(result !== "wrong", result === "almost"); } }, field, h("button", { class: "main" }, tr("Prüfen")));
       show(h("div", { class: "gpaper" }, h("h2", { "aria-describedby": "gword" }, title), shownWord, form, verdict));
       field.focus();
       return;

@@ -247,12 +247,14 @@ function remove(list, items, done, off = {}) {
     return h("label", { class: "also" }, h("input", { type: "checkbox", checked: on, disabled: key === "cards" }), tile(tileName),
       h("span", null, h("b", null, `${found.length} ${found.length === 1 ? one : more}`), titles.length > 0 && h("small", null, titles.slice(0, 3).join(" · ") + (titles.length > 3 ? " …" : ""))));
   });
+  const stars = list === "decks" ? Object.entries(state.game).filter(([key]) => items.some((d) => key.startsWith(`${d.course || d.id}:`))) : [];
   const yes = () => {
     dlg.close();
     const gone = [[list, items], ...parts.filter((_, i) => boxes[i].querySelector("input").checked).map(({ key, found }) => [key, found])];
     const back = JSON.parse(JSON.stringify(gone.filter(([key]) => key !== "notes")));
     const wall = list === "notes" && state.plans.find((p) => p.notes.some((n) => n.id === items[0].id)), before = wall && JSON.parse(JSON.stringify({ notes: wall.notes, links: wall.links }));
     done?.();
+    for (const [key] of stars) delete state.game[key];
     for (const [key, found] of gone) if (key !== "notes") { const ids = new Set(found.map((x) => x.id ?? x)); state[key] = state[key].filter((x) => !ids.has(x.id ?? x)); }
     commit();
     toast(name ? tr("„{name}“ gelöscht.", { name: name.length > 40 ? `${name.slice(0, 40)} …` : name }) : tr("Gelöscht."), back.length || wall ? [tr("Rückgängig"), () => {
@@ -263,6 +265,7 @@ function remove(list, items, done, off = {}) {
         const all = new Set(plan.notes.map((n) => n.id));
         plan.links = [...before.links.filter((l) => all.has(l.from) && all.has(l.to)), ...added];
       }
+      state.game = { ...Object.fromEntries(stars), ...state.game };
       for (const [key, found] of back) { const there = new Set(state[key].map((x) => x.id).filter(Boolean)); state[key].push(...found.filter((x) => !there.has(x.id))); }
       commit();
     }] : null);
@@ -270,6 +273,7 @@ function remove(list, items, done, off = {}) {
   const sure = parts.some((p) => p.on);
   dlg.replaceChildren(h("h2", { id: "ask-title" }, name ? tr("„{name}“ wirklich löschen?", { name }) : tr("{n} Einträge wirklich löschen?", { n: items.length })),
     ...(parts.length ? [h("p", { class: "soft" }, sure ? tr("Das hängt daran und wird mit gelöscht. Nimm das Häkchen weg, wenn etwas bleiben soll.") : tr("Soll das auch weg?")), h("div", { class: "alsos" }, boxes)] : []),
+    ...(stars.length ? [h("p", { class: "soft" }, tr("Deine Sterne im Spiel gehen auch mit."))] : []),
     h("div", { class: "foot" }, btn(tr("Abbrechen"), () => dlg.close()), btn(tr("Löschen"), yes, "main danger")));
   dlg.showModal();
 }
@@ -538,8 +542,9 @@ function keepPlace() {
   const name = (x) => x.id || x.getAttribute("aria-label") || x.textContent;
   const at = $("main").contains(el) && el.matches("button, input, select, summary") ? same().indexOf(el) : -1;
   quickList = adding;
-  const across = $("main").querySelector(".week")?.scrollLeft;
+  const across = $("main").querySelector(".week")?.scrollLeft, half = $("answer"), marked = half && [half.selectionStart, half.selectionEnd];
   return () => {
+    if (half?.value && $("answer")?.dataset.card === half.dataset.card) { $("answer").value = half.value; $("answer").setSelectionRange(...marked); }
     if (across && $("main").querySelector(".week")) $("main").querySelector(".week").scrollLeft = across;
     for (const [id, value, marked] of typed) if ($(id)) { $(id).value = value; if (marked) $(id).setSelectionRange(...marked); }
     if (at < 0 || document.activeElement !== document.body) return;
@@ -941,9 +946,11 @@ async function loadCourse(id) {
   }
   return courses[id];
 }
+/** Where the learner is. If that has changed while a file was loading, the page they are on now stays. */
+const where = () => [view, openCourse, openDeck, openLesson, openTopic, playing(), Boolean(study), Boolean(document.querySelector("dialog[open]"))].join();
 async function startCourse(id) {
-  const course = await loadCourse(id);
-  if (!course) return;
+  const from = where(), course = await loadCourse(id);
+  if (!course || where() !== from) return;
   openPage(() => { openCourse = id; openLesson = openTopic = null; });
   if (!courseDeck(id)) courseSetup(course);
 }
@@ -1083,7 +1090,7 @@ function viewCourse(course) {
     h("div", { class: "line" }, ...(scriptPicker(course) || []), btn(tr("{n}-mal pro Woche", { n: perWeek }), () => courseSetup(course)), deck && btn(tr("Meine Wörter"), () => openPage(() => { openDeck = deck.id; openCourse = null; }))),
     left > 0 && h("p", { class: "soft hintline" }, tr("Noch {x}. In diesem Tempo bist du etwa im {month} durch.", { x: many(left, "Lektion", "Lektionen"), month: fmt(L.lessonDays(today(), perWeek, left).at(-1), { month: "long", year: "numeric" }) })),
     language() === "es" && h("p", { class: "soft" }, tr("Die Bedeutungen gibt es auf Deutsch und Englisch."))),
-  course.schrift?.length > 0 && panel(tr("Schrift lernen"), h("p", { class: "soft" }, tr("Lern zuerst diese Zeichen, dann kannst du jede Lesung selbst sprechen.")), topicGrid(course.schrift.map((part, n) => { const names = new Set(part[3].map(([x]) => x)); return [topicName(part), names.size, signsOf(course, names), () => openPage(() => { openTopic = { signs: n }; })]; }))),
+  course.schrift?.length > 0 && panel(tr("Schrift lernen"), h("p", { class: "soft" }, tr("Lern zuerst diese Zeichen, dann kannst du jede Lesung selbst sprechen. Das kleine っ und den Strich ー erklärt Lektion 1 unter „Aussprache“.")), topicGrid(course.schrift.map((part, n) => { const names = new Set(part[3].map(([x]) => x)); return [topicName(part), names.size, signsOf(course, names), () => openPage(() => { openTopic = { signs: n }; })]; }))),
   h("div", { class: "tabline" }, tabs, h("p", { class: "soft" }, courseTab === "themen" ? tr("Nach Lebensbereichen sortiert, such dir etwas aus.") : tr("Die häufigsten Wörter zuerst, mit Satzbau und Beispielen."))),
   ...(courseTab === "themen" ? [topicGrid(course.themen.map((topic, n) => { const words = L.topicWords(course, n); return [topicName(topic), words.length, cardsOf(words, byWord), () => openPage(() => { openTopic = n; })]; }))]
     : [panel(tr("Grundwortschatz"), list(0, course.grund)), panel(tr("Extra für Alltag und Reise"), list(course.grund, states.length))]),
@@ -1163,6 +1170,7 @@ async function loadStory(id) {
       const res = await fetch(STORIES[key]);
       if (!res.ok) throw new Error(res.status);
       const { welten } = await res.json();
+      if (!welten?.length || !welten.every((w) => w.weg && w.stufen && w.figur && w.farbe)) throw new Error("incomplete");
       if (key === "chinesisch") welten.forEach((w, i) => { w.bild = String(i + 1); });
       stories[key] = welten;
     }
@@ -1187,7 +1195,7 @@ function gameOf({ deck, course: id }) {
     render, save: () => { dirty = true; flush(); },
     speak: (text) => lang && speak(text, lang), speakQuiet: (text) => lang && speak(text, lang, true), hasVoice: () => hasVoice(lang),
     weak: (word) => { const c = find(word); return !c?.due ? 1 : !c.interval ? 4 : c.due <= today() ? 3 : 1 / c.interval; },
-    check: (typed, word, taught = []) => { const card = (x) => ({ ...x, deckId: "", id: x.front }); return L.checkWord(typed, card(word), taught.map(card), lang) !== "wrong"; }, // another word with the same meaning is right too
+    check: (typed, word, taught = []) => { const card = (x) => ({ ...x, deckId: "", id: x.front }); return L.checkWord(typed, card(word), taught.map(card), lang); }, // another word with the same meaning is right too
     rate: (word, result) => { // counts for the flashcards too, if the word is new there or due
       let card = find(word);
       if (!card && course) { const [fresh] = L.newCards(course, course.woerter.filter(([w]) => w === word.front), state.cards, setupDeck(course).id, language()); if (fresh) state.cards.push(card = { id: uid(), ...fresh }); }
@@ -1201,7 +1209,8 @@ function gameOf({ deck, course: id }) {
   };
 }
 async function openGame(x) {
-  if (!(await loadStory(x.course)) || (x.course && !(await loadCourse(x.course)))) return;
+  const from = where();
+  if (!(await loadStory(x.course)) || (x.course && !(await loadCourse(x.course))) || where() !== from) return;
   state.settings.langTab = "spiel";
   openPage(() => { openCourse = x.course || null; openDeck = x.course ? null : x.deck.id; openLesson = openTopic = null; });
 }
@@ -1352,10 +1361,10 @@ function viewStudy() {
     h("div", { class: "line" }, btn(tr("Beenden"), end, "quiet")))];
   }
   const wanted = flip ? word : card.back;
-  const check = (typed) => (card.sign ? L.checkSign(typed, card) : flip ? L.checkWord(typed, card, state.cards, deck.lang) : pinyin ? L.checkHeard(typed, card, state.cards) : L.checkAnswer(typed, wanted));
+  const check = (typed) => (card.sign ? L.checkSign(typed, card) : flip ? L.checkWord(typed, card, state.cards, deck.lang) : pinyin ? L.checkHeard(typed, card, state.cards) : L.checkMeaning(typed, card, state.cards));
   const show = (typed, result) => { Object.assign(study, { shown: true, typed, result }); render(); };
-  const skip = () => { study.queue.shift(); Object.assign(study, newTurn()); render(); }; // not rated, so it stays grey
-  const answer = h("input", { id: "answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false", lang: flip ? deck.lang : null, placeholder: card.sign ? tr("Rōmaji") : flip ? answerHint(card, deck.lang, pinyin) : tr("Deine Antwort"), "aria-label": tr("Deine Antwort") });
+  const skip = () => { answer.value = ""; study.queue.shift(); Object.assign(study, newTurn()); render(); }; // not rated, so it stays grey
+  const answer = h("input", { id: "answer", "data-card": card.id, autocomplete: "off", autocapitalize: "off", spellcheck: "false", lang: flip ? deck.lang : null, placeholder: card.sign ? tr("Rōmaji") : flip ? answerHint(card, deck.lang, pinyin) : tr("Deine Antwort"), "aria-label": tr("Deine Antwort") });
   const listen = deck.lang && (!flip || study.shown) && iconBtn("sound", tr("Vorlesen"), () => speak(card.front, deck.lang), "round");
   const verdict = { right: tr("Richtig"), almost: tr("Fast richtig"), wrong: study.typed ? tr("Leider falsch") : tr("Kein Problem, das kommt gleich noch mal") }[study.result];
   return [h("div", { class: "study" },

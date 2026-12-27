@@ -68,6 +68,7 @@
 .w3 .walker { filter: brightness(.8) saturate(.85) hue-rotate(-8deg) drop-shadow(1.5px -1px 0 #a9b4ff); }
 
 .gcard { position: absolute; right: 14px; bottom: 14px; z-index: 2000; display: flex; align-items: center; gap: 16px; width: min(440px, calc(100% - 28px)); padding: 13px 16px; border-radius: 18px; background: light-dark(#fffaf0f2, #1d1a26ee); box-shadow: 0 6px 24px #0005; }
+.gcard.away { bottom: auto; top: 14px; } .gcard.left { right: auto; left: 14px; } /* the way starts where it would lie */
 .gcard:empty { display: none; } .gcard > div { flex: 1; min-width: 0; } .gcard b { display: block; font-size: 16px; } .gcard p { font-size: 13.5px; line-height: 1.4; color: var(--soft); }
 .ghint { margin-top: 14px; }
 
@@ -86,6 +87,7 @@ main:has(> #game) { padding: 0; overflow: hidden; }
 .gopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gopt { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 9px 14px; border-radius: 16px; font-size: 16px; text-align: left; white-space: normal; background: light-dark(#fff, #ffffff14); }
 .gopt:disabled { opacity: .55; } .gopt.yes { opacity: 1; background: light-dark(#d8f5de, #1e5a30); box-shadow: inset 0 0 0 2px #2fa84f; } .gopt.no { opacity: 1; background: light-dark(#ffdeda, #66231e); box-shadow: inset 0 0 0 2px #e2483b; }
+.gopt:is(.yes, .no) .gw small { color: light-dark(#444, #fffd); }
 .gopt kbd { font: 600 12px/22px system-ui, sans-serif; width: 22px; height: 22px; flex: none; border-radius: 7px; text-align: center; background: var(--fill); color: var(--soft); }
 .gverdict { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; } .gverdict.yes, .gverdict.no { margin-top: 16px; }
 .gverdict.yes b { color: var(--ok); } .gverdict.no b { color: var(--alert); }
@@ -99,7 +101,7 @@ button.big { min-height: 44px; padding: 0 26px; font-size: 15px; }
 .ggrown { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 /* Scenes */
-.gstage:has(> .gscene) { padding: 0; }
+.gstage:has(> .gscene) { padding: 0; display: block; } /* no grid: in a low window it could not be scrolled up */
 .gscene { position: relative; overflow: clip; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
 .gscene > .gpic { position: absolute; inset: 0; }
 .ggirl { position: absolute; left: 50%; bottom: 0; height: 97%; aspect-ratio: 3 / 4; transform: translateX(-50%); }
@@ -124,8 +126,9 @@ button.big { min-height: 44px; padding: 0 26px; font-size: 15px; }
 .gperson dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 18px; margin: 0; } .gperson dt { font-size: 12px; color: var(--soft); } .gperson dd { margin: 0; font-size: 14px; line-height: 1.4; }
 .gperson blockquote { margin: 14px 0 0; padding-left: 14px; border-left: 3px solid var(--who); font-style: italic; }
 
+@media (max-width: 1240px) { .gcard { position: static; width: auto; border-radius: 0; box-shadow: none; } }
 @media (max-width: 760px) {
-  .gmap { min-width: 960px; } .gcard { position: static; width: auto; border-radius: 0; box-shadow: none; }
+  .gmap { min-width: 960px; }
   .gopts, .gfoot .gopts { grid-template-columns: 1fr; gap: 7px; } .gopt { min-height: 48px; } .gpaper { padding: 20px 16px; } .gask { font-size: 31px; margin: 8px 0 14px; } .gstage { padding: 6px 12px 16px; }
   .gzh { font-size: 21px; } .gperson { grid-template-columns: 1fr; } .gportrait { min-height: 300px; } #game > .gtop { padding: 10px 12px; } .gsum { margin-left: 0; } .gbox { margin-top: 30vh; padding: 12px 14px 14px; }
   .ggirl { height: 78%; bottom: auto; top: 4%; } .ggirl.mei { height: 78%; } #game > .gtop .gname h2 { font-size: 16px; }

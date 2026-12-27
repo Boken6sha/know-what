@@ -476,6 +476,7 @@ function typos(a, b) { // edit distance
   for (const [i, x] of [...a].entries()) row = [...b].reduce((next, y, j) => [...next, Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (x !== y))], [i + 1]);
   return row.at(-1);
 }
+const ARTICLES = /^(?:(?:der|die|das|the|an?|to|el|la|los|las|il|lo|i|gli|le|un|une|uno|una) |l')/;
 /** Compare a typed answer with the wanted one, which may list several, as in "car, auto (colloquial)". */
 export function checkAnswer(typed, wanted) {
   const full = plain(wanted), noNote = plain(wide(wanted).replace(/\([^)]*\)/g, " "));
@@ -484,11 +485,12 @@ export function checkAnswer(typed, wanted) {
   const options = [full, whole, ...whole.split(/[,;/、]/).map((x) => x.trim()), noNote || plain(wide(wanted).replace(/[()]/g, " ")), ...noNote.split(/[,;/、]/).map((x) => x.trim())].filter(Boolean);
   const mine = plain(typed);
   if (!mine) return "wrong";
-  const spelled = (o) => o.replace(/[äöü]/g, (x) => ({ ä: "ae", ö: "oe", ü: "ue" })[x]);
+  const spelled = (o) => o.replace(/[äöüß]/g, (x) => ({ ä: "ae", ö: "oe", ü: "ue", ß: "ss" })[x]);
   const fits = (x) => options.some((o) => o === x || spelled(o) === x || o === `to ${x}`);
   const several = mine.split(/[,;/、]/).map((x) => x.trim()).filter(Boolean); // some of the meanings, in any order
   if (fits(mine) || (several.length > 1 && several.every(fits))) return "right";
-  const near = (o) => o.replace(/^(der|die|das|the|an?|el|la|los|las) /, "") === mine || bare(o) === bare(mine) || ([...o].length >= 6 && typos(bare(mine), bare(o)) === 1);
+  const long = (o) => [...o.replace(ARTICLES, "")].length >= 6; // one letter in a short word makes another word
+  const near = (o) => o.replace(/^(der|die|das|the|an?|el|la|los|las) /, "") === mine || bare(o) === bare(mine) || (long(o) && typos(bare(mine), bare(o)) === 1);
   return options.some(near) ? "almost" : "wrong";
 }
 
@@ -502,15 +504,25 @@ export function checkWord(typed, card, cards = [], lang = "") {
   const others = cards.filter((c) => c.deckId === card.deckId && c.id !== card.id && !c.sign), twin = (c) => meanings(c.back).some((m) => wanted.includes(m));
   if (reads(card)) return sayJapanese(typed, card) === "short" && others.some((c) => sayJapanese(typed, c) === "right" && !twin(c)) ? "almost" : "right"; // obasan is the aunt, obāsan the grandmother
   const direct = italian ? checkItalian(typed, card.front) : checkAnswer(typed, card.front);
-  if (direct !== "wrong") return direct;
+  if (direct === "right") return direct;
+  const exact = (c) => (italian ? sameCore(typed, c.front) : checkAnswer(typed, c.front) === "right");
+  if (direct === "almost") return !(italian && sameCore(typed, card.front)) && others.some((c) => exact(c) && !twin(c)) ? "wrong" : direct; // no slip, but another word
+  if (card.reading && !hasKana(card.reading) && typedReading(typed) && typedReading(typed) === typedReading(card.reading).replace(/v/g, "u")) return "almost"; // nu for nü
   return others.some((c) => (plain(c.front) === plain(typed) || reads(c) || (italian && checkAnswer(typed, c.front) === "right")) && twin(c)) ? "right" : "wrong";
+}
+
+/** Asked for the meaning. A slip is forgiven, but not if it is the meaning of another word: "lachen" for "machen". */
+export function checkMeaning(typed, card, cards = []) {
+  const result = checkAnswer(typed, card.back), wanted = meanings(card.back), mine = plain(typed);
+  if (result !== "almost" || wanted.some((m) => m.replace(ARTICLES, "") === mine)) return result;
+  return cards.some((c) => c.deckId === card.deckId && c.id !== card.id && !c.sign && !meanings(c.back).some((m) => wanted.includes(m)) && checkAnswer(typed, c.back) === "right") ? "wrong" : result;
 }
 
 /** Only the reading was shown: words that sound the same (他, 她, 它) are all right. */
 export function checkHeard(typed, card, cards = []) {
   const sound = (c) => (hasKana(c.reading) ? romaji(c.reading, c.front) : c.reading), mine = sound(card);
   const same = cards.filter((c) => c.deckId === card.deckId && !c.sign && c.id !== card.id && sound(c) === mine);
-  const results = [card, ...same].map((c) => checkAnswer(typed, c.back));
+  const results = [card, ...same].map((c) => checkMeaning(typed, c, cards.filter((x) => !same.includes(x) && x.id !== card.id)));
   return ["right", "almost"].find((r) => results.includes(r)) || "wrong";
 }
 
@@ -518,8 +530,8 @@ export function checkHeard(typed, card, cards = []) {
 
 /** "pinyin", "kana" or "" */
 export const readingKind = (lang) => ({ zh: "pinyin", ja: "kana" })[(lang || "").toLowerCase().split("-")[0]] || "";
-export const hasKana = (s) => /[\u3041-\u3096\u30a1-\u30fa]/.test(s || "");
-const allKana = (s) => hasKana(s) && !/[\p{Script=Han}\p{Script=Latin}]/u.test(s);
+export const hasKana = (s) => /[\u3041-\u3096\u30a1-\u30fa\uff66-\uff9f]/.test(s || "");
+export const allKana = (s) => hasKana(s) && !/[\p{Script=Han}\p{Script=Latin}]/u.test(s);
 /** Katakana as hiragana, narrow katakana too. */
 const hiragana = (s) => s.replace(/[\uff66-\uff9f]+/g, (x) => x.normalize("NFKC")).normalize("NFC").replace(/[\u30a1-\u30f6]/g, (x) => String.fromCharCode(x.charCodeAt(0) - 0x60));
 
@@ -623,8 +635,12 @@ const ARTICLE = /^(?:(?:il|lo|la|i|gli|le|un|uno|una|l|dei|degli|delle)\s+|(?:l|
 function checkItalian(typed, front) {
   const direct = checkAnswer(typed, front);
   if (direct === "right") return direct;
-  const core = (s) => bare(s.replace(ARTICLE, "")), mine = plain(typed), ways = meanings(front);
-  return mine && core(mine) && ways.some((w) => core(w) === core(mine)) ? "almost" : direct;
+  return sameCore(typed, front) ? "almost" : direct;
+}
+/** The same Italian word, whatever the article and the accents. */
+function sameCore(typed, front) {
+  const core = (s) => bare(s.replace(ARTICLE, "")), mine = core(plain(typed));
+  return mine !== "" && meanings(front).some((w) => core(w) === mine);
 }
 
 // ---- Ready-made courses. A word is [word, reading, German, English]. ----

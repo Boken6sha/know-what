@@ -131,7 +131,10 @@ test("typed answers", () => {
   all("right", "¿Qué tal?", "qué tal");
   all("right", "l'école", "l’école");
   all("almost", "l'école", "l'ecole");
-  all("almost", "die Straße", "die strasse", "die Strase");
+  all("right", "die Straße", "die strasse");
+  all("almost", "die Straße", "die Strase");
+  all("right", "süß, größer", "suess", "groesser");
+  all("wrong", "to bet", "to be");
   all("wrong", "das Haus", "", "?", "die Maus", "Garten");
   all("wrong", "rot", "tot");
   all("right", "家", "家");
@@ -435,6 +438,17 @@ test("answers that are clearly right count", () => {
   for (const [typed, wanted] of [["der Hund", "das Haus"], ["hallo, Baum", "hallo, hi"], ["!", "?"], ["to", "to eat"]]) assert.equal(L.checkAnswer(typed, wanted), "wrong", typed);
 });
 
+test("a slip is forgiven, another word is not", () => {
+  const deck = (list) => list.map(([front, back, reading = ""], id) => ({ id, deckId: "d", front, back, reading }));
+  const it = deck([["il sogno", "Traum"], ["il segno", "Zeichen"], ["lì", "dort"], ["li", "sie (Mehrzahl)"], ["prendere", "nehmen"], ["rendere", "zurückgeben"], ["la macchina", "Auto"], ["la vettura", "Auto"]]);
+  const word = (typed, i) => L.checkWord(typed, it[i], it, "it-IT");
+  assert.deepEqual([word("il segno", 0), word("rendere", 4), word("prendre", 4), word("sogno", 0), word("li", 2), word("la vettura", 6)], ["wrong", "wrong", "almost", "almost", "almost", "right"]);
+  const mean = deck([["fare", "machen"], ["ridere", "lachen"], ["la casa", "das Zimmer"], ["la stanza", "die Zimmer"]]);
+  assert.deepEqual([L.checkMeaning("lachen", mean[0], mean), L.checkMeaning("machn", mean[0], mean), L.checkMeaning("Zimmer", mean[2], mean)], ["wrong", "almost", "almost"]);
+  const zh = deck([["女儿", "Tochter", "nǚ'ér"], ["路", "Weg", "lù"], ["绿", "grün", "lǜ"]]);
+  assert.deepEqual([L.checkWord("nuer", zh[0], zh, "zh-CN"), L.checkWord("nver", zh[0], zh, "zh-CN"), L.checkWord("lu", zh[2], zh, "zh-CN")], ["almost", "right", "almost"]);
+  assert.equal(L.checkWord("ｺﾝﾆﾁﾊ", { id: 1, deckId: "j", front: "こんにちは", back: "hallo", reading: "こんにちは" }, [], "ja-JP"), "right");
+});
 test("damaged course settings are set back, good ones stay", () => {
   const d = L.normalise({ decks: [{ id: "a", lang: "ja-JP", course: "japanisch", perWeek: "viel", script: 3, reading: "x" }, { id: "b", lang: "ja-JP", course: "japanisch", perWeek: 2, script: "pinyin", reading: "kana" }, { id: "c", lang: "de", course: "constructor" }], cards: [{ id: "k", deckId: "a", front: "犬", back: "Hund", reading: 5 }] });
   assert.deepEqual(d.decks[0], { id: "a", lang: "ja-JP", course: "japanisch", perWeek: 5, script: "beides" });

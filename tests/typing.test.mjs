@@ -177,3 +177,7 @@ test("Italian accents: typed where the keyboard can, else only shown", () => {
   assert.equal(word("la città", "es", false).show.join(""), "la citta");
   assert.equal(word("l'amico, l'amica", "de").type, "l'amico");
 });
+
+test("a word written in kana only is its own reading", () => {
+  assert.equal(T.vocabItem({ id: 1, front: "ねこ", back: "Katze", reading: "" }, "de").word.type, "neko");
+});
