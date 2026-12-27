@@ -1,0 +1,225 @@
+はい|はい|ja|yes
+いいえ|いいえ|nein|no
+こんにちは|こんにちは|hallo, guten Tag|hello, good afternoon
+ありがとう|ありがとう|danke|thank you
+すみません|すみません|Entschuldigung, Verzeihung|excuse me, sorry
+私|わたし|ich, mich|I, me
+は|は|(Thema des Satzes)|(topic of the sentence)
+です|です|sein, ist (höflich)|to be, is (polite)
+これ|これ|das hier, dies|this, this one
+何|なに|was|what
+か|か|(macht den Satz zur Frage)|(turns the sentence into a question)
+分かる|わかる|verstehen, wissen|to understand, to know
+ます|ます|(höfliche Endung von Verben)|(polite verb ending)
+ません|ません|nicht (höfliche Endung von Verben)|not (polite verb ending)
+お願いします|おねがいします|bitte (wenn man um etwas bittet)|please (asking for something)
+の|の|von (Zugehörigkeit)|of (possession)
+も|も|auch|also, too
+が|が|(wer oder was etwas tut), aber|(who or what does something), but
+名前|なまえ|Name|name
+さん|さん|Herr, Frau (nach dem Namen)|Mr, Ms (after the name)
+好き|すき|mögen, gern haben|to like, to be fond of
+いい|いい|gut|good
+ね|ね|nicht wahr?, oder?|right?, isn't it?
+それ|それ|das da (bei dir), das|that (near you), it
+人|ひと|Mensch, Person|person, people
+日本|にほん|Japan|Japan
+日本語|にほんご|Japanisch (Sprache)|Japanese (language)
+初めまして|はじめまして|freut mich (beim ersten Treffen)|nice to meet you (first meeting)
+よろしく|よろしく|auf gute Bekanntschaft, danke im Voraus|nice to meet you, thanks in advance
+そう|そう|so, genau|so, that's right
+を|を|(wen oder was: Objekt des Satzes)|(marks the object of the sentence)
+に|に|in, nach, zu, um (Ziel, Ort, Uhrzeit)|to, at, in (goal, place, time)
+で|で|in, mit (Ort einer Handlung, Mittel)|at, in, by (place of an action, means)
+と|と|und, mit (zusammen)|and, with
+よ|よ|(betont: das ist so!)|(adds emphasis: you know!)
+行く|いく|gehen, fahren (von hier weg)|to go
+来る|くる|kommen (hierher)|to come
+食べる|たべる|essen|to eat
+飲む|のむ|trinken|to drink
+見る|みる|sehen, anschauen|to see, to look, to watch
+する|する|machen, tun|to do
+た|た|(Vergangenheit)|(past tense)
+て|て|und dann (verbindet Verben)|and then (connects verbs)
+今日|きょう|heute|today
+今|いま|jetzt|now
+コーヒー|コーヒー|Kaffee|coffee
+お茶|おちゃ|Tee, grüner Tee|tea, green tea
+水|みず|Wasser (kalt)|water (cold)
+海|うみ|Meer|sea
+ここ|ここ|hier|here
+どこ|どこ|wo|where
+この|この|dieser, diese, dieses (hier)|this (with a noun)
+いる|いる|da sein, es gibt (Menschen und Tiere)|to be there, there is (people and animals)
+ある|ある|da sein, es gibt (Dinge)|to be there, there is (things)
+ください|ください|bitte (geben Sie mir), bitte (tun Sie)|please (give me), please (do)
+へ|へ|nach, zu (Richtung)|to, towards
+大丈夫|だいじょうぶ|in Ordnung, okay|all right, okay
+おはよう|おはよう|guten Morgen (locker)|good morning (casual)
+待つ|まつ|warten|to wait
+ちょっと|ちょっと|ein bisschen, kurz|a little, a moment
+一緒に|いっしょに|zusammen, gemeinsam|together
+明日|あした|morgen|tomorrow
+たい|たい|möchten (Endung von Verben)|to want to (verb ending)
+本当|ほんとう|wahr, wirklich|true, really
+きれい|きれい|schön, sauber|beautiful, clean
+駅|えき|Bahnhof|station
+電車|でんしゃ|Zug, Bahn|train
+傘|かさ|Schirm|umbrella
+楽しい|たのしい|schön, lustig (macht Spaß)|fun, enjoyable
+じゃあ|じゃあ|also dann, na dann|well then
+でも|でも|aber|but
+話す|はなす|sprechen, reden|to speak, to talk
+どうぞ|どうぞ|bitte schön, bitte sehr (beim Anbieten)|here you are, go ahead
+また|また|wieder, noch einmal|again
+ごめんなさい|ごめんなさい|es tut mir leid, Entschuldigung|I'm sorry
+友達|ともだち|Freund, Freundin|friend
+ない|ない|nicht, nicht da sein (locker)|not, there is not (casual)
+だ|だ|sein, ist (locker)|to be, is (casual)
+から|から|von, ab, weil|from, because
+音楽|おんがく|Musik|music
+歌|うた|Lied|song
+聞く|きく|hören, fragen|to listen, to hear, to ask
+祭り|まつり|Fest|festival
+店|みせ|Laden, Lokal|shop, restaurant
+夜|よる|Abend, Nacht|evening, night
+昨日|きのう|gestern|yesterday
+あなた|あなた|du, Sie (besser den Namen sagen)|you (better to use the name)
+嬉しい|うれしい|froh, sich freuen|happy, glad
+おいしい|おいしい|lecker|delicious, tasty
+すごい|すごい|toll, unglaublich|amazing, great
+どうして|どうして|warum|why
+いつ|いつ|wann|when
+もう|もう|schon, nicht mehr (mit Verneinung)|already, no longer (with a negative)
+まだ|まだ|noch, noch nicht (mit Verneinung)|still, not yet (with a negative)
+時間|じかん|Zeit, Stunde|time, hour
+言う|いう|sagen|to say
+思う|おもう|denken, meinen|to think, to feel
+買う|かう|kaufen|to buy
+いくら|いくら|wie viel (Preis)|how much (price)
+大きい|おおきい|groß|big
+小さい|ちいさい|klein|small
+食べ物|たべもの|Essen, Lebensmittel|food
+ご飯|ごはん|Reis (gekocht), Essen, Mahlzeit|rice (cooked), meal
+とても|とても|sehr|very
+その|その|dieser da, der da (bei dir)|that (with a noun, near you)
+一|いち|eins|one
+二|に|zwei|two
+三|さん|drei|three
+一つ|ひとつ|eins, ein Stück|one (thing)
+二つ|ふたつ|zwei, zwei Stück|two (things)
+一人|ひとり|eine Person, allein|one person, alone
+二人|ふたり|zwei Personen, zu zweit|two people
+円|えん|Yen|yen
+何時|なんじ|wie viel Uhr|what time
+僕|ぼく|ich (meist Männer, locker)|I (mostly men, casual)
+彼|かれ|er, fester Freund|he, boyfriend
+彼女|かのじょ|sie, feste Freundin|she, girlfriend
+誰|だれ|wer|who
+みんな|みんな|alle|everyone, all
+たくさん|たくさん|viel, viele|a lot, many
+歌う|うたう|singen|to sing
+踊る|おどる|tanzen|to dance
+作る|つくる|machen, herstellen, kochen|to make, to cook
+使う|つかう|benutzen|to use
+読む|よむ|lesen|to read
+書く|かく|schreiben|to write
+本|ほん|Buch|book
+映画|えいが|Film|movie, film
+写真|しゃしん|Foto|photo
+新しい|あたらしい|neu|new
+古い|ふるい|alt (Dinge)|old (things)
+高い|たかい|teuer, hoch|expensive, high
+早い|はやい|früh|early
+上手|じょうず|gut können, geschickt|good at, skilful
+欲しい|ほしい|haben wollen|to want (something)
+元気|げんき|gesund, munter, fit|well, lively, healthy
+仕事|しごと|Arbeit, Beruf|work, job
+忙しい|いそがしい|beschäftigt, viel zu tun haben|busy
+会う|あう|treffen, sich treffen|to meet
+帰る|かえる|nach Hause gehen, zurückkehren|to go home, to return
+家|いえ|Haus, Zuhause|house, home
+知る|しる|kennen, wissen, erfahren|to know, to find out
+教える|おしえる|beibringen, erklären, mitteilen|to teach, to tell
+違う|ちがう|anders sein, nicht stimmen|to be different, to be wrong
+一番|いちばん|am meisten, Nummer eins|most, number one
+もっと|もっと|mehr, noch mehr|more
+たぶん|たぶん|wahrscheinlich, vielleicht|probably, maybe
+怖い|こわい|Angst haben, unheimlich|scared, scary
+声|こえ|Stimme|voice
+頑張る|がんばる|sich anstrengen, sein Bestes geben|to do one's best, to try hard
+雪|ゆき|Schnee|snow
+山|やま|Berg|mountain
+温泉|おんせん|heiße Quelle, Thermalbad|hot spring
+寒い|さむい|kalt (Wetter)|cold (weather)
+暖かい|あたたかい|warm (Wetter, Raum)|warm (weather, room)
+冬|ふゆ|Winter|winter
+天気|てんき|Wetter|weather
+雨|あめ|Regen|rain
+空|そら|Himmel|sky
+星|ほし|Stern|star
+道|みち|Weg, Straße|road, way
+歩く|あるく|zu Fuß gehen, laufen|to walk
+入る|はいる|hineingehen, eintreten|to enter, to go in
+出る|でる|hinausgehen, herauskommen|to go out, to leave
+お風呂|おふろ|Bad (zum Baden)|bath
+朝|あさ|Morgen|morning
+部屋|へや|Zimmer|room
+静か|しずか|still, ruhig|quiet, calm
+ゆっくり|ゆっくり|langsam, in Ruhe|slowly, at one's leisure
+寝る|ねる|schlafen, ins Bett gehen|to sleep, to go to bed
+起きる|おきる|aufstehen, aufwachen|to get up, to wake up
+休む|やすむ|sich ausruhen, freinehmen|to rest, to take time off
+疲れる|つかれる|müde werden|to get tired
+座る|すわる|sich setzen, sitzen|to sit, to sit down
+熱い|あつい|heiß (zum Anfassen)|hot (to the touch)
+冷たい|つめたい|kalt (zum Anfassen), abweisend|cold (to the touch), distant
+甘い|あまい|süß|sweet
+魚|さかな|Fisch|fish
+いただきます|いただきます|guten Appetit (vor dem Essen)|(said before eating) thanks for the food
+おやすみなさい|おやすみなさい|gute Nacht|good night
+家族|かぞく|Familie|family
+母|はは|meine Mutter|my mother
+父|ちち|mein Vater|my father
+子供|こども|Kind|child
+犬|いぬ|Hund|dog
+猫|ねこ|Katze|cat
+女の人|おんなのひと|Frau|woman
+男の人|おとこのひと|Mann|man
+住む|すむ|wohnen|to live (somewhere)
+昔|むかし|früher, vor langer Zeit|long ago, in the past
+前|まえ|vor, vorn, vorher|before, in front, ago
+毎日|まいにち|jeden Tag|every day
+いつも|いつも|immer|always
+時々|ときどき|manchmal|sometimes
+よく|よく|oft, gut|often, well
+くれる|くれる|geben (mir oder uns)|to give (to me or us)
+あげる|あげる|geben, schenken (jemand anderem)|to give (to someone else)
+もらう|もらう|bekommen|to receive, to get
+持つ|もつ|halten, besitzen, tragen|to hold, to have, to carry
+難しい|むずかしい|schwierig|difficult
+簡単|かんたん|einfach, leicht|easy, simple
+優しい|やさしい|lieb, freundlich, sanft|kind, gentle
+面白い|おもしろい|interessant, lustig|interesting, funny
+強い|つよい|stark|strong
+笑う|わらう|lachen, lächeln|to laugh, to smile
+泣く|なく|weinen|to cry
+寂しい|さびしい|einsam, traurig (weil jemand fehlt)|lonely
+心|こころ|Herz, Seele|heart, mind
+気持ち|きもち|Gefühl, Stimmung|feeling, mood
+心配|しんぱい|Sorge, sich Sorgen machen (mit する)|worry, to worry (with する)
+大好き|だいすき|sehr mögen, lieben|to love, to like very much
+約束|やくそく|Versprechen, Verabredung|promise, appointment
+忘れる|わすれる|vergessen|to forget
+できる|できる|können, möglich sein, fertig werden|can, to be able to, to be done
+なる|なる|werden|to become
+終わる|おわる|enden, aufhören|to end, to finish
+次|つぎ|nächster, als Nächstes|next
+いつか|いつか|irgendwann, eines Tages|someday
+まで|まで|bis|until, as far as
+ずっと|ずっと|die ganze Zeit, immer weiter, viel (beim Vergleich)|all the time, forever, much (comparing)
+春|はる|Frühling|spring
+夏|なつ|Sommer|summer
+夢|ゆめ|Traum|dream
+幸せ|しあわせ|glücklich, Glück|happy, happiness
+手|て|Hand|hand
