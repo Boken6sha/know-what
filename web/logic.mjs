@@ -570,7 +570,7 @@ export function romaji(kana, text) {
     small = Boolean(x.small);
   });
   out = out.replace(/\s+/g, " ").replace(/ (?=[,.!?”:)])/g, "").replace(/([“(]) /g, "$1").trim();
-  return /[.!?]/.test(out) ? out.replace(/(^|[.!?]”? )([“(~ ]*)(\p{L})/gu, (_, before, signs, x) => before + signs + x.toUpperCase()) : out;
+  return /[.!?]/.test(out) ? out.replace(/(^|[.!?]”? )([“(~… ]*)(\p{L})/gu, (_, before, signs, x) => before + signs + x.toUpperCase()) : out;
 }
 /** A reading the way the learner wants to see it. style "romaji" turns kana into Latin letters; everything else stays as it is. */
 export const showReading = (reading, text, style) => (style === "romaji" && hasKana(reading) ? romaji(reading, text) : reading || "");

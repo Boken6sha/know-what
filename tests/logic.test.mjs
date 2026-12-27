@@ -460,7 +460,7 @@ test("kana in Latin letters", () => {
   const table = { とうきょう: "tōkyō", おおさか: "ōsaka", こんにちは: "konnichiwa", こんばんは: "konbanwa", ちいさい: "chiisai", コーヒー: "kōhī", がっこう: "gakkō", まっちゃ: "matcha", ざっし: "zasshi", ほんや: "hon'ya", きんえん: "kin'en", しんぶん: "shinbun",
     せんせい: "sensei", おかあさん: "okāsan", おねえさん: "onēsan", くうこう: "kūkō", ひゃく: "hyaku", りょこう: "ryokō", じゅぎょう: "jugyō", つづく: "tsuzuku", パーティー: "pātī", ファイル: "fairu", フィルム: "firumu", ウィスキー: "wisukī", ヴァイオリン: "vaiorin",
     チェック: "chekku", シェフ: "shefu", フォーク: "fōku", ディスコ: "disuko", トゥー: "tū", みずうみ: "mizuumi", ばあい: "baai", おもう: "omou", では: "dewa", "ほん を": "hon o", へや: "heya", ﾃﾚﾋﾞ: "terebi",
-    "わたし は がくせい です。": "Watashi wa gakusei desu.", "どこ へ いきます か？ えき です！": "Doko e ikimasu ka? Eki desu!", "はい、そう です。": "Hai, sō desu.", "「おはよう」 と いいました。": "“Ohayō” to iimashita.", "3じ に おきます": "3ji ni okimasu" };
+    "わたし は がくせい です。": "Watashi wa gakusei desu.", "どこ へ いきます か？ えき です！": "Doko e ikimasu ka? Eki desu!", "はい、そう です。": "Hai, sō desu.", "「おはよう」 と いいました。": "“Ohayō” to iimashita.", "そう です。…うみ が…ちょっと。": "Sō desu. …Umi ga…chotto.", "3じ に おきます": "3ji ni okimasu" };
   for (const [kana, want] of Object.entries(table)) assert.equal(L.romaji(kana), want, kana);
   for (const [kana, text, want] of [["は", "歯", "ha"], ["は", "は", "wa"], ["は が いたい", "歯が痛い", "ha ga itai"], ["すう", "吸う", "suu"], ["おう", "追う", "ou"], ["おう", "王", "ō"]]) assert.equal(L.romaji(kana, text), want, text);
   assert.equal(L.showReading("とうきょう", "東京", "kana"), "とうきょう");
