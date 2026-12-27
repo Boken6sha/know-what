@@ -4,10 +4,10 @@ Aus rund 48 Millionen Wörtern freier Texte: die Wörter, die in Gesprächen am 
 
 | Quelle | Wörter | Gewicht | Lizenz |
 |---|--:|--:|---|
-| [OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles-v2018.php), jede 5. Zeile | 16,7 Mio. | 40 % | frei ladbar über OPUS, Rechte bei den Urhebern |
+| [OpenSubtitles 2018](https://opus.nlpl.eu/datasets/OpenSubtitles), jede 5. Zeile | 16,7 Mio. | 40 % | frei ladbar über OPUS, Rechte bei den Urhebern |
 | [LCCC](https://huggingface.co/datasets/silver/lccc), jedes 6. Gespräch | 24,0 Mio. | 30 % | MIT laut Datensatz; stammt aus sozialen Medien |
 | [Tatoeba](https://tatoeba.org) | 0,7 Mio. | 20 % | CC BY 2.0 FR |
-| [TED2020](https://opus.nlpl.eu/TED2020-v1.php) | 6,3 Mio. | 5 % | CC BY-NC-ND (TED) |
+| [TED2020](https://opus.nlpl.eu/datasets/TED2020) | 6,3 Mio. | 5 % | CC BY-NC-ND (TED) |
 | [Project Gutenberg](https://www.gutenberg.org): 7 Bücher von Lu Xun, Zhu Ziqing und Yu Dafu | 0,2 Mio. | 5 % | gemeinfrei in den USA |
 
 Klassische Bücher sind nicht dabei, weil ihre Sprache stark vom heutigen Chinesisch abweicht.
@@ -33,6 +33,6 @@ Die Skripte brauchen `jieba` und `pypinyin`. Die Quellen müssen vorher in `quel
 
 Der Code (`*.py`) steht unter MIT.
 
-`web/kurs-chinesisch.json`, `bedeutungen.txt` und `alltag_extra.txt` stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Sie enthalten oder nutzen Daten aus [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), veröffentlicht von MDBG; CEDICT © 1997, 1998 Paul Andrew Denisowski. Die Daten wurden verändert: Wörter ausgewählt, Bedeutungen gekürzt und ins Deutsche übertragen, Aussprache mit Tonzeichen geschrieben. Ohne Gewähr.
+`web/kurs-chinesisch.json` und alle Wortlisten hier (`*.txt`, `rangliste.tsv`) stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Sie enthalten oder nutzen Daten aus [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), veröffentlicht von MDBG; CEDICT © 1997, 1998 Paul Andrew Denisowski. Die Daten wurden verändert: Wörter ausgewählt, Bedeutungen gekürzt und ins Deutsche übertragen, Aussprache mit Tonzeichen geschrieben. Ohne Gewähr.
 
 Die Beispielsätze und ihre Übersetzungen sind von [Tatoeba](https://tatoeba.org), Lizenz [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/), unverändert. Wer jeden Satz und jede Übersetzung geschrieben hat, steht mit den Satznummern in [tatoeba-autoren.tsv](tatoeba-autoren.tsv). Die letzte Zahl jedes Satzes im Kurs ist seine Nummer: `tatoeba.org/sentences/show/<Nummer>`.

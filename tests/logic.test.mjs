@@ -435,6 +435,12 @@ test("answers that are clearly right count", () => {
   for (const [typed, wanted] of [["der Hund", "das Haus"], ["hallo, Baum", "hallo, hi"], ["!", "?"], ["to", "to eat"]]) assert.equal(L.checkAnswer(typed, wanted), "wrong", typed);
 });
 
+test("damaged course settings are set back, good ones stay", () => {
+  const d = L.normalise({ decks: [{ id: "a", lang: "ja-JP", course: "japanisch", perWeek: "viel", script: 3, reading: "x" }, { id: "b", lang: "ja-JP", course: "japanisch", perWeek: 2, script: "pinyin", reading: "kana" }, { id: "c", lang: "de", course: "constructor" }], cards: [{ id: "k", deckId: "a", front: "犬", back: "Hund", reading: 5 }] });
+  assert.deepEqual(d.decks[0], { id: "a", lang: "ja-JP", course: "japanisch", perWeek: 5, script: "beides" });
+  assert.deepEqual([d.decks[1].perWeek, d.decks[1].script, d.decks[1].reading, d.decks[2].course], [2, "pinyin", "kana", undefined]);
+  assert.equal(d.cards[0].reading, "");
+});
 test("entries of a damaged backup can be shown and learned", () => {
   const s = L.normalise({ cards: [{ id: "c", deckId: "d", front: "a", back: "b", due: "bald" }], decks: [{ id: "d" }], deadlines: [{ title: "x", due: "kein Datum" }], todos: [{ title: "x", due: "irgendwann" }],
     plans: [{ id: "p", title: "P", notes: [{ title: 5 }], stickies: [{ text: 7 }] }] });

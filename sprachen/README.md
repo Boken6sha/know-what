@@ -51,6 +51,6 @@ Alle sind erwachsen (mindestens 21), haben Beruf, Humor, Schwächen und einen ei
 
 ## Vor der Veröffentlichung
 
-- Lizenzen aller Quellen stehen im README der Sprache und in den Einstellungen der App.
+- Lizenzen aller Quellen stehen im README der Sprache, die von Wörterbuch und Beispielsätzen auch in den Einstellungen der App.
 - Niemand behauptet, ein Muttersprachler habe geprüft, wenn das nicht stimmt.
 - Alle Tests bestehen, und der Kurs ist einmal im Browser durchgespielt.

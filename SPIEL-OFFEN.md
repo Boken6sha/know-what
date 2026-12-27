@@ -1,7 +1,7 @@
 # Spiel: was noch kommt
 
 Das Spiel ist spielbar. Bilder der Figuren und Musik entstehen später mit Gemini und werden dann hier eingebaut.
-Die Texte zum Einfügen für alle Posen stehen auf der (privaten) Prompt-Seite: https://claude.ai/artifact/8YspfPAnehpRNa66RMyERN
+Die Texte zum Einfügen für die Posen von Mei, Ray und Yin liegen auf der privaten Prompt-Seite des Entwicklers.
 
 ## Bilder der Figuren
 

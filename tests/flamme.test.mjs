@@ -127,6 +127,9 @@ test("a new goal leaves the past alone", () => {
   assert.deepEqual(F.withGoal(higher, learned, T, 5), lower); // changed one's mind
   assert.equal(F.goalOn(F.withGoal({}, {}, T, 20), T), 20); // not reached yet: from today
   assert.equal(F.goalOn(F.withGoal({ "2031-01-01": 5 }, {}, T, 20), "2031-01-02"), 20); // a change made with a wrong clock
+  const history = { "2026-10-01": 5, "2026-12-01": 20 };
+  const back = F.withGoal(history, { "2026-12-02": 1200 }, "2020-01-01", 20); // the clock is years behind: nothing of the past is lost
+  assert.deepEqual([F.goalOn(back, "2026-10-05"), F.goalOn(back, "2026-12-05")], [5, 20]);
 });
 test("any changes of the goal keep every day reached that was reached", () => {
   const r = random(11);

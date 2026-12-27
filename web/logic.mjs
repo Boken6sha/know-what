@@ -42,9 +42,18 @@ export function normalise(data) {
   for (const x of out.blocks) if (!Number.isFinite(x.minutes)) x.minutes = 0;
   for (const x of out.events) text(x, "time");
   for (const x of out.ideas) text(x, "note");
-  for (const x of out.decks) text(x, "lang");
+  for (const x of out.decks) {
+    text(x, "lang");
+    if (x.course !== undefined && (typeof x.course !== "string" || x.course in {})) delete x.course;
+    if (x.course) {
+      if (!(Number.isInteger(x.perWeek) && x.perWeek >= 1 && x.perWeek <= 7)) x.perWeek = 5;
+      if (!["beides", "pinyin", "zeichen"].includes(x.script)) x.script = "beides";
+      if (x.reading !== undefined && !["romaji", "kana"].includes(x.reading)) delete x.reading;
+    }
+  }
   for (const x of out.cards) {
     text(x, "front", "?"); text(x, "back", "?");
+    for (const key of ["reading", "group", "example", "exampleBack"]) if (x[key] !== undefined) text(x, key);
     for (const key of ["interval", "reps", "lapses"]) if (!Number.isFinite(x[key])) x[key] = 0;
     if (!Number.isFinite(x.ease)) x.ease = 2.5;
     if (!isDay(x.due)) x.due = null;

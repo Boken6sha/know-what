@@ -51,9 +51,11 @@ export function stopwatch(now = () => performance.now()) {
 
 export const goalOn = (goals, day) => goals[Object.keys(goals).filter((d) => d <= day).sort().at(-1)] ?? GOAL;
 export const isReached = (learned, goals, day) => (perDay(learned)[day] || 0) >= goalOn(goals, day) * 60;
-/** A new goal is valid from today. If today is done already, a higher one starts tomorrow. */
+/** A new goal is valid from today. If today is done already, a higher one starts tomorrow.
+ * Goals after today go, unless there are learned days for them: then it is the clock that is wrong now. */
 export function withGoal(goals, learned, today, minutes) {
-  const out = Object.fromEntries(Object.entries(goals).filter(([d]) => d <= today)), now = goalOn(out, today);
+  const latest = Object.keys(perDay(learned)).sort().at(-1) || "";
+  const out = Object.fromEntries(Object.entries(goals).filter(([d]) => d <= today || latest >= d)), now = goalOn(out, today);
   if (minutes === now) return out;
   out[minutes > now && isReached(learned, goals, today) ? addDays(today, 1) : today] = minutes;
   return out;

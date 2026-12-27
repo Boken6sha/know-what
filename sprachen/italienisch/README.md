@@ -42,7 +42,7 @@ Die Skripte brauchen nur Python. Filme, Bücher, Tatoeba und Wörterbuch laden s
 
 Der Code (`*.py`) steht unter MIT.
 
-`web/kurs-italienisch.json`, `erste225.txt`, `bedeutungen.txt`, `alltag_extra.txt` und `formen.txt` stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Formen und Geschlecht kommen aus dem englischen [Wiktionary](https://en.wiktionary.org) (CC BY-SA 4.0), aufbereitet von [kaikki.org](https://kaikki.org), die Bedeutungen wurden damit geprüft. Die Daten wurden verändert: Wörter ausgewählt, Bedeutungen neu geschrieben, veraltete Formen weggelassen. Ohne Gewähr.
+`web/kurs-italienisch.json` und alle Wortlisten hier (`*.txt`, `rangliste.tsv`) stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Formen und Geschlecht kommen aus dem englischen [Wiktionary](https://en.wiktionary.org) (CC BY-SA 4.0), aufbereitet von [kaikki.org](https://kaikki.org), die Bedeutungen wurden damit geprüft. Die Daten wurden verändert: Wörter ausgewählt, Bedeutungen neu geschrieben, veraltete Formen weggelassen. Ohne Gewähr.
 
 Die Beispielsätze und ihre Übersetzungen sind von [Tatoeba](https://tatoeba.org), Lizenz [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/), unverändert. Wer jeden Satz und jede Übersetzung geschrieben hat, steht mit den Satznummern in [tatoeba-autoren.tsv](tatoeba-autoren.tsv). Die letzte Zahl jedes Satzes im Kurs ist seine Nummer: `tatoeba.org/sentences/show/<Nummer>`.
 

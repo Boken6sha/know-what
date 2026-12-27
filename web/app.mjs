@@ -1679,7 +1679,7 @@ function viewBooks() {
 const away = (text, href) => h("a", { href, target: "_blank", rel: "noreferrer" }, text);
 /** Whose work is in the course; the licences ask for these names and links. */
 const COURSE_SOURCES = {
-  chinesisch: () => ["CC-CEDICT © MDBG, Paul Andrew Denisowski (", BY_SA()],
+  chinesisch: () => [away("CC-CEDICT", "https://www.mdbg.net/chinese/dictionary?page=cc-cedict"), " © MDBG, Paul Andrew Denisowski (", BY_SA()],
   japanisch: () => [away("JMdict", "https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project"), " © ", away("EDRDG", "https://www.edrdg.org/edrdg/licence.html"), " (", BY_SA()],
   italienisch: () => [away("Wiktionary", "https://en.wiktionary.org/wiki/Wiktionary:Copyrights"), " (", BY_SA()],
 };
@@ -1707,7 +1707,10 @@ function settings() {
   ], { ...state.settings, ideaPrompt: state.settings.ideaPrompt || L.IDEA_PROMPTS[language()] }, (v) => {
     if (Object.values(L.IDEA_PROMPTS).includes(v.ideaPrompt.replace(/\r/g, ""))) v.ideaPrompt = ""; // follow later improvements of the standard text
     state.settings = { ...state.settings, ...v };
-    if (v.flame) state.flameGoals = F.withGoal(state.flameGoals, state.learned, today(), Number(v.flame));
+    if (v.flame) {
+      state.flameGoals = F.withGoal(state.flameGoals, state.learned, today(), Number(v.flame));
+      if (F.goalOn(state.flameGoals, today()) !== Number(v.flame)) toast(tr("Heute ist schon geschafft. Das neue Ziel gilt ab morgen."));
+    }
     commit();
   });
   $("dialog").querySelector(".foot").before(h("hr"), h("p", { class: "soft" }, tr("Deine Daten liegen auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt. Nach außen geht nur etwas, wenn du den iCloud-Link, die Buchsuche, Online-Stimmen, Claude oder einen verbundenen KI-Agenten benutzt.")),

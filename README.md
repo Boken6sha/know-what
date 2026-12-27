@@ -90,8 +90,8 @@ python -m unittest discover tests
 ## Datenschutz
 
 Der Entwickler bekommt keine Daten von dir. Es gibt kein Konto, keine Werbung und keine Statistik.
-Die App speichert deine Einträge unverschlüsselt im Ordner `Lernplaner` in deinem Benutzerordner: Termine, To-dos, Ideen, Pläne, Lernstand, Lernzeit pro Tag,
-Bücher, geholte Kalendertermine und den iCloud-Link, dazu bis zu 14 Tagessicherungen und Buchcover.
+Die App speichert deine Einträge unverschlüsselt im Ordner `Lernplaner` in deinem Benutzerordner: Termine, To-dos, Ideen, Pläne, Lernstand, Lernzeit pro Tag, Tippergebnisse und deinen eigenen Tipptext,
+Übungszeiten, Bücher, Einkaufsliste, geholte Kalendertermine und den iCloud-Link, dazu bis zu 14 Tagessicherungen und Buchcover.
 Gelöschte Einträge können deshalb noch in einer Sicherung stehen. Wer alles löschen will, löscht diesen Ordner.
 
 Nach außen verbindet sich die App nur, wenn du eine dieser Funktionen benutzt. Der Anbieter sieht dabei wie immer im Internet auch deine IP-Adresse:
