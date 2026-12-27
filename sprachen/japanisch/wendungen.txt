@@ -1,0 +1,125 @@
+はい、分かりました。|はい、 わかりました。|Ja, verstanden.|Yes, I understand.
+分かりません。|わかりません。|Ich verstehe nicht.|I don't understand.
+これをお願いします。|これ を おねがいします。|Das hier, bitte.|This one, please.
+ありがとうございます。|ありがとう ございます。|Vielen Dank.|Thank you very much.
+そうですか。|そう です か。|Ach so.|I see.
+そうですね。|そう です ね。|Ja, stimmt.|That's right.
+いいですね。|いい です ね。|Das klingt gut.|That sounds good.
+初めまして。よろしくお願いします。|はじめまして。 よろしく おねがいします。|Freut mich, Sie kennenzulernen.|Nice to meet you.
+お名前は？|おなまえ は？|Wie heißen Sie?|What's your name?
+日本が好きです。|にほん が すき です。|Ich mag Japan.|I like Japan.
+日本語が分かりません。|にほんご が わかりません。|Ich verstehe kein Japanisch.|I don't understand Japanese.
+行きます。|いきます。|Ich gehe hin.|I'm going.
+何を食べますか。|なに を たべます か。|Was isst du?|What will you eat?
+どこですか。|どこ です か。|Wo ist es?|Where is it?
+大丈夫です。|だいじょうぶ です。|Alles in Ordnung. / Nein danke.|It's all right. / No, thank you.
+大丈夫ですか。|だいじょうぶ です か。|Ist alles okay?|Are you all right?
+ちょっと待ってください。|ちょっと まって ください。|Einen Moment, bitte.|Just a moment, please.
+おはようございます。|おはよう ございます。|Guten Morgen.|Good morning.
+水をください。|みず を ください。|Wasser, bitte.|Water, please.
+ここにいます。|ここ に います。|Ich bin hier.|I'm here.
+本当ですか。|ほんとう です か。|Wirklich?|Really?
+また明日。|また あした。|Bis morgen.|See you tomorrow.
+じゃあ、また。|じゃあ、 また。|Also dann, bis bald.|Well then, see you.
+ちょっと話したいです。|ちょっと はなしたい です。|Ich möchte kurz mit dir reden.|I'd like to talk for a moment.
+一緒に行きませんか。|いっしょに いきません か。|Möchtest du mitkommen?|Would you like to come along?
+楽しいですね。|たのしい です ね。|Das macht Spaß, nicht wahr?|This is fun, isn't it?
+また来てください。|また きて ください。|Kommen Sie bitte wieder.|Please come again.
+とてもおいしいです。|とても おいしい です。|Es ist sehr lecker.|It's very tasty.
+すごいですね。|すごい です ね。|Wow, toll!|That's amazing.
+嬉しいです。|うれしい です。|Ich freue mich.|I'm happy.
+もちろんです。|もちろん です。|Natürlich.|Of course.
+どうしてですか。|どうして です か。|Warum?|Why?
+いくらですか。|いくら です か。|Wie viel kostet das?|How much is it?
+そう思います。|そう おもいます。|Das finde ich auch.|I think so.
+まだです。|まだ です。|Noch nicht.|Not yet.
+もう一つください。|もう ひとつ ください。|Noch eins, bitte.|One more, please.
+今、何時ですか。|いま、 なんじ です か。|Wie spät ist es?|What time is it now?
+誰ですか。|だれ です か。|Wer ist das?|Who is it?
+日本語が上手ですね。|にほんご が じょうず です ね。|Sie sprechen gut Japanisch.|Your Japanese is good.
+元気ですか。|げんき です か。|Wie geht's?|How are you?
+元気です。|げんき です。|Mir geht es gut.|I'm fine.
+頑張ってください。|がんばって ください。|Viel Erfolg!|Good luck! / Do your best!
+もう帰ります。|もう かえります。|Ich gehe jetzt nach Hause.|I'm going home now.
+知りません。|しりません。|Das weiß ich nicht.|I don't know.
+違います。|ちがいます。|Das stimmt nicht.|That's not right.
+仕事は何ですか。|しごと は なん です か。|Was machst du beruflich?|What do you do for work?
+いい天気ですね。|いい てんき です ね。|Schönes Wetter, nicht wahr?|Nice weather, isn't it?
+寒いですね。|さむい です ね。|Ganz schön kalt, oder?|It's cold, isn't it?
+疲れました。|つかれました。|Ich bin müde.|I'm tired.
+ゆっくり話してください。|ゆっくり はなして ください。|Sprechen Sie bitte langsam.|Please speak slowly.
+どうぞ、座ってください。|どうぞ、 すわって ください。|Bitte, setzen Sie sich.|Please, have a seat.
+どこに住んでいますか。|どこ に すんで います か。|Wo wohnst du?|Where do you live?
+よく分かりました。|よく わかりました。|Ich habe es gut verstanden.|I understood well.
+心配しないでください。|しんぱい しないで ください。|Machen Sie sich keine Sorgen.|Please don't worry.
+面白いですね。|おもしろい です ね。|Das ist interessant.|That's interesting.
+約束します。|やくそく します。|Ich verspreche es.|I promise.
+できました！|できました！|Geschafft!|Done!
+また次に。|また つぎ に。|Dann beim nächsten Mal.|Next time, then.
+どうしましたか。|どう しました か。|Was ist los?|What's the matter?
+どうですか。|どう です か。|Wie ist es?|How is it?
+どういう意味ですか。|どう いう いみ です か。|Was bedeutet das?|What does that mean?
+もう一度言ってください。|もういちど いって ください。|Sagen Sie das bitte noch einmal.|Please say that again.
+もう少しゆっくりお願いします。|もう すこし ゆっくり おねがいします。|Etwas langsamer, bitte.|A little slower, please.
+大変でしたね。|たいへん でした ね。|Das war sicher anstrengend.|That must have been hard.
+お金がありません。|おかね が ありません。|Ich habe kein Geld.|I have no money.
+なるほど。|なるほど。|Ach so, verstehe.|I see.
+やっぱり。|やっぱり。|Hab ich's doch gewusst.|I knew it.
+無理です。|むり です。|Das geht nicht.|That's impossible.
+絶対に行きます。|ぜったい に いきます。|Ich komme auf jeden Fall.|I'll definitely go.
+もちろん、いいですよ。|もちろん、 いい です よ。|Klar, gern.|Of course, that's fine.
+結構です。|けっこう です。|Nein danke.|No, thank you.
+何かありましたか。|なにか ありました か。|Ist etwas passiert?|Did something happen?
+ちょうどいいです。|ちょうど いい です。|Das ist genau richtig.|That's just right.
+残念ですね。|ざんねん です ね。|Das ist schade.|That's a pity.
+困りました。|こまりました。|Jetzt weiß ich nicht weiter.|I'm in trouble.
+気をつけてください。|き を つけて ください。|Passen Sie auf sich auf.|Please be careful.
+気にしないでください。|き に しないで ください。|Machen Sie sich nichts draus.|Don't worry about it.
+何でもいいです。|なん でも いい です。|Egal was, mir ist alles recht.|Anything is fine.
+何でもないです。|なん でも ない です。|Ach, nichts.|It's nothing.
+助けてください！|たすけて ください！|Helfen Sie mir bitte!|Please help me!
+嘘でしょう？|うそ でしょう？|Das ist nicht dein Ernst, oder?|You're kidding, right?
+ごめん、遅くなった。|ごめん、 おそく なった。|Sorry, ich bin zu spät.|Sorry I'm late.
+楽しみにしています。|たのしみ に して います。|Ich freue mich darauf.|I'm looking forward to it.
+久しぶりですね。|ひさしぶり です ね。|Lange nicht gesehen!|Long time no see!
+今、勉強しています。|いま、 べんきょう して います。|Ich lerne gerade.|I'm studying right now.
+英語が話せますか。|えいご が はなせます か。|Sprechen Sie Englisch?|Do you speak English?
+答えてください。|こたえて ください。|Bitte antworten Sie.|Please answer.
+注意してください。|ちゅうい して ください。|Seien Sie vorsichtig.|Please be careful.
+病院に行きたいです。|びょういん に いきたい です。|Ich möchte ins Krankenhaus.|I want to go to the hospital.
+お腹がいっぱいです。|おなか が いっぱい です。|Ich bin satt.|I'm full.
+お腹が空きました。|おなか が すきました。|Ich habe Hunger.|I'm hungry.
+喉が渇きました。|のど が かわきました。|Ich habe Durst.|I'm thirsty.
+失礼します。|しつれい します。|Entschuldigen Sie mich. (beim Eintreten oder Gehen)|Excuse me. (entering or leaving)
+薬はありますか。|くすり は あります か。|Haben Sie ein Medikament?|Do you have medicine?
+急いでください。|いそいで ください。|Beeilen Sie sich bitte.|Please hurry.
+手伝いましょうか。|てつだいましょう か。|Soll ich helfen?|Shall I help you?
+びっくりしました。|びっくり しました。|Ich habe mich erschrocken.|I was surprised.
+趣味は何ですか。|しゅみ は なん です か。|Was sind deine Hobbys?|What are your hobbies?
+休みの日は何をしますか。|やすみ の ひ は なに を します か。|Was machst du an freien Tagen?|What do you do on your days off?
+電気を消してください。|でんき を けして ください。|Machen Sie bitte das Licht aus.|Please turn off the light.
+諦めないで！|あきらめないで！|Gib nicht auf!|Don't give up!
+そろそろ行きましょう。|そろそろ いきましょう。|Langsam sollten wir gehen.|We should get going.
+邪魔しないでください。|じゃま しないで ください。|Stören Sie bitte nicht.|Please don't disturb.
+遅れてすみません。|おくれて すみません。|Entschuldigung für die Verspätung.|Sorry for being late.
+買い物に行きます。|かいもの に いきます。|Ich gehe einkaufen.|I'm going shopping.
+調子はどうですか。|ちょうし は どう です か。|Wie läuft's?|How are things going?
+恥ずかしいです。|はずかしい です。|Das ist mir peinlich.|I'm embarrassed.
+冗談ですよ。|じょうだん です よ。|Das war nur ein Scherz.|I'm just joking.
+トイレはどこですか。|トイレ は どこ です か。|Wo ist die Toilette?|Where is the toilet?
+仕方ないですね。|しかたない です ね。|Da kann man nichts machen.|It can't be helped.
+予約しました。|よやく しました。|Ich habe reserviert.|I have a reservation.
+予約したいです。|よやく したい です。|Ich möchte reservieren.|I'd like to make a reservation.
+誕生日おめでとう！|たんじょうび おめでとう！|Alles Gute zum Geburtstag!|Happy birthday!
+おすすめは何ですか。|おすすめ は なん です か。|Was empfehlen Sie?|What do you recommend?
+まっすぐ行ってください。|まっすぐ いって ください。|Gehen Sie geradeaus.|Go straight ahead.
+写真を撮ってもいいですか。|しゃしん を とって も いい です か。|Darf ich ein Foto machen?|May I take a photo?
+ちょうだい。|ちょうだい。|Gib mal her.|Give it to me.
+カードで払えますか。|カード で はらえます か。|Kann ich mit Karte zahlen?|Can I pay by card?
+お会計をお願いします。|おかいけい を おねがいします。|Die Rechnung, bitte.|The bill, please.
+魚のアレルギーがあります。|さかな の アレルギー が あります。|Ich habe eine Fischallergie.|I'm allergic to fish.
+ドイツから来ました。|ドイツ から きました。|Ich komme aus Deutschland.|I'm from Germany.
+駅はどちらですか。|えき は どちら です か。|In welcher Richtung liegt der Bahnhof?|Which way is the station?
+この電車は海に行きますか。|この でんしゃ は うみ に いきます か。|Fährt dieser Zug zum Meer?|Does this train go to the sea?
+おやすみなさい。また明日ね。|おやすみなさい。 また あした ね。|Gute Nacht. Bis morgen.|Good night. See you tomorrow.
+大好きです。|だいすき です。|Ich hab dich sehr gern. / Ich liebe es.|I love you. / I love it.

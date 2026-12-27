@@ -1,0 +1,77 @@
+月曜日|げつようび|Montag|Monday
+火曜日|かようび|Dienstag|Tuesday
+水曜日|すいようび|Mittwoch|Wednesday
+木曜日|もくようび|Donnerstag|Thursday
+金曜日|きんようび|Freitag|Friday
+土曜日|どようび|Samstag|Saturday
+日曜日|にちようび|Sonntag|Sunday
+何曜日|なんようび|welcher Wochentag|what day of the week
+明後日|あさって|übermorgen|the day after tomorrow
+一昨日|おととい|vorgestern|the day before yesterday
+ドイツ|ドイツ|Deutschland|Germany
+ドイツ語|ドイツご|Deutsch (Sprache)|German (language)
+ドイツ人|ドイツじん|Deutscher, Deutsche|German (person)
+どういたしまして|どういたしまして|gern geschehen|you're welcome
+おめでとう|おめでとう|herzlichen Glückwunsch|congratulations
+行ってきます|いってきます|ich gehe los, bis später|I'm off, see you later
+行ってらっしゃい|いってらっしゃい|bis später, komm gut hin (zum Gehenden)|see you later (to someone leaving)
+ただいま|ただいま|ich bin wieder da|I'm home
+お帰りなさい|おかえりなさい|willkommen zurück|welcome back
+ごちそうさま|ごちそうさま|danke für das Essen (nach dem Essen)|thanks for the meal (after eating)
+お疲れ様|おつかれさま|gute Arbeit, schönen Feierabend|good work, thanks for your hard work
+いらっしゃいませ|いらっしゃいませ|willkommen (im Laden)|welcome (in a shop)
+もしもし|もしもし|hallo (am Telefon)|hello (on the phone)
+乾杯|かんぱい|prost|cheers
+お兄さん|おにいさん|älterer Bruder, junger Mann|older brother, young man
+お姉さん|おねえさん|ältere Schwester, junge Frau|older sister, young woman
+一月|いちがつ|Januar|January
+二月|にがつ|Februar|February
+三月|さんがつ|März|March
+四月|しがつ|April|April
+五月|ごがつ|Mai|May
+六月|ろくがつ|Juni|June
+七月|しちがつ|Juli|July
+八月|はちがつ|August|August
+九月|くがつ|September|September
+十月|じゅうがつ|Oktober|October
+十一月|じゅういちがつ|November|November
+十二月|じゅうにがつ|Dezember|December
+三つ|みっつ|drei Stück|three (things)
+四つ|よっつ|vier Stück|four (things)
+五つ|いつつ|fünf Stück|five (things)
+三人|さんにん|drei Personen|three people
+何人|なんにん|wie viele Personen|how many people
+何歳|なんさい|wie alt|how old
+ゼロ|ゼロ|null|zero
+切符|きっぷ|Fahrkarte|ticket (train)
+新幹線|しんかんせん|Shinkansen (Schnellzug)|bullet train
+地下鉄|ちかてつ|U-Bahn|underground, subway
+交差点|こうさてん|Kreuzung|crossing, intersection
+角|かど|Ecke|corner
+エレベーター|エレベーター|Aufzug|lift, elevator
+コンビニ|コンビニ|Minimarkt (rund um die Uhr offen)|convenience store
+薬局|やっきょく|Apotheke|pharmacy
+郵便局|ゆうびんきょく|Post (Filiale)|post office
+大使館|たいしかん|Botschaft|embassy
+パスポート|パスポート|Reisepass|passport
+現金|げんきん|Bargeld|cash
+お会計|おかいけい|die Rechnung, bezahlen (im Lokal)|the bill
+お土産|おみやげ|Mitbringsel, Souvenir|souvenir
+神社|じんじゃ|Schrein (Shinto)|shrine (Shinto)
+お寺|おてら|Tempel (buddhistisch)|temple (Buddhist)
+居酒屋|いざかや|japanische Kneipe|Japanese pub
+弁当|べんとう|Lunchbox, Essen zum Mitnehmen|boxed lunch
+箸|はし|Essstäbchen|chopsticks
+おにぎり|おにぎり|Reisball|rice ball
+うどん|うどん|Udon (dicke Nudeln)|udon (thick noodles)
+刺身|さしみ|Sashimi (roher Fisch)|sashimi (raw fish)
+天ぷら|てんぷら|Tempura (Frittiertes)|tempura (deep-fried food)
+味噌汁|みそしる|Misosuppe|miso soup
+辛い|からい|scharf|spicy, hot
+苦い|にがい|bitter|bitter
+アレルギー|アレルギー|Allergie|allergy
+喉が渇く|のど が かわく|Durst haben|to be thirsty
+お腹が空く|おなか が すく|Hunger haben|to be hungry
+充電|じゅうでん|Aufladen (Akku)|charging (battery)
+東京|とうきょう|Tokio|Tokyo
+京都|きょうと|Kyoto|Kyoto

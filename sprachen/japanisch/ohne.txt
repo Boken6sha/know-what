@@ -1,0 +1,25 @@
+# Tatoeba-Sätze, die nicht in den Kurs kommen: Nummer|Grund
+92155|falsch zerlegt (で + かける)
+95653|その後 hat zwei Lesungen
+8813287|の + に, nicht das Wort のに
+331936|Schreibfehler
+2040911|Redewendung, wörtlich nicht zu verstehen
+119155|Übersetzung stimmt nicht
+91068|Übersetzung ohne Punkt und ungewöhnlich
+231281|Übersetzung stimmt nicht
+99836|Übersetzung stimmt nicht
+157364|andere Lesung (ばたけ)
+2887323|Übersetzung passt nicht
+113740|生徒 passt nicht zur Universität
+82134|Übersetzung ungenau
+13715753|sagt nichts aus
+3496720|zu schwer für Lektion 6
+2352930|nur mit Zusammenhang zu verstehen
+829613|veraltet
+196435|Übersetzung passt nicht
+234458|Schreibfehler
+74541|abwertend
+155544|生徒 ist kein Student
+2204350|unnatürlich oder Übersetzung passt nicht
+186805|unnatürlich oder Übersetzung passt nicht
+187466|unnatürlich oder Übersetzung passt nicht

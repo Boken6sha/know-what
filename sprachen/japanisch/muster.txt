@@ -1,0 +1,45 @@
+A は B です|A ist B (höflich)|A is B (polite)|これは私です。|これ は わたし です。|Das bin ich.|This is me.
+… か|Frage: か ans Ende setzen|Question: put か at the end|日本語が分かりますか。|にほんご が わかります か。|Verstehen Sie Japanisch?|Do you understand Japanese?
+A の B|B gehört zu A|B belongs to A|これは私の名前です。|これ は わたし の なまえ です。|Das ist mein Name.|This is my name.
+A を Verb + ます|jemand tut etwas mit A|to do something to A|コーヒーを飲みます。|コーヒー を のみます。|Ich trinke Kaffee.|I drink coffee.
+Ort に 行きます|irgendwohin gehen|to go somewhere|海に行きます。|うみ に いきます。|Ich gehe ans Meer.|I'm going to the sea.
+Verb + ました|Vergangenheit (höflich)|past (polite)|昨日、音楽を聞きました。|きのう、 おんがく を ききました。|Gestern habe ich Musik gehört.|I listened to music yesterday.
+Verb + ません|Verneinung (höflich)|negation (polite)|時間がありません。|じかん が ありません。|Ich habe keine Zeit.|I don't have time.
+… がいます / あります|es gibt: いる für Menschen und Tiere, ある für Dinge|there is: いる for people and animals, ある for things|友達が二人います。|ともだち が ふたり います。|Ich habe zwei Freunde.|I have two friends.
+Verb (Grundform) のが好きです|etwas gern tun|to like doing something|本を読むのが好きです。|ほん を よむ の が すき です。|Ich lese gern Bücher.|I like reading books.
+Verb + たいです|etwas tun wollen|to want to do something|友達に会いたいです。|ともだち に あいたい です。|Ich möchte meine Freunde treffen.|I want to see my friends.
+Verb + てください|jemanden bitten, etwas zu tun|to ask someone to do something|ここで待ってください。|ここ で まって ください。|Bitte warten Sie hier.|Please wait here.
+Verb + ましょう|Lass uns …|Let's …|一緒に歩きましょう。|いっしょに あるきましょう。|Lass uns zusammen laufen.|Let's walk together.
+Verb + ませんか|höfliche Einladung|polite invitation|明日、一緒に映画を見ませんか。|あした、 いっしょに えいが を みません か。|Möchtest du morgen mit mir einen Film sehen?|Would you like to watch a film with me tomorrow?
+Eigenschaft auf い + くないです|nicht … sein: い wird くない|not …: い becomes くない|この本は難しくないです。|この ほん は むずかしくない です。|Dieses Buch ist nicht schwierig.|This book isn't difficult.
+Eigenschaft + な + Hauptwort|静か, きれい, 元気, 好き brauchen な vor dem Hauptwort|静か, きれい, 元気, 好き need な before a noun|ここは静かな店です。|ここ は しずか な みせ です。|Das hier ist ein ruhiges Lokal.|This is a quiet place.
+Eigenschaft auf い + かったです|war …: い wird かった|was …: い becomes かった|昨日はとても楽しかったです。|きのう は とても たのしかった です。|Gestern hat es sehr viel Spaß gemacht.|Yesterday was a lot of fun.
+Verb + ています|gerade dabei sein, oder ein Zustand|doing right now, or a state|今、本を読んでいます。|いま、 ほん を よんで います。|Ich lese gerade ein Buch.|I'm reading a book right now.
+… と思います|ich glaube, dass …|I think that …|明日は雨だと思います。|あした は あめ だ と おもいます。|Ich glaube, morgen regnet es.|I think it will rain tomorrow.
+Grundform statt ます|locker, unter Freunden|casual, among friends|明日、来る？|あした、 くる？|Kommst du morgen?|Are you coming tomorrow?
+A から、B|weil A, B|because A, B|寒いから、家にいます。|さむい から、 いえ に います。|Weil es kalt ist, bleibe ich zu Hause.|It's cold, so I'm staying home.
+Verb + てもいいですか|Darf ich …?|May I …?|ここに座ってもいいですか。|ここ に すわって も いい です か。|Darf ich mich hierhin setzen?|May I sit here?
+Verb + たことがあります|etwas schon einmal getan haben|to have done something before|日本に行ったことがあります。|にほん に いった こと が あります。|Ich war schon einmal in Japan.|I have been to Japan.
+Verb + て、…|erst das eine, dann das andere|first one thing, then the next|朝起きて、お茶を飲みます。|あさ おきて、 おちゃ を のみます。|Morgens stehe ich auf und trinke Tee.|I get up in the morning and drink tea.
+Verb + ないでください|bitten, etwas nicht zu tun|to ask someone not to do something|心配しないでください。|しんぱい しないで ください。|Machen Sie sich bitte keine Sorgen.|Please don't worry.
+Verb + ながら|zwei Dinge gleichzeitig tun|to do two things at once|歌いながら歩きます。|うたいながら あるきます。|Ich singe beim Gehen.|I sing while I walk.
+A より B の方が …|B ist mehr … als A|B is more … than A|猫より犬の方が好きです。|ねこ より いぬ の ほう が すき です。|Ich mag Hunde lieber als Katzen.|I like dogs better than cats.
+Verb (Grundform) つもりです|etwas vorhaben|to intend to do something|日本で働くつもりです。|にほん で はたらく つもり です。|Ich habe vor, in Japan zu arbeiten.|I plan to work in Japan.
+Verb (Grundform) ことができます|etwas können|to be able to do something|日本語を話すことができます。|にほんご を はなす こと が できます。|Ich kann Japanisch sprechen.|I can speak Japanese.
+Verb + たら|wenn, sobald|when, once|家に帰ったら、電話します。|いえ に かえったら、 でんわ します。|Wenn ich zu Hause bin, rufe ich an.|I'll call when I get home.
+Verb + た方がいいです|es wäre besser, zu …|you had better …|もう寝た方がいいです。|もう ねた ほう が いい です。|Es ist besser, wenn du jetzt schläfst.|You should go to bed now.
+Verb (Grundform) 前に|bevor|before doing|寝る前に本を読みます。|ねる まえ に ほん を よみます。|Vor dem Schlafen lese ich ein Buch.|I read a book before going to sleep.
+Hauptwort の 後で|nach …|after …|仕事の後で、友達に会います。|しごと の あと で、 ともだち に あいます。|Nach der Arbeit treffe ich Freunde.|I'm meeting friends after work.
+Verb + すぎる|zu viel tun|to do too much|昨日は食べすぎました。|きのう は たべすぎました。|Gestern habe ich zu viel gegessen.|I ate too much yesterday.
+Verb + てくれる|jemand tut etwas für mich|someone does something for me|友達が教えてくれました。|ともだち が おしえて くれました。|Ein Freund hat es mir erklärt.|A friend explained it to me.
+Verb + なければなりません|müssen|to have to|明日早く起きなければなりません。|あした はやく おきなければなりません。|Ich muss morgen früh aufstehen.|I have to get up early tomorrow.
+… かもしれません|vielleicht|might|彼は来ないかもしれません。|かれ は こない かもしれません。|Vielleicht kommt er nicht.|He might not come.
+Verb + たり Verb + たりする|unter anderem dies und das tun|to do things like this and that|歌ったり踊ったりしました。|うたったり おどったり しました。|Wir haben gesungen, getanzt und so weiter.|We sang, danced and so on.
+Eigenschaft + くなる / になる|… werden|to become …|寒くなりました。|さむく なりました。|Es ist kalt geworden.|It has got cold.
+A のに、B|obwohl A, B|although A, B|冬なのに、暖かいです。|ふゆ な のに、 あたたかい です。|Obwohl Winter ist, ist es warm.|It's warm even though it's winter.
+A ので、B|weil A, B (höflicher als から)|because A, B (more polite than から)|疲れたので、休みます。|つかれた ので、 やすみます。|Ich bin müde und ruhe mich deshalb aus.|I'm tired, so I'll take a rest.
+Verb + られる / える|können (Form des Verbs)|can (form of the verb)|日本語が少し話せます。|にほんご が すこし はなせます。|Ich kann ein bisschen Japanisch.|I can speak a little Japanese.
+Verb + れる / られる|Passiv: etwas wird getan|passive: something is done|先生に呼ばれました。|せんせい に よばれました。|Ich wurde vom Lehrer gerufen.|I was called by the teacher.
+Verb + せる / させる|jemanden etwas tun lassen|to make or let someone do something|子供に本を読ませます。|こども に ほん を よませます。|Ich lasse das Kind ein Buch lesen.|I have the child read a book.
+Verb + ば|wenn (Bedingung)|if|安ければ買います。|やすければ かいます。|Wenn es billig ist, kaufe ich es.|If it's cheap, I'll buy it.
+Verb + てみる|etwas ausprobieren|to try doing something|食べてみてください。|たべて みて ください。|Probieren Sie es mal.|Please try it.

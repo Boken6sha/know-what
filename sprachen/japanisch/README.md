@@ -1,14 +1,48 @@
 # Japanisch
 
-Noch nicht ausgewertet. Der Ordner ist vorbereitet, Chinesisch war zuerst dran.
+Aus rund 23 Millionen Wörtern freier Texte: die Wörter, die in Gesprächen am häufigsten vorkommen.
 
-Freie Quellen, geprüft am 22.12.2026:
+| Quelle | Wörter | Gewicht | Lizenz |
+|---|--:|--:|---|
+| [OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles-v2018.php), jede 2. Zeile | 8,6 Mio. | 35 % | frei ladbar über OPUS, Rechte bei den Urhebern |
+| [RealPersonaChat](https://github.com/nu-dialogue/real-persona-chat), Chats zwischen Freiwilligen | 4,4 Mio. | 30 % | CC BY-SA 4.0 |
+| [Tatoeba](https://tatoeba.org) | 2,5 Mio. | 20 % | CC BY 2.0 FR |
+| [TED2020](https://opus.nlpl.eu/TED2020-v1.php) | 7,5 Mio. | 10 % | CC BY-NC-ND (TED) |
+| [Aozora Bunko](https://www.aozora.gr.jp): 14 Texte von Dazai, Miyazawa, Niimi, Sakaguchi, Oda, Kajii und Hori | 0,2 Mio. | 5 % | gemeinfrei in Japan (gestorben 1932 bis 1955) |
 
-| Quelle | Was | Größe |
-|---|---|--:|
-| [OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles-v2018.php) (ja) | Filmdialoge, am nächsten an Gesprächen | 33 MB |
-| [TED2020](https://opus.nlpl.eu/TED2020-v1.php) | Vorträge | 13 MB |
-| [Tatoeba](https://tatoeba.org) (jpn) | Alltagssätze mit Übersetzungen | 3,3 MB |
-| [Project Gutenberg](https://www.gutenberg.org) | freie Bücher | 21 Texte |
+Aus Untertiteln, Vorträgen, Chats und Büchern steht nichts im Repo, nur wie oft ein Wort vorkommt.
 
-Anders als bei Chinesisch: MeCab oder fugashi (Wörter sind nicht durch Leerzeichen getrennt), Lesung in Kana, JMdict für Bedeutungen.
+## Ablauf
+
+1. `1_zaehlen.py` lädt die Quellen und zählt jedes Wort in seiner Grundform: 食べました zählt als 食べる.
+2. `2_rangliste.py` macht daraus `rangliste.tsv`. Ein Wort muss überall häufig sein, nicht nur in einer Quelle.
+3. Die Wörter, von Claude durchgesehen und mit Lesung und Bedeutungen versehen. Namen, Wortreste und Schimpfwörter sind raus.
+   - `erste225.txt`: die ersten 15 Lektionen in fester Reihenfolge, von Hand für einfache Gespräche ausgesucht. Die Dialoge des Spiels bauen darauf auf, deshalb bleibt diese Reihenfolge, wie sie ist.
+   - `bedeutungen.txt`: der Rest des Grundwortschatzes, im Kurs nach Häufigkeit geordnet.
+   - `alltag_extra.txt`: Wochentage, Monate, Reise und Essen, von Hand ergänzt.
+4. `3_test.py` prüft die Liste an fremden Texten: [TEST.md](TEST.md).
+5. `themen.txt` ordnet jedes Wort genau einem Thema zu. `wendungen.txt`, `muster.txt`, `formen.txt` und `schrift.txt` sind von Claude geschrieben.
+6. `4_kurs.py` baut `web/kurs-japanisch.json` und `tatoeba-autoren.tsv`. In `ohne.txt` stehen Sätze, die beim Durchlesen aussortiert wurden.
+
+`lesen.py` zerlegt Sätze in Kurswörter und schreibt sie in Kana. Die Skripte brauchen `fugashi` und `unidic-lite`. Die Quellen laden sie selbst nach `quellen/`.
+
+## Gut zu wissen
+
+- Kein Muttersprachler hat den Kurs geprüft. Bedeutungen, Wendungen und Satzmuster stammen von Claude, die Beispielsätze von Tatoeba.
+- Jede Lesung der Wörter steht so in JMdict. Die Bedeutungen wurden mit den englischen aus JMdict verglichen.
+- In den Sätzen muss die Lesung des Zerlegers zu der im Kurs passen, sonst fällt der Satz weg. Sätze mit Ziffern und mit Zahlen, die den Laut dahinter ändern (三匹 さんびき), sind deshalb nicht dabei.
+- Der Kurs bringt zuerst die höfliche Sprache mit です und ます. Lockere und sehr höfliche Wörter sind gekennzeichnet.
+- Manche Wörter stehen im Beispielsatz in Kana, obwohl der Kurs sie mit Kanji zeigt. Beides ist üblich.
+- Die Formen stehen nur bei Verben und Eigenschaftswörtern aus den ersten 55 Lektionen.
+- Einige Wörter haben noch andere Lesungen (後 auch ご, 開く auch ひらく). Der Kurs zeigt die, die zur Bedeutung gehört.
+- Nur der englische Teil von JMdict wurde benutzt, weil die deutschen Einträge anderen gehören.
+
+## Lizenz
+
+Der Code (`*.py`) steht unter MIT.
+
+`web/kurs-japanisch.json`, `erste225.txt`, `bedeutungen.txt` und `alltag_extra.txt` stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Sie nutzen Daten aus [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), Eigentum der [Electronic Dictionary Research and Development Group](https://www.edrdg.org/), verwendet nach deren [Lizenz](https://www.edrdg.org/edrdg/licence.html). Die Daten wurden verändert: Wörter ausgewählt, Lesungen übernommen, Bedeutungen neu geschrieben und damit verglichen. Ohne Gewähr.
+
+Die Beispielsätze und ihre Übersetzungen sind von [Tatoeba](https://tatoeba.org), Lizenz [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/), unverändert; die Kana sind ergänzt. Wer jeden Satz und jede Übersetzung geschrieben hat, steht mit den Satznummern in [tatoeba-autoren.tsv](tatoeba-autoren.tsv). Die letzte Zahl jedes Satzes im Kurs ist seine Nummer: `tatoeba.org/sentences/show/<Nummer>`.
+
+Testtexte, die nur für [TEST.md](TEST.md) gelesen wurden: [MASSIVE](https://github.com/alexa/massive) (CC BY 4.0), [UD Japanese GSD](https://github.com/UniversalDependencies/UD_Japanese-GSD) (CC BY-SA 4.0), [Wikivoyage](https://ja.wikivoyage.org) (CC BY-SA 4.0).

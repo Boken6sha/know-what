@@ -6,6 +6,7 @@ import bz2
 import collections
 import csv
 import gzip
+import io
 import itertools
 import json
 import multiprocessing as mp
@@ -25,7 +26,7 @@ OPUS = "https://object.pouta.csc.fi/OPUS-"
 KANA, KANJI = re.compile(r"[ぁ-ゖ]"), re.compile(r"[\u4e00-\u9fff々]")
 WORD = re.compile(r"[ぁ-ゖァ-ヺー\u4e00-\u9fff々〆ヶ]+")
 # One file in Shift-JIS per book; the authors died before 1956, the texts use modern spelling.
-BOOKS = "斜陽 人間失格 ヴィヨンの妻 走れメロス 津軽 夫婦善哉 檸檬 ごん狐 手袋を買いに 風の又三郎 銀河鉄道の夜 注文の多い料理店 セロ弾きのゴーシュ 桜の森の満開の下 風立ちぬ".split()
+BOOKS = "斜陽 人間失格 ヴィヨンの妻 走れメロス 夫婦善哉 檸檬 ごん狐 手袋を買いに 風の又三郎 銀河鉄道の夜 注文の多い料理店 セロ弾きのゴーシュ 桜の森の満開の下 風立ちぬ".split()
 BLOCK, HELD = 20000, 7  # every 20th block of subtitles and every 10th chat is kept for the test (step 3)
 # At the start of a sentence these are one word, the tokeniser splits them.
 OPENERS = "でも だから ですから それから それで それに それでも では じゃ なので だって".split()
@@ -59,9 +60,11 @@ def chats(held):
 
 
 def books():
-    with open(Q / "aozora.csv", encoding="utf-8-sig") as f:
-        for r in csv.DictReader(f):
-            if r["作品名"] in BOOKS and r["役割フラグ"] == "著者" and r["文字遣い種別"] == "新字新仮名" and r["人物著作権フラグ"] == "なし":
+    with zipfile.ZipFile(load("https://www.aozora.gr.jp/index_pages/list_person_all_extended_utf8.zip", Q / "aozora.zip")) as listed, listed.open(listed.namelist()[0]) as f:
+        left = set(BOOKS)  # some books are there in two versions
+        for r in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig")):
+            if r["作品名"] in left and r["役割フラグ"] == "著者" and r["文字遣い種別"] == "新字新仮名" and r["人物著作権フラグ"] == "なし":
+                left.remove(r["作品名"])
                 url = r["テキストファイルURL"]
                 with zipfile.ZipFile(load(url, Q / ("buch_" + url.rsplit("/", 1)[1]))) as z:
                     text = z.read(next(n for n in z.namelist() if n.endswith(".txt"))).decode("cp932", "ignore")
