@@ -33,7 +33,7 @@ la Svizzera||Schweiz|Switzerland
 austriaco||österreichisch, Österreicher|Austrian
 svizzero||schweizerisch, Schweizer|Swiss
 come va?||wie geht's?|how's it going?
-di niente||gern geschehen|you're welcome, not at all
+di niente||gern geschehen, keine Ursache|not at all, you're welcome
 piacere mio||ganz meinerseits|the pleasure is mine
 permesso||darf ich?, Erlaubnis|excuse me (to get past or come in), permission
 buon appetito||guten Appetit|enjoy your meal
@@ -63,15 +63,15 @@ la forchetta||Gabel|fork
 il cucchiaio||Löffel|spoon
 il tovagliolo||Serviette|napkin
 il menù||Speisekarte|menu
-la mancia||Trinkgeld|tip
+la mancia||Trinkgeld|tip (money)
 lo scontrino||Kassenbon|receipt
 i contanti||Bargeld|cash
 la carta di credito||Kreditkarte|credit card
 il bancomat||Geldautomat, Bankkarte|cash machine, debit card
 lo sconto||Rabatt|discount
 la taglia||Größe (Kleidung)|size (clothes)
-la cassa||Kasse|checkout
-il sacchetto||Tüte|bag
+la cassa||Kasse, Kiste|checkout, crate
+il sacchetto||Tüte|small bag, carrier bag
 la farmacia||Apotheke|pharmacy
 il binario||Gleis|platform, track
 il bagaglio||Gepäck|luggage
@@ -83,7 +83,7 @@ l'ombrello||Regenschirm (m.)|umbrella (m.)
 lo zaino||Rucksack|backpack
 la gonna||Rock|skirt
 il maglione||Pullover|jumper, sweater
-la calza||Socke, Strumpf|sock, stocking
+la calza||Strumpf, Socke|stocking, sock
 il cappotto||Mantel|coat
 arancione||orange (Farbe)|orange (colour)
 marrone||braun|brown

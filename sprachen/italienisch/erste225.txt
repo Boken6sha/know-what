@@ -1,4 +1,4 @@
-ciao||hallo, tschüss|hi, bye
+ciao||hallo, tschüss (zu Leuten, die man duzt)|hi, bye (informal)
 buongiorno||guten Tag, guten Morgen|good morning, hello
 sì||ja|yes
 no||nein|no
@@ -32,7 +32,7 @@ mi||mich, mir|me, to me, myself
 ti||dich, dir|you, to you, yourself
 lo||der, die, das (vor z oder s + Konsonant), ihn, es|the (m., before z or s + consonant), him, it
 i||die (Mehrzahl, männlich)|the (m. plural)
-le||die (Mehrzahl, weiblich), ihr (ihr geben)|the (f. plural), to her
+le||die (Mehrzahl, weiblich), sie (mehrere, weiblich), ihr (ihr geben)|the (f. plural), them (f.), to her
 che||dass, der, die, das (Nebensatz), was für|that, which, who, what
 cosa||was|what
 chi||wer, wen|who
@@ -205,9 +205,9 @@ assaggiare||probieren, kosten (Essen)|to taste, to try (food)
 troppo||zu, zu viel|too, too much
 meglio||besser|better
 mai||nie, jemals|never, ever
-restare||bleiben|to stay, to remain
+restare||bleiben (auch: übrig bleiben)|to stay, to be left
 tornare||zurückkommen, zurückkehren|to come back, to return
-la mattina||Morgen, Vormittag|morning
+la mattina||Morgen, Vormittag (Tageszeit)|morning
 la luna||Mond|moon
 la stella||Stern|star
 il cielo||Himmel|sky

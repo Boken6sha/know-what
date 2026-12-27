@@ -12,7 +12,7 @@ Lei + Form für „sie“|höflich: Lei mit der Form für „er, sie“. Zu Freu
 devo / posso + Grundform|müssen und können: danach steht die Grundform|must and can are followed by the infinitive|Devo andare adesso.|Ich muss jetzt gehen.|I have to go now.
 da + Zeit|„seit“: Das Verb steht in der Gegenwart|“for, since”: the verb stays in the present|Ti aspetto da un'ora.|Ich warte seit einer Stunde auf dich.|I have been waiting for you for an hour.
 ho + mangiato|Vergangenheit: avere + Form auf -ato, -uto, -ito|Past: avere + form in -ato, -uto, -ito|Ieri ho mangiato la pizza.|Gestern habe ich Pizza gegessen.|Yesterday I ate pizza.
-sono + andato / andata|Vergangenheit mit essere bei Bewegung. Eine Frau sagt andata|Past with essere for movement. A woman says andata|Ieri sono andato al mare.|Gestern bin ich ans Meer gefahren.|Yesterday I went to the sea.
+sono + andato / andata|Vergangenheit mit essere bei andare, venire, arrivare und vielen anderen. Eine Frau sagt andata|Past with essere for andare, venire, arrivare and many others. A woman says andata|Ieri sono andato al mare.|Gestern bin ich ans Meer gefahren.|Yesterday I went to the sea.
 il mio, la mia|vor „mein, dein, sein“ steht der Artikel|“my, your, his” come with the article|La mia casa è piccola.|Mein Haus ist klein.|My house is small.
 mia madre|bei einem Mitglied der Familie fällt der Artikel weg|no article with one member of the family|Mia madre lavora qui.|Meine Mutter arbeitet hier.|My mother works here.
 non … mai / niente|doppelte Verneinung ist richtig|double negation is correct|Non ricordo niente.|Ich erinnere mich an nichts.|I don't remember anything.
@@ -24,13 +24,13 @@ più … di|mehr als: più + Eigenschaft + di|more than: più + adjective + di|S
 Guarda! Senti! Aspetta!|Aufforderung an einen Freund|telling a friend what to do|Aspetta un momento!|Warte einen Moment!|Wait a moment!
 non + Grundform|Verbot an einen Freund: non + Grundform|telling a friend not to: non + infinitive|Non avere paura.|Hab keine Angst.|Don't be afraid.
 stare per + Grundform|gleich etwas tun|to be about to do something|Il film sta per iniziare.|Der Film fängt gleich an.|The film is about to start.
-prima di + Grundform|bevor man etwas tut|before doing something|Mangio qualcosa prima di uscire.|Ich esse etwas, bevor ich hinausgehe.|I eat something before going out.
+prima di + Grundform|bevor man etwas tut|before doing something|Mangio qualcosa prima di uscire.|Ich esse etwas, bevor ich ausgehe.|I eat something before going out.
 alzarsi, chiamarsi|Verben mit mi, ti, si: ich wasche mich, ich stehe auf|verbs with mi, ti, si|Mi sveglio sempre presto.|Ich wache immer früh auf.|I always wake up early.
 andare a / venire a + Grundform|hingehen, um etwas zu tun|go or come to do something|Vieni a mangiare con noi?|Kommst du mit uns essen?|Are you coming to eat with us?
 cercare di / smettere di + Grundform|nach manchen Verben steht di vor der Grundform|some verbs need di before the infinitive|Cerco di dormire.|Ich versuche zu schlafen.|I am trying to sleep.
-il più bello|der, die, das … -ste: Artikel + più + Eigenschaft|the most …: article + più + adjective|È la stella più bella del cielo.|Das ist der schönste Stern am Himmel.|It's the most beautiful star in the sky.
-che|„der, die, das“ im Nebensatz ist immer che|“who, which, that” is always che|Il libro che leggo è interessante.|Das Buch, das ich lese, ist interessant.|The book I am reading is interesting.
-quando ero …|Imperfekt: wie es früher war oder was man immer tat|imperfect: how things were or what one used to do|Da bambino giocavo sempre fuori.|Als Kind habe ich immer draußen gespielt.|As a child I always played outside.
+il più bello|der, die, das … -ste: Artikel + più + Eigenschaft, das Hauptwort kann dazwischen stehen|the most …: article + più + adjective, the noun can stand in between|È la stella più bella del cielo.|Das ist der schönste Stern am Himmel.|It's the most beautiful star in the sky.
+che|„der, die, das“ im Nebensatz ist che, nach di, a, con, per … aber cui|“who, which, that” is che, but cui after di, a, con, per …|Il libro che leggo è interessante.|Das Buch, das ich lese, ist interessant.|The book I am reading is interesting.
+quando ero …|Imperfekt: wie es früher war oder was man immer tat|imperfect: how things were or what one used to do|Da bambino giocavo sempre fuori.|Als Kind habe ich immer draußen gespielt. (sagt ein Mann, eine Frau: da bambina)|As a child I always played outside. (said by a man, a woman: da bambina)
 parlerò, sarà|Zukunft. Oft reicht auch die Gegenwart|future. Often the present is enough|Domani sarà una bella giornata.|Morgen wird ein schöner Tag.|Tomorrow will be a nice day.
 se + Gegenwart|wenn, falls: beide Teile können in der Gegenwart stehen|if: both parts can be in the present|Se vuoi, vengo con te.|Wenn du willst, komme ich mit dir.|If you want, I'll come with you.
 mi serve / ho bisogno di|etwas brauchen: ho bisogno di + Sache|to need something: ho bisogno di + thing|Ho bisogno di una pausa.|Ich brauche eine Pause.|I need a break.

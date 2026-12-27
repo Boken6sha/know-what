@@ -4,11 +4,11 @@ Aus rund 87 Millionen Wörtern freier Texte: die Wörter, die in Gesprächen am 
 
 | Quelle | Wörter | Gewicht | Lizenz |
 |---|--:|--:|---|
-| [OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles-v2018.php), jede 8. Zeile | 72,8 Mio. | 50 % | frei ladbar über OPUS, Rechte bei den Urhebern |
+| [OpenSubtitles 2018](https://opus.nlpl.eu/datasets/OpenSubtitles), jede 8. Zeile | 72,8 Mio. | 50 % | frei ladbar über OPUS, Rechte bei den Urhebern |
 | [Tatoeba](https://tatoeba.org) | 6,1 Mio. | 20 % | CC BY 2.0 FR |
 | [XPersona](https://github.com/HLTCHKUST/Xpersona), Plaudern zu zweit | 2,2 Mio. | 15 % | MIT laut Repository |
-| [TED2020](https://opus.nlpl.eu/TED2020-v1.php) | 6,0 Mio. | 10 % | CC BY-NC-ND (TED) |
-| [Project Gutenberg](https://www.gutenberg.org): 11 Bücher von Pirandello, Deledda, Aleramo, Bontempelli, Panzini und Collodi | 0,4 Mio. | 5 % | gemeinfrei in den USA |
+| [TED2020](https://opus.nlpl.eu/datasets/TED2020) | 6,0 Mio. | 10 % | CC BY-NC-ND (TED) |
+| [Project Gutenberg](https://www.gutenberg.org): 11 Bücher von Pirandello, Deledda, Aleramo, Bontempelli, Panzini und Collodi | 0,4 Mio. | 5 % | gemeinfrei in den USA, in der EU sind Aleramo und Bontempelli bis Ende 2030 geschützt |
 
 Aus den Texten wird nur gezählt. Kein Satz aus Filmen, Vorträgen, Chats oder Büchern steht im Kurs.
 
@@ -29,8 +29,8 @@ Die Skripte brauchen nur Python. Filme, Bücher, Tatoeba und Wörterbuch laden s
 
 ## Gut zu wissen
 
-- Kein Muttersprachler hat den Kurs geprüft. Bedeutungen, Wendungen und Satzmuster stammen von Claude, die Beispielsätze von Tatoeba.
-- Bedeutungen und Artikel wurden mit einem Skript gegen Wiktionary verglichen, Auffälliges wurde einzeln angesehen. Eine zweite Durchsicht durch jemand anderen steht noch aus.
+- Kein Muttersprachler hat den Kurs oder das Spiel geprüft. Bedeutungen, Wendungen, Satzmuster und die Dialoge im Spiel stammen von Claude, die Beispielsätze von Tatoeba.
+- Bedeutungen und Artikel wurden mit einem Skript gegen Wiktionary verglichen, Auffälliges wurde einzeln angesehen. Danach hat ein zweiter Claude alles noch einmal gelesen und verbessert: [PRUEFUNG.md](PRUEFUNG.md).
 - Beispielsätze kommen nur von Tatoeba-Mitgliedern, die Italienisch als Muttersprache angeben.
 - Hauptwörter stehen mit Artikel. Wo `l'` das Geschlecht versteckt, steht (m.) oder (f.) dabei.
 - `tu` ist der Normalfall. `Lei` ist erklärt und als höflich markiert.

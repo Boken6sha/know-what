@@ -72,8 +72,8 @@ Non c'è problema.|Kein Problem.|No problem.
 Certo!|Klar!|Of course!
 Dimmi.|Sag schon. / Ja, bitte?|Tell me. / Yes?
 Dammi un momento.|Gib mir einen Moment.|Give me a moment.
-Sei sicuro?|Bist du sicher?|Are you sure?
-Sono pronto.|Ich bin bereit.|I'm ready.
+Sei sicuro?|Bist du sicher? (zu einem Mann, zu einer Frau: sicura)|Are you sure? (to a man, to a woman: sicura)
+Sono pronto.|Ich bin bereit. (sagt ein Mann, eine Frau: pronta)|I'm ready. (said by a man, a woman: pronta)
 Quanti anni hai?|Wie alt bist du?|How old are you?
 Hai ragione.|Du hast recht.|You're right.
 Mi fai un favore?|Tust du mir einen Gefallen?|Can you do me a favour?
@@ -90,7 +90,7 @@ Facciamo un giro?|Drehen wir eine Runde?|Shall we go for a stroll?
 Andiamo al cinema?|Gehen wir ins Kino?|Shall we go to the cinema?
 Non ce la faccio più.|Ich kann nicht mehr.|I can't take it any more.
 Avanti!|Herein!|Come in!
-Mi sono divertito molto.|Ich hatte viel Spaß.|I had a lot of fun.
+Mi sono divertito molto.|Ich hatte viel Spaß. (sagt ein Mann, eine Frau: divertita)|I had a lot of fun. (said by a man, a woman: divertita)
 Il conto, per favore.|Die Rechnung, bitte.|The bill, please.
 Posso pagare con la carta?|Kann ich mit Karte zahlen?|Can I pay by card?
 Quando parte il treno?|Wann fährt der Zug ab?|When does the train leave?
@@ -117,7 +117,7 @@ Buon compleanno!|Alles Gute zum Geburtstag!|Happy birthday!
 Buon Natale!|Frohe Weihnachten!|Merry Christmas!
 Salute!|Prost! / Gesundheit!|Cheers! / Bless you!
 Tutto a posto.|Alles in Ordnung.|Everything's fine.
-Mi sono perso.|Ich habe mich verlaufen.|I'm lost.
+Mi sono perso.|Ich habe mich verlaufen. (sagt ein Mann, eine Frau: persa)|I'm lost. (said by a man, a woman: persa)
 Lasciami in pace.|Lass mich in Ruhe.|Leave me alone.
 Ho cambiato idea.|Ich habe es mir anders überlegt.|I changed my mind.
 Dipende.|Kommt darauf an.|It depends.

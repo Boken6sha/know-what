@@ -27,7 +27,7 @@ morire||sterben|to die
 riuscire||gelingen, schaffen (mit a)|to manage, to succeed (with a)
 oh||oh|oh
 il bisogno||Bedarf, Bedürfnis|need
-tanto||so viel, sehr|so much, a lot
+tanto||viel, so viel, sehr|a lot, so much
 succedere||passieren, geschehen|to happen
 qualche||einige, ein paar|some, a few
 qualcuno||jemand|someone
@@ -38,7 +38,7 @@ passare||vorbeigehen, vergehen, verbringen|to pass, to spend (time)
 sicuro||sicher|sure, safe
 senza||ohne|without
 perdere||verlieren, verpassen|to lose, to miss
-ciò||das, dies|that, this
+ciò||das, dies (oft: ciò che = was)|that, this (often: ciò che = what)
 il posto||Platz, Ort|place, seat
 certo||sicher, natürlich, gewiss|certain, of course
 usare||benutzen|to use
@@ -51,11 +51,11 @@ male||schlecht (wie es geht), Schmerz|badly, pain
 il tipo||Typ, Art|type, kind, guy
 ok||okay|okay
 scrivere||schreiben|to write
-beh||na ja, also|well
+beh||na ja, also|well (hesitating)
 il mondo||Welt|world
 alcuno||einige (Mehrzahl), irgendein|some, any
 l'idea||Idee (f.)|idea (f.)
-migliore||besserer, bester|better, best
+migliore||besserer, bester (Eigenschaft)|better, best (adjective)
 diventare||werden|to become
 i soldi||Geld|money
 servire||dienen, nützen, gebraucht werden|to serve, to be needed
@@ -68,24 +68,24 @@ Dio||Gott|God
 la gente||Leute (Einzahl im Italienischen)|people (singular in Italian)
 entrare||hineingehen, hereinkommen|to go in, to come in
 dispiacere||leidtun, stören|to be sorry, to mind
-iniziare||anfangen, beginnen|to start, to begin
+iniziare||anfangen, beginnen (wie cominciare)|to start, to begin (like cominciare)
 il libro||Buch|book
 cambiare||ändern, wechseln|to change
 ultimo||letzter|last
-nulla||nichts|nothing
+nulla||nichts (wie niente)|nothing (like niente)
 vecchio||alt|old
 il secondo||Sekunde, zweiter|second
 ehi||hey|hey
 continuare||weitermachen, fortsetzen|to continue, to go on
 la macchina||Auto, Maschine|car, machine
-rimanere||bleiben|to stay, to remain
+rimanere||bleiben (wie restare)|to stay, to remain (like restare)
 il letto||Bett|bed
 pronto||bereit, fertig, hallo (am Telefon)|ready, hello (on the phone)
 mentre||während|while
 unico||einzig, einzigartig|only, unique
 comprare||kaufen|to buy
 il favore||Gefallen|favour
-fermare||anhalten, stoppen|to stop
+fermare||anhalten, stoppen|to stop (something moving)
 abbastanza||genug, ziemlich|enough, quite
 aprire||öffnen|to open
 la moglie||Ehefrau|wife
@@ -108,10 +108,10 @@ pagare||bezahlen|to pay
 il mese||Monat|month
 odiare||hassen|to hate
 poco||wenig|little, not much
-il dottore, la dottoressa||Arzt, Ärztin, Doktor|doctor
+il dottore, la dottoressa||Arzt, Ärztin (auch Anrede), Doktor|doctor (also a title)
 imparare||lernen|to learn
 leggere||lesen|to read
-veramente||wirklich, eigentlich|really, actually
+veramente||wirklich, eigentlich, ehrlich gesagt|really, actually, to be honest
 permettere||erlauben|to allow
 sedere||sitzen, sich setzen (sedersi)|to sit, to sit down (sedersi)
 alto||hoch, groß (Körper)|high, tall
@@ -126,7 +126,7 @@ incontrare||treffen, begegnen|to meet
 costruire||bauen|to build
 il ricordo||Erinnerung, Andenken|memory, souvenir
 seguire||folgen, verfolgen|to follow
-il gioco||Spiel|game
+il gioco||Spiel (allgemein)|game (in general)
 strano||seltsam|strange
 insegnare||unterrichten, beibringen|to teach
 la realtà||Wirklichkeit|reality
@@ -146,29 +146,29 @@ mancare||fehlen, vermisst werden|to be missing, to be missed
 preparare||vorbereiten, zubereiten|to prepare
 il giro||Runde, Rundgang|tour, stroll, turn
 basta||genug, Schluss|enough, stop
-nemmeno||nicht einmal, auch nicht|not even
+nemmeno||nicht einmal, auch nicht (wie neanche)|not even, neither (like neanche)
 il genitore||Elternteil (Mehrzahl: Eltern)|parent
 il piede||Fuß|foot
 occupare||besetzen, sich kümmern (occuparsi di)|to occupy, to take care (occuparsi di)
 il marito||Ehemann|husband
 salvare||retten, speichern|to save
 mezzo||halb, Mittel|half, means
-la stanza||Zimmer|room
+la stanza||Zimmer, Raum (allgemein)|room (any room)
 chiudere||schließen, zumachen|to close
-però||aber, jedoch|but, however
+però||aber, jedoch (auch am Satzende)|but, however (also at the end)
 entrambi||beide|both
 la forza||Kraft, Stärke|strength, force
 possibile||möglich|possible
-funzionare||funktionieren|to work, to function
+funzionare||funktionieren|to work (a machine), to function
 almeno||wenigstens, mindestens|at least
 probabilmente||wahrscheinlich|probably
 subito||sofort|at once, right away
 il viaggio||Reise|trip, journey
-il cibo||Essen, Nahrung|food
+il cibo||Essen, Nahrung (was man isst)|food
 la morte||Tod|death
-cominciare||anfangen, beginnen|to begin, to start
+cominciare||beginnen, anfangen (wie iniziare)|to begin, to start (like iniziare)
 la terra||Erde, Land, Boden|earth, land, ground
-neanche||auch nicht, nicht einmal|not even, neither
+neanche||auch nicht, nicht einmal (wie nemmeno)|not even, neither (like nemmeno)
 invece||stattdessen, dagegen|instead, on the other hand
 suonare||spielen (Musik), klingeln|to play (music), to ring
 la festa||Fest, Party|party, celebration
@@ -178,7 +178,7 @@ il capo||Chef, Leiter|boss, head
 dimenticare||vergessen|to forget
 vendere||verkaufen|to sell
 divertente||lustig, unterhaltsam|funny, fun
-qua||hier, hierher|here, over here
+qua||hier, hierher (wie qui)|here, over here (like qui)
 la prova||Beweis, Probe, Prüfung|proof, rehearsal, test
 ah||ach, ah|ah
 il genere||Art, Gattung|kind, genre
@@ -194,7 +194,7 @@ significare||bedeuten|to mean
 qualsiasi||irgendein, jeder beliebige|any
 spesso||oft|often
 intendere||meinen, beabsichtigen|to mean, to intend
-l'auto||Auto (f.)|car (f.)
+l'auto||Auto (wie macchina) (f.)|car (like macchina) (f.)
 cantare||singen|to sing
 preferito||Lieblings-|favourite
 studiare||lernen (für die Schule), studieren|to study
@@ -208,7 +208,7 @@ il sacco||Sack, Menge (un sacco di)|sack, a lot (un sacco di)
 lontano||weit weg|far, far away
 l'ufficio||Büro, Amt (m.)|office (m.)
 il vestito||Kleid, Anzug, Kleidung (Mehrzahl)|dress, suit, clothes (plural)
-smettere||aufhören (mit di)|to stop, to quit (with di)
+smettere||aufhören (mit di)|to stop doing, to quit (with di)
 l'animale||Tier (m.)|animal (m.)
 scegliere||wählen, aussuchen|to choose
 rosso||rot|red
@@ -240,9 +240,9 @@ brutto||hässlich, schlimm|ugly, bad
 preferire||lieber mögen, vorziehen|to prefer
 cadere||fallen|to fall
 nascondere||verstecken|to hide
-là||dort, dorthin|there, over there
+là||dort, dorthin (ungenauer als lì)|there, over there (less exact than lì)
 la causa||Ursache, Grund|cause
-parere||scheinen, meinen|to seem
+parere||scheinen (seltener als sembrare)|to seem (rarer than sembrare)
 partire||abfahren, abreisen|to leave, to depart
 il gatto||Katze, Kater|cat
 sbagliare||sich irren, einen Fehler machen|to make a mistake, to be wrong
@@ -262,17 +262,17 @@ l'ospedale||Krankenhaus (m.)|hospital (m.)
 il sangue||Blut|blood
 gli affari||Geschäfte|business
 indossare||tragen (Kleidung)|to wear
-indietro||zurück|back, backwards
+indietro||zurück|back, backwards (direction)
 lo zio, la zia||Onkel, Tante|uncle, aunt
 accettare||annehmen, akzeptieren|to accept
 carino||hübsch, süß, nett|cute, pretty, nice
 duro||hart|hard
 sposato||verheiratet|married
 spiegare||erklären|to explain
-il motivo||Grund|reason
+il motivo||Grund, Motiv|reason, motive
 il segreto||Geheimnis|secret
 nascere||geboren werden|to be born
-il medico||Arzt, Ärztin|doctor
+il medico||Arzt, Ärztin (Beruf)|doctor, physician
 cattivo||böse, schlecht|bad, mean
 toccare||berühren, dran sein (tocca a me)|to touch, to be someone's turn
 il colore||Farbe|colour
@@ -293,7 +293,7 @@ la colpa||Schuld|fault, guilt
 decidere||entscheiden, beschließen|to decide
 offrire||anbieten, einladen (zahlen)|to offer, to treat
 semplice||einfach|simple
-esattamente||genau|exactly
+esattamente||genau (wie man etwas tut oder sagt)|exactly
 la scelta||Wahl, Auswahl|choice
 mentire||lügen|to lie
 la carta||Papier, Karte|paper, card
@@ -304,7 +304,7 @@ caro||lieb, teuer|dear, expensive
 costare||kosten|to cost
 il campo||Feld|field
 l'intenzione||Absicht (f.)|intention (f.)
-il paio||Paar|pair, couple
+il paio||Paar (zwei Dinge)|pair
 notare||bemerken|to notice
 il futuro||Zukunft|future
 il pezzo||Stück|piece
@@ -334,12 +334,12 @@ dieci||zehn|ten
 oltre||über … hinaus, außer|beyond, besides
 la situazione||Situation, Lage|situation
 l'errore||Fehler (m.)|mistake, error (m.)
-accadere||geschehen, passieren|to happen
+accadere||geschehen, sich ereignen (wie succedere)|to happen, to occur (like succedere)
 il dollaro||Dollar|dollar
 temere||fürchten|to fear
-qualunque||irgendein, egal welcher|any, whichever
+qualunque||irgendein, egal welcher (wie qualsiasi)|any, whichever (like qualsiasi)
 veloce||schnell|fast, quick
-pure||auch, ruhig (Aufforderung)|also, go ahead
+pure||auch (wie anche), ruhig (Aufforderung)|also (like anche), go ahead
 valere||wert sein, gelten|to be worth
 il pubblico||Publikum, öffentlich|audience, public
 il servizio||Dienst, Service|service
@@ -349,14 +349,14 @@ esistere||existieren|to exist
 contare||zählen|to count
 il programma||Programm, Plan|programme, plan
 riguardo||hinsichtlich, bezüglich (mit a)|regarding (with a)
-grosso||dick, groß|big, large
+grosso||dick, groß|big, thick
 la possibilità||Möglichkeit|possibility
 il pesce||Fisch|fish
 il computer||Computer|computer
 americano||amerikanisch, Amerikaner|American
 proteggere||schützen|to protect
 mantenere||halten (Versprechen), erhalten|to keep, to maintain
-magari||vielleicht, schön wär's|maybe, I wish
+magari||vielleicht (wie forse), schön wär's|maybe (like forse), if only
 la lettera||Brief, Buchstabe|letter
 basso||niedrig, klein (Körper), leise|low, short
 la sicurezza||Sicherheit|safety, security
@@ -366,7 +366,7 @@ rotto||kaputt|broken
 la ricerca||Suche, Forschung|search, research
 presentare||vorstellen|to introduce, to present
 la carne||Fleisch|meat
-speciale||besonders|special
+speciale||besonderer, speziell|special
 l'inizio||Anfang (m.)|beginning (m.)
 scappare||weglaufen, fliehen|to run away
 fortunato||glücklich (Glück haben)|lucky
@@ -402,12 +402,12 @@ il rispetto||Respekt|respect
 mille||tausend|thousand
 l'aereo||Flugzeug (m.)|plane (m.)
 aperto||offen, geöffnet|open
-l'insegnante||Lehrer, Lehrerin|teacher
+l'insegnante||Lehrer, Lehrerin (allgemein) (m., f.)|teacher (any kind) (m., f.)
 il messaggio||Nachricht, Botschaft|message
 invitare||einladen|to invite
 chiaro||klar, hell|clear, light
-il luogo||Ort|place
-la compagnia||Gesellschaft, Firma|company
+il luogo||Ort, Stelle (wie posto, gehobener)|place, location (like posto, more formal)
+la compagnia||Gesellschaft (nicht allein sein), Firma|company (being with others, or a firm)
 la gamba||Bein|leg
 il rapporto||Beziehung, Verhältnis, Bericht|relationship, report
 il progetto||Projekt, Plan|project, plan
@@ -421,8 +421,8 @@ verde||grün|green
 la pace||Frieden, Ruhe|peace
 il paziente, la paziente||Patient, Patientin|patient
 tagliare||schneiden|to cut
-la relazione||Beziehung, Bericht|relationship, report
-la camera||Zimmer, Schlafzimmer|room, bedroom
+la relazione||Beziehung, Bericht (wie rapporto)|relationship, report (like rapporto)
+la camera||Zimmer (zum Schlafen, im Hotel)|bedroom, hotel room
 viaggiare||reisen|to travel
 ringraziare||danken|to thank
 lo spazio||Raum, Platz, Weltall|space
@@ -439,7 +439,7 @@ comune||gemeinsam, üblich|common, shared
 necessario||nötig|necessary
 la bocca||Mund|mouth
 assicurare||versichern|to assure, to insure
-la partita||Spiel, Partie|match, game
+la partita||Spiel, Partie (Fußball, Karten)|match, game
 la classe||Klasse|class
 il suono||Klang, Ton|sound
 la regola||Regel|rule
@@ -471,7 +471,7 @@ il fidanzato, la fidanzata||Verlobter, Verlobte, fester Freund, feste Freundin|f
 terzo||dritter|third
 il compito||Aufgabe, Hausaufgabe|task, homework
 attraverso||durch, quer durch|through, across
-la società||Gesellschaft, Firma|society, company
+la società||Gesellschaft (alle Menschen), Firma|society, company (firm)
 buttare||werfen, wegwerfen (buttare via)|to throw, to throw away (buttare via)
 il ristorante||Restaurant|restaurant
 ammettere||zugeben|to admit
@@ -510,7 +510,7 @@ riconoscere||erkennen, wiedererkennen|to recognise
 condividere||teilen (mit jemandem)|to share
 ormai||inzwischen, jetzt schon|by now
 locale||örtlich, Lokal|local, bar or club
-calmo||ruhig|calm
+calmo||ruhig, gelassen|calm, composed
 il video||Video|video
 l'immagine||Bild (f.)|picture, image (f.)
 bruciare||brennen, verbrennen|to burn
@@ -521,7 +521,7 @@ soffrire||leiden|to suffer
 la scatola||Schachtel, Dose|box, tin
 il pomeriggio||Nachmittag|afternoon
 rifiutare||ablehnen|to refuse, to reject
-la questione||Frage, Angelegenheit|issue, matter
+la questione||Angelegenheit, Frage (Problem)|issue, matter
 riposarsi||sich ausruhen|to rest
 l'appuntamento||Verabredung, Termin, Date (m.)|appointment, date (m.)
 comportarsi||sich benehmen|to behave
@@ -535,10 +535,10 @@ famoso||berühmt|famous
 l'energia||Energie (f.)|energy (f.)
 salutare||grüßen, sich verabschieden|to greet, to say goodbye
 peggio||schlechter, schlimmer|worse
-l'incontro||Treffen, Begegnung (m.)|meeting (m.)
+l'incontro||Treffen, Begegnung (m.)|encounter, meeting (m.)
 bisognare||müssen, nötig sein (bisogna)|to be necessary (bisogna)
 la nave||Schiff|ship
-la pena||Mühe, Strafe, Leid|punishment, pity, trouble
+la pena||Strafe, Mitleid, Mühe (vale la pena: es lohnt sich)|punishment, pity, trouble (vale la pena: it's worth it)
 dimostrare||beweisen, zeigen|to prove, to show
 la scena||Szene|scene
 cioè||das heißt, nämlich|that is, I mean
@@ -548,7 +548,7 @@ blu||blau (dunkel)|blue (dark)
 avvicinarsi||sich nähern|to come closer
 dipendere||abhängen (mit da)|to depend (with da)
 la medicina||Medizin, Medikament|medicine
-capitare||vorkommen, zufällig passieren|to happen
+capitare||zufällig passieren, vorkommen|to happen (by chance)
 la stazione||Bahnhof, Station|station
 il giardino||Garten|garden
 accendere||anmachen, anzünden|to switch on, to light
@@ -557,7 +557,7 @@ privato||privat|private
 la spalla||Schulter|shoulder
 l'età||Alter (f.)|age (f.)
 bellissimo||wunderschön|very beautiful
-l'azienda||Firma, Betrieb (f.)|company, business (f.)
+l'azienda||Firma, Betrieb (f.)|business, firm (f.)
 il segno||Zeichen|sign
 rubare||stehlen|to steal
 esatto||genau, richtig|exact, right
@@ -565,7 +565,7 @@ scherzare||scherzen, Spaß machen|to joke
 la pelle||Haut, Leder|skin, leather
 innamorato||verliebt|in love
 il mercato||Markt|market
-la montagna||Berg, Gebirge|mountain
+la montagna||Berg, Gebirge (allgemein)|mountain, mountains
 apprezzare||schätzen|to appreciate
 discutere||diskutieren, streiten|to discuss, to argue
 la destra||rechte Seite, rechts (a destra)|right side, right (a destra)
@@ -573,7 +573,7 @@ la sinistra||linke Seite, links (a sinistra)|left side, left (a sinistra)
 il prezzo||Preis|price
 la lista||Liste|list
 lo schifo||Ekel, eklig (che schifo!)|disgust, yuck (che schifo!)
-soltanto||nur|only
+soltanto||nur (wie solo)|only (like solo)
 la stagione||Jahreszeit, Saison|season
 il giornale||Zeitung|newspaper
 il risultato||Ergebnis|result
@@ -600,7 +600,7 @@ l'occasione||Gelegenheit (f.)|opportunity, occasion (f.)
 l'oro||Gold (m.)|gold (m.)
 il parco||Park|park
 il discorso||Rede, Gespräch|speech, talk
-recente||neu, kürzlich|recent
+recente||neu, aktuell (vor Kurzem)|recent
 fissare||starren, festlegen|to stare, to fix
 la guida||Führer, Anleitung, Führung|guide, guidance
 la campagna||Land (nicht Stadt), Kampagne|countryside, campaign
@@ -609,15 +609,15 @@ la politica||Politik|politics
 il pericolo||Gefahr|danger
 la serata||Abend (Verlauf)|evening (the whole evening)
 profondo||tief|deep
-particolare||besonders, bestimmt|particular
+particolare||besonderer, bestimmter|particular, specific
 lavare||waschen|to wash
 fumare||rauchen|to smoke
-il presente||Gegenwart, anwesend|present
+il presente||Gegenwart, anwesend|present (time), present (there)
 coprire||bedecken, zudecken|to cover
 il nipote, la nipote||Enkel, Enkelin, Neffe, Nichte|grandchild, nephew, niece
-l'esame||Prüfung, Untersuchung (m.)|exam (m.)
+l'esame||Prüfung, Untersuchung (beim Arzt) (m.)|exam, medical test (m.)
 il compleanno||Geburtstag|birthday
-l'occhiata||Blick (f.)|glance, look (f.)
+l'occhiata||kurzer Blick (dare un'occhiata) (f.)|glance, quick look (f.)
 il volo||Flug|flight
 risparmiare||sparen|to save (money)
 baciare||küssen|to kiss
@@ -632,26 +632,26 @@ accanto||neben (mit a)|next to (with a)
 vuoto||leer|empty
 il dubbio||Zweifel|doubt
 la malattia||Krankheit|illness, disease
-peggiore||schlechterer, schlimmster|worse, worst
-fiero||stolz|proud
+peggiore||schlechterer, schlimmster (Eigenschaft)|worse, worst (adjective)
+fiero||stolz (wie orgoglioso)|proud (like orgoglioso)
 entro||bis spätestens, innerhalb|by, within
-spostare||verschieben, umstellen|to move, to shift
+spostare||verschieben, umstellen|to shift, to move (something elsewhere)
 la serie||Serie, Reihe|series
 impossibile||unmöglich|impossible
-l'attimo||Augenblick (m.)|moment, instant (m.)
+l'attimo||Augenblick (kürzer als momento) (m.)|instant, moment (shorter than momento) (m.)
 indovinare||raten, erraten|to guess
 ripetere||wiederholen|to repeat
 il ballo||Tanz|dance
 l'onore||Ehre (m.)|honour (m.)
 dipingere||malen|to paint
-l'artista||Künstler, Künstlerin|artist
+l'artista||Künstler, Künstlerin (m., f.)|artist (m., f.)
 il fiume||Fluss|river
 sopportare||ertragen, aushalten|to bear, to stand
 rompere||kaputt machen, brechen|to break
 riparare||reparieren|to repair
 il collega, la collega||Kollege, Kollegin|colleague
-ovunque||überall|everywhere
-l'abito||Kleid, Anzug (m.)|dress, suit (m.)
+ovunque||überall (wie dappertutto)|everywhere, wherever (like dappertutto)
+l'abito||Kleid, Anzug (eleganter als vestito) (m.)|dress, suit (more elegant than vestito) (m.)
 il dente||Zahn|tooth
 il muro||Mauer, Wand|wall
 la biblioteca||Bibliothek|library
@@ -662,9 +662,9 @@ stamattina||heute Morgen|this morning
 il contrario||Gegenteil|opposite
 onesto||ehrlich|honest
 concentrarsi||sich konzentrieren|to concentrate
-la conoscenza||Wissen, Kenntnis, Bekanntschaft|knowledge, acquaintance
+la conoscenza||Wissen (Hauptwort), Kenntnis, Bekanntschaft|knowledge, acquaintance
 partecipare||teilnehmen (mit a)|to take part (with a)
-la riunione||Besprechung, Sitzung|meeting
+la riunione||Besprechung, Sitzung|meeting (at work)
 trascorrere||verbringen (Zeit)|to spend (time)
 il documento||Dokument, Ausweis|document, ID
 l'oggetto||Gegenstand (m.)|object (m.)
@@ -700,7 +700,7 @@ debole||schwach|weak
 scusi||entschuldigen Sie, Entschuldigung (höflich)|excuse me, sorry (polite)
 pregare||beten, bitten|to pray, to beg
 sociale||sozial|social
-la memoria||Gedächtnis|memory
+la memoria||Gedächtnis|memory (ability to remember)
 il sud||Süden|south
 l'orecchio||Ohr (m.)|ear (m.)
 il cellulare||Handy|mobile phone, cell phone
@@ -714,7 +714,7 @@ grasso||dick, Fett|fat
 il lago||See|lake
 purtroppo||leider|unfortunately
 ubriaco||betrunken|drunk
-orgoglioso||stolz|proud
+orgoglioso||stolz (wie fiero)|proud (like fiero)
 la pratica||Übung, Praxis|practice
 il bicchiere||Glas (zum Trinken)|glass
 la pagina||Seite (im Buch)|page
@@ -729,7 +729,7 @@ falso||falsch, unecht|false, fake
 lo stile||Stil|style
 cinese||chinesisch, Chinese, Chinesin|Chinese
 spendere||ausgeben (Geld)|to spend (money)
-l'opportunità||Chance, Gelegenheit (f.)|opportunity (f.)
+l'opportunità||Chance, Gelegenheit (f.)|opportunity, chance (f.)
 il coraggio||Mut|courage
 la conversazione||Gespräch|conversation
 l'angelo||Engel (m.)|angel (m.)
@@ -750,7 +750,7 @@ il sito||Website, Stätte|website, site
 la domenica||Sonntag|Sunday
 sé||sich selbst (betont)|oneself, himself, herself
 giallo||gelb, Krimi|yellow, detective story
-anziano||alt, älterer Mensch|elderly
+anziano||alt (nur Menschen, höflicher als vecchio), älterer Mensch|elderly, older person
 noioso||langweilig|boring
 il maestro, la maestra||Lehrer, Lehrerin (Grundschule), Meister|primary school teacher, master
 il cugino, la cugina||Cousin, Cousine|cousin
@@ -762,7 +762,7 @@ la bottiglia||Flasche|bottle
 rivedere||wiedersehen|to see again
 inventare||erfinden|to invent
 la frase||Satz|sentence
-la coppia||Paar|couple
+la coppia||Paar (zwei Menschen)|couple
 respirare||atmen|to breathe
 fallire||scheitern|to fail
 lo scopo||Zweck, Ziel|purpose, aim
@@ -771,7 +771,7 @@ il turno||Schicht, Reihe (dran sein)|shift, turn
 il coltello||Messer|knife
 addosso||am Körper, an sich|on (one's body)
 la distanza||Entfernung|distance
-antico||alt, antik|ancient
+antico||alt, antik (aus alter Zeit)|ancient, antique
 perdonare||verzeihen|to forgive
 nazionale||national|national
 delizioso||köstlich|delicious
@@ -781,13 +781,13 @@ l'autobus||Bus (m.)|bus (m.)
 nove||neun|nine
 riflettere||nachdenken, spiegeln|to think over, to reflect
 il cittadino, la cittadina||Bürger, Bürgerin|citizen
-lento||langsam|slow
+lento||langsam (Eigenschaft)|slow
 l'anello||Ring (m.)|ring (m.)
 nonostante||trotz, obwohl|despite, although
 la pensione||Rente, Pension|pension, guest house
 la passione||Leidenschaft|passion
-l'hotel||Hotel (m.)|hotel (m.)
-gridare||schreien, rufen|to shout
+l'hotel||Hotel (dasselbe Wort) (m.)|hotel (the same word) (m.)
+gridare||schreien, rufen (wie urlare)|to shout, to cry out (like urlare)
 arrabbiarsi||wütend werden|to get angry
 disturbare||stören|to disturb
 addio||leb wohl|farewell
@@ -799,12 +799,12 @@ il club||Club, Verein|club
 la signorina||junge Dame, Fräulein|young lady, miss
 l'argomento||Thema (m.)|topic, subject (m.)
 l'erba||Gras, Kraut (f.)|grass, herb (f.)
-stanotte||heute Nacht|tonight, last night
+stanotte||heute Nacht (die kommende oder die letzte)|tonight, last night
 il personaggio||Figur (im Buch, im Film)|character
 rilassarsi||sich entspannen|to relax
 lo sport||Sport|sport
 costoso||teuer|expensive
-l'ospite||Gast, Gastgeber|guest, host
+l'ospite||Gast, Gastgeber (m., f.)|guest, host (m., f.)
 frequentare||besuchen (Schule), oft gehen|to attend, to go often
 inutile||nutzlos|useless
 giapponese||japanisch, Japaner, Japanerin|Japanese
@@ -821,7 +821,7 @@ sparire||verschwinden|to disappear
 la poesia||Gedicht, Poesie|poem, poetry
 il lupo||Wolf|wolf
 rispettare||respektieren, einhalten|to respect
-matto||verrückt|mad, crazy
+matto||verrückt (wie pazzo)|mad, crazy (like pazzo)
 il ghiaccio||Eis (gefrorenes Wasser)|ice
 l'orologio||Uhr (m.)|clock, watch (m.)
 il sabato||Samstag|Saturday
@@ -834,22 +834,22 @@ festeggiare||feiern|to celebrate
 ultimamente||in letzter Zeit|lately
 l'episodio||Folge, Episode (m.)|episode (m.)
 la neve||Schnee|snow
-lo sguardo||Blick|look, gaze
+lo sguardo||Blick (wie jemand schaut)|look, gaze
 vestirsi||sich anziehen|to get dressed
 il talento||Talent|talent
 capace||fähig|capable, able
-il gusto||Geschmack, Sorte (Eis)|taste, flavour
+il gusto||Geschmack (auch Stil), Sorte (Eis)|taste (also style), flavour (ice cream)
 salve||hallo (neutral)|hello (neutral)
 il venerdì||Freitag|Friday
 la passeggiata||Spaziergang|walk, stroll
-oppure||oder, oder aber|or, or else
+oppure||oder (wie o), oder aber|or (like o), or else
 la bugia||Lüge|lie
 inoltre||außerdem|besides, moreover
 prestare||leihen (jemandem)|to lend
 ritrovare||wiederfinden|to find again
 abbassare||senken, leiser machen|to lower, to turn down
 pesante||schwer|heavy
-la schiena||Rücken|back
+la schiena||Rücken|back (of the body)
 piovere||regnen|to rain
 la pressione||Druck|pressure
 la penna||Stift, Feder|pen, feather
@@ -861,7 +861,7 @@ doppio||doppelt|double
 perciò||deshalb|therefore
 centrale||zentral|central
 complicato||kompliziert|complicated
-tradurre||übersetzen|to translate
+tradurre||übersetzen (in eine andere Sprache)|to translate
 il movimento||Bewegung|movement
 l'adulto||Erwachsener (m.)|adult (m.)
 uguale||gleich|equal, the same
@@ -882,7 +882,7 @@ l'emozione||Gefühl, Aufregung (f.)|emotion (f.)
 il lunedì||Montag|Monday
 l'ambiente||Umwelt, Umgebung (m.)|environment (m.)
 la fila||Reihe, Schlange (zum Anstehen)|row, queue
-il legno||Holz|wood
+il legno||Holz|wood (material)
 il disegno||Zeichnung|drawing
 simpatico||sympathisch, nett|nice, likeable
 la difficoltà||Schwierigkeit|difficulty
@@ -898,7 +898,7 @@ straniero||fremd, ausländisch, Ausländer|foreign, foreigner
 curioso||neugierig, merkwürdig|curious
 la direzione||Richtung, Leitung|direction, management
 il cinema||Kino|cinema
-il viso||Gesicht|face
+il viso||Gesicht (Alltag)|face (everyday word)
 prevedere||vorhersehen|to foresee, to predict
 cento||hundert|hundred
 la qualità||Qualität, Eigenschaft|quality
@@ -912,8 +912,8 @@ avvertire||warnen, spüren|to warn, to feel
 assomigliare||ähneln (mit a)|to look like (with a)
 il ginocchio||Knie|knee
 economico||günstig, wirtschaftlich|cheap, economic
-naturalmente||natürlich|naturally, of course
-lo sbaglio||Fehler|mistake
+naturalmente||natürlich, selbstverständlich|naturally, of course
+lo sbaglio||Fehler (wie errore)|mistake (like errore)
 il giornalista, la giornalista||Journalist, Journalistin|journalist
 la moda||Mode|fashion
 sbrigarsi||sich beeilen|to hurry up
@@ -937,8 +937,8 @@ il collo||Hals|neck
 il gemello, la gemella||Zwilling|twin
 restituire||zurückgeben|to give back
 il museo||Museum|museum
-la risata||Lachen|laugh
-originale||original, eigenartig|original
+la risata||Lachen (Hauptwort)|laugh, laughter
+originale||original, eigenartig|original, quirky
 la velocità||Geschwindigkeit|speed
 romantico||romantisch|romantic
 la piscina||Schwimmbad|swimming pool
@@ -955,20 +955,20 @@ la valigia||Koffer|suitcase
 scambiare||tauschen, verwechseln|to exchange, to mistake for
 la gara||Wettkampf, Rennen|race, competition
 tuttavia||jedoch|however
-preciso||genau|precise
+preciso||genau, präzise|precise
 il bordo||Rand, Bord (a bordo)|edge, on board (a bordo)
 il costume||Kostüm, Badeanzug, Sitte|costume, swimsuit, custom
 il cioccolato||Schokolade|chocolate
 elettrico||elektrisch|electric
 annoiarsi||sich langweilen|to get bored
-lentamente||langsam|slowly
-il sapore||Geschmack|taste, flavour
+lentamente||langsam (wie man etwas tut)|slowly
+il sapore||Geschmack (von Essen)|flavour (of food)
 venti||zwanzig|twenty
 la tempesta||Sturm|storm
 descrivere||beschreiben|to describe
 il titolo||Titel|title
 l'impiegato, l'impiegata||Angestellter, Angestellte|employee, clerk
-il volto||Gesicht|face
+il volto||Gesicht (gehobener als viso)|face (more formal than viso)
 il quadro||Bild, Gemälde|picture, painting
 la moto||Motorrad|motorbike
 l'ombra||Schatten (f.)|shadow, shade (f.)
@@ -983,9 +983,9 @@ l'abitudine||Gewohnheit (f.)|habit (f.)
 il palazzo||Palast, Wohnhaus|palace, building
 guarire||gesund werden, heilen|to recover, to heal
 la camicia||Hemd|shirt
-le congratulazioni||Glückwünsche|congratulations
+le congratulazioni||Glückwünsche (zu einem Erfolg)|congratulations (on a success)
 lo stomaco||Magen|stomach
-dappertutto||überall|everywhere
+dappertutto||überall (wie ovunque)|everywhere (like ovunque)
 lo specchio||Spiegel|mirror
 addormentarsi||einschlafen|to fall asleep
 il sale||Salz|salt
@@ -995,7 +995,7 @@ il buco||Loch|hole
 pessimo||sehr schlecht|very bad, awful
 bugiardo||Lügner, verlogen|liar
 il pavimento||Fußboden|floor
-l'estero||Ausland (m.)|foreign countries (m.)
+l'estero||Ausland (all'estero: im Ausland) (m.)|foreign countries (all'estero: abroad) (m.)
 la patata||Kartoffel|potato
 la pubblicità||Werbung|advertising
 splendido||herrlich|splendid
@@ -1004,7 +1004,7 @@ telefonare||telefonieren, anrufen (mit a)|to phone (with a)
 la richiesta||Bitte, Anfrage|request
 il voto||Note (Schule), Stimme (Wahl)|grade, vote
 ricominciare||wieder anfangen|to start again
-la punta||Spitze|tip, point
+la punta||Spitze|tip (pointed end), point
 zero||null|zero
 cenare||zu Abend essen|to have dinner
 la spazzatura||Müll|rubbish, garbage
@@ -1012,7 +1012,7 @@ il traffico||Verkehr|traffic
 la bicicletta||Fahrrad|bicycle
 raro||selten|rare
 il taxi||Taxi|taxi
-l'orario||Uhrzeit, Fahrplan, Öffnungszeit (m.)|timetable, opening hours (m.)
+l'orario||Uhrzeit, Fahrplan, Öffnungszeit (m.)|time, timetable, opening hours (m.)
 chissà||wer weiß|who knows
 piacevole||angenehm|pleasant
 la cultura||Kultur|culture
@@ -1042,7 +1042,7 @@ l'umore||Laune (m.)|mood (m.)
 il giocattolo||Spielzeug|toy
 la vergogna||Scham, Schande|shame
 la candela||Kerze|candle
-rapido||schnell|quick, rapid
+rapido||schnell, rasch (wie veloce)|quick, rapid (like veloce)
 l'infanzia||Kindheit (f.)|childhood (f.)
 il chilometro||Kilometer|kilometre
 la felicità||Glück|happiness
@@ -1079,7 +1079,7 @@ il parcheggio||Parkplatz|car park, parking space
 la ruota||Rad|wheel
 confermare||bestätigen|to confirm
 innamorarsi||sich verlieben|to fall in love
-i complimenti||Glückwünsche, Komplimente|congratulations, compliments
+i complimenti||Komplimente, Glückwünsche (gut gemacht!)|compliments, congratulations (well done!)
 la salsa||Soße|sauce
 elegante||elegant|elegant
 l'alba||Morgendämmerung (f.)|dawn (f.)
@@ -1091,7 +1091,7 @@ l'ingegnere||Ingenieur (m.)|engineer (m.)
 la moneta||Münze|coin
 il carattere||Charakter|character, personality
 il profumo||Duft, Parfüm|scent, perfume
-l'albergo||Hotel (m.)|hotel (m.)
+l'albergo||Hotel (italienisches Wort) (m.)|hotel (the Italian word) (m.)
 la fantasia||Fantasie|imagination
 la gola||Hals (innen), Kehle|throat
 la laurea||Universitätsabschluss|degree
@@ -1102,14 +1102,14 @@ l'ovest||Westen (m.)|west (m.)
 l'est||Osten (m.)|east (m.)
 il passaporto||Reisepass|passport
 improvvisamente||plötzlich|suddenly
-stufo||genervt, leid sein (mit di)|fed up (with di)
+stufo||genervt, etwas satt haben (mit di)|fed up (with di)
 invecchiare||alt werden|to grow old
 la foglia||Blatt (am Baum)|leaf
 sportivo||sportlich|sporty
 vergognarsi||sich schämen|to be ashamed
 pranzare||zu Mittag essen|to have lunch
 la gomma||Gummi, Radiergummi, Reifen|rubber, eraser, tyre
-aggiustare||reparieren|to fix, to repair
+aggiustare||reparieren, in Ordnung bringen|to fix, to mend
 la tradizione||Tradition|tradition
 la collina||Hügel|hill
 la mezzanotte||Mitternacht|midnight
@@ -1118,7 +1118,7 @@ il musicista, la musicista||Musiker, Musikerin|musician
 l'ascensore||Aufzug (m.)|lift, elevator (m.)
 aprile||April|April
 l'autunno||Herbst (m.)|autumn (m.)
-il monte||Berg|mountain, mount
+il monte||Berg (oft mit Namen)|mount, mountain (often with a name)
 l'accento||Akzent (m.)|accent (m.)
 generoso||großzügig|generous
 la sabbia||Sand|sand
@@ -1127,7 +1127,7 @@ il martedì||Dienstag|Tuesday
 il fungo||Pilz|mushroom
 il diario||Tagebuch|diary
 la lacrima||Träne|tear
-gli auguri||Glückwünsche, alles Gute|best wishes, congratulations
+gli auguri||Glückwünsche, alles Gute (zu einem Fest)|best wishes (for a birthday or holiday)
 la zuppa||Suppe|soup
 magro||dünn, schlank|thin
 la maglietta||T-Shirt|T-shirt

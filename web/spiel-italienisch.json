@@ -305,7 +305,7 @@
      "en": "Where are you from?",
      "es": "¿De dónde eres?",
      "pose": "reden",
-     "antworten": [["Non sono di qui. E tu?",""],["Sì, grazie, molto bene.",""],["Sono di acqua, come il mare.",""]],
+     "antworten": [["Non sono di qui. E tu?",""],["Sì, grazie, molto bene.",""],["Sono d'acqua, come il mare.",""]],
      "danach": {
       "satz": "Io sono di qui. Mi piace il mare.",
       "lesung": "",
@@ -451,7 +451,7 @@
      "en": "Why do you want to stay here with … a boat?",
      "es": "¿Por qué quieres quedarte aquí con… una barca?",
      "pose": "scheu",
-     "antworten": [["Perché mi piaci tu.",""],["Perché ho una casa di acqua.",""],["Perché il caffè è italiano.",""]],
+     "antworten": [["Perché mi piaci tu.",""],["Perché ho una casa d'acqua.",""],["Perché il caffè è italiano.",""]],
      "danach": {
       "satz": "Anche tu mi piaci. Come una bella barca!",
       "lesung": "",
@@ -606,7 +606,7 @@
    "anfang": {
     "de": "Eine Stadt voller Bogengänge, eine Frühlingsnacht, der letzte Bus ist weg. Auf der Bank an der Haltestelle steht ein kleines Radio. Es läuft. Eine Frauenstimme sagt: „Wer jetzt noch wach ist, gehört zu mir.“",
     "en": "A city full of arcades, a spring night, the last bus has gone. On the bench at the stop stands a small radio. It is on. A woman’s voice says: “If you’re still awake, you belong with me.”",
-    "es": "Una ciudad llena de soportales, una noche de primavera, el último autobús ya se ha ido. En el banco de la parada hay una radio pequeña. Está encendida. Una voz de mujer dice: «Quien siga en vela a estas horas es de los míos»."
+    "es": "Una ciudad llena de soportales, una noche de primavera, el último autobús ya se ha ido. En el banco de la parada hay una radio pequeña. Está encendida. Una voz de mujer dice: «Quien siga en vela a estas horas es de mi gente»."
    },
    "orte": [
     {
@@ -789,7 +789,7 @@
      "woerter": ["ciao","sì","per favore","io","essere","arrivederci","il","la","un","e","bene","il caffè","ma","insieme","solo","prendere","la pizza","caldo","freddo","altro"]
     },
     {
-     "satz": "Vuoi vedere dove faccio la radio?",
+     "satz": "Vuoi vedere dove faccio radio?",
      "lesung": "",
      "de": "Möchtest du sehen, wo ich Radio mache?",
      "en": "Would you like to see where I make radio?",
@@ -809,7 +809,7 @@
    ],
    "gespraech": [
     {
-     "satz": "Siamo alla radio! Vuoi dire qualcosa?",
+     "satz": "Siamo in radio! Vuoi dire qualcosa?",
      "lesung": "",
      "de": "Wir sind im Radio! Möchtest du etwas sagen?",
      "en": "We’re on the radio! Would you like to say something?",
@@ -824,7 +824,7 @@
       "es": "¡Qué voz tan bonita! … Pero la mía lo es más.",
       "pose": "lachen"
      },
-     "woerter": ["sì","no","essere","il","la","a","avere","che","volere","bello","ma","mio","la casa","la voce","la radio","dire","più","qualcosa","tutto","buonasera","il pane","la sete","la città","tardi","arrivare"]
+     "woerter": ["sì","no","essere","il","la","a","in","avere","che","volere","bello","ma","mio","la casa","la voce","la radio","dire","più","qualcosa","tutto","buonasera","il pane","la sete","la città","tardi","arrivare"]
     },
     {
      "satz": "Quale canzone vuoi sentire?",
@@ -1033,7 +1033,7 @@
      "en": "Do you hear this song? It’s for you.",
      "es": "¿Oyes esta canción? Es para ti.",
      "pose": "liebe",
-     "antworten": [["Per me? È bellissima. Grazie!",""],["Per me no, grazie. Solo acqua.",""],["Grazie, la mangio dopo.",""]],
+     "antworten": [["Per me? Che bella! Grazie!",""],["Per me no, grazie. Solo acqua.",""],["Grazie, la mangio dopo.",""]],
      "danach": {
       "satz": "L'ho detto anche alla radio. A tutti!",
       "lesung": "",
@@ -1042,10 +1042,10 @@
       "es": "También lo he dicho por la radio. ¡A todo el mundo!",
       "pose": "lachen"
      },
-     "woerter": ["no","grazie","essere","la","a","avere","questo","anche","bello","l'acqua","per","la canzone","la radio","sentire","dire","solo","me","tutto","mangiare","te","dopo"]
+     "woerter": ["no","grazie","essere","la","a","avere","questo","che","anche","bello","l'acqua","per","la canzone","la radio","sentire","dire","solo","me","tutto","mangiare","te","dopo"]
     },
     {
-     "satz": "Vieni ancora alla radio, domani notte?",
+     "satz": "Vieni ancora in radio, domani notte?",
      "lesung": "",
      "de": "Kommst du morgen Nacht wieder ins Radio?",
      "en": "Will you come to the radio again tomorrow night?",
@@ -1056,11 +1056,11 @@
       "satz": "E per chi? … Dillo! Dillo a tutti!",
       "lesung": "",
       "de": "Für wen dann? … Sag es! Sag es allen!",
-      "en": "For whom, then? … Say it! Tell everyone!",
+      "en": "Who for, then? … Say it! Tell everyone!",
       "es": "¿Y por quién? … ¡Dilo! ¡Díselo a todo el mundo!",
       "pose": "liebe"
      },
-     "woerter": ["sì","no","essere","non","la","un","e","a","avere","lo","chi","venire","molto","ma","per","domani","la notte","la radio","dire","solo","ancora","tutto","il tavolo","il gelato","due","piccolo"]
+     "woerter": ["sì","no","essere","non","la","un","e","a","in","avere","lo","chi","venire","molto","ma","per","domani","la notte","la radio","dire","solo","ancora","tutto","il tavolo","il gelato","due","piccolo"]
     }
    ]
   },
@@ -1123,8 +1123,8 @@
     "werte": [5,4,1,4,3],
     "mag": {
      "de": "Nebel, Kastanien vom Feuer, ihren Hund Conte",
-     "en": "Mist, chestnuts from the fire, her dog Conte",
-     "es": "La niebla, las castañas al fuego, su perro Conte"
+     "en": "Mist, chestnuts roasted over the fire, her dog Conte",
+     "es": "La niebla, las castañas asadas al fuego, su perro Conte"
     },
     "magnicht": {
      "de": "Telefonieren, laute Autos, Landkarten",
@@ -1312,7 +1312,7 @@
       "de": "Conte? … Ja, er kann das gut. Ich nicht.",
       "en": "Conte? … Yes, he’s good at that. I’m not.",
       "es": "¿Conte? … Sí, a él se le da bien. A mí no.",
-      "pose": "scheu"
+      "pose": "verwirrt"
      },
      "woerter": ["sì","no","grazie","io","essere","il","la","un","avere","ti","chi","molto","lui","mio","tuo","la strada","il cane","l'albero","trovare","aiutare","gentile","il nonno, la nonna","l'uovo","bravo"]
     },
@@ -1507,7 +1507,7 @@
      "en": "Look at the sky! What beautiful light!",
      "es": "¡Mira el cielo! ¡Qué luz tan bonita!",
      "pose": "reden",
-     "antworten": [["È bellissimo. Restiamo qui fuori?",""],["Lo prendo. Quant'è?",""],["Sì, il cielo è mio fratello.",""]],
+     "antworten": [["Che bello! Restiamo qui fuori?",""],["Lo prendo. Quant'è?",""],["Sì, il cielo è mio fratello.",""]],
      "danach": {
       "satz": "Sì! Così Conte può vedere le stelle.",
       "lesung": "",
@@ -1615,7 +1615,7 @@
      "en": "Will you come back even when it rains?",
      "es": "¿Volverás aunque llueva?",
      "pose": "reden",
-     "antworten": [["Sì, ogni volta che vuoi.",""],["No, la pioggia ha un altro ragazzo.",""],["La pioggia? Abita da mia sorella.",""]],
+     "antworten": [["Sì, ogni volta che vuoi.",""],["No, la pioggia ama solo il vento.",""],["La pioggia? Abita da mia sorella.",""]],
      "danach": {
       "satz": "Allora a presto! … Aspetta. Dov'è la casa?",
       "lesung": "",
@@ -1624,7 +1624,7 @@
       "es": "¡Entonces, hasta pronto! … Espera. ¿Dónde está la casa?",
       "pose": "verlaufen"
      },
-     "woerter": ["sì","no","essere","la","un","avere","che","dove","volere","anche","c'è","da","mio","quando","la casa","aspettare","altro","allora","la pioggia","la sorella","il ragazzo, la ragazza","abitare","tornare","ogni","la volta","a presto"]
+     "woerter": ["sì","no","essere","il","la","che","dove","volere","anche","c'è","da","mio","quando","la casa","solo","aspettare","allora","amare","la pioggia","il vento","la sorella","abitare","tornare","ogni","la volta","a presto"]
     }
    ]
   }

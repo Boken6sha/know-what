@@ -137,7 +137,7 @@ def main():
             "- Die Nachrichten schneiden am schlechtesten ab: Der Kurs ist für Gespräche gemacht, nicht zum Zeitunglesen.",
             "- Ein Vergleich mit einer offiziellen Wortliste, wie beim Chinesischen mit HSK, fehlt.",
             "- Die Extra-Wörter (`alltag_extra.txt`: Monate, Zahlen, Einkaufen, Reisen) sind von Hand ergänzt und nicht mitgetestet.",
-            "- Namen, Schimpfwörter und Wörter zu Gewalt fehlen absichtlich. Das kostet etwas Abdeckung.",
+            "- Namen, Schimpfwörter und die meisten Wörter zu Gewalt (`guerra`, `uccidere`) fehlen absichtlich. Das kostet etwas Abdeckung.",
             "", "## Was fehlt", "", "Häufigste Wörter der Testtexte, die nicht in der Liste sind: " + ", ".join(gaps) + ".", "",
             "Nicht in den Testtexten gefunden: " + (", ".join(missing) or "keins") + ".", ""]
     (HERE / "TEST.md").write_text("\n".join(out), encoding="utf-8", newline="\n")

@@ -45,7 +45,7 @@ In der Reihenfolge des Kurses:
 - Die Nachrichten schneiden am schlechtesten ab: Der Kurs ist für Gespräche gemacht, nicht zum Zeitunglesen.
 - Ein Vergleich mit einer offiziellen Wortliste, wie beim Chinesischen mit HSK, fehlt.
 - Die Extra-Wörter (`alltag_extra.txt`: Monate, Zahlen, Einkaufen, Reisen) sind von Hand ergänzt und nicht mitgetestet.
-- Namen, Schimpfwörter und Wörter zu Gewalt fehlen absichtlich. Das kostet etwas Abdeckung.
+- Namen, Schimpfwörter und die meisten Wörter zu Gewalt (`guerra`, `uccidere`) fehlen absichtlich. Das kostet etwas Abdeckung.
 
 ## Was fehlt
 

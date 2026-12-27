@@ -136,7 +136,7 @@ impazzire|verb|impazzisco, impazzisci, impazzisce, impazziamo, impazzite, impazz
 dividere|verb|divido, dividi, divide, dividiamo, dividete, dividono|ho diviso
 rivedere|verb|rivedo, rivedi, rivede, rivediamo, rivedete, rivedono|ho rivisto
 fallire|verb|fallisco, fallisci, fallisce, falliamo, fallite, falliscono|ho fallito
-riflettere|verb|rifletto, rifletti, riflette, riflettiamo, riflettete, riflettono|ho riflesso
+riflettere|verb|rifletto, rifletti, riflette, riflettiamo, riflettete, riflettono|ho riflettuto
 riempire|verb|riempio, riempi, riempie, riempiamo, riempite, riempiono|ho riempito
 rilassarsi|verb|mi rilasso, ti rilassi, si rilassa, ci rilassiamo, vi rilassate, si rilassano|mi sono rilassato, mi sono rilassata
 spegnere|verb|spengo, spegni, spegne, spegniamo, spegnete, spengono|ho spento
@@ -240,10 +240,10 @@ la mancia|mehrzahl|le mance
 il bancomat|mehrzahl|i bancomat
 la farmacia|mehrzahl|le farmacie
 la password|mehrzahl|le password
-bello|form|bella|belli, bei|belle
+bello|form|bella|belli, bei, begli|belle
 buono|form|buona|buoni|buone
 questo|form|questa|questi|queste
-quello|form|quella|quelli, quei|quelle
+quello|form|quella|quelli, quei, quegli|quelle
 mio|form|mia|miei|mie
 tuo|form|tua|tuoi|tue
 suo|form|sua|suoi|sue
