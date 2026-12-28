@@ -537,6 +537,24 @@ test("Japanese patterns are read with the words of the course, and only kanji ha
   assert.deepEqual(L.wordFamilies(c, 0).map(([k]) => k), ["学"]);
 });
 
+test("the week over 24 hours: past midnight, side by side, short entries", () => {
+  assert.deepEqual(["00:00", "23:59", "8:05", "24:00", "", undefined].map(L.minuteOf), [0, 1439, 485, null, null, null]);
+  const late = { date: "2026-12-28", time: "23:00", minutes: 120 };
+  assert.deepEqual(L.partOn("2026-12-28", late), { start: 1380, end: 1440 });
+  assert.deepEqual(L.partOn("2026-12-29", late), { start: 0, end: 60 });
+  assert.equal(L.partOn("2026-12-30", late), null);
+  assert.equal(L.partOn("2026-12-28", { ...late, time: "" }), null);
+  const lanes = (parts) => L.sideBySide(parts).map((p) => [p.lane, p.lanes]);
+  assert.deepEqual(lanes([{ start: 60, end: 180 }, { start: 90, end: 120 }, { start: 130, end: 170 }, { start: 180, end: 240 }]), [[0, 2], [1, 2], [1, 2], [0, 1]]);
+  assert.deepEqual(L.sideBySide([{ start: 1435, end: 1440 }]).map((p) => [p.top, p.bottom]), [[1440 - L.SHORTEST, 1440]]);
+});
+
+test("resolutions: the year turns after Christmas, damaged ones are filled in", () => {
+  assert.deepEqual(["2026-12-25", "2026-12-28", "2027-01-01"].map(L.resolutionYear), [2026, 2027, 2027]);
+  const [r] = L.normalise({ resolutions: [{ title: "Lesen", year: 2027, goal: "12", count: -1 }] }).resolutions;
+  assert.deepEqual([r.year, r.goal, r.count, r.note], [2027, 12, 0, ""]);
+});
+
 test("the bar shows the chosen apps in their order, each once, and all without a choice", () => {
   assert.deepEqual(L.barOf({}, ["a", "b"]), ["a", "b"]);
   assert.deepEqual(L.barOf({ bar: ["b", "gone", "b", "a"] }, ["a", "b", "c"]), ["b", "a"]);

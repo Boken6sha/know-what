@@ -14,7 +14,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Heute:** Plan, To-dos, nahe Deadlines, fällige Wörter, Übungszeit und aktuelles Buch auf einen Blick
 - **Deadlines:** Aufwand schätzen und mit „Einplanen“ auf die Tage davor verteilen
 - **To-dos:** Klebezettel an einer Tafel mit den Spalten Heute, Morgen, Später und Ohne Datum. Wer einen Zettel verschiebt, ändert das Datum. Auf Wunsch als Liste
-- **Wochenplan:** Termine pro Tag, Verpasstes auf heute verschieben. Der Arbeitsmodus trägt mit einem Schalter Montag bis Freitag 8:00 bis 16:30 Uhr als Arbeit ein
+- **Wochenplan:** sieben Tage über 24 Stunden, eine rote Linie zeigt, wo der Tag gerade steht. Ein Klick auf eine freie Stunde trägt dort einen Termin ein, Verpasstes auf heute verschieben. Der Arbeitsmodus trägt mit einem Schalter Montag bis Freitag 8:00 bis 16:30 Uhr als Arbeit ein
 - **Ideen:** als Klebezettel frei an eine Tafel hängen (oder als Liste), aufschreiben und selbst planen oder mit „Mit Claude planen“ einen Claude-Code-Chat öffnen, der die Schritte auf die Tafel legt
 - **Der Denker auf der Startseite:** Er zeigt, wie dein Tag läuft, von Ruhe und Fokus bis Legende oder Alarm. Offene Deadlines kreisen als Blätter um ihn, Erledigtes als Sterne
 - **Alles verknüpft:** Deadlines, Termine und To-dos kennen ihre Idee und ihren Plan. Beim Löschen fragt die App, was davon mit weg soll, und „Rückgängig“ holt alles zurück
@@ -31,6 +31,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
 - **Bücher:** ein paar Wörter tippen, etwa „Dostoevski crime and punishment“, und das Buch mit Cover und Seitenzahl übernehmen (Suche über Open Library). Lesefortschritt in Prozent und nötige Seiten pro Tag bis zum Zieldatum
+- **Neujahrsvorsätze:** eine Liste pro Jahr, zum Abhaken oder zum Mitzählen („12 Bücher lesen“)
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma
 
 Die App gibt es auf Deutsch, Englisch und Spanisch, umschaltbar in den Einstellungen.

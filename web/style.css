@@ -67,7 +67,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 
 /* Each area has its own colour. */
 .c-heute { --c: var(--blue); } .c-deadlines { --c: var(--red); } .c-todos { --c: var(--orange); } .c-plan { --c: var(--purple); }
-.c-sprachen { --c: var(--green); } .c-instrument { --c: var(--pink); } .c-buecher { --c: var(--brown); } .c-einkauf { --c: var(--teal); } .c-ideen { --c: var(--yellow); } .c-einstellungen, .c-info { --c: var(--gray); } .c-apps { --c: var(--blue); } .c-daten { --c: var(--green); }
+.c-sprachen { --c: var(--green); } .c-instrument { --c: var(--pink); } .c-buecher { --c: var(--brown); } .c-einkauf { --c: var(--teal); } .c-ideen { --c: var(--yellow); } .c-vorsaetze { --c: light-dark(#5856d6, #6e6cf0); } .c-einstellungen, .c-info { --c: var(--gray); } .c-apps { --c: var(--blue); } .c-daten { --c: var(--green); }
 .tile { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; background: linear-gradient(color-mix(in srgb, var(--c), white 14%), var(--c)); color: #fff; }
 .tile .icon { width: 16px; height: 16px; }
 
@@ -163,13 +163,24 @@ details .text { margin-top: 6px; }
 .quick input { flex: 1; min-width: 0; background: var(--panel); border-radius: 980px; padding: 10px 18px; box-shadow: var(--shadow); }
 .quick button { min-height: 42px; padding-inline: 20px; }
 
-.week { display: grid; grid-template-columns: repeat(7, minmax(116px, 1fr)); overflow-x: auto; background: var(--panel); border-radius: 18px; box-shadow: var(--shadow); }
-.day { padding: 12px 8px; min-height: 420px; }
-.day + .day { border-left: 1px solid var(--line); }
-.day > header { display: grid; justify-items: center; gap: 2px; margin-bottom: 10px; font-size: 12px; }
-.day > header h2 { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; font-weight: 500; }
-.day.today > header h2 { background: #e0281d; color: #fff; font-weight: 600; }
-.day > header .sum { min-height: 18px; }
+/* The week: 24 hours to scroll through, the days stay on top and the hours on the left. */
+.week { --hour: 46px; --side: 54px; display: grid; grid-template-columns: var(--side) repeat(7, minmax(100px, 1fr)); height: calc(100vh - 134px); min-height: 380px; overflow: auto; background: var(--panel); border-radius: 18px; box-shadow: var(--shadow); }
+.weektop { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; position: sticky; top: 0; z-index: 4; background: var(--glass-solid); border-bottom: 1px solid var(--line); }
+.corner, .hours { position: sticky; left: 0; z-index: 3; background: var(--glass-solid); }
+.hours { height: calc(24 * var(--hour)); font-size: 11.5px; color: var(--soft); }
+.hours > * { position: absolute; right: 7px; translate: 0 -50%; line-height: 1; } .hours .hidden { visibility: hidden; }
+.hours .nowtime { right: 3px; padding: 3px 5px; border-radius: 6px; background: #e0281d; color: #fff; }
+.day { position: relative; height: calc(24 * var(--hour)); border-left: 1px solid var(--line); cursor: pointer; background: repeating-linear-gradient(transparent 0 calc(var(--hour) - 1px), var(--line) calc(var(--hour) - 1px) var(--hour)); }
+.day > .block { position: absolute; margin: 0; padding: 3px 6px; overflow: hidden; background: color-mix(in srgb, var(--c) 24%, var(--glass-solid)); cursor: default; }
+.day > .block label { margin-top: 1px; gap: 4px; white-space: nowrap; } .day > .block input[type=checkbox] { width: 14px; height: 14px; } .day > .slim label { font-size: 0; } .day > .slim > div { display: none; }
+.day > .block.flat { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 6px; padding-block: 0; line-height: 1.2; } .day > .flat button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .day > .flat > label { margin: 0; font-size: 0; gap: 0; } .day > .flat > div { display: none; }
+.day > .block.work { left: 0; right: 0; border-radius: 0; background: color-mix(in srgb, var(--c) 16%, transparent); cursor: pointer; }
+.now { position: absolute; inset-inline: 0; z-index: 2; height: 2px; translate: 0 -50%; background: #ff3b30; pointer-events: none; } .now::before { content: ""; position: absolute; left: -1px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
+.daytop { min-width: 0; padding: 10px 6px 6px; border-left: 1px solid var(--line); } .untimed { max-height: 24vh; overflow-y: auto; }
+.daytop > header { display: grid; justify-items: center; gap: 2px; margin-bottom: 4px; font-size: 12px; }
+.daytop > header h2 { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; font-weight: 500; }
+.daytop.today > header h2 { background: #e0281d; color: #fff; font-weight: 600; }
+.daytop > header .sum { min-height: 18px; }
 .block { --c: var(--blue); background: color-mix(in srgb, var(--c) 15%, transparent); border-left: 3px solid var(--c); border-radius: 6px; padding: 6px 7px; margin-bottom: 5px; font-size: 13px; line-height: 1.35; }
 .block button, .block button:hover { all: unset; cursor: pointer; display: block; max-width: 100%; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
 .block label { display: flex; gap: 6px; align-items: center; margin-top: 5px; font-size: 12px; }
@@ -186,7 +197,7 @@ input[type=checkbox][role=switch] { position: relative; width: 44px; height: 26p
 input[type=checkbox][role=switch]::before { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0000004d; transition: translate .18s; }
 input[type=checkbox][role=switch]:checked { background: var(--green); } input[type=checkbox][role=switch]:checked::before { translate: 18px; }
 .fields .side > input[role=switch] { width: 44px; } .fields .side small { display: block; }
-.day > .round { margin: 4px auto 0; }
+.daytop > .round { margin: 2px auto 0; }
 .small { font-size: 13px; margin-top: 6px; }
 
 .study { max-width: 620px; margin: 5vh auto 0; text-align: center; }

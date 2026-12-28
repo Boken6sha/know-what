@@ -15,7 +15,7 @@ export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 
 export const emptyState = () => ({
   settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte", flame: "10", gameSound: "alles", gameVolume: "mittel", work: false },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], ideas: [], plans: [], todos: [], shopping: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
+  reading: [], ideas: [], plans: [], todos: [], shopping: [], resolutions: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
 });
 
 const realDay = (x) => isDay(x) && addDays(x, 0) === x; // 30 February is none
@@ -43,14 +43,19 @@ export function normalise(data) {
   // Entries a damaged backup may hold: what a page cannot be drawn without is filled in.
   const text = (x, key, standard = "") => { if (typeof x[key] !== "string") x[key] = standard; };
   for (const key of ["blocks", "practice", "reading", "events", "typing"]) for (const x of out[key]) if (!isDay(x.date)) x.date = isoDay();
-  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "books", "pieces", "events"]) for (const x of out[key]) text(x, "title", "?");
-  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "books", "pieces", "practice", "decks", "cards"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
+  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "events"]) for (const x of out[key]) text(x, "title", "?");
+  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "practice", "decks", "cards"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
   for (const x of out.deadlines) if (!isDay(x.due)) x.due = isoDay();
   for (const x of out.todos) if (x.due && !isDay(x.due)) x.due = "";
   for (const x of out.books) if (x.target && !isDay(x.target)) x.target = "";
   for (const x of out.blocks) if (!Number.isFinite(x.minutes)) x.minutes = 0;
   for (const x of out.events) text(x, "time");
   for (const x of out.ideas) text(x, "note");
+  for (const x of out.resolutions) {
+    text(x, "note");
+    if (!Number.isInteger(x.year)) x.year = resolutionYear(isoDay());
+    for (const key of ["goal", "count"]) x[key] = Math.max(0, Math.round(Number(x[key]) || 0));
+  }
   for (const x of out.decks) {
     text(x, "lang");
     if (x.course !== undefined && (typeof x.course !== "string" || x.course in {})) delete x.course;
@@ -262,6 +267,41 @@ export function followEntry(state, entry) {
   const step = entry.stepId && planOfStep(state, entry.stepId)?.notes.find((n) => n.id === entry.stepId);
   if (step) step.done = ofStep(state, step.id).every(([, x]) => x.done);
 }
+
+// ---- The week as a grid of 24 hours ----
+
+export const DAY = 1440, SHORTEST = 28; // minutes; a shorter entry is drawn this long, so that it can be read
+/** Minutes since midnight, or null without a real time. */
+export function minuteOf(time) {
+  const m = /^(\d{1,2}):(\d\d)$/.exec(time || "");
+  return m && m[1] < 24 && m[2] < 60 ? m[1] * 60 + Number(m[2]) : null;
+}
+/** What of an entry falls on a day: { start, end } in minutes, or null. An entry may run past midnight. */
+export function partOn(day, { date, time, minutes }) {
+  const at = minuteOf(time), length = Math.max(0, Number(minutes) || 0);
+  if (at === null) return null;
+  if (date === day) return { start: at, end: Math.min(DAY, at + length) };
+  if (date === addDays(day, -1) && length <= DAY && at + length > DAY) return { start: 0, end: at + length - DAY };
+  return null; // longer calendar events are listed as full days after the first one
+}
+/** Entries at the same time stand side by side: adds top, bottom, lane and lanes to each { start, end }. */
+export function sideBySide(parts) {
+  const all = parts.map((p) => { const top = Math.min(p.start, DAY - SHORTEST); return { ...p, top, bottom: Math.max(p.end, top + SHORTEST) }; }).sort((a, b) => a.top - b.top || b.bottom - a.bottom);
+  let group = [], ends = [];
+  const close = () => { for (const p of group) p.lanes = ends.length; group = []; ends = []; };
+  for (const p of all) {
+    if (group.length && p.top >= Math.max(...ends)) close();
+    const free = ends.findIndex((end) => end <= p.top);
+    p.lane = free < 0 ? ends.length : free;
+    ends[p.lane] = p.bottom;
+    group.push(p);
+  }
+  close();
+  return all;
+}
+
+/** The year resolutions are made for: right after Christmas it is already the next one. */
+export const resolutionYear = (day) => Number(day.slice(0, 4)) + (day.slice(5) >= "12-26" ? 1 : 0);
 
 // ---- How the day is going ----
 

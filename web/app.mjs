@@ -480,6 +480,7 @@ const views = {
   instrument: ["Instrument", viewPractice],
   buecher: ["Bücher", viewBooks],
   einkauf: ["Einkaufsliste", viewShopping],
+  vorsaetze: ["Neujahrsvorsätze", viewResolutions],
   apps: ["Apps", viewApps],
 };
 const APPS = Object.keys(views).filter((key) => key !== "apps");
@@ -552,7 +553,7 @@ function render() {
 
 // ---- The apps: which are in the bar, and in which order ----
 const ABOUT = () => ({ heute: tr("Dein Tag auf einen Blick"), deadlines: tr("Was wann fertig sein muss"), todos: tr("Aufgaben auf Zetteln oder als Liste"), plan: tr("Termine und Kalender der Woche"), ideen: tr("Einfälle festhalten und ausbauen"), planung: tr("Vorhaben in Schritten auf einer Tafel"),
-  sprachen: tr("Wörter lernen mit Karten und Spiel"), tippen: tr("Schneller schreiben mit zehn Fingern"), instrument: tr("Stücke, Noten und Übungszeit"), buecher: tr("Was du liest und wie weit du bist"), einkauf: tr("Was du noch brauchst") });
+  sprachen: tr("Wörter lernen mit Karten und Spiel"), tippen: tr("Schneller schreiben mit zehn Fingern"), instrument: tr("Stücke, Noten und Übungszeit"), buecher: tr("Was du liest und wie weit du bist"), einkauf: tr("Was du noch brauchst"), vorsaetze: tr("Was du dir fürs Jahr vornimmst") });
 const setBar = (keys) => { state.settings.bar = keys; commit(); };
 function takeOut(key) {
   const before = state.settings.bar;
@@ -633,22 +634,23 @@ function viewApps() {
 }
 addEventListener("keydown", (e) => { if (e.key === "Escape" && arranging && !document.querySelector("dialog[open], .menu")) setArranging(false); });
 /** Someone new: nothing chosen and nothing entered yet. */
-const isNew = () => !state.settings.bar && ["deadlines", "blocks", "todos", "ideas", "cards", "decks", "books", "pieces", "shopping"].every((key) => !state[key].length);
+const isNew = () => !state.settings.bar && ["deadlines", "blocks", "todos", "ideas", "cards", "decks", "books", "pieces", "shopping", "resolutions"].every((key) => !state[key].length);
 const welcome = () => panel(tr("Wofür willst du Know What benutzen?"), hint(tr("Du siehst dann nur, was du brauchst. Unter „Apps“ kannst du es jederzeit ändern.")),
-  h("div", { class: "line" }, [[tr("Alltag und Planung"), ["heute", "todos", "plan", "deadlines", "ideen", "planung", "einkauf", "buecher"]], [tr("Lernen"), ["heute", "deadlines", "plan", "todos", "sprachen", "tippen", "instrument", "buecher"]], [tr("Alles"), APPS]].map(([name, keys]) => btn(name, () => setBar([...keys])))));
+  h("div", { class: "line" }, [[tr("Alltag und Planung"), ["heute", "todos", "plan", "deadlines", "ideen", "planung", "einkauf", "buecher", "vorsaetze"]], [tr("Lernen"), ["heute", "deadlines", "plan", "todos", "sprachen", "tippen", "instrument", "buecher"]], [tr("Alles"), APPS]].map(([name, keys]) => btn(name, () => setBar([...keys])))));
 
 /** Drawing makes all elements new. This remembers the half-typed line and the focus and gives both back. */
 let quickList = null;
 function keepPlace() {
-  const typed = adding === quickList ? ["quick", "quick2"].map((id) => $(id)).filter(Boolean).map((el) => [el.id, el.value, el.type === "date" ? null : [el.selectionStart, el.selectionEnd]]) : [];
+  const typed = adding === quickList ? ["quick", "quick2"].map((id) => $(id)).filter(Boolean).map((el) => [el.id, el.value, el.type !== "text" ? null : [el.selectionStart, el.selectionEnd]]) : [];
   const el = document.activeElement, same = () => [...$("main").querySelectorAll(el.tagName)].filter((x) => name(x) === name(el));
   const name = (x) => x.id || x.getAttribute("aria-label") || x.textContent;
   const at = $("main").contains(el) && el.matches("button, input, select, summary") ? same().indexOf(el) : -1;
   quickList = adding;
-  const across = $("main").querySelector(".week")?.scrollLeft, half = $("answer"), marked = half && [half.selectionStart, half.selectionEnd];
+  const grid = $("main").querySelector(".week"), seen = grid && [grid.scrollLeft, grid.scrollTop], half = $("answer"), marked = half && [half.selectionStart, half.selectionEnd];
   return () => {
     if (half?.value && $("answer")?.dataset.card === half.dataset.card) { $("answer").value = half.value; $("answer").setSelectionRange(...marked); }
-    if (across && $("main").querySelector(".week")) $("main").querySelector(".week").scrollLeft = across;
+    const now = $("main").querySelector(".week");
+    if (now && seen) [now.scrollLeft, now.scrollTop] = seen; else if (now) scrollToNow();
     for (const [id, value, marked] of typed) if ($(id)) { $(id).value = value; if (marked) $(id).setSelectionRange(...marked); }
     if (at < 0 || document.activeElement !== document.body) return;
     const found = same();
@@ -776,12 +778,12 @@ const openLine = (list) => { adding = adding === list ? null : list; popped = tr
 /** split: a comma separates several entries, as in "Milch, Brot". */
 function quickAdd(list, placeholder, split) {
   const input = h("input", { id: "quick", placeholder, "aria-label": placeholder });
-  const more = list === "todos" ? h("input", { id: "quick2", type: "date", min: FIRST_DAY, max: LAST_DAY, "aria-label": tr("Bis wann (optional)"), title: tr("Bis wann (optional)") }) : list === "ideas" && h("input", { id: "quick2", placeholder: tr("Notiz (optional)"), "aria-label": tr("Notiz (optional)") });
+  const more = list === "todos" ? h("input", { id: "quick2", type: "date", min: FIRST_DAY, max: LAST_DAY, "aria-label": tr("Bis wann (optional)"), title: tr("Bis wann (optional)") }) : list === "resolutions" ? h("input", { id: "quick2", type: "number", min: 0, max: 9999, placeholder: tr("Wie oft? (optional)"), "aria-label": tr("Wie oft? (optional)"), title: tr("Wie oft? (optional)") }) : list === "ideas" && h("input", { id: "quick2", placeholder: tr("Notiz (optional)"), "aria-label": tr("Notiz (optional)") });
   return h("form", { class: `quick ${popped ? "popped" : ""}`, onkeydown: (e) => { if (e.key === "Escape") openLine(list); }, onsubmit: (e) => {
     e.preventDefault();
     const titles = (split ? input.value.split(/(?<!\d),|,(?!\d)/) : [input.value]).map((x) => x.trim()).filter(Boolean);
     if (!titles.length) return;
-    state[list].push(...titles.map((title) => ({ id: uid(), title, done: false, ...(list === "todos" && { due: more.value }), ...(list === "ideas" && { note: more.value.trim(), plan: "" }) })));
+    state[list].push(...titles.map((title) => ({ id: uid(), title, done: false, ...(list === "todos" && { due: more.value }), ...(list === "ideas" && { note: more.value.trim(), plan: "" }), ...(list === "resolutions" && { year: shownYear(), goal: Math.round(Number(more.value)) || 0, count: 0, note: "" }) })));
     input.value = "";
     if (more) more.value = "";
     commit();
@@ -794,6 +796,39 @@ function checklist(title, list, open, row, [action, placeholder], split, nothing
     panel(null, open.length ? open.map(row) : empty(view, nothing)),
     done.length > 0 && panel(tr("Erledigt"), done.map(row),
       h("div", { class: "line" }, btn(tr("Erledigte entfernen"), () => remove(list, done))))];
+}
+// ---- New Year's resolutions: one list per year. With a number they are counted, without one ticked off ----
+let pickedYear = null;
+const shownYear = () => pickedYear ?? L.resolutionYear(today());
+const editResolution = (r) => edit("resolutions", r, tr("Vorsatz bearbeiten"), [
+  { key: "title", label: tr("Was nimmst du dir vor?"), required: true },
+  { key: "goal", label: tr("Wie oft im Jahr? (0 = nur abhaken)"), type: "number", min: 0, max: 9999 },
+  { key: "count", label: tr("Schon geschafft"), type: "number", min: 0, max: 9999 },
+  { key: "year", label: tr("Jahr"), type: "number", min: 2000, max: 2199, required: true },
+  { key: "note", label: tr("Warum ist dir das wichtig?"), type: "textarea" },
+], {});
+function resolutionRow(r) {
+  return h("div", { class: `row ${r.done ? "done" : ""}` }, tick(r),
+    h("div", { class: "grow" }, h("h3", null, r.title), r.note && h("p", { class: "soft text" }, r.note),
+      r.goal > 0 && [bar(r.count, r.goal), h("p", { class: "soft num" }, tr("{a} von {b}", { a: r.count, b: r.goal }))]),
+    r.goal > 0 && !r.done && btn("+1", () => {
+      r.count += 1;
+      if (r.count >= r.goal) { r.done = true; toast(tr("„{name}“ geschafft!", { name: r.title })); }
+      commit();
+    }, null, { "aria-label": `${r.title} +1` }),
+    editBtn(r.title, () => editResolution(r)));
+}
+function viewResolutions() {
+  const year = shownYear(), all = state.resolutions.filter((r) => r.year === year), open = all.filter((r) => !r.done), done = all.filter((r) => r.done);
+  const move = (n) => () => { pickedYear = year + n; render(); }, left = L.daysBetween(today(), `${year}-12-31`) + 1, before = L.daysBetween(today(), `${year}-01-01`);
+  const when = before > 0 ? tr("Beginnt in {days}", { days: many(before, "Tag", "Tagen") }) : left > 0 ? tr("Noch {days} im Jahr", { days: many(left, "Tag", "Tage") }) : "";
+  return [
+    head(tr("Vorsätze für {year}", { year }), h("div", { class: "segment" }, iconBtn("left", String(year - 1), move(-1), "round"), iconBtn("right", String(year + 1), move(1), "round")),
+      btn(tr("Neuer Vorsatz"), () => openLine("resolutions"), "main", { "aria-expanded": String(adding === "resolutions") })),
+    adding === "resolutions" && quickAdd("resolutions", tr("12 Bücher lesen")),
+    all.length > 0 && panel(tr("{a} von {b} geschafft", { a: done.length, b: all.length }), bar(done.length, all.length), when && hint(when)),
+    (open.length > 0 || !done.length) && panel(null, open.length ? open.map(resolutionRow) : empty("vorsaetze", tr("Was soll dieses Jahr anders werden? Mit einer Zahl zählst du mit, ohne hakst du einfach ab."))),
+    done.length > 0 && panel(tr("Erledigt"), done.map(resolutionRow))];
 }
 // ---- Ideas and to-dos as sticky notes on a wall; the list stays one click away ----
 const onNotes = (list) => state.settings[`${list}View`] !== "liste", wallLook = () => (LOOKS().some(([key]) => key === state.settings.notesLook) ? state.settings.notesLook : "detektiv");
@@ -1006,26 +1041,74 @@ function viewWeek() {
   const move = (n) => () => { week = L.addDays(week, n); render(); };
   return [
     head(tr("{a} bis {b}", { a: fmt(days[0], { day: "numeric", month: "short" }), b: fmt(days[6], { day: "numeric", month: "short", year: "numeric" }) }),
-      h("div", { class: "segment" }, iconBtn("left", tr("Vorige Woche"), move(-7), "round"), btn(tr("Diese Woche"), () => { week = L.monday(today()); render(); }), iconBtn("right", tr("Nächste Woche"), move(7), "round")),
+      h("div", { class: "segment" }, iconBtn("left", tr("Vorige Woche"), move(-7), "round"), btn(tr("Diese Woche"), () => { week = L.monday(today()); render(); scrollToNow(); }), iconBtn("right", tr("Nächste Woche"), move(7), "round")),
       h("label", { class: "worksw", title: tr("Montag bis Freitag, {time}", { time: workTime() }) }, tr("Arbeitsmodus"), workSwitch()),
       btn(tr("Kalender"), calendarDialog),
       btn(tr("Neuer Termin"), () => editBlock(null, days.includes(today()) ? today() : days[0]), "main")),
     late.length > 0 && h("div", { class: "panel row" }, h("p", { class: "grow" }, tr(late.length === 1 ? "{n} alter Termin ist noch offen." : "{n} alte Termine sind noch offen.", { n: late.length })),
       btn(tr("Auf heute verschieben"), () => { late.forEach((b) => { b.date = today(); }); commit(); })),
-    h("div", { class: "week" }, days.map((day) => {
-      const blocks = dayBlocks(day);
-      return h("section", { class: `day ${day === today() ? "today" : ""}` },
-        h("header", null, h("span", { class: "soft" }, fmt(day, { weekday: "short" })), h("h2", { class: "num" }, String(Number(day.slice(8)))), h("span", { class: "soft sum num" }, blocks.length ? short(sum(blocks, "minutes")) : "")),
-        state.deadlines.filter((d) => d.due === day && !d.done).map((d) => h("div", { class: "block due" }, h("button", { type: "button", onclick: () => editDeadline(d) }, tr("Fällig: {name}", { name: d.title })))),
-        L.worksOn(state.settings, day) && h("div", { class: "block work" }, h("b", null, tr("Arbeit")), h("div", { class: "soft num" }, workTime())),
-        dayEvents(day).map((e) => h("div", { class: "block event" }, h("button", { type: "button", onclick: () => removeEvent(e) }, e.title), h("div", { class: "soft" }, eventTime(e)))),
-        blocks.map((b) => h("div", { class: `block ${b.done ? "done" : ""}` },
-          h("button", { type: "button", onclick: () => editBlock(b) }, b.title),
-          h("label", { class: "soft" }, h("input", { type: "checkbox", checked: b.done, "aria-label": tr("{name} erledigt", { name: b.title }), onchange: (e) => { b.done = e.target.checked; L.followEntry(state, b); commit(); } }),
-            [b.time, short(b.minutes)].filter(Boolean).join(" · ")))),
-        iconBtn("plus", tr("Lerntermin am {day}", { day: shortDay(day) }), () => editBlock(null, day)));
-    })),
+    weekGrid(days),
   ];
+}
+/** The week over 24 hours: what has no time stands above, the rest where it happens. */
+function weekGrid(days) {
+  const tickBlock = (b) => h("input", { type: "checkbox", checked: b.done, "aria-label": tr("{name} erledigt", { name: b.title }), onchange: (e) => { b.done = e.target.checked; L.followEntry(state, b); commit(); } });
+  const name = (text, onclick) => h("button", { type: "button", onclick }, text);
+  const block = (b) => h("div", { class: `block ${b.done ? "done" : ""}` }, name(b.title, () => editBlock(b)), h("label", { class: "soft" }, tickBlock(b), [b.time, short(b.minutes)].filter(Boolean).join(" · ")));
+  const event = (e) => h("div", { class: "block event" }, name(e.title, () => removeEvent(e)), h("div", { class: "soft" }, eventTime(e)));
+  const untimed = (x) => L.minuteOf(x.time) === null;
+  const place = (el, top, bottom) => { el.style.top = `${(top / L.DAY) * 100}%`; el.style.height = `${((bottom - top) / L.DAY) * 100}%`; return el; };
+  const top = (day) => {
+    const blocks = dayBlocks(day);
+    return h("div", { class: `daytop ${day === today() ? "today" : ""}` },
+      h("header", null, h("span", { class: "soft" }, fmt(day, { weekday: "short" })), h("h2", { class: "num" }, String(Number(day.slice(8)))), h("span", { class: "soft sum num" }, blocks.length ? short(sum(blocks, "minutes")) : "")),
+      h("div", { class: "untimed" }, state.deadlines.filter((d) => d.due === day && !d.done).map((d) => h("div", { class: "block due" }, name(tr("Fällig: {name}", { name: d.title }), () => editDeadline(d)))),
+        dayEvents(day).filter(untimed).map(event), blocks.filter(untimed).map(block)),
+      iconBtn("plus", tr("Lerntermin am {day}", { day: shortDay(day) }), () => editBlock(null, day)));
+  };
+  const column = (day) => {
+    const work = L.worksOn(state.settings, day) && L.WORK.map(L.minuteOf);
+    const parts = [...state.events.map((x) => [x, event]), ...state.blocks.map((x) => [x, block])].map(([x, draw]) => ({ x, draw, ...L.partOn(day, x) })).filter((p) => p.start !== undefined);
+    const el = h("section", { class: "day", "aria-label": shortDay(day), onclick: (e) => {
+      if (e.target !== el && !e.target.closest(".work")) return;
+      const box = el.getBoundingClientRect(), at = Math.min(47, Math.max(0, Math.floor(((e.clientY - box.top) / box.height) * 48)));
+      editBlock(null, day, { time: `${String(Math.floor(at / 2)).padStart(2, "0")}:${at % 2 ? "30" : "00"}` });
+    } },
+      work && place(h("div", { class: "block work" }, h("b", null, tr("Arbeit")), h("div", { class: "soft num" }, workTime())), ...work),
+      L.sideBySide(parts).map((p) => {
+        const part = place(p.draw(p.x), p.top, p.bottom), inset = work && p.top < work[1] && p.bottom > work[0] ? 16 : 0;
+        part.title = [p.x.title, p.x.time, p.x.minutes && short(p.x.minutes)].filter(Boolean).join(" · ");
+        part.classList.toggle("flat", p.bottom - p.top < 55);
+        part.classList.toggle("slim", p.lanes > 1);
+        part.style.left = `calc(3px + ${inset}px + (100% - ${6 + inset}px) * ${p.lane / p.lanes})`;
+        part.style.width = `calc((100% - ${6 + inset}px) / ${p.lanes} - 1px)`;
+        return part;
+      }),
+      day === today() && h("div", { class: "now", "aria-hidden": "true" }));
+    return el;
+  };
+  const hours = Array.from({ length: 23 }, (_, i) => { const el = h("span", { "data-minute": (i + 1) * 60 }, `${String(i + 1).padStart(2, "0")}:00`); el.style.top = `${((i + 1) / 24) * 100}%`; return el; });
+  const grid = h("div", { class: "week", tabindex: "0", role: "region", "aria-label": tr("Wochenplan") }, h("div", { class: "weektop" }, h("div", { class: "corner" }), days.map(top)),
+    h("div", { class: "hours num", "aria-hidden": "true" }, hours, days.includes(today()) && h("b", { class: "nowtime" })), days.map(column));
+  showNow(grid);
+  return grid;
+}
+/** The red line stands where the day is right now. */
+function showNow(root = $("main")) {
+  const d = new Date(), now = d.getHours() * 60 + d.getMinutes(), label = root.querySelector(".nowtime");
+  if (!label) return;
+  label.textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  for (const el of root.querySelectorAll(".now, .nowtime")) el.style.top = `${(now / L.DAY) * 100}%`;
+  for (const el of root.querySelectorAll("[data-minute]")) el.classList.toggle("hidden", Math.abs(el.dataset.minute - now) < 18);
+}
+/** Scroll the week so that the current time is in the upper middle. */
+function scrollToNow() {
+  const grid = $("main").querySelector(".week"), day = grid?.querySelector(".day");
+  if (!day) return;
+  const d = new Date(), head = grid.querySelector(".weektop").offsetHeight;
+  grid.scrollTop = ((d.getHours() * 60 + d.getMinutes()) / L.DAY) * day.offsetHeight - (grid.clientHeight - head) * 0.4;
+  const now = grid.querySelector(".now")?.parentElement; // on a narrow window today may be out of sight
+  if (now) grid.scrollLeft = now.offsetLeft - grid.querySelector(".hours").offsetWidth - Math.max(0, grid.clientWidth - now.offsetWidth * 7) / 2;
 }
 
 // ---- Appointments from Apple Calendar ----
@@ -1952,6 +2035,7 @@ const ping = () => fetch("api/ping", { method: "POST" }).catch(() => {});
 let shownDay = today();
 setInterval(() => {
   ping();
+  showNow();
   if (shownDay !== today()) { if (week === L.monday(shownDay)) week = L.monday(today()); shownDay = today(); if (!$("dialog").open) render(); }
 }, 20000);
 addEventListener("pagehide", () => navigator.sendBeacon("api/bye"));
