@@ -13,6 +13,7 @@ import { practice } from "./tippen.mjs";
 import { mapPage } from "./abenteuer.mjs";
 import { setSound } from "./klang.mjs";
 import * as F from "./flamme.mjs";
+import { bigYear, tally, throwPaper } from "./plakat.mjs";
 import { told } from "./spiel.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
@@ -807,28 +808,61 @@ const editResolution = (r) => edit("resolutions", r, tr("Vorsatz bearbeiten"), [
   { key: "year", label: tr("Jahr"), type: "number", min: 2000, max: 2199, required: true },
   { key: "note", label: tr("Warum ist dir das wichtig?"), type: "textarea" },
 ], {});
-function resolutionRow(r) {
-  return h("div", { class: `row ${r.done ? "done" : ""}` }, tick(r),
-    h("div", { class: "grow" }, h("h3", null, r.title), r.note && h("p", { class: "soft text" }, r.note),
-      r.goal > 0 && [bar(r.count, r.goal), h("p", { class: "soft num" }, tr("{a} von {b}", { a: r.count, b: r.goal }))]),
-    r.goal > 0 && !r.done && btn("+1", () => {
-      r.count += 1;
-      if (r.count >= r.goal) { r.done = true; toast(tr("„{name}“ geschafft!", { name: r.title })); }
-      commit();
-    }, null, { "aria-label": `${r.title} +1` }),
-    editBtn(r.title, () => editResolution(r)));
+let fresh = null; // the resolution that was just marked: its stroke is drawn once
+function markResolution(r, done, el) {
+  const box = el.getBoundingClientRect();
+  r.done = done;
+  fresh = r.id;
+  commit();
+  fresh = null;
+  if (done) throwPaper(box);
 }
+/** One mark more. The tally is easily hit by accident, so the mark can be taken back. */
+function addMark(r, el) {
+  r.count += 1;
+  markResolution(r, r.count >= r.goal, el);
+  toast(`${r.title}: ${tr("{a} von {b}", { a: r.count, b: r.goal })}`, [tr("Rückgängig"), () => {
+    const now = byId(state.resolutions, r.id);
+    if (now) { now.count = Math.max(0, now.count - 1); now.done = false; commit(); }
+  }]);
+}
+const MOST_MARKS = 200; // more than that and only the number is shown
+function resolutionRow(r) {
+  const count = r.goal > 0, now = fresh === r.id, amount = tr("{a} von {b}", { a: r.count, b: r.goal });
+  const marks = count ? [...(r.goal <= MOST_MARKS && r.count <= MOST_MARKS ? tally(r.count, r.goal, now, !r.done) : r.done ? [] : tally(0, 1, false, true)), h("b", { class: "num" }, amount)] : [];
+  return h("article", { class: `goal ${r.done ? "done" : ""} ${now ? "fresh" : ""}` },
+    h("input", { type: "checkbox", checked: r.done, "aria-label": tr("{name} erledigt", { name: r.title }), onchange: (e) => markResolution(r, e.target.checked, e.target) }),
+    h("div", null, h("h3", null, h("span", null, r.title)), r.note && h("p", { class: "text" }, r.note)),
+    editBtn(r.title, () => editResolution(r)),
+    count && (r.done ? h("div", { class: "tally" }, marks) : btn(marks, (e) => addMark(r, e.currentTarget), "tally", { "aria-label": `${r.title} +1`, "aria-description": amount, title: tr("Strich machen") })));
+}
+/** The clock runs to the start of the year, and once it has begun to its end. */
+const clockEnd = (year) => { const start = new Date(year, 0, 1); return start > Date.now() ? start : new Date(year + 1, 0, 1); };
+function showCountdown(root = $("main")) {
+  const el = root.querySelector(".countdown");
+  if (!el) return;
+  const left = Math.floor((Number(el.dataset.end) - Date.now()) / 1000), two = (n) => String(n).padStart(2, "0");
+  if (left < 0) { if (!document.querySelector("dialog[open]")) { const box = el.getBoundingClientRect(); render(); throwPaper(box, 400); } return; } // happy new year
+  const text = `${many(Math.floor(left / 86400), "Tag", "Tage")} ${two(Math.floor(left / 3600) % 24)}:${two(Math.floor(left / 60) % 60)}:${two(left % 60)}`;
+  el.textContent = "ahead" in el.dataset ? tr("Noch {time} bis zum Start", { time: text }) : tr("Noch {time} bis zum Jahresende", { time: text });
+}
+setInterval(showCountdown, 1000);
+const POSTERS = () => [["nacht", tr("Nacht")], ["papier", tr("Papier")], ["wald", tr("Wald")], ["flieder", tr("Flieder")]];
+const posterLook = () => (POSTERS().some(([key]) => key === state.settings.posterLook) ? state.settings.posterLook : "nacht");
+const posterBtn = () => { const el = iconBtn("drop", tr("Aussehen"), () => menu(el, POSTERS().map(([key, name]) => [key === posterLook() ? "check" : "drop", name, () => setSetting("posterLook", key)])), "round end"); return el; };
 function viewResolutions() {
-  const year = shownYear(), all = state.resolutions.filter((r) => r.year === year), open = all.filter((r) => !r.done), done = all.filter((r) => r.done);
-  const move = (n) => () => { pickedYear = year + n; render(); }, left = L.daysBetween(today(), `${year}-12-31`) + 1, before = L.daysBetween(today(), `${year}-01-01`);
-  const when = before > 0 ? tr("Beginnt in {days}", { days: many(before, "Tag", "Tagen") }) : left > 0 ? tr("Noch {days} im Jahr", { days: many(left, "Tag", "Tage") }) : "";
+  const year = shownYear(), all = state.resolutions.filter((r) => r.year === year), done = all.filter((r) => r.done);
+  const move = (n) => () => { pickedYear = year + n; render(); }, end = clockEnd(year);
+  const share = all.length ? all.reduce((s, r) => s + (r.done ? 1 : r.goal ? Math.min(1, r.count / r.goal) : 0), 0) / all.length : 0;
+  const poster = h("section", { class: `poster p-${posterLook()}` }, bigYear(year, share),
+    h("div", { class: "until num" }, end > Date.now() && h("span", { class: "countdown", role: "timer", "data-end": String(end.getTime()), "data-ahead": end.getFullYear() === year }), all.length > 0 && h("span", null, tr("{a} von {b} geschafft", { a: done.length, b: all.length }))),
+    all.length ? [...all.filter((r) => !r.done), ...done].map(resolutionRow) : h("p", { class: "start" }, tr("Was soll dieses Jahr anders werden? Mit einer Zahl zählst du mit, ohne hakst du einfach ab.")),
+    btn(tr("Neuer Vorsatz"), () => openLine("resolutions"), "more"));
+  showCountdown(poster);
   return [
-    head(tr("Vorsätze für {year}", { year }), h("div", { class: "segment" }, iconBtn("left", String(year - 1), move(-1), "round"), iconBtn("right", String(year + 1), move(1), "round")),
+    head(tr("Vorsätze für {year}", { year }), h("div", { class: "segment" }, iconBtn("left", String(year - 1), move(-1), "round"), iconBtn("right", String(year + 1), move(1), "round")), posterBtn(),
       btn(tr("Neuer Vorsatz"), () => openLine("resolutions"), "main", { "aria-expanded": String(adding === "resolutions") })),
-    adding === "resolutions" && quickAdd("resolutions", tr("12 Bücher lesen")),
-    all.length > 0 && panel(tr("{a} von {b} geschafft", { a: done.length, b: all.length }), bar(done.length, all.length), when && hint(when)),
-    (open.length > 0 || !done.length) && panel(null, open.length ? open.map(resolutionRow) : empty("vorsaetze", tr("Was soll dieses Jahr anders werden? Mit einer Zahl zählst du mit, ohne hakst du einfach ab."))),
-    done.length > 0 && panel(tr("Erledigt"), done.map(resolutionRow))];
+    adding === "resolutions" && quickAdd("resolutions", tr("12 Bücher lesen")), poster];
 }
 // ---- Ideas and to-dos as sticky notes on a wall; the list stays one click away ----
 const onNotes = (list) => state.settings[`${list}View`] !== "liste", wallLook = () => (LOOKS().some(([key]) => key === state.settings.notesLook) ? state.settings.notesLook : "detektiv");

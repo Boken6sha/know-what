@@ -31,7 +31,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
 - **Bücher:** ein paar Wörter tippen, etwa „Dostoevski crime and punishment“, und das Buch mit Cover und Seitenzahl übernehmen (Suche über Open Library). Lesefortschritt in Prozent und nötige Seiten pro Tag bis zum Zieldatum
-- **Neujahrsvorsätze:** eine Liste pro Jahr, zum Abhaken oder zum Mitzählen („12 Bücher lesen“)
+- **Neujahrsvorsätze:** ein Plakat pro Jahr, zum Abhaken oder mit Strichliste zum Mitzählen („12 Bücher lesen“). Die Jahreszahl füllt sich mit Farbe, je mehr geschafft ist, das Aussehen ist wählbar
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma
 
 Die App gibt es auf Deutsch, Englisch und Spanisch, umschaltbar in den Einstellungen.
