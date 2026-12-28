@@ -732,7 +732,7 @@ function viewToday() {
   const events = dayEvents(today()), works = L.worksOn(state.settings, today());
   const soon = openDeadlines().filter((d) => d.due <= L.addDays(today(), 7));
   const reading = state.books.filter((b) => b.status === "lese");
-  const todos = openTodos().filter((t) => !t.due || t.due <= today());
+  const todos = openTodos(); // the nearest date first, those without one last
   return [
     head(capital(fmt(today(), { weekday: "long", day: "numeric", month: "long" })), uses("deadlines") && btn(tr("Deadline"), () => editDeadline()), uses("plan") && btn(tr("Neuer Termin"), () => editBlock(), "main")),
     isNew() && welcome(),
@@ -1097,6 +1097,8 @@ function weekGrid(days) {
     return h("div", { class: `daytop ${day === today() ? "today" : ""}` },
       h("header", null, h("span", { class: "soft" }, fmt(day, { weekday: "short" })), h("h2", { class: "num" }, String(Number(day.slice(8)))), h("span", { class: "soft sum num" }, blocks.length ? short(sum(blocks, "minutes")) : "")),
       h("div", { class: "untimed" }, state.deadlines.filter((d) => d.due === day && !d.done).map((d) => h("div", { class: "block due" }, name(tr("Fällig: {name}", { name: d.title }), () => editDeadline(d)))),
+        uses("todos") && state.todos.filter((t) => t.due === day).map((t) => h("div", { class: `block todo ${t.done ? "done" : ""}` }, tick(t), name(t.title, () => editTodo(t)))),
+        uses("buecher") && state.books.filter((b) => b.target === day && b.status !== "fertig").map((b) => h("div", { class: "block book" }, name(tr("Fertig lesen: {name}", { name: b.title }), () => editBook(b)))),
         dayEvents(day).filter(untimed).map(event), blocks.filter(untimed).map(block)),
       iconBtn("plus", tr("Lerntermin am {day}", { day: shortDay(day) }), () => editBlock(null, day)));
   };

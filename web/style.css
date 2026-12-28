@@ -175,7 +175,7 @@ details .text { margin-top: 6px; }
 .day > .block label { margin-top: 1px; gap: 4px; white-space: nowrap; } .day > .block input[type=checkbox] { width: 14px; height: 14px; } .day > .slim label { font-size: 0; } .day > .slim > div { display: none; }
 .day > .block.flat { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 6px; padding-block: 0; line-height: 1.2; } .day > .flat button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .day > .flat > label { margin: 0; font-size: 0; gap: 0; } .day > .flat > div { display: none; }
 .day > .block.work { left: 0; right: 0; border-radius: 0; background: color-mix(in srgb, var(--c) 16%, transparent); cursor: pointer; }
-.now { position: absolute; inset-inline: 0; z-index: 2; height: 2px; translate: 0 -50%; background: #ff3b30; pointer-events: none; } .now::before { content: ""; position: absolute; left: -1px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
+.day > .now { position: absolute; inset-inline: 0; z-index: 2; height: 2px; translate: 0 -50%; background: #ff3b30; pointer-events: none; } .day > .now::before { content: ""; position: absolute; left: -1px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
 .daytop { min-width: 0; padding: 10px 6px 6px; border-left: 1px solid var(--line); } .untimed { max-height: 24vh; overflow-y: auto; }
 .daytop > header { display: grid; justify-items: center; gap: 2px; margin-bottom: 4px; font-size: 12px; }
 .daytop > header h2 { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; font-weight: 500; }
@@ -190,7 +190,8 @@ details .text { margin-top: 6px; }
 .block.done { opacity: .65; }
 .block.done button { font-weight: 400; }
 .block.event { --c: var(--purple); }
-.block.due { --c: var(--red); }
+.block.due { --c: var(--red); } .block.book { --c: var(--brown); }
+.block.todo { --c: var(--orange); display: flex; align-items: flex-start; gap: 6px; } .block.todo button { min-width: 0; }
 .block.work { --c: var(--gray); } .block.work b { font-weight: 600; }
 .worksw { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 input[type=checkbox][role=switch] { position: relative; width: 44px; height: 26px; max-width: none; margin: 0; border: 0; border-radius: 99px; background: light-dark(#78788040, #7878805c); }
