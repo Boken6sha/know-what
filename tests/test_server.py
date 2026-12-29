@@ -3,6 +3,7 @@ import http.server
 import importlib.machinery
 import importlib.util
 import json
+import socket
 import tempfile
 import threading
 import time
@@ -124,6 +125,11 @@ class ServerTest(unittest.TestCase):
         broken = json.loads('"x \\ud83d"')
         self.assertEqual(self.call("api/data", {"rev": 0, "data": {"x": broken}})[0], 200)
         self.assertEqual(json.loads(self.call("api/data")[1]), {"rev": 1, "data": {"x": broken}})
+
+    def test_many_files_at_once_are_not_refused(self):
+        with app.Server(0, self.store, "secret") as busy:  # it does not answer yet, so all of them wait
+            for _ in range(60):
+                self.addCleanup(socket.create_connection(busy.server_address, timeout=5).close)
 
     def test_odd_requests_get_an_answer(self):
         for body in (b'{"rev": 1e999, "data": {}}', b'{"rev": 0, "data": {"x": NaN}}', b'{"rev": true, "data": {}}',

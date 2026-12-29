@@ -12,7 +12,7 @@ SPDX-License-Identifier = "MIT"
 
 # Pictures and songs of the game and of the lo-fi player, made with ChatGPT, Picsart and Gemini
 [[annotations]]
-path = ["web/spiel/spiel-*.webp", "web/spiel/lied-*.ogg", "web/lofi/*"]
+path = ["web/spiel/spiel-*.webp", "web/spiel/lied-*.ogg", "web/lofi/*", "web/sport/*"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Boken6sha"
 SPDX-License-Identifier = "CC-BY-4.0"

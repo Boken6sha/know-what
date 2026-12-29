@@ -17,6 +17,8 @@ import { bigYear, tally, throwPaper } from "./plakat.mjs";
 import { dress } from "./welten.mjs";
 import { radio } from "./radio.mjs";
 import { told } from "./spiel.mjs";
+import { openSport, sportName, sportPage, todayPanel } from "./sport.mjs";
+import { sportOn } from "./training.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -246,7 +248,7 @@ const NAMES = () => ({ plans: [tr("Plan"), tr("Pläne"), "planung"], ideas: [tr(
 /** Ask, then delete entries of a list and what hangs on them. The tick decides what goes, and all of it can come back.
     off: lists that are only offered. done() runs after a yes, before the page is drawn. */
 function remove(list, items, done, off = {}) {
-  const dlg = $("ask"), name = items.length === 1 && (items[0].title || items[0].front || (list === "decks" ? deckName(items[0]) : ""));
+  const dlg = $("ask"), name = items.length === 1 && (items[0].title || items[0].front || (list === "workouts" && sportName(items[0])) || (list === "decks" ? deckName(items[0]) : ""));
   const parts = [...Object.entries(L.linked(state, list, items)).map(([key, found]) => ({ key, found, on: true })), ...Object.entries(off).filter(([, found]) => found.length).map(([key, found]) => ({ key, found, on: false }))];
   const boxes = parts.map(({ key, found, on }) => {
     const [one, more, tileName] = NAMES()[key], titles = found.map((x) => x.title || x.front).filter(Boolean);
@@ -484,6 +486,7 @@ const views = {
   instrument: ["Instrument", viewPractice],
   buecher: ["Bücher", viewBooks],
   einkauf: ["Einkaufsliste", viewShopping],
+  sport: ["Sport", () => sportPage(sportApp)],
   vorsaetze: ["Neujahrsvorsätze", viewResolutions],
   apps: ["Apps", viewApps],
 };
@@ -557,9 +560,12 @@ function render() {
   if (study && !document.querySelector("dialog[open]")) ($("answer") || $("next"))?.focus();
 }
 
+// What the sport page needs from here (sport.mjs)
+const sportApp = { get state() { return state; }, today, uid, fmt, shortDay, time, many, head, panel, editBtn, menu, form, toast, commit, remove, render };
+
 // ---- The apps: which are in the bar, and in which order ----
 const ABOUT = () => ({ heute: tr("Dein Tag auf einen Blick"), deadlines: tr("Was wann fertig sein muss"), todos: tr("Aufgaben auf Zetteln oder als Liste"), plan: tr("Termine und Kalender der Woche"), ideen: tr("Einfälle festhalten und ausbauen"), planung: tr("Vorhaben in Schritten auf einer Tafel"),
-  sprachen: tr("Wörter lernen mit Karten und Spiel"), tippen: tr("Schneller schreiben mit zehn Fingern"), instrument: tr("Stücke, Noten und Übungszeit"), buecher: tr("Was du liest und wie weit du bist"), einkauf: tr("Was du noch brauchst"), vorsaetze: tr("Was du dir fürs Jahr vornimmst") });
+  sprachen: tr("Wörter lernen mit Karten und Spiel"), tippen: tr("Schneller schreiben mit zehn Fingern"), instrument: tr("Stücke, Noten und Übungszeit"), buecher: tr("Was du liest und wie weit du bist"), einkauf: tr("Was du noch brauchst"), sport: tr("Gym, Joggen und Bouldern"), vorsaetze: tr("Was du dir fürs Jahr vornimmst") });
 const setBar = (keys) => { state.settings.bar = keys; commit(); };
 function takeOut(key) {
   const before = state.settings.bar;
@@ -640,9 +646,9 @@ function viewApps() {
 }
 addEventListener("keydown", (e) => { if (e.key === "Escape" && arranging && !document.querySelector("dialog[open], .menu")) setArranging(false); });
 /** Someone new: nothing chosen and nothing entered yet. */
-const isNew = () => !state.settings.bar && ["deadlines", "blocks", "todos", "ideas", "cards", "decks", "books", "pieces", "shopping", "resolutions"].every((key) => !state[key].length);
+const isNew = () => !state.settings.bar && ["deadlines", "blocks", "todos", "ideas", "cards", "decks", "books", "pieces", "shopping", "resolutions", "workouts", "training"].every((key) => !state[key].length);
 const welcome = () => panel(tr("Wofür willst du Know What benutzen?"), hint(tr("Du siehst dann nur, was du brauchst. Unter „Apps“ kannst du es jederzeit ändern.")),
-  h("div", { class: "line" }, [[tr("Alltag und Planung"), ["heute", "todos", "plan", "deadlines", "ideen", "planung", "einkauf", "buecher", "vorsaetze"]], [tr("Lernen"), ["heute", "deadlines", "plan", "todos", "sprachen", "tippen", "instrument", "buecher"]], [tr("Alles"), APPS]].map(([name, keys]) => btn(name, () => setBar([...keys])))));
+  h("div", { class: "line" }, [[tr("Alltag und Planung"), ["heute", "todos", "plan", "deadlines", "ideen", "planung", "einkauf", "buecher", "sport", "vorsaetze"]], [tr("Lernen"), ["heute", "deadlines", "plan", "todos", "sprachen", "tippen", "instrument", "buecher"]], [tr("Alles"), APPS]].map(([name, keys]) => btn(name, () => setBar([...keys])))));
 
 /** Drawing makes all elements new. This remembers the half-typed line and the focus and gives both back. */
 let quickList = null;
@@ -698,7 +704,7 @@ function stage() {
   const t = today(), open = uses("deadlines") ? openDeadlines() : [], blocks = uses("plan") ? dayBlocks(t) : [];
   const late = open.filter((d) => d.due < t), near = open.filter((d) => d.due >= t && d.due <= L.addDays(t, 2)), week = open.filter((d) => d.due >= t && d.due <= L.addDays(t, 7));
   const words = uses("sprachen"), music = uses("instrument"), waiting = words ? L.studyQueue(state, t).length : 0, answered = words ? state.reviews[t] || 0 : 0, played = music ? practiceToday() : 0;
-  const finished = blocks.filter((b) => b.done).length + (uses("deadlines") ? state.deadlines.filter((d) => d.done === t).length : 0) + (answered && !waiting ? 1 : 0) + (played && played >= state.settings.practiceGoal ? 1 : 0);
+  const finished = blocks.filter((b) => b.done).length + (uses("deadlines") ? state.deadlines.filter((d) => d.done === t).length : 0) + (answered && !waiting ? 1 : 0) + (played && played >= state.settings.practiceGoal ? 1 : 0) + (uses("sport") ? state.workouts.filter((w) => w.date === t).length : 0);
   const day = L.dayMood({ late: late.length, near: near.length, week: week.length, finished, openTodos: uses("todos") ? openTodos().filter((x) => x.due && x.due <= t).length : 0, hour: new Date().getHours(),
     goals: [[sum(blocks.filter((b) => b.done), "minutes"), sum(blocks, "minutes")], [answered, answered + waiting], [played, music && (state.pieces.length || played) ? state.settings.practiceGoal : 0]] });
   const first = late[0] || near[0] || week[0], next = blocks.find((b) => !b.done);
@@ -750,7 +756,8 @@ function viewToday() {
       uses("todos") && panel(tr("To-dos"), todos.length ? todos.slice(0, 6).map(todoRow) : hint(tr("Nichts offen.")),
         todos.length > 6 && h("div", { class: "line" }, btn(tr("Alle {n} zeigen", { n: todos.length }), () => go("todos")))),
       uses("deadlines") && panel(tr("Nächste 7 Tage"), soon.length ? soon.map((d) => deadlineRow(d)) : hint(tr("Keine Deadline in den nächsten 7 Tagen."))),
-      uses("buecher") && h("section", { class: "panel c-buecher" }, h("h2", null, tr("Bücher")), reading.length ? reading.map(bookRow) : hint(tr("Du liest gerade kein Buch.")))),
+      uses("buecher") && h("section", { class: "panel c-buecher" }, h("h2", null, tr("Bücher")), reading.length ? reading.map(bookRow) : hint(tr("Du liest gerade kein Buch."))),
+      uses("sport") && todayPanel(sportApp)),
   ];
 }
 
@@ -1098,6 +1105,8 @@ function weekGrid(days) {
   const name = (text, onclick) => h("button", { type: "button", onclick }, text);
   const block = (b) => h("div", { class: `block ${b.done ? "done" : ""}` }, name(b.title, () => editBlock(b)), h("label", { class: "soft" }, tickBlock(b), [b.time, short(b.minutes)].filter(Boolean).join(" · ")));
   const event = (e) => h("div", { class: "block event" }, name(e.title, () => removeEvent(e)), h("div", { class: "soft" }, eventTime(e)));
+  const sport = (x) => h("div", { class: `block sport ${x.workout ? "done" : ""}` }, name(sportName(x), () => openSport(sportApp, x, x.date)), h("div", { class: "soft" }, [x.time, x.minutes && short(x.minutes)].filter(Boolean).join(" · ")));
+  const training = (day) => (uses("sport") ? sportOn(state, day).map((x) => ({ ...x, date: day })) : []);
   const untimed = (x) => L.minuteOf(x.time) === null;
   const place = (el, top, bottom) => { el.style.top = `${(top / L.DAY) * 100}%`; el.style.height = `${((bottom - top) / L.DAY) * 100}%`; return el; };
   const top = (day) => {
@@ -1107,12 +1116,12 @@ function weekGrid(days) {
       h("div", { class: "untimed" }, state.deadlines.filter((d) => d.due === day && !d.done).map((d) => h("div", { class: "block due" }, name(tr("Fällig: {name}", { name: d.title }), () => editDeadline(d)))),
         uses("todos") && state.todos.filter((t) => t.due === day).map((t) => h("div", { class: `block todo ${t.done ? "done" : ""}` }, tick(t), name(t.title, () => editTodo(t)))),
         uses("buecher") && state.books.filter((b) => b.target === day && b.status !== "fertig").map((b) => h("div", { class: "block book" }, name(tr("Fertig lesen: {name}", { name: b.title }), () => editBook(b)))),
-        dayEvents(day).filter(untimed).map(event), blocks.filter(untimed).map(block)),
+        dayEvents(day).filter(untimed).map(event), training(day).filter(untimed).map(sport), blocks.filter(untimed).map(block)),
       iconBtn("plus", tr("Lerntermin am {day}", { day: shortDay(day) }), () => editBlock(null, day)));
   };
   const column = (day) => {
     const work = L.worksOn(state.settings, day) && L.WORK.map(L.minuteOf);
-    const parts = [...state.events.map((x) => [x, event]), ...state.blocks.map((x) => [x, block])].map(([x, draw]) => ({ x, draw, ...L.partOn(day, x) })).filter((p) => p.start !== undefined);
+    const parts = [...state.events.map((x) => [x, event]), ...state.blocks.map((x) => [x, block]), ...[L.addDays(day, -1), day].flatMap(training).map((x) => [x, sport])].map(([x, draw]) => ({ x, draw, ...L.partOn(day, x) })).filter((p) => p.start !== undefined);
     const el = h("section", { class: "day", "aria-label": shortDay(day), onclick: (e) => {
       if (e.target !== el && !e.target.closest(".work")) return;
       const box = el.getBoundingClientRect(), at = Math.min(47, Math.max(0, Math.floor(((e.clientY - box.top) / box.height) * 48)));
@@ -1121,7 +1130,7 @@ function weekGrid(days) {
       work && place(h("div", { class: "block work" }, h("b", null, tr("Arbeit")), h("div", { class: "soft num" }, workTime())), ...work),
       L.sideBySide(parts).map((p) => {
         const part = place(p.draw(p.x), p.top, p.bottom), inset = work && p.top < work[1] && p.bottom > work[0] ? 16 : 0;
-        part.title = [p.x.title, p.x.time, p.x.minutes && short(p.x.minutes)].filter(Boolean).join(" · ");
+        part.title = [p.x.kind ? sportName(p.x) : p.x.title, p.x.time, p.x.minutes && short(p.x.minutes)].filter(Boolean).join(" · ");
         part.classList.toggle("flat", p.bottom - p.top < 55);
         part.classList.toggle("slim", p.lanes > 1);
         part.style.left = `calc(3px + ${inset}px + (100% - ${6 + inset}px) * ${p.lane / p.lanes})`;
@@ -2091,6 +2100,7 @@ const SETTINGS = () => ({
   sprachen: [["newPerDay", tr("Neue Wörter pro Tag"), "number", 0, 500], ["flame", tr("Flamme: Tagesziel"), [...L.FLAME_GOALS.map((n) => [String(n), tr("{n} Minuten", { n })]), ["", tr("Aus")]]],
     ["onlineVoice", tr("Online-Stimmen beim Vorlesen"), [["", tr("Vorher fragen")], ["ja", tr("Erlaubt")]]], ["gameSound", tr("Töne im Spiel"), [["alles", tr("Musik und Klänge")], ["klaenge", tr("Nur Klänge")], ["aus", tr("Aus")]]],
     state.settings.gameSound !== "aus" && ["gameVolume", tr("Lautstärke im Spiel"), [["leise", tr("Leise")], ["mittel", tr("Mittel")], ["laut", tr("Laut")]]]].filter(Boolean),
+  sport: [["sportGoal", tr("Wochenziel (Einheiten, 0 = aus)"), "number", 0, 14]],
   instrument: [["practiceGoal", tr("Übungsziel (Minuten pro Tag)"), "number", 1, 600]],
 });
 function setSetting(key, value) {

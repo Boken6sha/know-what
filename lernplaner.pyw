@@ -139,6 +139,7 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"
     allow_reuse_port = False
     daemon_threads = True
+    request_queue_size = 128  # a window asks for dozens of files at once; with the usual 5 some were refused and the page came up without its styles
 
     def __init__(self, port, store, token):
         super().__init__(("127.0.0.1", port), Handler)

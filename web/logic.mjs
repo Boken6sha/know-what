@@ -13,9 +13,9 @@ export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
 export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
 
 export const emptyState = () => ({
-  settings: { language: "de", dailyCap: 120, practiceGoal: 20, newPerDay: 15, studyMode: "karte", flame: "10", gameSound: "alles", gameVolume: "mittel", work: false },
+  settings: { language: "de", dailyCap: 120, practiceGoal: 20, sportGoal: 3, newPerDay: 15, studyMode: "karte", flame: "10", gameSound: "alles", gameVolume: "mittel", work: false },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], ideas: [], plans: [], todos: [], shopping: [], resolutions: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
+  reading: [], ideas: [], plans: [], todos: [], shopping: [], resolutions: [], workouts: [], training: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
 });
 
 const realDay = (x) => isDay(x) && addDays(x, 0) === x; // 30 February is none
@@ -28,6 +28,7 @@ const clock = (time) => { const [a, b] = time.split(":").map(Number); return a *
 export const inWork = (settings, { date, time, minutes }) => Boolean(time) && worksOn(settings, date) && clock(time) < clock(WORK[1]) && clock(time) + (Number(minutes) || 0) > clock(WORK[0]);
 
 export const barOf = (settings, all) => (Array.isArray(settings.bar) ? [...new Set(settings.bar)].filter((x) => all.includes(x)) : [...all]);
+export const SPORTS = ["gym", "lauf", "boulder"]; // see training.mjs
 export const FLAME_GOALS = [5, 10, 20]; // minutes a day, see flamme.mjs
 
 /** Fill missing parts, so older files and imports always open. */
@@ -42,9 +43,9 @@ export function normalise(data) {
   }
   // Entries a damaged backup may hold: what a page cannot be drawn without is filled in.
   const text = (x, key, standard = "") => { if (typeof x[key] !== "string") x[key] = standard; };
-  for (const key of ["blocks", "practice", "reading", "events", "typing"]) for (const x of out[key]) if (!isDay(x.date)) x.date = isoDay();
+  for (const key of ["blocks", "practice", "reading", "events", "typing", "workouts"]) for (const x of out[key]) if (!isDay(x.date)) x.date = isoDay();
   for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "events"]) for (const x of out[key]) text(x, "title", "?");
-  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "practice", "decks", "cards"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
+  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "practice", "decks", "cards", "workouts", "training"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
   for (const x of out.deadlines) if (!isDay(x.due)) x.due = isoDay();
   for (const x of out.todos) if (x.due && !isDay(x.due)) x.due = "";
   for (const x of out.books) {
@@ -59,6 +60,23 @@ export function normalise(data) {
     text(x, "note");
     if (!Number.isInteger(x.year)) x.year = resolutionYear(isoDay());
     for (const key of ["goal", "count"]) x[key] = Math.max(0, Math.round(Number(x[key]) || 0));
+  }
+  const amount = (x, max) => Math.min(max, Math.max(0, Number(x) || 0));
+  for (const x of [...out.workouts, ...out.training]) {
+    if (!SPORTS.includes(x.kind)) x.kind = "gym";
+    text(x, "title"); x.minutes = Math.round(amount(x.minutes, 1440));
+  }
+  for (const x of out.workouts) {
+    text(x, "note");
+    x.km = amount(x.km, 1000); x.seconds = Math.round(amount(x.seconds, 172800));
+    x.exercises = (Array.isArray(x.exercises) ? x.exercises : []).filter((e) => object(e) && typeof e.name === "string" && e.name.trim())
+      .map((e) => ({ name: e.name.trim(), sets: Math.round(amount(e.sets, 99)), reps: Math.round(amount(e.reps, 999)), weight: amount(e.weight, 999) }));
+    x.climbs = Object.fromEntries(Object.entries(object(x.climbs) ? x.climbs : {}).filter(([g]) => /^(\d|1[0-7])$/.test(g)).map(([g, n]) => [g, Math.round(amount(n, 99))]).filter(([, n]) => n));
+  }
+  for (const x of out.training) {
+    text(x, "time");
+    if (!(Number.isInteger(x.day) && x.day >= 0 && x.day <= 6)) x.day = 0; // Monday is 0
+    if (!isDay(x.since)) x.since = isoDay();
   }
   for (const x of out.decks) {
     text(x, "lang");

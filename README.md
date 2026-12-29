@@ -32,6 +32,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
 - **Bücher:** ein paar Wörter tippen, etwa „Dostoevski crime and punishment“, und das Buch mit Cover und Seitenzahl übernehmen (Suche über Open Library). Lesefortschritt in Prozent und nötige Seiten pro Tag bis zum Zieldatum
 - **E-Book-Reader:** eigene EPUBs, Manga (CBZ, ZIP), PDFs und Textdateien in „Bücher“ öffnen und dort lesen: von links nach rechts, von rechts nach links wie im Manga oder senkrecht wie in japanischen Light Novels. Einzel- und Doppelseiten, Schriftgröße, Papierfarbe, Kapitel und die gemerkte Stelle. Bücher mit Kopierschutz gehen nicht
+- **Sport:** Gym, Joggen und Bouldern eintragen. Übungen mit Serien, Wiederholungen und Gewicht (das letzte Training übernimmst du mit einem Klick), Läufe mit ausgerechneter Pace, Boulder nach V-Graden. Dazu ein Trainingsplan mit festen Tagen, die auch im Wochenplan stehen, ein Wochenziel, Bestwerte und Verlauf
 - **Neujahrsvorsätze:** ein Plakat pro Jahr, zum Abhaken oder mit Strichliste zum Mitzählen („12 Bücher lesen“). Die Jahreszahl füllt sich mit Farbe, je mehr geschafft ist, das Aussehen ist wählbar
 - **Designs:** fünf gemalte Welten für die ganze App (Nebelstadt, Bizarr, Neonstadt, Wilder Westen, Regentage), jede mit eigenen Farben, Schriften und Formen; du wählst sie in den Einstellungen. Tafeln bekommen dort zusätzlich den Look „Original“
 - **Lo-fi:** ein Spieler in der Leiste mit sechs ruhigen Liedern, dazu auf Wunsch Regen, Plattenknistern oder Kaminfeuer. Er läuft weiter, wenn du die Seite wechselst
@@ -91,7 +92,7 @@ die dann der Apple Kalender anzeigt.
 | `buecher.py` | Eigene Buchdateien ablegen |
 | `lernplaner_mcp.py` | Anbindung für KI-Agenten |
 | `web/` | Die Seiten der App und die Kurse |
-| `web/designs/`, `web/spiel/`, `web/lofi/`, `web/noten/` | Bilder, Schriften, Lieder und Lernbücher. Jeder Dateiname kommt nur einmal vor, denn der Server findet Dateien allein am Namen |
+| `web/designs/`, `web/spiel/`, `web/lofi/`, `web/sport/`, `web/noten/` | Bilder, Schriften, Lieder und Lernbücher. Jeder Dateiname kommt nur einmal vor, denn der Server findet Dateien allein am Namen |
 | `sprachen/` | Wie die Kurse entstanden sind, mit Wortlisten und Quellen |
 | `noten/` | Woher die Lernbücher kommen |
 | `tests/` | Alle Tests |
@@ -137,7 +138,7 @@ Welche Datei welche Lizenz hat, steht maschinenlesbar in [REUSE.toml](REUSE.toml
 | Beispielsätze in den Kursen, von Tatoeba | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) | Autorinnen und Autoren: [Chinesisch](sprachen/chinesisch/tatoeba-autoren.tsv), [Japanisch](sprachen/japanisch/tatoeba-autoren.tsv), [Italienisch](sprachen/italienisch/tatoeba-autoren.tsv) |
 | Lernbücher (`web/noten/noten-*`) | je Buch: GNU FDL / CC BY 3.0 US, CC BY-SA 4.0 oder gemeinfrei | [noten/QUELLEN.md](noten/QUELLEN.md) |
 | pdf.js mit OpenJPEG (`web/pdf*.mjs`) | [Apache 2.0](noten/pdfjs-LICENSE), [BSD-2-Clause](noten/openjpeg-LICENSE) | [noten/QUELLEN.md](noten/QUELLEN.md) |
-| Gemalte Karten, Szenen, Figuren und Lieder im Spiel und im Lo-fi-Spieler (`web/spiel/spiel-*.webp`, `web/spiel/lied-*.ogg`, `web/lofi/*`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini); soweit daran Rechte bestehen |
+| Gemalte Karten, Szenen, Figuren und Lieder im Spiel, im Lo-fi-Spieler und im Sport (`web/spiel/spiel-*.webp`, `web/spiel/lied-*.ogg`, `web/lofi/*`, `web/sport/*`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini); soweit daran Rechte bestehen |
 | Gemalte Welten, Materialien, Zeichen und Rahmen der Designs (`web/designs/welt-*.webp`, `web/designs/stoff-*.webp`, `web/designs/zeichen-*.webp`, `web/designs/rahmen-*.webp`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit ChatGPT erzeugt |
 | Schriften der Designs (`web/designs/schrift-*.woff2`): Chakra Petch von Cadson Demak und Josefin Sans von Santiago Orozco, gekürzt und umbenannt | [OFL 1.1](LICENSES/OFL-1.1.txt) | Urheber in [REUSE.toml](REUSE.toml) |
 | Zeichnung der saudischen Flagge aus [flag-icons](https://github.com/lipis/flag-icons) | [MIT](web/flags-LICENSE.txt) | |
