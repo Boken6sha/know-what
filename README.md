@@ -11,6 +11,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 ## Was sie kann
 
 - **Apps:** alle Apps liegen wie auf einem Desktop. Was du oft brauchst, ziehst du in die Leiste, dort verschiebst du es oder ziehst es wieder heraus. „Heute“ und die Einstellungen zeigen nur, was zu deinen Apps gehört
+- **App-Icon:** fünf Icons zur Wahl in den Einstellungen, auch für die Verknüpfungen auf dem Desktop und im Startmenü
 - **Heute:** Plan, To-dos, nahe Deadlines, fällige Wörter, Übungszeit und aktuelles Buch auf einen Blick
 - **Deadlines:** Aufwand schätzen und mit „Einplanen“ auf die Tage davor verteilen
 - **To-dos:** Klebezettel an einer Tafel mit den Spalten Heute, Morgen, Später und Ohne Datum. Wer einen Zettel verschiebt, ändert das Datum. Auf Wunsch als Liste
@@ -32,10 +33,11 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
 - **Bücher:** ein paar Wörter tippen, etwa „Dostoevski crime and punishment“, und das Buch mit Cover und Seitenzahl übernehmen (Suche über Open Library). Lesefortschritt in Prozent und nötige Seiten pro Tag bis zum Zieldatum
 - **E-Book-Reader:** eigene EPUBs, Manga (CBZ, ZIP), PDFs und Textdateien in „Bücher“ öffnen und dort lesen: von links nach rechts, von rechts nach links wie im Manga oder senkrecht wie in japanischen Light Novels. Einzel- und Doppelseiten, Schriftgröße, Papierfarbe, Kapitel und die gemerkte Stelle. Bücher mit Kopierschutz gehen nicht
-- **Sport:** Gym, Joggen und Bouldern eintragen. Übungen mit Serien, Wiederholungen und Gewicht (das letzte Training übernimmst du mit einem Klick), Läufe mit ausgerechneter Pace, Boulder nach V-Graden. Dazu ein Trainingsplan mit festen Tagen, die auch im Wochenplan stehen, ein Wochenziel, Bestwerte und Verlauf
+- **Sport:** Gym, Joggen und Bouldern eintragen. Übungen mit Serien, Wiederholungen und Gewicht (das letzte Training übernimmst du mit einem Klick), Läufe mit ausgerechneter Pace, Boulder nach V-Graden. Die App schlägt vor, was beim nächsten Mal dran ist: mehr Wiederholungen, mehr Gewicht, ein leichterer Tag oder der nächste Grad
+- **Wochenziele:** Leg fest, wie oft du was trainierst (zum Beispiel Beine, Brust, Rücken, Arme) und wie viele Stunden du lernst und liest. Neben dem Wochenplan liegen dafür Karten, die du auf deine Tage ziehst. Eine Stunde Lesen teilt sich von selbst auf alle Tage auf, auf die du sie legst. Auf Wunsch schlägt die App die ganze Woche vor
 - **Neujahrsvorsätze:** ein Plakat pro Jahr, zum Abhaken oder mit Strichliste zum Mitzählen („12 Bücher lesen“). Die Jahreszahl füllt sich mit Farbe, je mehr geschafft ist, das Aussehen ist wählbar
 - **Designs:** fünf gemalte Welten für die ganze App (Nebelstadt, Bizarr, Neonstadt, Wilder Westen, Regentage), jede mit eigenen Farben, Schriften und Formen; du wählst sie in den Einstellungen. Tafeln bekommen dort zusätzlich den Look „Original“
-- **Lo-fi:** ein Spieler in der Leiste mit sechs ruhigen Liedern, dazu auf Wunsch Regen, Plattenknistern oder Kaminfeuer. Er läuft weiter, wenn du die Seite wechselst
+- **Lo-fi:** ein Spieler in der Leiste mit sechs ruhigen Liedern, dazu auf Wunsch Regen, Plattenknistern oder Kaminfeuer. Er läuft weiter, wenn du die Seite wechselst oder im Spiel übst
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma
 
 Die App gibt es auf Deutsch, Englisch und Spanisch, umschaltbar in den Einstellungen.
@@ -69,6 +71,10 @@ claude mcp add --scope user lernplaner -- python "C:\Pfad\zu\know-what\lernplane
 agy mcp add lernplaner python "C:\Pfad\zu\know-what\lernplaner_mcp.py"
 ```
 
+**Muse von Meta** läuft in der Cloud und kann keine Programme auf dem PC starten. Dafür gibt es in den Einstellungen „Muse verbinden“:
+Die App legt dann im Datenordner unter `Muse` eine Übersicht und eine Anleitung ab, Muse schreibt Aufträge als Dateien hinein, und die App führt sie aus.
+Das braucht die Muse-App für Windows mit Dateizugriff, und Know What muss offen sein. Es sind dieselben Werkzeuge, löschen kann auch Muse nichts.
+
 Danach reicht ein Satz wie „Trag die Matheklausur am 12. Februar ein und mach mir einen Lernplan“.
 Was der Agent liest (Termine, auch aus dem geholten Kalender, To-dos, Deadlines, Ideen, Pläne mit Notizen), geht dabei an den Anbieter der KI.
 
@@ -90,9 +96,9 @@ die dann der Apple Kalender anzeigt.
 | --- | --- |
 | `lernplaner.pyw`, `store.py` | Fenster, kleiner Server und das Speichern der Daten |
 | `buecher.py` | Eigene Buchdateien ablegen |
-| `lernplaner_mcp.py` | Anbindung für KI-Agenten |
+| `lernplaner_mcp.py`, `muse.py` | Anbindung für KI-Agenten |
 | `web/` | Die Seiten der App und die Kurse |
-| `web/designs/`, `web/spiel/`, `web/lofi/`, `web/sport/`, `web/noten/` | Bilder, Schriften, Lieder und Lernbücher. Jeder Dateiname kommt nur einmal vor, denn der Server findet Dateien allein am Namen |
+| `web/icons/`, `web/designs/`, `web/spiel/`, `web/lofi/`, `web/sport/`, `web/noten/` | Bilder, Schriften, Lieder und Lernbücher. Jeder Dateiname kommt nur einmal vor, denn der Server findet Dateien allein am Namen |
 | `sprachen/` | Wie die Kurse entstanden sind, mit Wortlisten und Quellen |
 | `noten/` | Woher die Lernbücher kommen |
 | `tests/` | Alle Tests |
@@ -138,7 +144,9 @@ Welche Datei welche Lizenz hat, steht maschinenlesbar in [REUSE.toml](REUSE.toml
 | Beispielsätze in den Kursen, von Tatoeba | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) | Autorinnen und Autoren: [Chinesisch](sprachen/chinesisch/tatoeba-autoren.tsv), [Japanisch](sprachen/japanisch/tatoeba-autoren.tsv), [Italienisch](sprachen/italienisch/tatoeba-autoren.tsv) |
 | Lernbücher (`web/noten/noten-*`) | je Buch: GNU FDL / CC BY 3.0 US, CC BY-SA 4.0 oder gemeinfrei | [noten/QUELLEN.md](noten/QUELLEN.md) |
 | pdf.js mit OpenJPEG (`web/pdf*.mjs`) | [Apache 2.0](noten/pdfjs-LICENSE), [BSD-2-Clause](noten/openjpeg-LICENSE) | [noten/QUELLEN.md](noten/QUELLEN.md) |
-| Gemalte Karten, Szenen, Figuren und Lieder im Spiel, im Lo-fi-Spieler und im Sport (`web/spiel/spiel-*.webp`, `web/spiel/lied-*.ogg`, `web/lofi/*`, `web/sport/*`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini); soweit daran Rechte bestehen |
+| Gemalte Karten, Szenen, Figuren und Lieder im Spiel und im Lo-fi-Spieler (`web/spiel/spiel-*.webp`, `web/spiel/lied-*.ogg`, `web/lofi/*`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini); soweit daran Rechte bestehen |
+| App-Icons (`web/icons/*`), nach der Skulptur von Auguste Rodin | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit ChatGPT erzeugt |
+| Fotos im Sport (`web/sport/*`), zugeschnitten: [Iain Robertson](https://unsplash.com/photos/GLTGWsD_yC0), [Mathias Reding](https://unsplash.com/photos/MiRyAuFhepg), [Nathan Cima](https://unsplash.com/photos/gH5mpNXWI8o) | [Unsplash-Lizenz](https://unsplash.com/license) | [LICENSES](LICENSES/LicenseRef-Unsplash.txt) |
 | Gemalte Welten, Materialien, Zeichen und Rahmen der Designs (`web/designs/welt-*.webp`, `web/designs/stoff-*.webp`, `web/designs/zeichen-*.webp`, `web/designs/rahmen-*.webp`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit ChatGPT erzeugt |
 | Schriften der Designs (`web/designs/schrift-*.woff2`): Chakra Petch von Cadson Demak und Josefin Sans von Santiago Orozco, gekürzt und umbenannt | [OFL 1.1](LICENSES/OFL-1.1.txt) | Urheber in [REUSE.toml](REUSE.toml) |
 | Zeichnung der saudischen Flagge aus [flag-icons](https://github.com/lipis/flag-icons) | [MIT](web/flags-LICENSE.txt) | |

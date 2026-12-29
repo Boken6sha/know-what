@@ -266,6 +266,17 @@ class ServerTest(unittest.TestCase):
         for file in (self.store.file, *(self.store.folder / "sicherungen").iterdir()):
             self.assertEqual(file.stat().st_mode & 0o077, 0, file.name)
 
+    def test_icon_for_the_shortcuts(self):
+        with mock.patch.object(app.subprocess, "run") as run:
+            for bad in ({}, {"file": "nope.ico"}, {"file": "../web/denker.ico"}, {"file": "app.mjs"}, {"file": None}, []):
+                self.assertEqual(self.call("api/icon", bad)[0], 400)
+            run.assert_not_called()
+            for name in ("icon-linol", "icon-schwarz", "icon-gips", "icon-terrakotta", "denker"):
+                self.assertEqual(self.call("api/icon", {"file": f"{name}.ico"})[0], 200)
+                self.assertEqual(self.call(f"{name}.ico")[0], 200)
+            if app.os.name == "nt":
+                self.assertTrue(run.call_args.kwargs["env"]["KNOWWHAT_ICON"].endswith("denker.ico"))
+
     def test_after_a_crash_an_open_window_can_go_on(self):
         session = self.store.folder / "fenster.url"
         self.assertIsNone(app.old_token(session))

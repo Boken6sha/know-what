@@ -34,6 +34,7 @@
 .designs button, :root[data-design] .designs button { display: grid; gap: 7px; justify-items: center; padding: 6px 6px 9px; border-radius: 12px; background: none; box-shadow: none; white-space: normal; } .designs button:hover { background: var(--fill); }
 .designs button[aria-pressed=true], :root[data-design] .designs button[aria-pressed=true] { background: var(--fill); box-shadow: inset 0 0 0 2px var(--accent); }
 .designs span { display: grid; place-items: center; width: 100%; height: 62px; border-radius: 8px; font-size: 25px; font-weight: 700; }
+.designs img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; } .more .iconnow { width: 30px; height: 30px; flex: none; border-radius: 7px; object-fit: cover; }
 .d-standard { color: #fff; background: radial-gradient(70% 90% at 5% 5%, #3f7fe0, transparent), radial-gradient(70% 90% at 95% 5%, #8a4bd6, transparent), radial-gradient(70% 90% at 90% 100%, #d8587f, transparent), #178293; }
 
 @media (prefers-reduced-motion: no-preference) {

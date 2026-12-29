@@ -13,9 +13,9 @@ export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / 86400000);
 export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
 
 export const emptyState = () => ({
-  settings: { language: "de", dailyCap: 120, practiceGoal: 20, sportGoal: 3, newPerDay: 15, studyMode: "karte", flame: "10", gameSound: "alles", gameVolume: "mittel", work: false },
+  settings: { language: "de", dailyCap: 120, practiceGoal: 20, sportGoal: 3, newPerDay: 15, studyMode: "karte", flame: "10", gameMusic: 65, gameMusicOff: false, gameEffects: 65, gameEffectsOff: false, work: false },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], ideas: [], plans: [], todos: [], shopping: [], resolutions: [], workouts: [], training: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
+  reading: [], ideas: [], plans: [], todos: [], shopping: [], resolutions: [], workouts: [], training: [], goals: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
 });
 
 const realDay = (x) => isDay(x) && addDays(x, 0) === x; // 30 February is none
@@ -29,6 +29,7 @@ export const inWork = (settings, { date, time, minutes }) => Boolean(time) && wo
 
 export const barOf = (settings, all) => (Array.isArray(settings.bar) ? [...new Set(settings.bar)].filter((x) => all.includes(x)) : [...all]);
 export const SPORTS = ["gym", "lauf", "boulder"]; // see training.mjs
+export const AREAS = [...SPORTS, "sprachen", "buecher"]; // what a weekly goal can be for, see ziele.mjs
 export const FLAME_GOALS = [5, 10, 20]; // minutes a day, see flamme.mjs
 
 /** Fill missing parts, so older files and imports always open. */
@@ -37,6 +38,12 @@ export function normalise(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return base;
   const out = { ...base, ...data, settings: { ...base.settings, ...data.settings } };
   const object = (x) => x && typeof x === "object" && !Array.isArray(x);
+  const { gameSound, gameVolume } = out.settings; // up to 0.7 the game had one volume for everything
+  if (gameSound !== undefined || gameVolume !== undefined) {
+    const loud = { leise: 35, mittel: 65, laut: 100 }[gameVolume] ?? 65;
+    out.settings = { ...out.settings, gameMusic: loud, gameEffects: loud, gameMusicOff: ["klaenge", "aus"].includes(gameSound), gameEffectsOff: gameSound === "aus" };
+    delete out.settings.gameSound; delete out.settings.gameVolume;
+  }
   for (const key of Object.keys(base)) {
     if (Array.isArray(base[key])) out[key] = Array.isArray(out[key]) ? out[key].filter(object) : [];
     else if (object(base[key]) && !object(out[key])) out[key] = base[key];
@@ -45,7 +52,7 @@ export function normalise(data) {
   const text = (x, key, standard = "") => { if (typeof x[key] !== "string") x[key] = standard; };
   for (const key of ["blocks", "practice", "reading", "events", "typing", "workouts"]) for (const x of out[key]) if (!isDay(x.date)) x.date = isoDay();
   for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "events"]) for (const x of out[key]) text(x, "title", "?");
-  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "practice", "decks", "cards", "workouts", "training"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
+  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "practice", "decks", "cards", "workouts", "training", "goals"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
   for (const x of out.deadlines) if (!isDay(x.due)) x.due = isoDay();
   for (const x of out.todos) if (x.due && !isDay(x.due)) x.due = "";
   for (const x of out.books) {
@@ -53,7 +60,10 @@ export function normalise(data) {
     if (x.file && !(typeof x.file.id === "string" && /^[0-9a-f]{32}$/.test(x.file.id))) delete x.file;
     if (x.place && !object(x.place)) delete x.place;
   }
-  for (const x of out.blocks) if (!Number.isFinite(x.minutes)) x.minutes = 0;
+  for (const x of out.blocks) {
+    if (!Number.isFinite(x.minutes)) x.minutes = 0;
+    if (x.area !== undefined && !AREAS.includes(x.area)) delete x.area;
+  }
   for (const x of out.events) text(x, "time");
   for (const x of out.ideas) text(x, "note");
   for (const x of out.resolutions) {
@@ -77,6 +87,13 @@ export function normalise(data) {
     text(x, "time");
     if (!(Number.isInteger(x.day) && x.day >= 0 && x.day <= 6)) x.day = 0; // Monday is 0
     if (!isDay(x.since)) x.since = isoDay();
+  }
+  out.goals = out.goals.filter((x) => AREAS.includes(x.area));
+  for (const x of out.goals) {
+    text(x, "title"); text(x, "ref");
+    x.minutes = Math.round(amount(x.minutes, 10080)) || 60;
+    x.parts = SPORTS.includes(x.area) ? (Array.isArray(x.parts) ? x.parts : []).filter((p) => object(p) && typeof p.name === "string").map((p) => ({ name: p.name.trim(), times: Math.round(amount(p.times, 14)) })).filter((p) => p.times) : [];
+    x.since = monday(realDay(x.since) ? x.since : isoDay());
   }
   for (const x of out.decks) {
     text(x, "lang");
@@ -260,6 +277,7 @@ export function linked(state, list, items) {
   if (list === "books") take("reading", (r) => own.has(r.bookId));
   if (list === "pieces") take("practice", (p) => own.has(p.pieceId));
   if (list === "deadlines") take("blocks", (b) => own.has(b.deadlineId));
+  if (list === "goals") take("blocks", (b) => own.has(b.goalId) && !b.done);
   if (list === "notes") for (const name of ENTRIES) take(name, (x) => own.has(x.stepId));
   if (list === "ideas" || list === "plans") {
     if (list === "ideas") take("plans", (p) => own.has(p.ideaId));

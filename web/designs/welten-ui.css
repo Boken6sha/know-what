@@ -4,7 +4,7 @@
 /* Painted icons: one sheet of four by four for every world */
 
 [data-design] .tile { background: var(--icons) var(--at, 0 0) / 400% 400% no-repeat; border-radius: 0; box-shadow: none; filter: drop-shadow(0 1px 2px #0000008c); } [data-design] .tile .icon { display: none; }
-[data-design] .tile.c-heute { --at: 0 0; } [data-design] .tile.c-deadlines { --at: 33.333% 0; } [data-design] .tile.c-todos { --at: 66.667% 0; } [data-design] .tile.c-plan { --at: 100% 0; } [data-design] .tile.c-ideen { --at: 0 33.333%; } [data-design] .tile.c-planung { --at: 33.333% 33.333%; } [data-design] .tile.c-sprachen { --at: 66.667% 33.333%; } [data-design] .tile.c-tippen { --at: 100% 33.333%; } [data-design] .tile.c-instrument { --at: 0 66.667%; } [data-design] .tile.c-buecher { --at: 33.333% 66.667%; } [data-design] .tile.c-einkauf { --at: 66.667% 66.667%; } [data-design] .tile.c-vorsaetze { --at: 100% 66.667%; } [data-design] .tile.c-apps { --at: 0 100%; } [data-design] .tile.c-einstellungen { --at: 33.333% 100%; } [data-design] .tile.c-daten { --at: 66.667% 100%; } [data-design] .tile.c-info { --at: 100% 100%; }
+[data-design] .tile.c-heute { --at: 0 0; } [data-design] .tile.c-deadlines { --at: 33.333% 0; } [data-design] .tile.c-todos { --at: 66.667% 0; } [data-design] .tile.c-plan { --at: 100% 0; } [data-design] .tile.c-ideen { --at: 0 33.333%; } [data-design] .tile.c-planung { --at: 33.333% 33.333%; } [data-design] .tile:is(.c-sprachen, .c-muse) { --at: 66.667% 33.333%; } [data-design] .tile.c-tippen { --at: 100% 33.333%; } [data-design] .tile.c-instrument { --at: 0 66.667%; } [data-design] .tile.c-buecher { --at: 33.333% 66.667%; } [data-design] .tile.c-einkauf { --at: 66.667% 66.667%; } [data-design] .tile.c-vorsaetze { --at: 100% 66.667%; } [data-design] .tile.c-apps { --at: 0 100%; } [data-design] .tile.c-einstellungen { --at: 33.333% 100%; } [data-design] .tile.c-daten { --at: 66.667% 100%; } [data-design] .tile.c-info { --at: 100% 100%; }
 /* Sport came later: one sheet holds its sign for each design. */
 [data-design] .tile.c-sport { --icons: url(zeichen-sport.webp); --at: 0 0; } [data-design=bizarr] .tile.c-sport { --at: 33.333% 0; } [data-design=neon] .tile.c-sport { --at: 66.667% 0; } [data-design=westen] .tile.c-sport { --at: 100% 0; } [data-design=regen] .tile.c-sport { --at: 0 33.333%; }
 :where([data-design]) nav .tile { width: 34px; height: 34px; } [data-design] .lang .tile { width: 40px; height: 40px; } [data-design] :is(.appicon, .ghost) .tile { width: 84px; height: 84px; } [data-design] :is(.empty, .study) > .tile { width: 96px; height: 96px; }
@@ -36,3 +36,8 @@
   [data-design] dialog { padding: 26px; }
 }
 [data-design] .sources a { color: var(--link); }
+
+/* One frame around the field in use, in the colour of the design. */
+[data-design=nebel] { --focus: #7fa2ff; } [data-design=bizarr] { --focus: var(--pink); } [data-design=neon] { --focus: var(--cyan); } [data-design=westen] { --focus: #fffaf0; } [data-design=regen] { --focus: var(--lamp); }
+[data-design] .fields label > :is(input, select, textarea):focus-visible { outline: 0; }
+[data-design]:not([data-design=regen]) :is(.fields, .fields label:focus-within, .sportweek .today, .nowtime) { border-radius: 0; }

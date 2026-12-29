@@ -7,7 +7,6 @@
 .gstar { width: 20px; height: 20px; flex: none; fill: #00000040; stroke: #ffffff80; stroke-width: 1.4; stroke-linejoin: round; overflow: visible; }
 .gstar.on { fill: #ffc93c; stroke: #8a4b00; }
 .gsum .gstar { width: 22px; height: 22px; }
-.gmusic[aria-pressed="false"] { opacity: .5; } .gmusic[aria-pressed="false"] .icon { background: linear-gradient(45deg, #0000 47%, currentColor 47% 53%, #0000 53%); }
 .ghearts { display: inline-flex; gap: 2px; }
 .gheart { width: 16px; height: 16px; fill: none; stroke: light-dark(#a04562, #ff9db8); stroke-width: 1.8; } .gheart.on { fill: #ff4d7e; stroke: #a8143f; }
 .ghero { display: flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px; text-align: left; min-height: 48px; }
@@ -76,7 +75,10 @@ main:has(> #game) { padding: 0; overflow: hidden; }
 .gw { display: grid; min-width: 0; overflow-wrap: anywhere; } .gw small { font-size: .5em; color: var(--soft); } .gopt .gw small { font-size: 12.5px; }
 .gopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gopt { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 9px 14px; border-radius: 16px; font-size: 16px; text-align: left; white-space: normal; background: light-dark(#fff, #ffffff14); }
-.gopt:disabled { opacity: .55; } .gopt.yes { opacity: 1; background: light-dark(#d8f5de, #1e5a30); box-shadow: inset 0 0 0 2px #2fa84f; } .gopt.no { opacity: 1; background: light-dark(#ffdeda, #66231e); box-shadow: inset 0 0 0 2px #e2483b; }
+.gopt:disabled { opacity: .55; }
+/* Right and wrong look the same in every design: the designs colour all buttons with stronger selectors. */
+.gopt.yes { opacity: 1; color: var(--text) !important; background: light-dark(#d8f5de, #1e5a30) !important; box-shadow: inset 0 0 0 2px #2fa84f !important; }
+.gopt.no { opacity: 1; color: var(--text) !important; background: light-dark(#ffdeda, #66231e) !important; box-shadow: inset 0 0 0 2px #e2483b !important; }
 .gopt:is(.yes, .no) .gw small { color: light-dark(#444, #fffd); }
 .gopt kbd { font: 600 12px/22px system-ui, sans-serif; width: 22px; height: 22px; flex: none; border-radius: 7px; text-align: center; background: var(--fill); color: var(--soft); }
 .gverdict { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; } .gverdict.yes, .gverdict.no { margin-top: 16px; }

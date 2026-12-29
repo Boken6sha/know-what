@@ -12,10 +12,36 @@ SPDX-License-Identifier = "MIT"
 
 # Pictures and songs of the game and of the lo-fi player, made with ChatGPT, Picsart and Gemini
 [[annotations]]
-path = ["web/spiel/spiel-*.webp", "web/spiel/lied-*.ogg", "web/lofi/*", "web/sport/*"]
+path = ["web/spiel/spiel-*.webp", "web/spiel/lied-*.ogg", "web/lofi/*"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Boken6sha"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# The app's icons, made with ChatGPT
+[[annotations]]
+path = "web/icons/*"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Boken6sha"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Photos of the sport pages, from Unsplash
+[[annotations]]
+path = "web/sport/sport-gym.webp"
+precedence = "override"
+SPDX-FileCopyrightText = "Iain Robertson, https://unsplash.com/photos/GLTGWsD_yC0"
+SPDX-License-Identifier = "LicenseRef-Unsplash"
+
+[[annotations]]
+path = "web/sport/sport-lauf.webp"
+precedence = "override"
+SPDX-FileCopyrightText = "Mathias Reding, https://unsplash.com/photos/MiRyAuFhepg"
+SPDX-License-Identifier = "LicenseRef-Unsplash"
+
+[[annotations]]
+path = "web/sport/sport-boulder.webp"
+precedence = "override"
+SPDX-FileCopyrightText = "Nathan Cima, https://unsplash.com/photos/gH5mpNXWI8o"
+SPDX-License-Identifier = "LicenseRef-Unsplash"
 
 # Pictures of the app's designs, made with ChatGPT
 [[annotations]]

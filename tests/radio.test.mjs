@@ -24,7 +24,7 @@ test("background sounds are audible, never too loud and have no click where they
   const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (const kind of R.NOISES) {
     const x = R.noise(kind, 8000, random), jump = (i) => Math.abs(x.at(i) - x.at(i - 1)), usual = Math.max(...Array.from({ length: 4000 }, (_, i) => jump(20000 + i)));
-    assert.equal(x.length, 56000);
+    assert.equal(x.length, 8000 * R.SECONDS[kind]);
     assert.ok(x.every((v) => Math.abs(v) <= 1), kind);
     assert.ok(Math.sqrt(x.reduce((a, v) => a + v * v, 0) / x.length) > 0.003, kind);
     assert.ok(jump(0) <= usual, kind);

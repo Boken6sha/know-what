@@ -1,5 +1,5 @@
 /* The thinker on the start page. A mood sets --aura, the light and what moves. */
-.stage { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 380px minmax(0, 1fr); align-items: center; min-height: 380px; margin-bottom: 18px; border-radius: 26px; color: #eef1fb; background: radial-gradient(60% 90% at 50% 55%, color-mix(in srgb, var(--aura) 26%, #0f1520), #0f1520 75%); box-shadow: var(--shadow); isolation: isolate; }
+.stage { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 282px minmax(0, 1fr); align-items: center; min-height: 288px; margin-bottom: 18px; border-radius: 26px; color: #eef1fb; background: radial-gradient(60% 90% at 50% 55%, color-mix(in srgb, var(--aura) 26%, #0f1520), #0f1520 75%); box-shadow: var(--shadow); isolation: isolate; }
 .s-legende { --aura: #ffc93c; } .s-lauf { --aura: #35b8ff; } .s-fokus { --aura: #2f8fd0; } .s-ruhe { --aura: #4fb7a5; } .s-druck { --aura: #ff8a2b; } .s-alarm { --aura: #ff3b3b; } .s-nacht { --aura: #6a6cf0; }
 .stage .say, .stage .facts { position: relative; z-index: 2; padding: 26px; }
 .stage .say h2 { font-size: 30px; letter-spacing: -.02em; color: color-mix(in srgb, var(--aura) 62%, #fff); } .stage .say p { margin: 6px 0 14px; font-size: 15.5px; color: #cfd6ea; overflow-wrap: anywhere; }
@@ -7,7 +7,7 @@
 .stage .facts { display: grid; gap: 12px; margin: 0; justify-items: end; text-align: right; } .stage .facts p { display: grid; } .stage .facts b { font-size: 25px; line-height: 1.1; color: #fff; } .stage .facts span { font-size: 13px; color: #aeb8d3; }
 .stage .facts .good b { color: #7ee2a0; } .stage .facts .bad b { color: #ff8077; }
 
-.figure, .figure:hover { position: relative; display: block; width: 380px; height: 380px; padding: 0; background: none; box-shadow: none; border-radius: 26px; cursor: pointer; }
+.figure, .figure:hover { position: relative; display: block; width: 380px; height: 380px; zoom: .74; padding: 0; background: none; box-shadow: none; border-radius: 26px; cursor: pointer; }
 .figure:focus-visible { outline: 2px solid #ffffff8c; outline-offset: -8px; }
 .figure div { position: absolute; } .figure .body, .figure .body > div:not(.eye, .watch), .figure .aura { inset: 0; }
 .sky { inset: -60px -400px; pointer-events: none; background: radial-gradient(1.2px 1.2px at 40px 60px, #fff, transparent), radial-gradient(1px 1px at 170px 130px, #cdd9ff, transparent), radial-gradient(1.6px 1.6px at 250px 40px, #fff, transparent), radial-gradient(1px 1px at 95px 215px, #fff, transparent); background-size: 290px 250px; opacity: .22; }
@@ -77,6 +77,6 @@
 @keyframes wave { from { opacity: 1; scale: .5; } to { opacity: 0; scale: 4; } }
 @keyframes hit { 30% { transform: scale(1.06); } }
 
-@media (max-width: 1080px) {
+@media (max-width: 760px) {
   .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .stage .figure { grid-column: 1 / -1; order: -1; margin: 0 auto -14px; max-width: 100%; }
 }

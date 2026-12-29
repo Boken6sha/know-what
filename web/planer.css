@@ -1,0 +1,30 @@
+/* The weekly goals: the pad beside the week, the carried card, and the goals on the pages of the apps. */
+main.c-plan > * { max-width: 1420px; }
+.weekwrap { display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 14px; align-items: start; }
+.pad { display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 134px); overflow: auto; padding: 16px 14px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); transition: outline-color .2s; outline: 2px dashed transparent; outline-offset: -5px; } [data-design] .pad { max-height: calc(100vh - 152px); margin-block: 9px; }
+.pad header, .pad h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .pad h2 { font-size: 19px; } .pad h3 { min-height: 30px; font-size: 13.5px; color: var(--soft); } .pad > p { font-size: 13.5px; }
+.pad section { display: grid; gap: 7px; } .cards { display: grid; gap: 12px; } .pad > .main { position: sticky; bottom: 0; } .pad .round { width: 30px; height: 30px; min-height: 0; flex: none; }
+.pad.over { outline-color: var(--accent); }
+.card { display: flex; align-items: center; gap: 2px; border-radius: 13px; background: color-mix(in srgb, var(--c) 16%, var(--glass-solid)); box-shadow: inset 3px 0 var(--c); } .card.full { background: color-mix(in srgb, var(--c) 7%, transparent); } .card.reached small { color: var(--ok); }
+#main .card .grab { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: auto; min-height: 54px; padding: 8px 8px 8px 13px; border-radius: 13px; text-align: left; white-space: normal; background: none; box-shadow: none; color: var(--text); cursor: grab; font-weight: 400; transition: translate .18s; transform: none; } #main .card .grab:hover { translate: -3px 0; }
+.card .grow { flex: 1; min-width: 0; } .card b, .card small { display: block; overflow-wrap: anywhere; } .card b { font-size: 14.5px; } .card small { color: var(--soft); font-size: 12.5px; } .card :is(.sporticon, .tile) { width: 32px; height: 32px; flex: none; } .card .round { margin-right: 6px; }
+.card.full :is(.sporticon, .tile) { opacity: .6; } .lifted { opacity: .35; } .planning, .planning * { cursor: grabbing !important; user-select: none; }
+.starts { display: grid; gap: 8px; } #main .starts button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
+.advice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; } .advice p { flex: 1 1 150px; }
+
+.block[data-block] { cursor: grab; transform-origin: center; } .block.goal.c-sport { --c: var(--sport); } .block.goal.c-sprachen { --c: var(--green); } .block.goal.c-buecher { --c: var(--brown); }
+.day > .block:not(.flat, .work) button { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 1); overflow: hidden; }
+.daytop.over { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 10px; }
+.landing { position: absolute; left: 3px; right: 3px; z-index: 2; display: grid; place-items: center; overflow: hidden; border-radius: 8px; border: 2px dashed var(--c, var(--blue)); background: color-mix(in srgb, var(--c, var(--blue)) 22%, transparent); color: var(--text); font-size: 12px; font-weight: 600; pointer-events: none; }
+.flying { position: fixed; top: 0; left: 0; z-index: 30; display: grid; align-content: center; min-width: 128px; max-width: 220px; min-height: 48px; padding: 7px 14px; overflow: hidden; border-radius: 11px; border-left: 4px solid var(--c, var(--blue)); background: color-mix(in srgb, var(--c, var(--blue)) 30%, var(--glass-solid)); color: var(--text); box-shadow: 0 18px 40px #00000073; pointer-events: none; font-size: 14px; will-change: translate; } .flying span { font-size: 12.5px; }
+.flying.c-plan, .landing.c-plan { --c: var(--blue); }
+
+.goalgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 26px; } .goalgrid .row::before { display: none; }
+.pips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 64px; flex: none; } .pips i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--soft) 75%, transparent); } .pips .set { border: 2px dashed var(--c); } .pips .done { border: 0; background: var(--c); }
+ .aim > b { white-space: nowrap; font-size: 17px; } .exercise > .aim { grid-column: 1 / -1; } .exercise > .aim:empty { display: none; } #dialog .exercise .aim button { min-height: 28px; height: 28px; padding: 0 11px; font-size: 13px; color: var(--link); }
+.fields > h3 { padding: 11px 14px 0; font-size: 15px; } .own { display: flex; gap: 8px; padding: 0 14px 11px; } .own input { flex: 1; min-width: 0; margin: 0; } #dialog .grades .up b { overflow: hidden; text-overflow: ellipsis; } .fields > .grades:has(+ .own, + .side) { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+[data-design]:not([data-design=regen]) :is(.pad, .card, .landing, .flying, .daytop.over) { border-radius: 0; } [data-design] #main .card .grab { border-radius: 0; }
+
+@media (max-width: 1180px) {
+  .weekwrap { grid-template-columns: minmax(0, 1fr); } .pad { order: -1; max-height: none; } .pad > p { display: none; } .cards { display: flex; gap: 14px; overflow-x: auto; } .cards section { grid-auto-flow: column; grid-template-rows: auto auto; justify-content: start; align-items: center; } .cards h3 { grid-row: 1 / -1; white-space: nowrap; overflow-wrap: normal; } .card { width: 210px; } .pad > .main { position: static; justify-self: start; align-self: flex-start; } .advice { width: 250px; }
+}

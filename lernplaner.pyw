@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import buecher  # noqa: E402
+import muse  # noqa: E402
 from store import DEFAULT_FOLDER, Store, replace  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -126,6 +127,26 @@ def cover(folder, number):
     return file.read_bytes()
 
 
+# The paths come in as environment variables, so nothing in them is read as code.
+RELINK = """$s = New-Object -ComObject WScript.Shell
+$places = [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'), "$env:APPDATA\\Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar"
+Get-ChildItem -LiteralPath $places -Filter *.lnk -ErrorAction SilentlyContinue | ForEach-Object {
+  $l = $s.CreateShortcut($_.FullName)
+  if ("$($l.TargetPath) $($l.Arguments)".Contains($env:KNOWWHAT_APP)) { $l.IconLocation = "$env:KNOWWHAT_ICON,0"; $l.Save() }
+}"""
+
+
+def set_icon(name):
+    """Give the user's shortcuts to this app another icon. Only files that come with the app count."""
+    icon = next((p for p in WEB.rglob("*.ico") if p.name == name), None)
+    if not icon:
+        raise ValueError("no such icon")
+    if os.name == "nt":
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", RELINK], timeout=30, check=False,
+                       creationflags=subprocess.CREATE_NO_WINDOW, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       env={**os.environ, "KNOWWHAT_APP": str(Path(__file__).resolve()), "KNOWWHAT_ICON": str(icon)})
+
+
 def open_claude(prompt):
     """Open a new Claude Code chat in the Claude app. The user reads the text and sends it."""
     link = "claude://code/new?q=" + urllib.parse.quote(prompt, safe="")
@@ -209,6 +230,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, {"rev": self.server.store.load()["rev"]})
             except (OSError, ValueError) as exc:
                 return self.reply(500, {"error": str(exc)})
+        if name == "api/muse":
+            return self.reply(200, {"folder": muse.place(self.server.store)})
         if name.startswith("api/cover/"):
             try:
                 return self.reply(200, cover(self.server.store.folder, name[10:]), "image/jpeg")
@@ -262,6 +285,14 @@ class Handler(BaseHTTPRequestHandler):
             except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as exc:
                 return self.reply(400, {"error": str(exc)})
             except OSError as exc:  # no Claude app
+                return self.reply(502, {"error": str(exc)})
+        if name == "api/icon":
+            try:
+                set_icon(json.loads(body)["file"])
+                return self.reply(200, {})
+            except (KeyError, TypeError, ValueError, RecursionError) as exc:
+                return self.reply(400, {"error": str(exc)})
+            except (OSError, subprocess.SubprocessError) as exc:
                 return self.reply(502, {"error": str(exc)})
         if name not in ("api/data", "api/repair"):
             return self.reply(404)
@@ -350,6 +381,7 @@ def main():
         open_window(server.url)
         threading.Thread(target=server.watch, daemon=True).start()
     threading.Thread(target=buecher.tidy, args=(store,), daemon=True).start()
+    threading.Thread(target=muse.Letterbox(store).run, daemon=True).start()
     try:
         server.serve_forever()
     finally:

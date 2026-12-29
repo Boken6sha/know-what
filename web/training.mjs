@@ -1,5 +1,5 @@
 // Pure rules for sport: weeks, plan, records and courses of the values. Tested with node.
-import { addDays, daysBetween, monday } from "./logic.mjs";
+import { SPORTS, addDays, daysBetween, monday } from "./logic.mjs";
 
 export const TOP_GRADE = 17; // the V scale ends there
 
@@ -33,14 +33,21 @@ export function weeksInRow(workouts, goal, today) {
   while (reached(week)) { row++; week = addDays(week, -7); }
   return row;
 }
-/** What stands in the plan on a day and what was done: [{ kind, title, time, minutes, rule, workout }]. A session fills the first planned one of its kind. */
+/** What stands in the plan on a day and what was done: [{ kind, title, time, minutes, rule, block, workout, done }]. block: a session of the week plan. A session fills the first planned one of its kind. */
 export function sportOn(state, day) {
-  const left = state.workouts.filter((w) => w.date === day), weekday = daysBetween(monday(day), day);
-  const planned = state.training.filter((r) => r.day === weekday && r.since <= day).sort((a, b) => (a.time || "99").localeCompare(b.time || "99")).map((rule) => {
+  const sessions = state.blocks.filter((b) => SPORTS.includes(b.area)), own = new Set(sessions.map((b) => b.id)), of = new Map(state.workouts.filter((w) => own.has(w.blockId)).map((w) => [w.blockId, w]));
+  const left = state.workouts.filter((w) => w.date === day && !own.has(w.blockId)), weekday = daysBetween(monday(day), day), early = (a, b) => (a.time || "99").localeCompare(b.time || "99");
+  const placed = sessions.filter((b) => b.date === day).sort(early).map((block) => ({ kind: block.area, title: block.part || "", time: block.time, minutes: block.minutes, rule: null, block, workout: of.get(block.id) || null, done: block.done }));
+  const planned = state.training.filter((r) => r.day === weekday && r.since <= day).sort(early).map((rule) => {
     const i = left.findIndex((w) => w.kind === rule.kind);
-    return { kind: rule.kind, title: rule.title, time: rule.time, minutes: rule.minutes, rule, workout: i < 0 ? null : left.splice(i, 1)[0] };
+    return { kind: rule.kind, title: rule.title, time: rule.time, minutes: rule.minutes, rule, workout: i < 0 ? null : left.splice(i, 1)[0], done: i >= 0 };
   });
-  return [...planned, ...left.map((w) => ({ kind: w.kind, title: w.title, time: "", minutes: minutesOf(w), rule: null, workout: w }))];
+  return [...placed, ...planned, ...left.map((w) => ({ kind: w.kind, title: w.title, time: "", minutes: minutesOf(w), rule: null, workout: w, done: true }))];
+}
+/** Everything trained: the workouts, and sessions of the week plan that were only ticked. */
+export function trained(state) {
+  const logged = new Set(state.workouts.map((w) => w.blockId).filter(Boolean));
+  return [...state.workouts, ...state.blocks.filter((b) => SPORTS.includes(b.area) && b.done && !logged.has(b.id)).map((b) => ({ kind: b.area, date: b.date }))];
 }
 
 // ---- Gym ----
@@ -104,4 +111,44 @@ export function records(workouts, w) {
   }
   if (w.kind === "boulder") { const old = Math.max(-1, ...sessions(before, "boulder").map(hardest)); if (old >= 0 && hardest(w) > old) out.push(["grade", hardest(w)]); }
   return out;
+}
+
+// ---- Getting better: what to do the next time ----
+const PAUSE = 21; // days; after a longer break it starts lighter
+const RANGES = [[4, 6], [8, 12], [12, 20]]; // repetitions: strength, muscle, endurance
+const plates = (n) => (n < 20 ? Math.max(1, Math.round(n)) : Math.round(n / 2.5) * 2.5);
+/** The next line of an exercise from its course. First more repetitions, then more weight and fewer of them; lighter after a break or when nothing moves.
+ * why: "gewicht", "wdh", "pause" or "stau". */
+export function nextLift(course, today) {
+  const last = course.at(-1);
+  if (!last?.reps) return null;
+  const line = (sets, reps, weight, why) => ({ sets, reps, weight, why });
+  const { sets, reps, weight } = last, lighter = plates(weight * 0.9);
+  if (!weight) return reps >= 20 ? line(sets + 1, 12, 0, "wdh") : line(sets, reps + 1, 0, "wdh");
+  if (daysBetween(last.date, today) > PAUSE) return line(sets, reps, lighter, "pause");
+  const before = course.at(-4); // three more sessions with this weight and nothing gained
+  if (before && course.slice(-3).every((e) => e.weight === before.weight && e.reps <= before.reps)) return line(sets, reps, lighter, "stau");
+  const [low, high] = RANGES.find(([, top]) => reps <= top) || RANGES[2];
+  return reps >= high ? line(sets, low, plates(weight) + (weight < 20 ? 1 : 2.5), "gewicht") : line(sets, reps + 1, weight, "wdh");
+}
+/** The next run: { type: "locker" | "tempo" | "lang", km, pace, week, why }. The week grows by a tenth at most, and after three weeks of growing one is lighter. times: runs a week. */
+export function nextRun(workouts, today, times = 2) {
+  const { timed, longest } = runStats(workouts, today);
+  if (!longest) return { type: "locker", km: 3, pace: 0, week: 3 * times, why: "start" };
+  const full = weeklyKm(workouts, today, 5).slice(0, 4).map((w) => w.km), active = full.filter(Boolean), runs = inWeek(sessions(workouts, "lauf"), today);
+  const usual = active.length ? active.reduce((s, n) => s + n, 0) / active.length : longest.km, rising = full.every((n, i) => n > 0 && (!i || n > full[i - 1])), rest = !active.length || daysBetween(sessions(workouts, "lauf").at(-1).date, today) > PAUSE;
+  const week = usual * (rest || rising ? 0.8 : 1.1), n = Math.max(times, runs.length + 1), i = runs.length;
+  const type = i === n - 1 && n > 1 ? "lang" : n > 2 && i === 1 ? "tempo" : "locker";
+  const share = n === 1 ? 1 : type === "lang" ? Math.max(1.2 / n, 0.3) : (1 - Math.max(1.2 / n, 0.3)) / (n - 1);
+  const recent = Math.max(3, ...sessions(workouts, "lauf").filter((w) => w.date > addDays(today, -42)).map((w) => w.km));
+  const paces = timed.slice(-5).map(pace).sort((a, b) => a - b), middle = paces[Math.floor(paces.length / 2)] || 0;
+  return { type, km: Math.max(2, Math.floor(Math.min(week * share, recent * 1.1) * 2) / 2), pace: middle && Math.round((middle + { locker: 20, tempo: -15, lang: 30 }[type]) / 5) * 5, week: Math.round(week), why: rest ? "pause" : rising ? "leicht" : "mehr" };
+}
+/** Grades for the next session: to warm up, to repeat until they are safe, and to try. A grade is safe after three tops in it or above it in the last three sessions. */
+export function nextBoulder(workouts) {
+  const last = sessions(workouts, "boulder").filter((w) => hardest(w) >= 0).slice(-3), above = (g) => last.reduce((s, w) => s + Object.entries(w.climbs).reduce((t, [x, n]) => t + (Number(x) >= g ? n : 0), 0), 0);
+  if (!last.length) return null;
+  let safe = 0;
+  while (safe < TOP_GRADE && above(safe + 1) >= 3) safe++;
+  return { warm: Math.max(0, safe - 2), safe, project: Math.min(TOP_GRADE, safe + 1) };
 }

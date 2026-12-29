@@ -2,6 +2,7 @@
 import { btn, h, icon, iconBtn, svg } from "./dom.mjs";
 import * as G from "./spiel.mjs";
 import * as K from "./klang.mjs";
+import { soundButton } from "./radio.mjs";
 import { backdrop, silhouette } from "./kulisse.mjs";
 import { language, tr } from "./i18n.mjs";
 
@@ -41,12 +42,8 @@ const walker = () => h("div", { class: "walker", "aria-hidden": "true" }, h("div
 
 // ---- Music: every world has a song for its map and one for the date ----
 const song = (w, part) => `${(w % 3) + 1}-${part}`;
-/** again: starts the music that belongs here */
-function musicBtn(ctx, again) {
-  const el = iconBtn("instrument", tr("Musik im Spiel"), () => { ctx.sound.toggle(); el.setAttribute("aria-pressed", String(ctx.sound.on)); if (ctx.sound.on) again(); }, "round gmusic");
-  el.setAttribute("aria-pressed", String(ctx.sound.on));
-  return el;
-}
+/** Opens the panel with all sounds, the same one as in the side bar. */
+const soundBtn = () => soundButton(iconBtn("instrument", tr("Töne"), null, "round"));
 
 // ---- The map ----
 let shown = {}, at = {}; // per language: the world on the page and the level the figure stands on
@@ -186,7 +183,7 @@ export function mapPage(ctx) {
   return [h("section", { class: "gworld" },
     h("div", { class: "gtop" },
       arrow("left", tr("Welt davor"), -1), h("div", { class: "gname" }, h("small", null, tr("Welt {n}", { n: w + 1 })), h("h2", null, worldName(ctx, w))), arrow("right", tr("Nächste Welt"), 1),
-      h("span", { class: "gsum num" }, star(true), `${G.worldStars(ctx.game, id, w)} / ${G.LEVELS.length * 3}`), musicBtn(ctx, tune),
+      h("span", { class: "gsum num" }, star(true), `${G.worldStars(ctx.game, id, w)} / ${G.LEVELS.length * 3}`), soundBtn(),
       hero && h("button", { type: "button", class: `ghero ${knows ? "" : "secret"}`, onclick: () => (done ? sheet(ctx, w) : card.replaceChildren(h("div", null, h("b", null, knows ? hero.name : "???"), h("p", null, knows ? tr("Den ganzen Steckbrief bekommst du beim Date.") : tr("Wer hier wohl wohnt? Du triffst sie auf dem Weg."))))) },
         h("span", { class: `gface ${look.id}` }, portrait(look)), h("span", null, h("b", null, knows ? `${hero.name} ${hero.zeichen}` : "???"), heartRow(knows ? G.hearts(ctx.game, id, w) : 0)))),
     h("div", { class: "gframe" }, scroller, card)),
@@ -202,13 +199,13 @@ function play(ctx, w, l, worlds) {
   const fill = h("i"), bar = h("div", { class: "bar gbar" }, fill), stage = h("div", { class: "gstage" }), counter = h("span", { class: "num" });
   const tune = () => (kind === "hoeren" ? K.stop() : K.music(song(w, kind === "date" ? "date" : "karte"))); // silence where you have to listen
   const el = h("div", { id: "game", class: `w${w + 1}` }, view(look, look.innen === l ? "innen" : "karte", "gback"),
-    h("div", { class: "gtop" }, iconBtn("cross", tr("Zurück zur Karte"), leave, "round"), h("div", { class: "gname" }, h("small", null, tr("Level {n}", { n: l + 1 }), " · ", KIND()[kind]), h("h2", null, levelName(ctx, w, l))), bar, counter, kind !== "hoeren" && musicBtn(ctx, tune)), stage);
+    h("div", { class: "gtop" }, iconBtn("cross", tr("Zurück zur Karte"), leave, "round"), h("div", { class: "gname" }, h("small", null, tr("Level {n}", { n: l + 1 }), " · ", KIND()[kind]), h("h2", null, levelName(ctx, w, l))), bar, counter, soundBtn()), stage);
   look.farbe.forEach((c, i) => el.style.setProperty(`--g${i + 1}`, c));
   let keys = null, sound = false, gone = false;
   const count = () => { fill.style.width = `${(first.length / whole) * 100}%`; counter.textContent = `${first.length} / ${whole}`; };
   const onKey = (e) => {
     if (!el.isConnected) { removeEventListener("keydown", onKey); return; }
-    if (document.querySelector("dialog[open]")) return; // Escape closes only the dialog
+    if (document.querySelector("dialog[open], .rsheet:popover-open")) return; // Escape closes only what is on top
     if (e.isComposing || e.keyCode === 229) return; // Escape here ends the input of a Japanese or Chinese word
     if (e.key === "Escape") { leave(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;

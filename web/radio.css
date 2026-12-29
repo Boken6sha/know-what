@@ -15,11 +15,14 @@
 .rname { display: grid; } .rname b { font-size: 20px; line-height: 1.2; text-shadow: 0 1px 4px #000c; } .rname small { color: #fff; }
 .rtime { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--soft); } .rtime span:last-child { text-align: right; }
 .rkeys { display: flex; align-items: center; gap: 6px; margin: 6px 0 12px; } .rkeys .main { width: 44px; height: 44px; padding: 0 !important; } .rvolume { display: flex; align-items: center; gap: 8px; flex: 1; margin-left: 12px; color: var(--soft); } .rvolume input { min-width: 0; }
-.rsheet input[type=range] { appearance: none; width: 100%; height: 18px; min-height: 0; margin: 0; padding: 0; border: 0; background: linear-gradient(currentColor, currentColor) 0 50% / var(--full, 0%) 4px no-repeat, linear-gradient(var(--fill-more), var(--fill-more)) 0 50% / 100% 4px no-repeat; box-shadow: none; color: var(--accent); cursor: pointer; }
-.rsheet input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+:is(.rsheet, .soundrow) input[type=range] { appearance: none; width: 100%; height: 18px; min-height: 0; margin: 0; padding: 0; border: 0; background: linear-gradient(currentColor, currentColor) 0 50% / var(--full, 0%) 4px no-repeat, linear-gradient(var(--fill-more), var(--fill-more)) 0 50% / 100% 4px no-repeat; box-shadow: none; color: var(--accent); cursor: pointer; }
+:is(.rsheet, .soundrow) input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
 .rsongs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .rsongs button { display: flex; align-items: center; gap: 8px; height: auto; min-height: 44px; padding: 4px 8px 4px 4px; text-align: left; white-space: normal; font-size: 13px; line-height: 1.2; background: var(--fill); box-shadow: none; color: var(--text); } .rsongs .rcover { width: 36px; height: 36px; flex: none; border-radius: 7px; }
 .rsongs button:hover { background: var(--fill-more); } .rsheet button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--accent); }
+.soundrow { display: grid; grid-template-columns: 34px 62px minmax(80px, 1fr) 44px; align-items: center; gap: 8px; padding: 3px 0; font-size: 14px; } .soundrow .num { text-align: right; font-size: 12.5px; }
+.soundrow button { width: 34px; height: 34px; min-height: 0; padding: 0; } .soundrow button[aria-checked=false] { opacity: .6; } .soundrow button[aria-checked=false] .icon { background: linear-gradient(45deg, #0000 47%, currentColor 47% 53%, #0000 53%); }
+.soundnote { margin: 4px 0 0; font-size: 12.5px; }
 .rsheet h3 { margin: 14px 0 6px; font-size: 13px; color: var(--soft); } .rnoises { display: flex; flex-wrap: wrap; gap: 6px; } .rnoises button { font-size: 13px; }
 
 @media (max-width: 760px) { .radio { order: -1; margin: 0; background: none; } .ropen.ropen { flex-direction: column; gap: 3px; padding: 5px 6px; } .radio .rcover { width: 26px; height: 26px; } .rtext small, .radio .beat { display: none; } .rtext .name { font-size: 11px; max-width: 74px; } .radio .rplay { margin: 0; } }

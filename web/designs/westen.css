@@ -16,8 +16,8 @@
 :root[data-design=westen] body > nav { margin: 0; padding: 20px 40px 18px 28px; gap: 0; border-radius: 0; border-image: none; box-shadow: none; background: url(stoff-westen-rot.webp) 100% 0 / auto 100% no-repeat !important; scrollbar-width: none; }
 [data-design=westen] nav::before { content: ""; flex: none; width: 104px; height: 104px; margin: 0 0 14px 2px; background: #120302; mask: url(zeichen-westen-uhr.webp) center / contain no-repeat; }
 [data-design=westen] nav > button { min-height: 33px; padding: 0 6px; gap: 8px; border-radius: 0; color: #150302; font-size: 21px; line-height: 1; } [data-design=westen] nav > button .name { flex: none; white-space: nowrap; }
-[data-design=westen] nav > button .tile { display: none; } [data-design=westen] nav > button .soft { color: #150302; font-size: 14px; } [data-design=westen] nav .badge { background: #150302; border-radius: 0; }
-[data-design=westen] nav > button:hover { background: none; color: #6d0400; } [data-design=westen] nav > button[aria-current] { background: none; color: #fffaf0; } [data-design=westen] nav > button[aria-current] .soft { color: inherit; }
+[data-design=westen] nav > button .tile { display: none; } [data-design=westen] nav > button .soft { color: #fffaf0; font-size: 15px; } [data-design=westen] nav .badge { background: #150302; border-radius: 0; }
+[data-design=westen] nav > button:hover { background: none; color: #fffaf0; } [data-design=westen] nav > button[aria-current] { background: none; color: #fffaf0; } [data-design=westen] nav > button[aria-current] .soft { color: inherit; }
 [data-design=westen] nav > button:focus-visible { outline: 2px solid #fffaf0; outline-offset: -3px; } [data-design=westen] nav.arranging { outline: 0; } [data-design=westen] nav.arranging > [data-key] { background: #00000026; } [data-design=westen] nav.arranging > [data-key] .tile { display: block; filter: brightness(0); width: 26px; height: 26px; }
 
 /* Cards: a sheet of black printing ink with torn edges */
@@ -35,7 +35,7 @@
 /* Buttons: a thin white line; red when they matter or you point at them */
 [data-design=westen] button:not(.quiet, nav button, .segment button, .figure, .appicon, .paper, .day button, .note button, .sticky button, .rsheet button, .ropen, .more, .designs button, .block button, .row .goto) { background: #f4eee20a; box-shadow: inset 0 0 0 1px #f4eee259; }
 [data-design=westen] button.main:not(.danger, #a, #b) { background: var(--blood); box-shadow: inset 0 0 0 1px #0000; color: #fff; font-size: 16.5px; } [data-design=westen] button:not(nav button, .segment button, .figure, .appicon, .paper, .ropen, .block button):hover { box-shadow: inset 0 0 0 2px var(--blood); } [data-design=westen] button.main:not(.danger, #a, #b):hover { background: #e21a10; box-shadow: inset 0 0 0 1px #fff; }
-[data-design=westen] :is(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-design=westen] :is(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [data-design=westen] .segment { background: none; box-shadow: inset 0 0 0 1px #f4eee259; } [data-design=westen] .segment button[aria-pressed=true] { background: none; color: #fff; box-shadow: inset 0 0 0 2px var(--blood); }
 [data-design=westen] input[type=checkbox]:not([role=switch], .poster *) { border: 1.5px solid var(--ink); background-color: #0000; } [data-design=westen] input[type=checkbox]:not([role=switch], .poster *):checked { border-color: var(--ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 9.6c2.200 1.800 3.700 3.900 5 6.600C10.300 10.500 13 6.300 18.400 1.400 13.500 4 10.200 7.500 7.800 11.800 6.500 10.600 5 9.800 3 9.600' fill='%23e01a10' stroke='%23e01a10' stroke-width='1.500'/%3E%3C/svg%3E") center / 125% no-repeat; }
 
