@@ -31,6 +31,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Instrument:** Übungszeit stoppen, Stücke mit Zieltempo, Metronom
 - **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
 - **Bücher:** ein paar Wörter tippen, etwa „Dostoevski crime and punishment“, und das Buch mit Cover und Seitenzahl übernehmen (Suche über Open Library). Lesefortschritt in Prozent und nötige Seiten pro Tag bis zum Zieldatum
+- **E-Book-Reader:** eigene EPUBs, Manga (CBZ, ZIP), PDFs und Textdateien in „Bücher“ öffnen und dort lesen: von links nach rechts, von rechts nach links wie im Manga oder senkrecht wie in japanischen Light Novels. Einzel- und Doppelseiten, Schriftgröße, Papierfarbe, Kapitel und die gemerkte Stelle. Bücher mit Kopierschutz gehen nicht
 - **Neujahrsvorsätze:** ein Plakat pro Jahr, zum Abhaken oder mit Strichliste zum Mitzählen („12 Bücher lesen“). Die Jahreszahl füllt sich mit Farbe, je mehr geschafft ist, das Aussehen ist wählbar
 - **Designs:** fünf gemalte Welten für die ganze App (Nebelstadt, Bizarr, Neonstadt, Wilder Westen, Regentage), jede mit eigenen Farben, Schriften und Formen; du wählst sie in den Einstellungen. Tafeln bekommen dort zusätzlich den Look „Original“
 - **Lo-fi:** ein Spieler in der Leiste mit sechs ruhigen Liedern, dazu auf Wunsch Regen, Plattenknistern oder Kaminfeuer. Er läuft weiter, wenn du die Seite wechselst
@@ -87,6 +88,7 @@ die dann der Apple Kalender anzeigt.
 | Ordner oder Datei | Was darin ist |
 | --- | --- |
 | `lernplaner.pyw`, `store.py` | Fenster, kleiner Server und das Speichern der Daten |
+| `buecher.py` | Eigene Buchdateien ablegen |
 | `lernplaner_mcp.py` | Anbindung für KI-Agenten |
 | `web/` | Die Seiten der App und die Kurse |
 | `web/designs/`, `web/spiel/`, `web/lofi/`, `web/noten/` | Bilder, Schriften, Lieder und Lernbücher. Jeder Dateiname kommt nur einmal vor, denn der Server findet Dateien allein am Namen |
@@ -109,7 +111,7 @@ python -m unittest discover tests
 
 Der Entwickler bekommt keine Daten von dir. Es gibt kein Konto, keine Werbung und keine Statistik.
 Die App speichert deine Einträge unverschlüsselt im Ordner `Lernplaner` in deinem Benutzerordner: Termine, To-dos, Ideen, Pläne, Lernstand, Lernzeit pro Tag, Tippergebnisse und deinen eigenen Tipptext,
-Übungszeiten, Bücher, Einkaufsliste, geholte Kalendertermine und den iCloud-Link, dazu bis zu 14 Tagessicherungen und Buchcover.
+Übungszeiten, Bücher, Einkaufsliste, geholte Kalendertermine und den iCloud-Link, dazu bis zu 14 Tagessicherungen, Buchcover und die Bücher, die du geöffnet hast. Eine Buchdatei, die zu keinem Eintrag mehr gehört, löscht die App nach 30 Tagen.
 Gelöschte Einträge können deshalb noch in einer Sicherung stehen. Wer alles löschen will, löscht diesen Ordner.
 
 Nach außen verbindet sich die App nur, wenn du eine dieser Funktionen benutzt. Der Anbieter sieht dabei wie immer im Internet auch deine IP-Adresse:

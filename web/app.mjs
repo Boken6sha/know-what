@@ -179,7 +179,7 @@ function shortRound() {
 function commit() { dirty = true; try { render(); } finally { flush(); } }
 /** Show what an agent has entered, but never while the user is typing. */
 async function refresh() {
-  const idle = () => !study && !moving && !openBook && !$("typing") && !$("game") && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !$("quick2")?.value && !document.activeElement?.matches("main input[type=number]");
+  const idle = () => !study && !moving && !openBook && !shelf && !$("typing") && !$("game") && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !$("quick2")?.value && !document.activeElement?.matches("main input[type=number]");
   if (!idle()) return;
   try {
     const res = await fetch("api/rev");
@@ -320,6 +320,7 @@ function edit(list, item, title, fields, defaults, off) {
       const now = byId(state[list], item.id) || item;
       if (list === "deadlines" && "title" in v) for (const b of state.blocks) if (b.deadlineId === now.id && b.title === now.title) b.title = v.title;
       if ("planId" in v && v.planId !== (now.planId || "")) { delete now.stepId; now.ideaId = byId(state.plans, v.planId)?.ideaId || ""; }
+      if (list === "books" && "page" in v && now.place) { const { direction, vertical, spread, shift, fit } = now.place; now.place = { direction, vertical, spread, shift, fit, page: v.page }; } // the reader opens at the page typed here
       Object.assign(now, v);
     } else state[list].push({ id: uid(), ...defaults, ...v });
     commit();
@@ -509,6 +510,7 @@ function go(name) {
   leaveBoard();
   leaveLanes();
   study = adding = openBook = null;
+  shutBook();
   render();
   enter();
   $("nav").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -539,11 +541,11 @@ function render() {
     entry("apps", "Apps", () => go("apps"), { "aria-current": here === "apps" ? "page" : null }), entry("einstellungen", "Einstellungen", () => settings()));
   $("nav").classList.toggle("arranging", arranging);
   const onWall = !study && ((view === "planung" && byId(state.plans, openPlan)) || (view === "ideen" && onNotes("ideas"))), typing = document.activeElement?.id === "pad" && [$("pad").selectionStart, $("pad").selectionEnd, $("pad").scrollTop];
-  const onBook = !study && view === "instrument" && openBook;
+  const onBook = !study && ((view === "instrument" && openBook) || (view === "buecher" && shelf));
   if (!onWall && !onBook && wide) setWide(false);
   showGoal();
   if ((view === "tippen" && $("typing")) || $("game")) return; // these look after themselves
-  if (onBook && $("reader")) return; // it looks after itself and keeps its place
+  if (onBook && ($("reader") || $("leser"))) return; // it looks after itself and keeps its place
   const back = keepPlace();
   $("main").className = $("main").classList.contains("enter") ? `enter c-${view}` : `c-${view}`;
   if (onWall || onBook) $("main").classList.add("full");
@@ -1921,17 +1923,18 @@ function readTo(b) {
 }
 function bookRow(b) {
   const daily = L.pagesPerDay(b, today());
-  return h("div", { class: "row" }, coverImg(b.cover), h("div", { class: "grow" }, h("h3", null, b.title),
+  return h("div", { class: "row" }, bookCover(b), h("div", { class: "grow" }, h("h3", null, b.title),
     h("p", { class: "soft" }, [b.author, b.status === "lese" && b.pages ? `${tr("Seite {a} von {b}", { a: b.page, b: b.pages })} (${Math.round(b.page / b.pages * 100)} %)` : b.status === "lese" && b.page ? `${tr("Seite")} ${b.page}` : b.pages ? many(b.pages, "Seite", "Seiten") : "", b.rating && tr("{a} von {b}", { a: b.rating, b: 5 })].filter(Boolean).join(" · ")),
     b.status === "lese" && b.pages > 0 && bar(b.page, b.pages),
     daily > 0 && h("p", { class: b.target < today() ? "alert" : "soft" }, b.target < today() ? tr("Ziel war {day}", { day: shortDay(b.target) }) : tr("{x} pro Tag bis {day}", { x: many(daily, "Seite", "Seiten"), day: shortDay(b.target) })),
     b.note && view === "buecher" && h("p", { class: "text" }, b.note)),
-  h("div", { class: "acts" }, b.status === "lese" ? btn(tr("Seite eintragen"), () => readTo(b))
+  h("div", { class: "acts" }, b.file ? btn(b.place ? tr("Weiterlesen") : tr("Lesen"), () => readBook(b), b.status === "lese" ? "main" : null) : b.status === "lese" ? btn(tr("Seite eintragen"), () => readTo(b))
     : b.status === "will" && btn(tr("Anfangen"), () => { b.status = "lese"; commit(); }), view === "buecher" && editBtn(b.title, () => editBook(b))));
 }
 // ---- Finding a book by a few words, through Open Library ----
 let finder = { query: "", hits: null };
-const coverImg = (n) => (n ? h("img", { class: "cover", src: `api/cover/${n}`, alt: "", loading: "lazy", onerror: (e) => e.target.replaceWith(h("span", { class: "cover" }, icon("buecher"))) }) : h("span", { class: "cover" }, icon("buecher")));
+const coverImg = (n) => picture(n && `api/cover/${n}`);
+const picture = (src) => (src ? h("img", { class: "cover", src, alt: "", loading: "lazy", onerror: (e) => e.target.replaceWith(h("span", { class: "cover" }, icon("buecher"))) }) : h("span", { class: "cover" }, icon("buecher")));
 function bookFinder() {
   const list = h("div", { class: "hits", "aria-live": "polite" }), input = h("input", { id: "quick", type: "search", value: finder.query, placeholder: tr("Titel, Autor oder ISBN"), "aria-label": tr("Buch suchen") });
   const take = (b, status) => {
@@ -1964,10 +1967,98 @@ function bookFinder() {
       btn(tr("Von Hand eintragen"), () => editBook(null, input.value.trim())), iconBtn("cross", tr("Schließen"), () => openLine("books"), "round")),
     list, h("p", { class: "soft" }, tr("Gesucht wird bei Open Library, kostenlos und ohne Konto. Deine Suchwörter gehen dorthin.")));
 }
+// ---- Reading in the app: own files (EPUB, manga, PDF, text) ----
+let shelf = null; // the book that is open: { id, book, info }
+const BOOK_FILES = ".epub,.cbz,.zip,.pdf,.txt";
+const bookCover = (b) => (b.cover ? coverImg(b.cover) : picture(b.file?.cover && `api/file/cover/${b.file.id}`));
+const post = async (path, body) => {
+  const res = await fetch(path, { method: "POST", body }).catch(() => null), out = await res?.json().catch(() => null);
+  if (!res?.ok || !out) throw Object.assign(new Error(out?.error || "offline"), { status: res?.status || 0 });
+  return out;
+};
+function shutBook() {
+  const old = shelf;
+  shelf = null;
+  if (old?.book) setTimeout(() => old.book.close()); // the reader saves its place first
+}
+function closeBook() {
+  const b = byId(state.books, shelf?.id);
+  $("leser")?.save();
+  if (b?.status === "lese" && b.place?.at >= 0.999) { b.status = "fertig"; toast(tr("Buch fertig gelesen.")); }
+  openPage(shutBook);
+  commit();
+}
+async function readBook(b) {
+  const mine = { id: b.id };
+  if (b.status !== "lese") { b.status = "lese"; dirty = true; flush(); }
+  view = "buecher"; adding = null;
+  shutBook();
+  openPage(() => { shelf = mine; });
+  try {
+    const lib = await import("./ebook.mjs");
+    const res = await fetch(`api/file/${b.file.id}`);
+    if (!res.ok) throw Object.assign(new Error("missing"), { code: "missing" });
+    const book = await lib.openFile(b.file.kind, await res.blob(), b.file.name);
+    if (shelf !== mine) { book.close(); return; } // gone again meanwhile
+    mine.look = (await import("./leser.mjs")).leser;
+    mine.book = book;
+    if (shelf !== mine) { book.close(); return; }
+    render();
+  } catch (error) {
+    if (shelf !== mine) return;
+    console.error(error);
+    openPage(shutBook);
+    toast({ drm: tr("Dieses Buch hat einen Kopierschutz und lässt sich nur in der App des Händlers lesen."), missing: tr("Die Datei zu diesem Buch fehlt auf diesem PC. Öffne sie einfach noch einmal.") }[error.code] || tr("Das Buch lässt sich nicht öffnen."));
+  }
+}
+function viewReading() {
+  const { id, book, look } = shelf, b = byId(state.books, id);
+  if (!book) return [head(b?.title || "", iconBtn("left", tr("Zurück"), closeBook, "round")), h("p", { class: "soft lead", role: "status" }, tr("Das Buch wird geöffnet …"))];
+  return [look(book, { place: b?.place || {}, look: state.settings.reader || {}, full: () => setWide(!wide), close: closeBook,
+    setLook: (x) => { state.settings.reader = x; dirty = true; flush(); },
+    keep: (place) => { L.readOn(state, id, place, today(), uid()); dirty = true; flush(); } })];
+}
+/** Own files: stored next to the data, described, and put on the shelf. One file opens at once. */
+async function addFiles(files) {
+  files = [...files];
+  let last = null, bad = "";
+  for (const [i, file] of files.entries()) {
+    const known = state.books.find((b) => b.file?.name === file.name && b.file.size === file.size);
+    toast(files.length > 1 ? tr("Buch {a} von {b} wird geladen …", { a: i + 1, b: files.length }) : tr("Das Buch wird geladen …"));
+    try {
+      const saved = await post(`api/file?name=${encodeURIComponent(file.name)}`, file);
+      if (known) { known.file = { ...known.file, id: saved.id }; await keepCover(known, file); last = known; continue; } // the same file again: a lost one is back
+      const about = await (await import("./ebook.mjs")).describe(saved.kind, file, file.name);
+      const title = about.title || file.name.replace(/\.\w+$/, ""), same = state.books.find((b) => !b.file && b.title.trim().toLowerCase() === title.trim().toLowerCase());
+      const b = same || { id: uid(), title, author: about.author || "", status: "lese", pages: 0, page: 0, target: "", rating: "", note: "" };
+      if (!same) state.books.push(b);
+      b.file = { id: saved.id, kind: saved.kind, name: file.name, size: file.size };
+      b.pages ||= about.pages || 0;
+      await keepCover(b, file, about);
+      last = b;
+    } catch (error) {
+      console.error(error);
+      bad = error.code === "drm" ? tr("„{name}“ hat einen Kopierschutz und lässt sich nur in der App des Händlers lesen.", { name: file.name }) : error.status === 415 ? tr("„{name}“ kann ich nicht lesen. Es gehen EPUB, CBZ, ZIP mit Bildern, PDF und TXT.", { name: file.name }) : tr("„{name}“ lässt sich nicht öffnen.", { name: file.name });
+    }
+  }
+  commit();
+  if (bad) toast(bad); else $("toast").replaceChildren();
+  if (files.length === 1 && last && view === "buecher") readBook(last);
+}
+async function keepCover(b, file, about) {
+  about ||= await (await import("./ebook.mjs")).describe(b.file.kind, file, file.name);
+  if (about.cover && await post(`api/file/cover/${b.file.id}`, about.cover).catch(() => null)) b.file.cover = true;
+}
+const openFiles = () => h("input", { type: "file", multiple: true, accept: BOOK_FILES, onchange: (e) => addFiles(e.target.files) }).click();
+$("main").addEventListener("dragover", (e) => { if (view === "buecher" && !shelf && e.dataTransfer.types.includes("Files")) e.preventDefault(); });
+$("main").addEventListener("drop", (e) => { if (view !== "buecher" || shelf || !e.dataTransfer.files.length) return; e.preventDefault(); addFiles(e.dataTransfer.files); });
+
 function viewBooks() {
+  if (shelf) return viewReading();
   const pages = sum(state.reading.filter((r) => r.date >= L.addDays(today(), -29)), "pages");
-  return [head(tr("Bücher"), btn(tr("Neues Buch"), () => openLine("books"), "main", { "aria-expanded": String(adding === "books") })), adding === "books" && bookFinder(),
-    state.books.length === 0 && adding !== "books" && panel(null, empty("buecher", tr("Trag ein, was du liest oder lesen willst. Mit Zieldatum siehst du, wie viele Seiten pro Tag nötig sind."))),
+  return [head(tr("Bücher"), btn(tr("Neues Buch"), () => openLine("books"), null, { "aria-expanded": String(adding === "books") }), btn(tr("Datei öffnen"), openFiles, "main")),
+    adding === "books" && bookFinder(),
+    state.books.length === 0 && !adding && panel(null, empty("buecher", tr("Öffne ein E-Book, einen Manga oder ein PDF und lies hier. Papierbücher trägst du als neues Buch ein."))),
     pages > 0 && h("p", { class: "soft below" }, tr("{x} in den letzten 30 Tagen", { x: many(pages, "Seite", "Seiten") })),
     ...BOOK.map(([key, name]) => { const list = state.books.filter((b) => b.status === key); return list.length > 0 && panel(tr(name), list.map(bookRow)); })];
 }
@@ -2036,7 +2127,7 @@ function settings(page = "") {
     "": () => [tr("Einstellungen"), designs(), group(field(["language", tr("Sprache der App"), Object.entries(LANGUAGES)]), more("apps", tr("Apps in der Leiste"), String(inBar().length), () => { dlg.close(); go("apps"); })),
       inBar().some((key) => all[key]) && group(...inBar().filter((key) => all[key]).map((key) => more(key, tr(views[key][0])))),
       group(more("daten", tr("Daten und Sicherung")), more("info", tr("Über Know What"), L.VERSION))],
-    daten: () => [tr("Daten und Sicherung"), h("p", { class: "soft lead" }, tr("Deine Daten liegen auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt. Nach außen geht nur etwas, wenn du den iCloud-Link, die Buchsuche, Online-Stimmen, Claude oder einen verbundenen KI-Agenten benutzt.")),
+    daten: () => [tr("Daten und Sicherung"), h("p", { class: "soft lead" }, tr("Deine Daten liegen auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt, geöffnete Buchdateien sind darin nicht enthalten. Nach außen geht nur etwas, wenn du den iCloud-Link, die Buchsuche, Online-Stimmen, Claude oder einen verbundenen KI-Agenten benutzt.")),
       h("div", { class: "line" }, btn(tr("Sicherung speichern"), exportData), fileBtn(tr("Sicherung laden"), ".json", restore))],
     info: () => [tr("Über Know What"), h("p", { class: "soft lead" }, `Know What ${L.VERSION}`), sources()],
   };

@@ -573,3 +573,15 @@ test("work mode: fixed hours on weekdays, and only when it is on", () => {
   assert.ok(!L.worksOn({}, "2026-12-28") && !L.normalise({}).settings.work && !L.normalise({ settings: { work: "x" } }).settings.work && L.normalise({ settings: on }).settings.work);
   assert.deepEqual([at("2026-12-28", "07:15"), at("2026-12-28", "07:30"), at("2026-12-28", "16:29"), at("2026-12-28", "16:30"), at("2026-12-28", ""), at("2026-12-27", "10:00")], [false, true, true, false, false, false]);
 });
+
+test("reading in the app counts pages once, and a jump is no reading", () => {
+  const s = L.normalise({ books: [{ id: "b", title: "B", status: "lese", pages: 0, page: 0 }], reading: [] });
+  const at = (page, day = "2026-12-29") => L.readOn(s, "b", { page, pages: 180, at: page / 180 }, day, `r${day}`);
+  at(1); at(3); at(2); at(4);
+  assert.deepEqual([s.books[0].page, s.books[0].pages, s.reading.map((r) => r.pages)], [4, 180, [4]]);
+  at(100); // the slider
+  assert.deepEqual([s.books[0].page, s.reading[0].pages], [100, 4]);
+  at(102); at(103, "2026-12-30");
+  assert.deepEqual(s.reading.map((r) => r.pages), [6, 1]);
+  L.readOn(s, "gone", { at: 1 }, "2026-12-29", "y");
+});

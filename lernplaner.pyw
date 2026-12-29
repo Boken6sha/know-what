@@ -22,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import buecher  # noqa: E402
 from store import DEFAULT_FOLDER, Store, replace  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -170,16 +171,19 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self, code, body=b"", kind="application/json"):
         if not isinstance(body, bytes):
             body = json.dumps(body, ensure_ascii=False).encode("utf-8", "backslashreplace")
+        self.head(code, f"{kind}; charset=utf-8", len(body))
+        self.wfile.write(body)
+
+    def head(self, code, kind, length, extra=None):
         self.send_response(code)
-        self.send_header("Content-Type", f"{kind}; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
+        for key, value in {"Content-Type": kind, "Content-Length": str(length), **(extra or {})}.items():
+            self.send_header(key, value)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'")
+                         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; media-src 'self' blob:; frame-ancestors 'none'")
         self.end_headers()
-        self.wfile.write(body)
 
     def route(self):
         """Path after the secret token, or None. Other websites cannot guess the token."""
@@ -209,6 +213,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, cover(self.server.store.folder, name[10:]), "image/jpeg")
             except (OSError, ValueError):
                 return self.reply(404)
+        if name.startswith("api/file/"):
+            return buecher.get(self, name, self.server.store.folder)
         files = {p.name: p for p in WEB.rglob("*") if p.suffix in TYPES}  # the folders only keep order; an address is just the name
         file = files.get(name or "index.html")
         if not file:
@@ -223,6 +229,8 @@ class Handler(BaseHTTPRequestHandler):
         if not (length.isascii() and length.isdigit()):
             return self.reply(400)
         length = int(length[:20])
+        if name.startswith("api/file"):
+            return buecher.post(self, name, length, self.server.store.folder)
         if length > MAX_BODY:
             return self.reply(413)
         body = self.rfile.read(length)
@@ -340,6 +348,7 @@ def main():
     if not args.no_window:
         open_window(server.url)
         threading.Thread(target=server.watch, daemon=True).start()
+    threading.Thread(target=buecher.tidy, args=(store,), daemon=True).start()
     try:
         server.serve_forever()
     finally:

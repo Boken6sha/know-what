@@ -47,7 +47,11 @@ export function normalise(data) {
   for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "practice", "decks", "cards"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
   for (const x of out.deadlines) if (!isDay(x.due)) x.due = isoDay();
   for (const x of out.todos) if (x.due && !isDay(x.due)) x.due = "";
-  for (const x of out.books) if (x.target && !isDay(x.target)) x.target = "";
+  for (const x of out.books) {
+    if (x.target && !isDay(x.target)) x.target = "";
+    if (x.file && !(typeof x.file.id === "string" && /^[0-9a-f]{32}$/.test(x.file.id))) delete x.file;
+    if (x.place && !object(x.place)) delete x.place;
+  }
   for (const x of out.blocks) if (!Number.isFinite(x.minutes)) x.minutes = 0;
   for (const x of out.events) text(x, "time");
   for (const x of out.ideas) text(x, "note");
@@ -929,6 +933,21 @@ export function streak(dates, today) {
 }
 
 /** Pages per day needed to finish by the target day, today included. */
+const STEP = 10; // more pages at once are a jump, not reading
+/** The reader shows another place: the book remembers it, and pages read for the first time count for the day. */
+export function readOn(state, id, place, day, newId) {
+  const b = state.books.find((x) => x.id === id);
+  if (!b) return;
+  if (place.pages) b.pages = place.pages;
+  const page = place.page || 1, before = b.page || 0, step = page - before, far = b.far ?? before;
+  if (step > 0 && step <= STEP && page > far) {
+    const pages = Math.min(step, page - far), log = state.reading.find((r) => r.bookId === id && r.date === day);
+    if (log) log.pages += pages; else state.reading.push({ id: newId, date: day, bookId: id, pages });
+    b.far = page;
+  }
+  b.place = place;
+  b.page = page;
+}
 export function pagesPerDay(book, today) {
   if (!book.target || book.status !== "lese") return null;
   const left = Math.max(0, (book.pages || 0) - (book.page || 0));
