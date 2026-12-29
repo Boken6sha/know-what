@@ -1,5 +1,5 @@
 // Music and sounds of the learning game. The songs are recordings that run in a circle; the short sounds are computed here.
-/** Per world one song for the map and one for the date: web/lied-<name>.ogg, cut so that the end runs into the beginning. */
+/** Per world one song for the map and one for the date: web/spiel/lied-<name>.ogg, cut so that the end runs into the beginning. */
 export const SONGS = ["1-karte", "1-date", "2-karte", "2-date", "3-karte", "3-date"];
 export const hertz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 

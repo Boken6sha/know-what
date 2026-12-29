@@ -1,6 +1,6 @@
 # Woher die Lernbücher kommen
 
-`bauen.py` macht aus den heruntergeladenen Originalen die Dateien `web/noten-*.pdf` und die Titelbilder `web/noten-*.png`.
+`bauen.py` macht aus den heruntergeladenen Originalen die Dateien `web/noten/noten-*.pdf` und die Titelbilder `web/noten/noten-*.png`.
 
 | Datei | Buch | Autor | Jahr | Instrument | Lizenz | Quelle |
 | --- | --- | --- | --- | --- | --- | --- |

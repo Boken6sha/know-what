@@ -1,0 +1,50 @@
+/* Foggy town: the menu of an old horror game. Nearly black, small serif capitals, a band of dried red on the chosen word, a thin blue line under
+   every heading and a blue square around the thing you hold. Pictures: welt-, stoff- and zeichen-nebel*.webp. */
+:root[data-design=nebel] {
+  --wall: linear-gradient(#060707b3, #060707cc), url(stoff-nebel-rot.webp) 50% 50% / cover; color-scheme: dark; --stuff: linear-gradient(#070808e0, #070808e0); --face: "Times New Roman", Times, serif; --icons: url(zeichen-nebel.webp); --deep: #050606; --scene: url(welt-nebel.webp); --blue: #2f5fd0; --band: linear-gradient(90deg, #7d1016 0 30%, #5a0c1199 65%, #0000);
+  --bg: #050606; --panel: #0a0b0bf0; --glass: #0a0b0bf0; --glass-solid: #0a0b0b; --menu: #0c0d0d; --group: #ffffff0a; --text: #d6d3c8; --soft: #96948b; --line: #d6d3c824; --fill: #d6d3c812; --fill-more: #d6d3c826; --btn: #d6d3c80d; --btn-over: #d6d3c81f; --btn-line: #d6d3c833;
+  --accent: #a11a20; --on: #f4efe4; --link: #d98b80; --rim: 0 0 #0000; --drop: 0 10px 30px #000a; --shadow: 0 0 #0000;
+}
+[data-design=nebel] body { grid-template-columns: 284px minmax(0, 1fr); font-family: "Times New Roman", Times, serif; font-size: 16.5px; }
+[data-design=nebel] .shade { background: linear-gradient(90deg, #000c, #0000 34%), radial-gradient(85% 85% at 60% 42%, #0000 35%, #000000d9), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .48 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"); }
+[data-design=nebel] :is(h1, h2, .stage .facts b, .clock, .lane h2, .topics b, .modes b) { font-weight: 400; font-variant-caps: small-caps; font-synthesis: small-caps weight; letter-spacing: .05em; text-shadow: 0 0 12px #000; }
+
+/* The menu: only words in the dark */
+:root[data-design=nebel] body > nav { margin: 0; padding: 46px 0 20px 34px; gap: 1px; border-radius: 0; box-shadow: none; background: none !important; overflow-x: hidden; scrollbar-width: none; }
+[data-design=nebel] nav > button { min-height: 36px; padding: 0 14px; border-radius: 0; color: #9b998f; font-size: 19px; font-variant-caps: small-caps; font-synthesis: small-caps; letter-spacing: .06em; text-shadow: 0 1px 6px #000; } [data-design=nebel] nav > button .tile { display: none; }
+[data-design=nebel] nav > button:hover { background: none; color: #f2eee2; } [data-design=nebel] nav > button[aria-current] { background: var(--band); color: #fff; } [data-design=nebel] nav > button[aria-current] .soft { color: inherit; }
+[data-design=nebel] nav.arranging > [data-key] .tile { display: block; }
+
+/* The title stands free; its line glows like on an old television */
+[data-design=nebel] .head { padding: 18px 6px 14px; border-radius: 0; box-shadow: none; background: none !important; } [data-design=nebel] .head h1 { font-size: 36px; line-height: 1.1; color: #f0ece0; }
+[data-design=nebel] .head { border-bottom: 2px solid var(--blue); border-image: linear-gradient(90deg, var(--blue), #1c3fa0 45%, #0000) 1; margin-bottom: 14px; }
+
+/* Sheets: darkness that lets the street through */
+[data-design=nebel] :is(.panel, .week, .typing, dialog, .topics button, .modes button) { border-radius: 0; box-shadow: none; } [data-design=nebel] .panel { background: radial-gradient(120% 130% at 50% 50%, #060707eb 55%, #06070799) !important; }
+[data-design=nebel] .panel > h2 { margin-bottom: 12px; padding-bottom: 5px; font-size: 23px; line-height: 1.1; color: #f0ece0; background: linear-gradient(90deg, #0000, var(--blue) 12% 60%, #0000) 0 100% / 100% 2px no-repeat; text-align: center; }
+[data-design=nebel] :is(dialog, .rsheet, #toast) { background: linear-gradient(#050606a6, #050606e6), url(stoff-nebel-rot.webp) 50% 50% / cover !important; box-shadow: 0 0 0 1px #d6d3c833, 0 0 90px 30px #000; border-radius: 0; } [data-design=nebel] dialog::backdrop { background: #000000bf; }
+[data-design=nebel] :is(.two > .panel, .topics button, .modes button):is(:hover, :focus-within) { outline: 2px solid var(--blue); outline-offset: -1px; filter: none; }
+
+[data-design=nebel] :is(button, input:not([type=checkbox], [type=range]), select, textarea, .segment, .block, .slip, .side .inner, .tools, .sample) { border-radius: 0; } [data-design=nebel] button:not(.quiet, .main, nav button, .segment button, .figure, .appicon, .paper, .day button, .note button, .sticky button, .rsheet button, .ropen, .more, .designs button, .block button, .row .goto, .topics button, .modes button) { background: #0000004d; box-shadow: inset 0 0 0 1px #d6d3c840; } [data-design=nebel] button:not(nav button, .segment button, .figure, .appicon, .paper, .ropen, .block button, .quiet, .main):hover { box-shadow: inset 0 0 0 2px var(--blue); }
+[data-design=nebel] button.main:not(.danger, #a) { padding-inline: 20px; background: linear-gradient(90deg, #7d101600, #8c1219 22% 78%, #7d101600); color: #fff; box-shadow: none; } [data-design=nebel] button.main:not(.danger, #a):hover { background: linear-gradient(90deg, #a5181f33, #b51c24 22% 78%, #a5181f33); box-shadow: none; }
+[data-design=nebel] :is(button, input, select, textarea, a):focus-visible { outline: 2px solid #4f7ff0; outline-offset: 2px; }
+[data-design=nebel] .segment { background: #0000004d; box-shadow: inset 0 0 0 1px #d6d3c840; } [data-design=nebel] .segment button[aria-pressed=true] { background: linear-gradient(90deg, #7d1016, #5a0c11); color: #fff; box-shadow: none; }
+[data-design=nebel] input[type=checkbox]:not([role=switch], .poster *) { border: 1px solid #b9b6aa; background-color: #0006; } [data-design=nebel] input[type=checkbox]:not([role=switch], .poster *):checked { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 4c4 3 9 8 14 12M17 3C12 7 7 12 3 17' fill='none' stroke='%23c22730' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 110% no-repeat; }
+
+/* The view over the lake fades into the dark, nothing frames it */
+[data-design=nebel] .stage { --aura: #aab4ad !important; border-radius: 0; box-shadow: none; background: linear-gradient(90deg, #000000b3, #0000 38% 62%, #000000b3), url(stoff-nebel-see.webp) 50% 55% / cover; mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 9% 88%, #0000); mask-composite: intersect; }
+[data-design=nebel] .stage .say h2 { font-size: 44px; line-height: 1; color: #f4f0e4; } [data-design=nebel] .stage .facts b { font-size: 32px; font-variant-numeric: lining-nums; } [data-design=nebel] .stage .facts .good b { color: inherit; } [data-design=nebel] .sky { display: none; }
+[data-design=nebel] .figure .body { filter: grayscale(1) brightness(.5) contrast(1.35); }
+[data-design=nebel] .goals .c-plan { --c: #a11a20; } [data-design=nebel] .goals .c-sprachen { --c: #2f5fd0; } [data-design=nebel] .goals .c-instrument { --c: #a8a596; } [data-design=nebel] .goals b { color: var(--soft); }
+
+/* The apps are things in the inventory */
+[data-design=nebel] .tile { filter: brightness(1.45) contrast(1.05); } [data-design=nebel] .appicon b { background: none; font-weight: 400; font-size: 16px; text-shadow: 0 0 6px #000, 0 0 3px #000; } [data-design=nebel] :is(.appicon, .ghost) .tile { background-color: #000000b8; box-shadow: 0 0 22px 10px #000000b8; } [data-design=nebel] .appicon:hover { background: none; } [data-design=nebel] .appicon:hover .tile { outline: 2px solid var(--blue); outline-offset: 5px; }
+[data-design=nebel] .style-app .lane h2 { background: none; color: #f0ece0; rotate: none; font-size: 21px; } [data-design=nebel] .style-app .sticky { filter: saturate(.28) brightness(.82) sepia(.18); }
+[data-design=nebel] .poster.p-app { --paper: #0a0b0b; --ink: #d6d3c8; --pen: #b51c24; --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23b51c24' stroke-width='6.5' stroke-linecap='round'%3E%3Cpath d='M6 21c4 3 7 7 9 12C19 22 26 11 36 4'/%3E%3C/svg%3E"); --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none' fill='none' stroke='%23b51c24' stroke-width='5' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M3 24C60 17 118 25 170 19S262 15 297 21'/%3E%3C/svg%3E"); background: linear-gradient(#050606a6, #050606cc), url(stoff-nebel-rot.webp) 50% 50% / cover; }
+[data-design=nebel] .radio { margin: 0 14px 10px 0; border-radius: 0; background: #0000008c; } [data-design=nebel] .rcover { border-radius: 0; filter: saturate(.25) brightness(.85) contrast(1.1); } [data-design=nebel] .rsheet button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--blue); }
+.d-nebel { font-family: "Times New Roman", Times, serif; font-variant-caps: small-caps; font-weight: 400 !important; font-size: 30px !important; color: #f0ece0; text-shadow: 0 1px 4px #000; background: linear-gradient(90deg, #7d1016e6, #7d101600 80%) 0 50% / 100% 36px no-repeat, linear-gradient(#0006, #0006), url(welt-nebel.webp) 60% 60% / cover; }
+
+@media (max-width: 760px) {
+  [data-design=nebel] body { grid-template-columns: minmax(0, 1fr); } :root[data-design=nebel] body > nav { padding: 6px 8px; background: #050606 !important; } [data-design=nebel] nav > button { font-size: 13px; padding: 5px 2px; } [data-design=nebel] nav > button .tile { display: block; width: 30px; height: 30px; } [data-design=nebel] nav > button[aria-current] { background: linear-gradient(#0000, #7d1016); }
+  [data-design=nebel] .radio { margin: 0; background: none; } [data-design=nebel] .stage { background: linear-gradient(#0000 45%, #000000bf 70%), url(stoff-nebel-see.webp) 50% 55% / cover; } [data-design=nebel] .stage .say h2 { font-size: 34px; } [data-design=nebel] .head h1 { font-size: 29px; }
+}

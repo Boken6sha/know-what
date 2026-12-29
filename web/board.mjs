@@ -49,15 +49,20 @@ function thread(a, b, tallA, tallB) {
 }
 export const tiltOf = (id) => ([...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 997, 7) / 997 - 0.5) * 2; // -1 to 1, always the same for a note
 
+/** The look a wall really has: "app" is the wall painted for the design of the app, so without a design it is plain glass. */
+export const lookOf = (style) => (style === "app" && !document.documentElement.dataset.design ? "glas" : style || "glas");
+/** The painted wall holds its notes with pins and threads like the detective's; only the wall itself is another. */
+export const lookClass = (start, style) => (lookOf(style) === "app" ? `${start}-detektiv ${start}-app` : `${start}-${lookOf(style)}`);
+
 /** A small picture of a plan for the overview. */
 export function thumbnail(plan) {
   const steps = plan.notes, notes = [...steps, ...plan.stickies], at = new Map(notes.map((n) => [n.id, n]));
   const x = Math.min(...notes.map((n) => n.x)), y = Math.min(...notes.map((n) => n.y));
   const w = Math.max(...notes.map((n) => n.x)) - x + L.NOTE_W, t = Math.max(...steps.map((n) => n.y + 90), ...plan.stickies.map((n) => n.y + L.STICKY)) - y;
-  return svg("svg", { class: `thumb s-${plan.style || "glas"}`, viewBox: `${x - 20} ${y - 20} ${Math.max(w, 700) + 40} ${Math.max(t, 260) + 40}`, "aria-hidden": "true" },
+  return svg("svg", { class: `thumb ${lookClass("s", plan.style)}`, viewBox: `${x - 20} ${y - 20} ${Math.max(w, 700) + 40} ${Math.max(t, 260) + 40}`, "aria-hidden": "true" },
     ...plan.links.filter((l) => at.has(l.from) && at.has(l.to)).map((l) => svg("path", { d: between(at.get(l.from), at.get(l.to), plan.form).d })),
     ...plan.stickies.map((n) => svg("rect", { x: n.x, y: n.y, width: L.STICKY, height: L.STICKY, class: `n-${n.color}` })),
-    ...steps.map((n) => svg("rect", { x: n.x, y: n.y, width: L.NOTE_W, height: 90, rx: plan.style === "detektiv" ? 3 : 18, class: `n-${n.color || "gelb"} ${n.done ? "done" : ""}` })));
+    ...steps.map((n) => svg("rect", { x: n.x, y: n.y, width: L.NOTE_W, height: 90, rx: ["detektiv", "app"].includes(lookOf(plan.style)) ? 3 : 18, class: `n-${n.color || "gelb"} ${n.done ? "done" : ""}` })));
 }
 
 /** save() stores and redraws, edit(note) opens its form, remove(note) asks first.
@@ -71,10 +76,10 @@ export function board(plan, { save, edit, remove, tick, toast, uid, undo, redo, 
     if (!s.text) plan.stickies = plan.stickies.filter((x) => x !== s);
   };
   ui.drag = false; // a gesture on the wall before this one is over
-  const at = new Map([...plan.notes, ...plan.stickies].map((n) => [n.id, n])), ropes = plan.style === "detektiv", states = L.noteStates(plan);
+  const at = new Map([...plan.notes, ...plan.stickies].map((n) => [n.id, n])), ropes = ["detektiv", "app"].includes(lookOf(plan.style)), states = L.noteStates(plan);
   const world = h("div", { class: "world" }), lines = svg("svg", { class: "lines", "aria-hidden": "true" }), threads = svg("svg", { class: "lines threads", "aria-hidden": "true" });
   const zoomText = h("span", { class: "num" });
-  const el = h("div", { class: `board style-${plan.style || "glas"}`, role: "group", "aria-label": tr("Tafel") }, world);
+  const el = h("div", { class: `board ${lookClass("style", plan.style)}`, role: "group", "aria-label": tr("Tafel") }, world);
   const els = new Map();
   let cam = cams.get(plan.id);
 

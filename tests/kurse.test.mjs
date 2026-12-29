@@ -71,7 +71,7 @@ for (const id of names) {
           early.push(...s.woerter.filter((x) => !(place.get(x) < known)).map((x) => [w.id, part, s.satz, x]));
         }
       }
-      for (const name of w.bilder) assert.ok(existsSync(new URL(`spiel-${name === "figur" ? w.id : `${w.bild}-${name}`}.webp`, web)), name);
+      for (const name of w.bilder) assert.ok(existsSync(new URL(`spiel/spiel-${name === "figur" ? w.id : `${w.bild}-${name}`}.webp`, web)), name);
     }
     assert.deepEqual(early, []);
   });

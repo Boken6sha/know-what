@@ -14,6 +14,8 @@ import { mapPage } from "./abenteuer.mjs";
 import { setSound } from "./klang.mjs";
 import * as F from "./flamme.mjs";
 import { bigYear, tally, throwPaper } from "./plakat.mjs";
+import { dress } from "./welten.mjs";
+import { radio } from "./radio.mjs";
 import { told } from "./spiel.mjs";
 import { LANGUAGES, language, locale, setLanguage, tr } from "./i18n.mjs";
 
@@ -516,6 +518,7 @@ function render() {
   setLanguage(state.settings.language);
   setSound(state.settings);
   document.documentElement.lang = language();
+  dress(state.settings.design);
   $("nav").setAttribute("aria-label", tr("Bereiche"));
   const counts = {
     deadlines: state.deadlines.filter((d) => !d.done && d.due <= today()).length,
@@ -532,7 +535,7 @@ function render() {
       if (arranging) { el.append(h("span", { class: "mark", title: tr("Aus der Leiste nehmen") }, icon("minus"))); el.style.setProperty("--n", n); }
       return el;
     }),
-    h("div", { class: "gap" }),
+    h("div", { class: "gap" }), radio(state.settings, (tuned) => { state.settings.radio = tuned; dirty = true; flush(); }),
     entry("apps", "Apps", () => go("apps"), { "aria-current": here === "apps" ? "page" : null }), entry("einstellungen", "Einstellungen", () => settings()));
   $("nav").classList.toggle("arranging", arranging);
   const onWall = !study && ((view === "planung" && byId(state.plans, openPlan)) || (view === "ideen" && onNotes("ideas"))), typing = document.activeElement?.id === "pad" && [$("pad").selectionStart, $("pad").selectionEnd, $("pad").scrollTop];
@@ -847,8 +850,11 @@ function showCountdown(root = $("main")) {
   el.textContent = "ahead" in el.dataset ? tr("Noch {time} bis zum Start", { time: text }) : tr("Noch {time} bis zum Jahresende", { time: text });
 }
 setInterval(showCountdown, 1000);
-const POSTERS = () => [["nacht", tr("Nacht")], ["papier", tr("Papier")], ["wald", tr("Wald")], ["flieder", tr("Flieder")]];
-const posterLook = () => (POSTERS().some(([key]) => key === state.settings.posterLook) ? state.settings.posterLook : "nacht");
+/** The designs of the whole app, chosen in the settings; their looks are in welten.mjs and welten.css. */
+const DESIGNS = () => [["", tr("Standard")], ["nebel", tr("Nebelstadt")], ["bizarr", tr("Bizarr")], ["neon", tr("Neonstadt")], ["westen", tr("Wilder Westen")], ["regen", tr("Regentage")]];
+const inDesign = () => Boolean(document.documentElement.dataset.design);
+const POSTERS = () => [inDesign() && ["app", tr("Wie die App")], ["nacht", tr("Nacht")], ["papier", tr("Papier")], ["wald", tr("Wald")], ["flieder", tr("Flieder")]].filter(Boolean);
+const posterLook = () => (POSTERS().some(([key]) => key === state.settings.posterLook) ? state.settings.posterLook : inDesign() ? "app" : "nacht");
 const posterBtn = () => { const el = iconBtn("drop", tr("Aussehen"), () => menu(el, POSTERS().map(([key, name]) => [key === posterLook() ? "check" : "drop", name, () => setSetting("posterLook", key)])), "round end"); return el; };
 function viewResolutions() {
   const year = shownYear(), all = state.resolutions.filter((r) => r.year === year), done = all.filter((r) => r.done);
@@ -865,7 +871,7 @@ function viewResolutions() {
     adding === "resolutions" && quickAdd("resolutions", tr("12 Bücher lesen")), poster];
 }
 // ---- Ideas and to-dos as sticky notes on a wall; the list stays one click away ----
-const onNotes = (list) => state.settings[`${list}View`] !== "liste", wallLook = () => (LOOKS().some(([key]) => key === state.settings.notesLook) ? state.settings.notesLook : "detektiv");
+const onNotes = (list) => state.settings[`${list}View`] !== "liste", wallLook = () => (LOOKS().some(([key]) => key === state.settings.notesLook) ? state.settings.notesLook : inDesign() ? "app" : "detektiv");
 const viewSwitch = (list) => h("div", { class: "segment", role: "group", "aria-label": tr("Ansicht") }, [["tafel", tr("Tafel")], ["liste", tr("Liste")]].map(([key, name]) =>
   btn(name, () => { state.settings[`${list}View`] = key; adding = null; leaveBoard(); leaveLanes(); commit(); }, null, { "aria-pressed": String(onNotes(list) === (key === "tafel")) })));
 const lookBtn = () => { const el = iconBtn("drop", tr("Aussehen"), () => menu(el, LOOKS().map(([key, name]) => [key === wallLook() ? "check" : "drop", name, () => { state.settings.notesLook = key; commit(); }])), "round end"); return el; };
@@ -948,7 +954,7 @@ const planOf = (idea) => state.plans.find((p) => p.ideaId === idea.id);
 const showPlan = (plan, write) => openPage(() => { leaveBoard(); view = "planung"; openPlan = plan.id; if (write) startWriting(write); });
 function addPlan(title, ideaId, first) {
   const note = { id: uid(), x: 0, y: 0, title: "", note: "", minutes: 0, color: "gelb", done: false, ...first };
-  const plan = { id: uid(), title, ideaId, style: "glas", notes: [note], links: [], stickies: [], pad: "" };
+  const plan = { id: uid(), title, ideaId, style: inDesign() ? "app" : "glas", notes: [note], links: [], stickies: [], pad: "" };
   state.plans.push(plan);
   showPlan(plan, !note.title && note);
   commit();
@@ -988,7 +994,7 @@ function claudeForPlan(plan) {
 /** One finished plan to look at. It comes only once, so it stays away after deleting it. */
 function addExample() {
   const step = (id, title, note, minutes, color, done = false) => ({ id, title, note, minutes, color, done });
-  const plan = { id: "example", title: tr("Beispielplan"), ideaId: "", style: "glas", notes: [
+  const plan = { id: "example", title: tr("Beispielplan"), ideaId: "", style: inDesign() ? "app" : "glas", notes: [
     step("thema", tr("Thema aussuchen"), tr("Erledigte Schritte hakst du ab."), 30, "lila", true),
     step("quellen", tr("Quellen suchen"), tr("Diese drei Schritte gehen parallel."), 90, "blau", true),
     step("gliederung", tr("Gliederung schreiben"), "", 60, "gelb"),
@@ -1981,7 +1987,9 @@ const sources = () => h("div", { class: "sources" }, h("h3", null, tr("Quellen u
   h("p", { class: "soft" }, h("b", null, tr("Japanisch-Kurs")), ": ", ...courseSources("japanisch")),
   h("p", { class: "soft" }, h("b", null, tr("Italienisch-Kurs")), ": ", ...courseSources("italienisch")),
   h("p", { class: "soft" }, h("b", null, tr("Lernbücher")), ": ", ...SCORES().flatMap((s, i) => [i ? " · " : "", `${s.title}, ${s.by} (`, away(s.licence, s.from), ")"])),
-  h("p", { class: "soft" }, h("b", null, tr("Bilder und Musik im Spiel")), ": ", tr("mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini)"), ", ", away("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")),
+  h("p", { class: "soft" }, h("b", null, tr("Bilder und Musik in Spiel, Designs und Lo-fi")), ": ", tr("mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini)"), ", ", away("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")),
+  h("p", { class: "soft" }, h("b", null, tr("Schriften der Designs")), ": ", away("Chakra Petch", "https://fonts.google.com/specimen/Chakra+Petch"), " (Cadson Demak), ", away("Josefin Sans", "https://fonts.google.com/specimen/Josefin+Sans"), " (Santiago Orozco), OFL 1.1 · ", h("b", null, tr("Der Denker")), ": ", tr("nach der Skulptur von Auguste Rodin")),
+  h("p", { class: "soft" }, h("b", null, tr("Vorbilder der Designs")), ": ", tr("Silent Hill 2 (Konami), JoJo's Bizarre Adventure (Hirohiko Araki, Shueisha), Cyberpunk 2077 (CD PROJEKT RED) und Red Dead Redemption 2 (Rockstar Games). Es sind Hommagen ohne Material aus den Werken; mit den Rechteinhabern hat Know What nichts zu tun.")),
   h("p", { class: "soft" }, h("b", null, "Software"), ": pdf.js © Mozilla (", away("Apache 2.0", "https://github.com/mozilla/pdf.js"), ") · OpenJPEG (", away("BSD-2-Clause", "https://github.com/uclouvain/openjpeg"), ") · flag-icons (", away("MIT", "https://github.com/lipis/flag-icons"), ")"),
   h("p", { class: "soft" }, tr("Know What ist ein unabhängiges Projekt und nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden.")));
 
@@ -2022,8 +2030,10 @@ function settings(page = "") {
   };
   const more = (key, name, below, onclick = () => settings(key)) => btn([tile(key), h("span", { class: "grow" }, name), below && h("span", { class: "soft" }, below), icon("right")], onclick, "more");
   const group = (...rows) => h("div", { class: "fields" }, rows);
+  const designs = () => h("div", { class: "designs", role: "group", "aria-label": tr("Design") }, DESIGNS().map(([key, name]) => btn([h("span", { class: `d-${key || "standard"}`, "aria-hidden": "true" }, "Aa"), name],
+    () => { setSetting("design", key); settings(); dlg.querySelector(".designs [aria-pressed=true]").focus(); }, null, { "aria-pressed": String((document.documentElement.dataset.design || "") === key) })));
   const pages = {
-    "": () => [tr("Einstellungen"), group(field(["language", tr("Sprache der App"), Object.entries(LANGUAGES)]), more("apps", tr("Apps in der Leiste"), String(inBar().length), () => { dlg.close(); go("apps"); })),
+    "": () => [tr("Einstellungen"), designs(), group(field(["language", tr("Sprache der App"), Object.entries(LANGUAGES)]), more("apps", tr("Apps in der Leiste"), String(inBar().length), () => { dlg.close(); go("apps"); })),
       inBar().some((key) => all[key]) && group(...inBar().filter((key) => all[key]).map((key) => more(key, tr(views[key][0])))),
       group(more("daten", tr("Daten und Sicherung")), more("info", tr("Über Know What"), L.VERSION))],
     daten: () => [tr("Daten und Sicherung"), h("p", { class: "soft lead" }, tr("Deine Daten liegen auf diesem PC, im Ordner „Lernplaner“ in deinem Benutzerordner. Jeden Tag wird dort eine Sicherung angelegt. Nach außen geht nur etwas, wenn du den iCloud-Link, die Buchsuche, Online-Stimmen, Claude oder einen verbundenen KI-Agenten benutzt.")),

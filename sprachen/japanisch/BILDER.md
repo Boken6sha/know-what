@@ -4,9 +4,9 @@ Noch gibt es keines dieser Bilder. Solange etwas fehlt, zeichnet die App einen e
 
 ## So geht es
 
-1. **Stil:** Der Absatz unten kommt bei jedem Bild an den Anfang, danach der Text für das Bild. Am besten zusätzlich `web/spiel-1-karte.webp` (Karten, Szenen) oder `web/spiel-ray.webp` (Figuren) als Stilvorlage anhängen.
+1. **Stil:** Der Absatz unten kommt bei jedem Bild an den Anfang, danach der Text für das Bild. Am besten zusätzlich `web/spiel/spiel-1-karte.webp` (Karten, Szenen) oder `web/spiel/spiel-ray.webp` (Figuren) als Stilvorlage anhängen.
 2. **Reihenfolge:** Erst die Karte, dann die drei Szenen, dann das Grundbild der Figur, zuletzt die Posen. Für jede Pose das fertige Grundbild als Vorlage anhängen.
-3. **Größe:** Karten und Szenen 16:9, gespeichert mit 1920 × 1080. Figuren hochkant 3:4, freigestellt mit durchsichtigem Hintergrund, 1200 Pixel hoch. Alles als WebP in `web/`.
+3. **Größe:** Karten und Szenen 16:9, gespeichert mit 1920 × 1080. Figuren hochkant 3:4, freigestellt mit durchsichtigem Hintergrund, 1200 Pixel hoch. Alles als WebP in `web/spiel/`.
 4. **Eintragen** in `web/spiel-japanisch.json`:
    - Karte und Szenen bei `bilder` der Welt: `"karte"`, `"treffen"`, `"reden"`, `"date"`
    - Grundbild bei `bilder`: `"figur"`

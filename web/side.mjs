@@ -1,10 +1,12 @@
 // The panel beside the planning wall: tools, the list of steps and a notepad.
+import { lookClass, lookOf } from "./board.mjs";
 import * as L from "./logic.mjs";
 import { tr } from "./i18n.mjs";
 import { btn, h, icon, iconBtn } from "./dom.mjs";
 
 const ui = { open: window.innerWidth > 1000, tab: "tools" };
-export const LOOKS = () => [["glas", tr("Glas")], ["detektiv", tr("Detektiv")], ["sterne", tr("Sternkarte")]];
+/** "Original" is the wall painted for the design of the app; the standard design has none of its own. */
+export const LOOKS = () => [...(document.documentElement.dataset.design ? [["app", tr("Original")]] : []), ["glas", tr("Glas")], ["detektiv", tr("Detektiv")], ["sterne", tr("Sternkarte")]];
 const FORMS = () => [["fluss", tr("Fluss"), tr("Von links nach rechts")], ["baum", tr("Baum"), tr("Von oben nach unten")],
   ["weg", tr("Weg"), tr("In Schlangenlinien, gut für lange Pläne")], ["mindmap", tr("Mindmap"), tr("Rund um die Mitte")]];
 
@@ -39,7 +41,7 @@ const part = (title, ...kids) => h("section", null, h("h3", null, title), ...kid
 function tools(plan, wall, { save, colors }) {
   return [
     part(tr("Zettel ankleben"), h("div", { class: "papers" }, colors.map(([key, name]) => paper(wall, key, name))), h("p", { class: "soft small" }, tr("Klick eine Farbe an oder zieh sie auf die Tafel."))),
-    part(tr("Aussehen"), h("div", { class: "looks" }, LOOKS().map(([key, name]) => btn([h("span", { class: `sample s-${key}` }, h("i"), h("i")), name], () => { plan.style = key; save(); }, null, { "aria-pressed": String((plan.style || "glas") === key) })))),
+    part(tr("Aussehen"), h("div", { class: "looks" }, LOOKS().map(([key, name]) => btn([h("span", { class: `sample ${lookClass("s", key)}` }, h("i"), h("i")), name], () => { plan.style = key; save(); }, null, { "aria-pressed": String(lookOf(plan.style) === key) })))),
     part(tr("Schritte anordnen"), h("div", { class: "forms" }, FORMS().map(([key, name, below]) => btn(name, () => { plan.form = key; L.arrange(plan, wall.heights()); wall.forgetView(); save(); }, null, { title: below, "aria-pressed": String((plan.form || "fluss") === key) })))),
     part(tr("So geht es"), h("dl", { class: "help" }, [[tr("Plus am Schritt"), tr("nächster Schritt, mehrmals für parallele")], [tr("Am Plus ziehen"), tr("verbinden, auch mit einem Zettel")], [tr("Doppelklick"), tr("Text ändern oder neuer Schritt")], [tr("Strg + Mausrad"), tr("größer und kleiner")], [tr("Linie anklicken"), tr("Verbindung löschen")]].flatMap(([key, what]) => [h("dt", null, key), h("dd", { class: "soft" }, what)]))),
   ];

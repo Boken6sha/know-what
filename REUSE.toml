@@ -10,9 +10,16 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Boken6sha"
 SPDX-License-Identifier = "MIT"
 
-# Pictures and songs of the game, made with ChatGPT, Picsart and Gemini
+# Pictures and songs of the game and of the lo-fi player, made with ChatGPT, Picsart and Gemini
 [[annotations]]
-path = ["web/spiel-*.webp", "web/lied-*.ogg"]
+path = ["web/spiel/spiel-*.webp", "web/spiel/lied-*.ogg", "web/lofi/*"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Boken6sha"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Pictures of the app's designs, made with ChatGPT
+[[annotations]]
+path = ["web/designs/welt-*.webp", "web/designs/stoff-*.webp", "web/designs/zeichen-*.webp", "web/designs/rahmen-*.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Boken6sha"
 SPDX-License-Identifier = "CC-BY-4.0"
@@ -62,19 +69,19 @@ SPDX-License-Identifier = "LicenseRef-CC-BY-2.0-FR"
 
 # Music books, see noten/QUELLEN.md
 [[annotations]]
-path = "web/noten-ltc.*"
+path = "web/noten/noten-ltc.*"
 precedence = "override"
 SPDX-FileCopyrightText = "2003 James Legrand King III"
 SPDX-License-Identifier = "GFDL-1.1-or-later OR CC-BY-3.0-US"
 
 [[annotations]]
-path = "web/noten-hanon.*"
+path = "web/noten/noten-hanon.*"
 precedence = "override"
 SPDX-FileCopyrightText = "2015 Steve Taylor, Javier Ruiz-Alma (Mutopia Project)"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
-path = ["web/noten-carcassi.*", "web/noten-foden.*", "web/noten-eichberg.*"]
+path = ["web/noten/noten-carcassi.*", "web/noten/noten-foden.*", "web/noten/noten-eichberg.*"]
 precedence = "override"
 SPDX-FileCopyrightText = "NONE"
 SPDX-License-Identifier = "LicenseRef-Public-Domain"
@@ -97,3 +104,16 @@ path = "web/flags.mjs"
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Boken6sha", "2013 Panayiotis Lipiridis (Saudi flag, flag-icons)"]
 SPDX-License-Identifier = "MIT"
+
+# Typefaces of the designs: cut down to Latin letters and therefore renamed
+[[annotations]] # from Chakra Petch
+path = "web/designs/schrift-neon.woff2"
+precedence = "override"
+SPDX-FileCopyrightText = "2018 The Chakra Petch Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]] # from Josefin Sans
+path = "web/designs/schrift-regen.woff2"
+precedence = "override"
+SPDX-FileCopyrightText = "2010 The Josefin Sans Project Authors"
+SPDX-License-Identifier = "OFL-1.1"

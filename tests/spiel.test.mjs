@@ -117,16 +117,16 @@ test("every world is complete", () => {
   for (const [n, w] of welten.entries()) {
     assert.equal(w.weg.filter((p) => p[2]).length, G.LEVELS.length);
     assert.ok(w.weg.every(([x, y]) => x > 0 && x < 2000 && y > 0 && y < 1125));
-    for (const kind of ["karte", "treffen", "reden", "date"]) assert.ok(existsSync(file(`spiel-${n + 1}-${kind}.webp`)));
-    assert.ok(existsSync(file(`spiel-${w.id}.webp`)));
+    for (const kind of ["karte", "treffen", "reden", "date"]) assert.ok(existsSync(file(`spiel/spiel-${n + 1}-${kind}.webp`)));
+    assert.ok(existsSync(file(`spiel/spiel-${w.id}.webp`)));
     assert.ok(w.figur.alter >= 21 && w.figur.werte.length === 5);
     for (const key of ["beruf", "art", "text", "mag", "magnicht", "traum", "spricht", "geheimnis", "schluss"]) texts(w.figur[key]);
     for (const line of [w.titel, w.anfang, ...w.orte, ...w.zettel.filter(Boolean), ...w.treffen, ...[...(w.begegnung || []), ...w.gespraech, ...w.date].flatMap((s) => [s, s.danach])]) texts(line);
     assert.deepEqual([w.stufen.length, w.orte.length, w.stufen.at(-1)[0]], [G.LEVELS.length, G.LEVELS.length, "date"]);
     assert.deepEqual(w.stufen.filter(([k]) => k === "neu").map((l) => l[1]), [0, 1, 2, 3, 4]);
     spaced(w);
-    if ("innen" in w) assert.ok(existsSync(file(`spiel-${n + 1}-innen.webp`)));
-    for (const pose of w.figur.posen) assert.ok(existsSync(file(`spiel-${w.id}-${pose}.webp`)), `${w.id} ${pose}`);
+    if ("innen" in w) assert.ok(existsSync(file(`spiel/spiel-${n + 1}-innen.webp`)));
+    for (const pose of w.figur.posen) assert.ok(existsSync(file(`spiel/spiel-${w.id}-${pose}.webp`)), `${w.id} ${pose}`);
     assert.deepEqual([w.gespraech.length, w.date.length], [6, 8]);
   }
 });

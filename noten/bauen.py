@@ -12,7 +12,7 @@ import pymupdf
 from PIL import Image, ImageChops, ImageFilter
 
 Image.MAX_IMAGE_PIXELS = None
-WEB = Path(__file__).resolve().parent.parent / "web"
+WEB = Path(__file__).resolve().parent.parent / "web" / "noten"
 WIDTH = 2200  # pixels per page: below about 2000 the thin staff lines break up
 LIGHT = 185  # brighter than this is paper
 

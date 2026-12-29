@@ -9,7 +9,7 @@ Noch gibt es keine Bilder, die App zeichnet einen einfachen Ersatz. Hier stehen 
 3. **Posen** entstehen aus dem Grundbild: Grundbild als Referenz hochladen, dann „Zusatz für jede Pose“ und den Pose-Prompt einfügen. So bleiben Gesicht, Haare und Kleidung gleich.
 4. **Karte:** Der Weg muss zu den Punkten in `web/spiel-italienisch.json` passen (`weg`, gezählt in 2000 × 1125). Die Stellen stehen unten in Prozent von links und von oben. Weicht das fertige Bild ab, werden die Punkte im Spiel verschoben. Das ist leichter, als das Bild neu zu machen.
 5. **Szenen** können die fertige Karte als Referenz bekommen, damit Häuser und Farben gleich bleiben.
-6. **Ablegen:** als WebP in `web/`, Karten und Szenen in 1920 × 1080, Figuren freigestellt (durchsichtiger Hintergrund), etwa 1200 Pixel hoch. Dann in `web/spiel-italienisch.json` eintragen: bei `bilder` die Namen `karte`, `treffen`, `reden`, `date` und `figur`, bei `figur.posen` jede fertige Pose.
+6. **Ablegen:** als WebP in `web/spiel/`, Karten und Szenen in 1920 × 1080, Figuren freigestellt (durchsichtiger Hintergrund), etwa 1200 Pixel hoch. Dann in `web/spiel-italienisch.json` eintragen: bei `bilder` die Namen `karte`, `treffen`, `reden`, `date` und `figur`, bei `figur.posen` jede fertige Pose.
 
 Vor dem Einbauen prüfen: keine Schrift im Bild, richtige Zahl der Finger, ganzer Kopf im Bild, keine Brille, deutlich erwachsen.
 

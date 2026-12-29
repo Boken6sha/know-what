@@ -222,14 +222,15 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.store.load()["rev"], 0)
 
     def test_every_file_of_the_window_is_served_with_the_rules(self):
-        for file in app.WEB.iterdir():
-            if file.name != "flags-LICENSE.txt":
+        for file in app.WEB.rglob("*"):
+            if file.is_file() and file.name != "flags-LICENSE.txt":
                 self.assertEqual(self.call(urllib.parse.quote(file.name))[0], 200, file.name)
         with urllib.request.urlopen(self.server.url) as res:
             rules = [x.strip() for x in res.headers["Content-Security-Policy"].split(";")]
         self.assertIn("default-src 'self'", rules)
         self.assertIn("script-src 'self' 'wasm-unsafe-eval'", rules)
         self.assertIn("frame-ancestors 'none'", rules)
+        self.assertIn("media-src 'self' blob:", rules)  # the songs of the lo-fi player are kept in memory
 
     def test_only_real_apple_hosts(self):
         self.assertEqual(self.call("api/calendar", {"url": "https://evilicloud.com/x"})[0], 400)

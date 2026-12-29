@@ -1,0 +1,65 @@
+/* The Wild West: a slab of blood-red paint with black letters, black and white photographs behind it, torn black cards with white print,
+   and a thin red line around whatever is chosen. Pictures: welt-, stoff-, rahmen- and zeichen-westen*.webp. */
+:root[data-design=westen] {
+  color-scheme: dark; --stuff: linear-gradient(#0c0b0b, #0c0b0b); --face: Bahnschrift, Impact, "Arial Narrow", sans-serif; --ink: #f4eee2; --blood: #c40d06; --icons: url(zeichen-westen.webp); --frame: url(rahmen-westen.webp); --cut: 46; --wall: #080707f2; --deep: #050505; --scene: url(welt-westen.webp);
+  --bg: #0a0a0a; --panel: #0c0b0bf2; --glass: #0c0b0bf2; --glass-solid: #0c0b0b; --menu: #0c0b0b; --group: #f4eee20d; --text: #f4eee2; --soft: #b3aca0; --line: #f4eee233; --fill: #f4eee217; --fill-more: #f4eee22e; --btn: #f4eee20f; --btn-over: #f4eee21f; --btn-line: #f4eee240;
+  --accent: #d3140b; --on: #fff; --link: #ff6a58; --rim: 0 0 #0000; --drop: 0 10px 30px #000a; --shadow: 0 0 #0000;
+}
+[data-design=westen] body { grid-template-columns: 318px minmax(0, 1fr); font-family: Bahnschrift, "Arial Narrow", "Segoe UI", sans-serif; font-stretch: 88%; font-size: 15px; }
+[data-design=westen] .shade { background: linear-gradient(90deg, #0000 30%, #00000059), radial-gradient(90% 90% at 55% 45%, #0000 45%, #000c); }
+
+/* Printed letters: narrow capitals whose ink is a little worn (the filter is made in welten.mjs) */
+[data-design=westen] :is(h1, h2, nav .name, .stage .facts b, .face, .clock, .lane h2, .topics b, .modes b, button.main) { font-family: var(--face); font-stretch: 75%; font-weight: 700; text-transform: uppercase; letter-spacing: .015em; }
+[data-design=westen] :is(h1, h2, nav .name, .stage .facts b, .clock) { filter: url(#worn); }
+
+/* The menu: red paint with a torn edge, black words, the open page in white */
+:root[data-design=westen] body > nav { margin: 0; padding: 20px 40px 18px 28px; gap: 0; border-radius: 0; border-image: none; box-shadow: none; background: url(stoff-westen-rot.webp) 100% 0 / auto 100% no-repeat !important; scrollbar-width: none; }
+[data-design=westen] nav::before { content: ""; flex: none; width: 104px; height: 104px; margin: 0 0 14px 2px; background: #120302; mask: url(zeichen-westen-uhr.webp) center / contain no-repeat; }
+[data-design=westen] nav > button { min-height: 33px; padding: 0 6px; gap: 8px; border-radius: 0; color: #150302; font-size: 21px; line-height: 1; } [data-design=westen] nav > button .name { flex: none; white-space: nowrap; }
+[data-design=westen] nav > button .tile { display: none; } [data-design=westen] nav > button .soft { color: #150302; font-size: 14px; } [data-design=westen] nav .badge { background: #150302; border-radius: 0; }
+[data-design=westen] nav > button:hover { background: none; color: #6d0400; } [data-design=westen] nav > button[aria-current] { background: none; color: #fffaf0; } [data-design=westen] nav > button[aria-current] .soft { color: inherit; }
+[data-design=westen] nav > button:focus-visible { outline: 2px solid #fffaf0; outline-offset: -3px; } [data-design=westen] nav.arranging { outline: 0; } [data-design=westen] nav.arranging > [data-key] { background: #00000026; } [data-design=westen] nav.arranging > [data-key] .tile { display: block; filter: brightness(0); width: 26px; height: 26px; }
+
+/* Cards: a sheet of black printing ink with torn edges */
+[data-design=westen] :is(.panel, .head, .week, .typing, dialog, #toast, .topics button, .modes button) { border: 0 solid transparent; border-radius: 0; border-image: var(--frame) var(--cut) fill / 20px / 6px stretch; background: linear-gradient(#090808, #090808) 50% 50% / calc(100% - 18px) calc(100% - 18px) no-repeat !important; box-shadow: none; }
+[data-design=westen] :is(dialog, #toast, .rsheet) { filter: drop-shadow(0 0 1px #f4eee280) drop-shadow(0 12px 30px #000); } [data-design=westen] dialog { padding: 30px 34px; border-image-width: 28px; border-image-outset: 10px; } [data-design=westen] dialog::backdrop { background: #000000a6; }
+[data-design=westen] :is(button, input:not([type=checkbox], [type=range]), select, textarea, .segment, .side .inner, .tools, .sample, .block, .tile, .note, .slip) { border-radius: 0; }
+[data-design=westen] .panel { padding: 20px 24px; } [data-design=westen] .panel > h2 { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; font-size: 24px; line-height: 1; }
+[data-design=westen] .panel > h2:is(::before, ::after) { content: ""; flex: 1; height: 5px; background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 1px no-repeat; opacity: .42; }
+[data-design=westen] .two > .panel:is(:hover, :focus-within), [data-design=westen] :is(.topics, .modes) button:hover { outline: 2px solid var(--blood); outline-offset: 1px; filter: none; }
+
+/* The title stands on a printed plate */
+[data-design=westen] .head { min-height: 78px; padding: 12px 18px; gap: 10px; } [data-design=westen] .head h1 { flex: 0 1 auto; margin-right: auto; padding: 14px 34px 12px; font-size: 31px; line-height: 1; border: 0 solid transparent; border-image: url(rahmen-westen-schild.webp) 120 / 26px stretch; }
+[data-design=westen] .head > .round { margin-left: 0; }
+
+/* Buttons: a thin white line; red when they matter or you point at them */
+[data-design=westen] button:not(.quiet, nav button, .segment button, .figure, .appicon, .paper, .day button, .note button, .sticky button, .rsheet button, .ropen, .more, .designs button, .block button, .row .goto) { background: #f4eee20a; box-shadow: inset 0 0 0 1px #f4eee259; }
+[data-design=westen] button.main:not(.danger, #a, #b) { background: var(--blood); box-shadow: inset 0 0 0 1px #0000; color: #fff; font-size: 16.5px; } [data-design=westen] button:not(nav button, .segment button, .figure, .appicon, .paper, .ropen, .block button):hover { box-shadow: inset 0 0 0 2px var(--blood); } [data-design=westen] button.main:not(.danger, #a, #b):hover { background: #e21a10; box-shadow: inset 0 0 0 1px #fff; }
+[data-design=westen] :is(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-design=westen] .segment { background: none; box-shadow: inset 0 0 0 1px #f4eee259; } [data-design=westen] .segment button[aria-pressed=true] { background: none; color: #fff; box-shadow: inset 0 0 0 2px var(--blood); }
+[data-design=westen] input[type=checkbox]:not([role=switch], .poster *) { border: 1.5px solid var(--ink); background-color: #0000; } [data-design=westen] input[type=checkbox]:not([role=switch], .poster *):checked { border-color: var(--ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 9.6c2.200 1.800 3.700 3.900 5 6.600C10.300 10.500 13 6.300 18.400 1.400 13.500 4 10.200 7.500 7.800 11.800 6.500 10.600 5 9.800 3 9.600' fill='%23e01a10' stroke='%23e01a10' stroke-width='1.500'/%3E%3C/svg%3E") center / 125% no-repeat; }
+
+/* The thinker stands on an old photograph; only the light around him is red */
+[data-design=westen] .stage { --aura: #d3140b !important; border-radius: 0; box-shadow: none; background: linear-gradient(90deg, #000000b3, #0000 40% 62%, #000000bf), url(stoff-westen-himmel.webp) 50% 62% / cover; mask: url(rahmen-westen.webp) 0 0 / 100% 100%; }
+[data-design=westen] .stage .say h2 { font-size: 46px; line-height: .98; letter-spacing: 0; color: #fffaf0; } [data-design=westen] .stage .say p { color: var(--ink); } [data-design=westen] .stage .facts b { font-size: 34px; } [data-design=westen] .stage .facts .good b { color: #fffaf0; } [data-design=westen] .stage .facts .bad b { color: #ff5a48; }
+[data-design=westen] .stage .say button { background: var(--blood); box-shadow: none; } [data-design=westen] .figure .body { filter: grayscale(1) contrast(1.45) brightness(.78); } [data-design=westen] .sky { display: none; }
+
+/* The rings of the day: red, bone and grey */
+[data-design=westen] .goals .c-plan { --c: #d3140b; } [data-design=westen] .goals .c-sprachen { --c: #f4eee2; } [data-design=westen] .goals .c-instrument { --c: #8d8579; } [data-design=westen] .goals b { color: var(--soft); }
+
+/* Engraved icons, white on black */
+[data-design=westen] .tile { filter: none; } [data-design=westen] :is(.appicon, .ghost) .tile { position: relative; background: url(rahmen-westen.webp) 0 0 / 100% 100%; } [data-design=westen] :is(.appicon, .ghost) .tile::after { content: ""; position: absolute; inset: 10px; background: var(--icons) var(--at, 0 0) / 400% 400%; } [data-design=westen] .appicon:hover .tile { outline: 2px solid var(--blood); outline-offset: 1px; }
+[data-design=westen] .style-app .sticky { filter: saturate(.3) sepia(.28) contrast(1.05); } [data-design=westen] .fields { border-radius: 0; }
+[data-design=westen] .style-app { box-shadow: none; mask: url(rahmen-westen.webp) 0 0 / 100% 100%; } [data-design=westen] .style-app .lane h2 { background: none; color: var(--ink); rotate: none; font-size: 22px; } [data-design=westen] .poster.p-app { --paper: #0c0b0b; --ink: #f4eee2; --pen: #d3140b; --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23e01a10' stroke-width='6.5' stroke-linecap='round'%3E%3Cpath d='M6 21c4 3 7 7 9 12C19 22 26 11 36 4'/%3E%3C/svg%3E"); --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none' fill='none' stroke='%23e01a10' stroke-width='5' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M3 24C60 17 118 25 170 19S262 15 297 21'/%3E%3C/svg%3E"); }
+
+/* The lo-fi player: a black strip on the red paint, covers like old photographs */
+[data-design=westen] .radio { border-radius: 0; margin-right: 6px; background: #0c0b0b; color: var(--ink); } :root[data-design=westen] .radio .name { font-size: 17px; filter: none; } [data-design=westen] .rcover { border-radius: 0; filter: grayscale(1) contrast(1.25); } [data-design=westen] .rname b { font-family: var(--face); font-stretch: 75%; text-transform: uppercase; font-size: 28px; } [data-design=westen] .rsheet button { box-shadow: none; } [data-design=westen] .rsheet button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--blood); }
+.d-westen { font-family: Bahnschrift, Impact, sans-serif; font-stretch: 75%; font-weight: 700 !important; font-size: 30px !important; color: #fffaf0; background: linear-gradient(100deg, #c40d06 66%, #0000 66.500%), url(welt-westen.webp) 100% 60% / cover; }
+
+@media (max-width: 760px) {
+  [data-design=westen] body { grid-template-columns: minmax(0, 1fr); }
+  :root[data-design=westen] body > nav { padding: 6px 8px; background: var(--blood) !important; } [data-design=westen] nav::before { display: none; } [data-design=westen] nav > button { font-size: 13px; padding: 5px 2px; } [data-design=westen] nav > button .tile { display: block; width: 26px; height: 26px; filter: brightness(0); } [data-design=westen] nav > button[aria-current] .tile { filter: none; }
+  [data-design=westen] .stage { background: linear-gradient(#0000 45%, #000000bf 70%), url(stoff-westen-himmel.webp) 50% 62% / cover; }
+  [data-design=westen] .radio { background: none; color: #150302; } [data-design=westen] .radio .name { font-size: 13px; }
+  [data-design=westen] .head h1 { flex: 1 1 100%; padding: 12px 24px; font-size: 25px; } [data-design=westen] .stage .say h2 { font-size: 34px; }
+}

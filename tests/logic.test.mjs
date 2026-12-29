@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as L from "../web/logic.mjs";
 
@@ -332,7 +333,11 @@ test("the Chinese course file is complete", () => {
 test("the app files are valid code", () => {
   const web = new URL("../web/", import.meta.url), files = readdirSync(web);
   for (const f of files.filter((x) => x.endsWith(".mjs") && !x.startsWith("pdf."))) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(f, web))]);
-  for (const [, f] of readFileSync(new URL("index.html", web), "utf8").matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(files.includes(f), f);
+  // The server finds a file by its name alone, whatever folder it is in, so every name exists once.
+  const all = readdirSync(web, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()), names = all.map((f) => f.name);
+  assert.equal(new Set(names).size, names.length);
+  for (const [, f] of readFileSync(new URL("index.html", web), "utf8").matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(names.includes(f), f);
+  for (const c of all.filter((f) => f.name.endsWith(".css"))) for (const [, f] of readFileSync(join(c.parentPath, c.name), "utf8").matchAll(/url\(["']?([\w-]+\.\w+)["']?\)/g)) assert.ok(names.includes(f), `${c.name}: ${f}`);
 });
 
 test("only the reading shown: every word with that sound counts", () => {

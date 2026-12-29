@@ -10,10 +10,10 @@ Gemacht mit ChatGPT, jede Pose mit eigenem Stand. Der erste Eintrag bleibt offen
 - [x] **Mei:** neues Grundbild und alle acht Posen
 - [x] **Ray:** alle neun Posen
 - [x] **Yin:** reden, scheu, lachen, sterne, liebe, gruss, verwirrt, lesen, denken
-- [x] **Figur auf der Karte:** `web/spiel-lauf.webp`, vier Bilder je Reihe: zur Seite gehen, nach hinten gehen, stehen (nur das erste)
-- [x] **Laternen und Sockel:** je Welt eigene (`web/spiel-lampe-1.webp` bis `-3`, `web/spiel-stein-1.webp` bis `-3`). Japanisch und Italienisch benutzen bis auf Weiteres dieselben
+- [x] **Figur auf der Karte:** `web/spiel/spiel-lauf.webp`, vier Bilder je Reihe: zur Seite gehen, nach hinten gehen, stehen (nur das erste)
+- [x] **Laternen und Sockel:** je Welt eigene (`web/spiel/spiel-lampe-1.webp` bis `-3`, `web/spiel/spiel-stein-1.webp` bis `-3`). Japanisch und Italienisch benutzen bis auf Weiteres dieselben
 
-Einbauen: freigestellt als `web/spiel-<name>-<pose>.webp` ablegen, etwa `spiel-mei-lachen.webp`, und die Pose in `web/spiel.json` bei `figur` eintragen: `"posen": ["lachen"]`. Fehlt eine Pose, zeigt das Spiel das Grundbild.
+Einbauen: freigestellt als `web/spiel/spiel-<name>-<pose>.webp` ablegen, etwa `spiel-mei-lachen.webp`, und die Pose in `web/spiel.json` bei `figur` eintragen: `"posen": ["lachen"]`. Fehlt eine Pose, zeigt das Spiel das Grundbild.
 
 ## Bilder für Japanisch und Italienisch
 
@@ -24,7 +24,7 @@ Bis dahin zeigt das Spiel einfache Kulissen und Schattenrisse. Alle Texte zum Ei
 
 ## Musik
 
-Die sechs Lieder kommen aus Gemini (`web/lied-<Welt>-karte.ogg` und `-date.ogg`). Sie sind so geschnitten, dass das Ende in den Anfang übergeht. Die kurzen Klänge berechnet `web/klang.mjs` selbst.
+Die sechs Lieder kommen aus Gemini (`web/spiel/lied-<Welt>-karte.ogg` und `-date.ogg`). Sie sind so geschnitten, dass das Ende in den Anfang übergeht. Die kurzen Klänge berechnet `web/klang.mjs` selbst.
 
 - [x] Lieder mit Gemini machen und einbauen
 - [x] Je Welt ein ruhiges Stück für die Karte: Teehaus am Abend, Nachtmarkt nach dem Regen, Sternwarte bei Nacht

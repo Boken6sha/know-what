@@ -26,7 +26,7 @@ from store import DEFAULT_FOLDER, Store, replace  # noqa: E402
 
 WEB = Path(__file__).resolve().parent / "web"
 TYPES = {".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".json": "application/json",
-         ".md": "text/markdown", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".pdf": "application/pdf", ".ogg": "audio/ogg"}
+         ".md": "text/markdown", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon", ".pdf": "application/pdf", ".ogg": "audio/ogg"}
 PORT = 47631
 MAX_BODY = 50_000_000
 MAX_CALENDAR = 20_000_000
@@ -177,7 +177,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; frame-ancestors 'none'")
+                         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(body)
 
@@ -209,7 +209,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, cover(self.server.store.folder, name[10:]), "image/jpeg")
             except (OSError, ValueError):
                 return self.reply(404)
-        files = {p.name: p for p in WEB.iterdir() if p.suffix in TYPES}
+        files = {p.name: p for p in WEB.rglob("*") if p.suffix in TYPES}  # the folders only keep order; an address is just the name
         file = files.get(name or "index.html")
         if not file:
             return self.reply(404)

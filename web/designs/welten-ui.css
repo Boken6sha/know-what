@@ -1,0 +1,36 @@
+/* What all designs share about the interface: the sheet of painted icons (zeichen-*.webp) and the room around menus, stage, walls and dialogs.
+   It comes before the file of every single design. */
+
+/* Painted icons: one sheet of four by four for every world */
+
+[data-design] .tile { background: var(--icons) var(--at, 0 0) / 400% 400% no-repeat; border-radius: 0; box-shadow: none; filter: drop-shadow(0 1px 2px #0000008c); } [data-design] .tile .icon { display: none; }
+[data-design] .tile.c-heute { --at: 0 0; } [data-design] .tile.c-deadlines { --at: 33.333% 0; } [data-design] .tile.c-todos { --at: 66.667% 0; } [data-design] .tile.c-plan { --at: 100% 0; } [data-design] .tile.c-ideen { --at: 0 33.333%; } [data-design] .tile.c-planung { --at: 33.333% 33.333%; } [data-design] .tile.c-sprachen { --at: 66.667% 33.333%; } [data-design] .tile.c-tippen { --at: 100% 33.333%; } [data-design] .tile.c-instrument { --at: 0 66.667%; } [data-design] .tile.c-buecher { --at: 33.333% 66.667%; } [data-design] .tile.c-einkauf { --at: 66.667% 66.667%; } [data-design] .tile.c-vorsaetze { --at: 100% 66.667%; } [data-design] .tile.c-apps { --at: 0 100%; } [data-design] .tile.c-einstellungen { --at: 33.333% 100%; } [data-design] .tile.c-daten { --at: 66.667% 100%; } [data-design] .tile.c-info { --at: 100% 100%; }
+:where([data-design]) nav .tile { width: 34px; height: 34px; } [data-design] .lang .tile { width: 40px; height: 40px; } [data-design] :is(.appicon, .ghost) .tile { width: 84px; height: 84px; } [data-design] :is(.empty, .study) > .tile { width: 96px; height: 96px; }
+
+/* Room */
+[data-design] :is(nav, dialog, .week) { border: 0 solid transparent; } [data-design] dialog { padding: 34px; overflow-x: hidden; }
+[data-design] nav { padding: 24px 16px; margin: 14px 4px 14px 14px; clip-path: none; } [data-design] .week { margin-block: 9px; height: calc(100vh - 152px); }
+[data-design] .stage :is(.say, .facts) { padding: 40px 46px; }
+
+/* The wall called Original is painted for the design (--wall); all other walls look the same everywhere */
+[data-design] .style-app { border: 0; border-radius: 0; background: var(--wall); box-shadow: inset 0 0 70px #0000008c, 0 10px 28px #00000073; } .s-app { background: var(--wall); }
+[data-design] .style-app.lanes { padding: 34px; } [data-design] .lane h2 { font-size: 19px; } [data-design] .style-app .lane h2 .num { color: inherit; opacity: .65; }
+
+/* Whatever else would lie bare on the picture gets a sheet: the typing lesson, lone hints, the choice of exercises */
+[data-design] .typing { padding: 14px 34px 26px; margin-top: 14px; background: var(--stuff); box-shadow: 0 10px 30px #00000080; }
+[data-design] main > p.soft { width: fit-content; padding: 8px 14px; border-radius: 6px; background: var(--glass-solid); }
+[data-design] main > :is(.topics, .modes) button { border-radius: 4px; background: var(--stuff); box-shadow: var(--shadow); } [data-design] main > :is(.topics, .modes) button:hover { filter: brightness(1.2); } [data-design] :is(.topics, .modes) b { font-family: var(--face); font-size: 17px; font-weight: 400; }
+
+/* The card of a plan is a button, but it needs a ground of its own */
+:root[data-design] .planbox > button:first-child { background: var(--glass-solid) !important; color: var(--text) !important; }
+
+/* Ticks */
+[data-design] input[type=checkbox]:not([role=switch], .poster *) { border-radius: 2px; }
+
+[data-design] .sticky input[type=checkbox]:not(:checked, [role=switch], .poster *) { border-color: #2c2620; }
+
+@media (max-width: 760px) {
+  [data-design] nav { margin: 0; padding: 6px 8px; } [data-design] .week { margin-block: 0; } [data-design] .stage :is(.say, .facts) { padding: 26px 30px 44px; } [data-design] .style-app.lanes { padding: 22px; }
+  [data-design] dialog { padding: 26px; }
+}
+[data-design] .sources a { color: var(--link); }

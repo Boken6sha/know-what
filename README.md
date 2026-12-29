@@ -32,6 +32,8 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Lernbücher:** fünf freie Bücher auf Englisch für Klavier, Gitarre und Geige, dazu eigene PDFs. Beim Spielen scrollt das Buch im eingestellten Tempo weiter
 - **Bücher:** ein paar Wörter tippen, etwa „Dostoevski crime and punishment“, und das Buch mit Cover und Seitenzahl übernehmen (Suche über Open Library). Lesefortschritt in Prozent und nötige Seiten pro Tag bis zum Zieldatum
 - **Neujahrsvorsätze:** ein Plakat pro Jahr, zum Abhaken oder mit Strichliste zum Mitzählen („12 Bücher lesen“). Die Jahreszahl füllt sich mit Farbe, je mehr geschafft ist, das Aussehen ist wählbar
+- **Designs:** fünf gemalte Welten für die ganze App (Nebelstadt, Bizarr, Neonstadt, Wilder Westen, Regentage), jede mit eigenen Farben, Schriften und Formen; du wählst sie in den Einstellungen. Tafeln bekommen dort zusätzlich den Look „Original“
+- **Lo-fi:** ein Spieler in der Leiste mit sechs ruhigen Liedern, dazu auf Wunsch Regen, Plattenknistern oder Kaminfeuer. Er läuft weiter, wenn du die Seite wechselst
 - **Einkaufsliste:** mehrere Dinge auf einmal, getrennt mit Komma
 
 Die App gibt es auf Deutsch, Englisch und Spanisch, umschaltbar in den Einstellungen.
@@ -80,6 +82,20 @@ Ist die Datei einmal beschädigt, bietet die App das Laden einer Sicherung gleic
 Die App schickt selbst keine Benachrichtigungen. Exportierte Deadlines enthalten eine Erinnerung am Vortag um 9 Uhr,
 die dann der Apple Kalender anzeigt.
 
+## Aufbau
+
+| Ordner oder Datei | Was darin ist |
+| --- | --- |
+| `lernplaner.pyw`, `store.py` | Fenster, kleiner Server und das Speichern der Daten |
+| `lernplaner_mcp.py` | Anbindung für KI-Agenten |
+| `web/` | Die Seiten der App und die Kurse |
+| `web/designs/`, `web/spiel/`, `web/lofi/`, `web/noten/` | Bilder, Schriften, Lieder und Lernbücher. Jeder Dateiname kommt nur einmal vor, denn der Server findet Dateien allein am Namen |
+| `sprachen/` | Wie die Kurse entstanden sind, mit Wortlisten und Quellen |
+| `noten/` | Woher die Lernbücher kommen |
+| `tests/` | Alle Tests |
+
+Was am Spiel noch fehlt, steht in [SPIEL-OFFEN.md](SPIEL-OFFEN.md).
+
 ## Tests
 
 Nötig ist Node 22 oder neuer.
@@ -117,10 +133,22 @@ Welche Datei welche Lizenz hat, steht maschinenlesbar in [REUSE.toml](REUSE.toml
 | Japanisch-Kurs (`web/kurs-japanisch.json`, Wortlisten) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), mit Daten aus JMdict (EDRDG) | [sprachen/japanisch](sprachen/japanisch#lizenz) |
 | Italienisch-Kurs (`web/kurs-italienisch.json`, Wortlisten) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), mit Daten aus Wiktionary | [sprachen/italienisch](sprachen/italienisch#lizenz) |
 | Beispielsätze in den Kursen, von Tatoeba | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) | Autorinnen und Autoren: [Chinesisch](sprachen/chinesisch/tatoeba-autoren.tsv), [Japanisch](sprachen/japanisch/tatoeba-autoren.tsv), [Italienisch](sprachen/italienisch/tatoeba-autoren.tsv) |
-| Lernbücher (`web/noten-*`) | je Buch: GNU FDL / CC BY 3.0 US, CC BY-SA 4.0 oder gemeinfrei | [noten/QUELLEN.md](noten/QUELLEN.md) |
+| Lernbücher (`web/noten/noten-*`) | je Buch: GNU FDL / CC BY 3.0 US, CC BY-SA 4.0 oder gemeinfrei | [noten/QUELLEN.md](noten/QUELLEN.md) |
 | pdf.js mit OpenJPEG (`web/pdf*.mjs`) | [Apache 2.0](noten/pdfjs-LICENSE), [BSD-2-Clause](noten/openjpeg-LICENSE) | [noten/QUELLEN.md](noten/QUELLEN.md) |
-| Gemalte Karten, Szenen, Figuren und Lieder im Spiel (`web/spiel-*.webp`, `web/lied-*.ogg`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini); soweit daran Rechte bestehen |
+| Gemalte Karten, Szenen, Figuren und Lieder im Spiel und im Lo-fi-Spieler (`web/spiel/spiel-*.webp`, `web/spiel/lied-*.ogg`, `web/lofi/*`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini); soweit daran Rechte bestehen |
+| Gemalte Welten, Materialien, Zeichen und Rahmen der Designs (`web/designs/welt-*.webp`, `web/designs/stoff-*.webp`, `web/designs/zeichen-*.webp`, `web/designs/rahmen-*.webp`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit ChatGPT erzeugt |
+| Schriften der Designs (`web/designs/schrift-*.woff2`): Chakra Petch von Cadson Demak und Josefin Sans von Santiago Orozco, gekürzt und umbenannt | [OFL 1.1](LICENSES/OFL-1.1.txt) | Urheber in [REUSE.toml](REUSE.toml) |
 | Zeichnung der saudischen Flagge aus [flag-icons](https://github.com/lipis/flag-icons) | [MIT](web/flags-LICENSE.txt) | |
 
-Know What ist ein unabhängiges Projekt. Es ist nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden und wird von ihnen nicht unterstützt.
+## Danke
+
+- **Wörter und Sätze:** Paul Andrew Denisowski, MDBG und alle, die an CC-CEDICT mitschreiben, Jim Breen und die EDRDG (JMdict), die Autorinnen und Autoren von Wiktionary und Tatoeba
+- **Texte zum Auszählen:** OpenSubtitles.org und OPUS, LCCC, TED und Project Gutenberg
+- **Lernbücher:** James L. King III, C. L. Hanon, William Foden, Matteo Carcassi, Julius Eichberg, dazu das Mutopia Project und alle, die die alten Drucke eingescannt haben ([im Einzelnen](noten/QUELLEN.md))
+- **Software:** Mozilla (pdf.js), das OpenJPEG-Projekt der UCLouvain, Panayiotis Lipiridis (flag-icons), das Internet Archive (Open Library)
+- **Schriften:** Cadson Demak und Santiago Orozco
+- **Der Denker:** nach der Skulptur von Auguste Rodin
+
+Vier Designs sind Hommagen an Silent Hill 2 (Konami), JoJo's Bizarre Adventure (Hirohiko Araki, Shueisha), Cyberpunk 2077 (CD PROJEKT RED) und Red Dead Redemption 2 (Rockstar Games). Sie enthalten kein Material aus diesen Werken.
+Know What ist ein unabhängiges Projekt. Es ist nicht mit Apple, Anthropic, Google, Microsoft, Mozilla, dem Internet Archive oder den Rechteinhabern dieser Werke verbunden und wird von ihnen nicht unterstützt.
 Apple, iCloud, iPhone und Mac sind Marken von Apple Inc. Andere Namen und Marken gehören ihren Inhabern und stehen hier nur, um zu sagen, womit die App zusammenarbeitet.

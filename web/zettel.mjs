@@ -2,7 +2,7 @@
 import * as L from "./logic.mjs";
 import { tr } from "./i18n.mjs";
 import { btn, h, iconBtn } from "./dom.mjs";
-import { holdBoard, isRedrawing, nextColor, tiltOf } from "./board.mjs";
+import { holdBoard, isRedrawing, lookClass, nextColor, tiltOf } from "./board.mjs";
 
 const LANE_COLORS = { heute: "gelb", morgen: "blau", spaeter: "gruen", ohne: "grau" };
 let slip = null; // the note being written: { lane, draft }
@@ -14,7 +14,7 @@ const NAMES = () => ({ heute: tr("Heute"), morgen: tr("Morgen"), spaeter: tr("Sp
 export function lanes(todos, today, look, { move, add, finish, recolor, edit, draw, dueText, extra }) {
   const names = NAMES(), byId = new Map(todos.map((t) => [t.id, t])), rows = L.todoLanes(todos, today);
   const colorOf = (t) => t.color || (t.due && t.due < today ? "rosa" : LANE_COLORS[L.todoLane(t, today)]);
-  const el = h("div", { class: `board lanes style-${look}`, role: "group", "aria-label": tr("Tafel") });
+  const el = h("div", { class: `board lanes ${lookClass("style", look)}`, role: "group", "aria-label": tr("Tafel") });
 
   function note(t) {
     const done = (e) => { e.target.disabled = true; holdBoard(true); x.classList.add("peel"); setTimeout(() => { holdBoard(false); finish(t); }, 280); };
