@@ -180,6 +180,7 @@ details .text { margin-top: 6px; }
 .day > .block label { margin-top: 1px; gap: 4px; white-space: nowrap; } .day > .block input[type=checkbox] { width: 15px; height: 15px; } .day > .slim label { font-size: 0; } .day > .slim > div { display: none; }
 .day > .block.flat { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 6px; padding-block: 0; line-height: 1.2; } .day > .flat button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .day > .flat > label { margin: 0; font-size: 0; gap: 0; } .day > .flat > div { display: none; }
 .day > .block.work { left: 0; right: 0; border-radius: 0; background: color-mix(in srgb, var(--c) 16%, transparent); cursor: pointer; }
+.day > .nowfaint { position: absolute; inset-inline: -1px 0; height: 2px; translate: 0 -50%; background: #ff3b30; opacity: .3; pointer-events: none; }
 .day > .now { position: absolute; inset-inline: 0; z-index: 2; height: 2px; translate: 0 -50%; background: #ff3b30; pointer-events: none; } .day > .now::before { content: ""; position: absolute; left: -1px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
 .daytop { min-width: 0; padding: 10px 6px 6px; border-left: 1px solid var(--line); } .untimed { max-height: 24vh; overflow-y: auto; }
 .daytop > header { display: grid; justify-items: center; gap: 2px; margin-bottom: 4px; font-size: 12px; }

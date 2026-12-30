@@ -20,6 +20,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Der Denker auf der Startseite:** Er zeigt, wie dein Tag läuft, von Ruhe und Fokus bis Legende oder Alarm. Offene Deadlines kreisen als Blätter um ihn, Erledigtes als Sterne
 - **Alles verknüpft:** Deadlines, Termine und To-dos kennen ihre Idee und ihren Plan. Beim Löschen fragt die App, was davon mit weg soll, und „Rückgängig“ holt alles zurück
 - **Planung:** Tafel mit verbundenen Schritten und losen Klebezetteln, Notizblock, Vollbild und drei Looks (Glas, Detektiv-Korkwand, Sternkarte). Die App zeigt, was als Nächstes dran ist
+- **Notizen:** einfach losschreiben, gespeichert wird von selbst. Die Suche findet jedes Wort, Wichtiges heftest du oben an. `[[Titel]]` verlinkt eine andere Notiz (dort steht dann „Verlinkt von“), `#uni` ist ein Schlagwort zum Filtern, dazu Überschriften, Fettes, Listen und Kästchen zum Abhaken
 - **Apple Kalender:** Termine aus einer .ics-Datei oder einem iCloud-Link holen, eigenen Plan als .ics speichern
 - **Sprachen:** Sprache und Thema wählen und loslernen. Neue Wörter werden erst gezeigt, dann tippst du sie ein. Wiederholung in wachsenden Abständen, Vorlesen
 - **Neue Sprachen:** ein fertiger Prompt lässt eine KI den Grundwortschatz aus freien Texten auszählen, statistisch prüfen und nach Themen sortieren; das Ergebnis importierst du
@@ -117,7 +118,7 @@ python -m unittest discover tests
 ## Datenschutz
 
 Der Entwickler bekommt keine Daten von dir. Es gibt kein Konto, keine Werbung und keine Statistik.
-Die App speichert deine Einträge unverschlüsselt im Ordner `Lernplaner` in deinem Benutzerordner: Termine, To-dos, Ideen, Pläne, Lernstand, Lernzeit pro Tag, Tippergebnisse und deinen eigenen Tipptext,
+Die App speichert deine Einträge unverschlüsselt im Ordner `Lernplaner` in deinem Benutzerordner: Termine, To-dos, Ideen, Pläne, Notizen, Lernstand, Lernzeit pro Tag, Tippergebnisse und deinen eigenen Tipptext,
 Übungszeiten, Bücher, Einkaufsliste, geholte Kalendertermine und den iCloud-Link, dazu bis zu 14 Tagessicherungen, Buchcover und die Bücher, die du geöffnet hast. Eine Buchdatei, die zu keinem Eintrag mehr gehört, löscht die App nach 30 Tagen.
 Gelöschte Einträge können deshalb noch in einer Sicherung stehen. Wer alles löschen will, löscht diesen Ordner.
 

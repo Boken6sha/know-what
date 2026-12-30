@@ -585,3 +585,16 @@ test("reading in the app counts pages once, and a jump is no reading", () => {
   assert.deepEqual(s.reading.map((r) => r.pages), [6, 1]);
   L.readOn(s, "gone", { at: 1 }, "2026-12-29", "y");
 });
+
+test("notes: repaired, named, searched and sorted", () => {
+  const { memos } = state({ memos: [{ id: "a", text: "\n Erste Zeile \nCafé am Markt", changed: 5 }, { id: "b", title: "Alt", pinned: true, changed: 1 }, { id: "c", title: 7, changed: "x", pinned: "ja" }] });
+  assert.deepEqual(memos[2], { id: "c", title: "", text: "", changed: 0, pinned: false });
+  assert.deepEqual(memos.map(L.memoTitle), ["Erste Zeile", "Alt", ""]);
+  assert.deepEqual(L.memoList(memos).map((x) => x.id), ["b", "a", "c"]);
+  assert.deepEqual(L.memoList(memos, "markt CAFE").map((x) => x.id), ["a"]);
+  assert.deepEqual(L.memoList(memos, "markt tee"), []);
+});
+
+test("a session says from when to when", () => {
+  assert.deepEqual([["19:00", 60], ["23:30", 45], ["08:05", 0], ["", 60]].map(([time, minutes]) => L.fromTo({ time, minutes })), ["19:00–20:00", "23:30–00:15", "08:05", ""]);
+});

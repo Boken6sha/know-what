@@ -1,6 +1,6 @@
 // The sport page: gym, running and bouldering with a week, a plan, entries and progress. The rules are in training.mjs.
 import { btn, h, icon, iconBtn, svg } from "./dom.mjs";
-import { SPORTS, addDays, monday } from "./logic.mjs";
+import { SPORTS, addDays, fromTo, monday } from "./logic.mjs";
 import * as S from "./training.mjs";
 import { timesOf } from "./ziele.mjs";
 import { locale, tr } from "./i18n.mjs";
@@ -41,7 +41,7 @@ function standing({ state, today, many }) {
 export function todayPanel(app) {
   const list = S.sportOn(app.state, app.today()).filter((x) => !x.block || !app.uses("plan")); // those stand in the plan of the day already
   const now = standing(app), add = btn(tr("Eintragen"), () => app.menu(add, SPORTS.map((k) => [k, kindName(k), () => log(app, k)])));
-  return h("section", { class: "panel c-sport" }, h("h2", null, tr("Sport")), list.map((x) => h("div", { class: `row ${x.done ? "done" : ""}` }, badge(x.kind), h("div", { class: "grow" }, h("h3", null, sportName(x)), h("p", { class: "soft num" }, x.workout ? short(app, x.workout) : [x.time, app.time(x.minutes)].filter(Boolean).join(" · "))),
+  return h("section", { class: "panel c-sport" }, h("h2", null, tr("Sport")), list.map((x) => h("div", { class: `row ${x.done ? "done" : ""}` }, badge(x.kind), h("div", { class: "grow" }, h("h3", null, sportName(x)), h("p", { class: "soft num" }, x.workout ? short(app, x.workout) : [fromTo(x), app.time(x.minutes)].filter(Boolean).join(" · "))),
     x.workout ? app.editBtn(sportName(x), () => openSport(app, x, app.today())) : btn(tr("Eintragen"), () => openSport(app, x, app.today())))), h("p", { class: "soft" }, now.say), now.goal > 0 && app.bar(now.done, now.goal), h("div", { class: "line" }, add));
 }
 /** The days of the running week with what was done and what is planned, and the goal. */

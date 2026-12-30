@@ -1,5 +1,6 @@
 // Pure rules without any screen code, so they can be tested with node.
 // Dates are local calendar days written as YYYY-MM-DD.
+import { keyOf, linksIn, plainLines, relink, tagsIn } from "./markdown.mjs";
 
 export const VERSION = "0.7"; // also in store.py
 
@@ -15,7 +16,7 @@ export const monday = (day) => addDays(day, -((new Date(utc(day)).getUTCDay() + 
 export const emptyState = () => ({
   settings: { language: "de", dailyCap: 120, practiceGoal: 20, sportGoal: 3, newPerDay: 15, studyMode: "karte", flame: "10", gameMusic: 65, gameMusicOff: false, gameEffects: 65, gameEffectsOff: false, work: false },
   deadlines: [], blocks: [], decks: [], cards: [], pieces: [], practice: [], books: [],
-  reading: [], ideas: [], plans: [], todos: [], shopping: [], resolutions: [], workouts: [], training: [], goals: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
+  reading: [], ideas: [], memos: [], plans: [], todos: [], shopping: [], resolutions: [], workouts: [], training: [], goals: [], events: [], calendarUrl: "", scores: {}, reviews: {}, newSeen: {}, typing: [], typeKeys: {}, typeLessons: {}, game: {}, learned: {}, flameGoals: {}, timer: null,
 });
 
 const realDay = (x) => isDay(x) && addDays(x, 0) === x; // 30 February is none
@@ -52,7 +53,7 @@ export function normalise(data) {
   const text = (x, key, standard = "") => { if (typeof x[key] !== "string") x[key] = standard; };
   for (const key of ["blocks", "practice", "reading", "events", "typing", "workouts"]) for (const x of out[key]) if (!isDay(x.date)) x.date = isoDay();
   for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "events"]) for (const x of out[key]) text(x, "title", "?");
-  for (const key of ["deadlines", "blocks", "ideas", "plans", "todos", "shopping", "resolutions", "books", "pieces", "practice", "decks", "cards", "workouts", "training", "goals"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
+  for (const key of ["deadlines", "blocks", "ideas", "plans", "memos", "todos", "shopping", "resolutions", "books", "pieces", "practice", "decks", "cards", "workouts", "training", "goals"]) for (const x of out[key]) x.id ||= crypto.randomUUID();
   for (const x of out.deadlines) if (!isDay(x.due)) x.due = isoDay();
   for (const x of out.todos) if (x.due && !isDay(x.due)) x.due = "";
   for (const x of out.books) {
@@ -66,6 +67,7 @@ export function normalise(data) {
   }
   for (const x of out.events) text(x, "time");
   for (const x of out.ideas) text(x, "note");
+  for (const x of out.memos) { text(x, "title"); text(x, "text"); x.pinned = x.pinned === true; if (!(Number.isFinite(x.changed) && x.changed >= 0 && x.changed <= 8.64e15)) x.changed = 0; }
   for (const x of out.resolutions) {
     text(x, "note");
     if (!Number.isInteger(x.year)) x.year = resolutionYear(isoDay());
@@ -128,6 +130,39 @@ export function normalise(data) {
     for (const x of plan.stickies) { x.id ||= crypto.randomUUID(); text(x, "text"); }
   }
   return out;
+}
+
+// ---- Notes: "memos" in the data, because "notes" are the steps of a plan ----
+/** The title, or else the first line that says something. */
+export const memoTitle = (x) => x.title.trim() || plainLines(x.text)[0] || "";
+export const memoPreview = (x) => plainLines(x.text).slice(x.title.trim() ? 0 : 1).join(" ").slice(0, 120);
+const folded = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** Notes that hold every word searched for and the tag, if there is one: the pinned ones first, then the latest. */
+export function memoList(memos, query = "", tag = "") {
+  const words = folded(query).split(/\s+/).filter(Boolean), own = tag.toLowerCase();
+  return memos.filter((x) => { const all = folded(`${x.title}\n${x.text}`); return words.every((w) => all.includes(w)) && (!own || tagsIn(x.text).some((t) => t.toLowerCase() === own)); })
+    .sort((a, b) => b.pinned - a.pinned || b.changed - a.changed);
+}
+/** All tags as [tag, number of notes], the most used first. */
+export function memoTags(memos) {
+  const all = new Map();
+  for (const x of memos) for (const tag of tagsIn(x.text)) { const key = tag.toLowerCase(), was = all.get(key); all.set(key, [was?.[0] ?? tag, (was?.[1] ?? 0) + 1]); }
+  return [...all.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+/** The note a link leads to. */
+export const memoNamed = (memos, name) => memoList(memos).find((x) => keyOf(name) && keyOf(memoTitle(x)) === keyOf(name));
+/** The other notes that link to this one. */
+export function memosLinking(memos, memo) {
+  const key = keyOf(memoTitle(memo));
+  return key && memoNamed(memos, key) === memo ? memoList(memos).filter((x) => x !== memo && linksIn(x.text).has(key)) : [];
+}
+/** A note has another title now: the links to it follow, unless they fit another note. */
+export function memoRenamed(memos, memo, before) {
+  const now = memoTitle(memo);
+  if (!keyOf(before) || !keyOf(now) || keyOf(before) === keyOf(now) || memoNamed(memos, before)) return false;
+  let any = false;
+  for (const x of memos) { const text = relink(x.text, before, now); if (text !== x.text) { x.text = text; any = true; } }
+  return any;
 }
 
 // ---- Two writers: this window and an AI agent (or a second window) ----
@@ -315,6 +350,11 @@ export const DAY = 1440, SHORTEST = 28; // minutes; a shorter entry is drawn thi
 export function minuteOf(time) {
   const m = /^(\d{1,2}):(\d\d)$/.exec(time || "");
   return m && m[1] < 24 && m[2] < 60 ? m[1] * 60 + Number(m[2]) : null;
+}
+/** From when to when, as in 19:00–20:00. Without a length only the start, without a time nothing. */
+export function fromTo({ time, minutes }) {
+  const at = minuteOf(time), end = (at + Math.round(Number(minutes) || 0)) % 1440;
+  return at === null ? "" : Number(minutes) > 0 ? `${time}–${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}` : time;
 }
 /** What of an entry falls on a day: { start, end } in minutes, or null. An entry may run past midnight. */
 export function partOn(day, { date, time, minutes }) {

@@ -1,6 +1,6 @@
 // The weekly goals on the screen: the pad beside the week plan, dragging sessions into the week, and the goals inside Sport, Languages and Books. The rules are in ziele.mjs.
 import { btn, h, icon, iconBtn, tile } from "./dom.mjs";
-import { SPORTS, WORK, addDays, inWork, monday } from "./logic.mjs";
+import { SPORTS, WORK, addDays, fromTo, inWork, monday } from "./logic.mjs";
 import * as Z from "./ziele.mjs";
 import { PARTS, kindName, openSport } from "./sport.mjs";
 import { sportOn } from "./training.mjs";
@@ -61,7 +61,7 @@ function pickDay(app, c, week) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(week, i)).filter((d, _, all) => d >= app.today() || all[6] < app.today()), minutes = Z.nextMinutes(app.state, c.goal, week);
   app.choose(tr("{name}: an welchem Tag?", { name: c.title }), days.map((day) => {
     const time = Z.freeTime(app.state, day, minutes);
-    return [app.fmt(day, { weekday: "long", day: "numeric", month: "short" }), [time, app.time(minutes)].filter(Boolean).join(" · "), () => place(app, c, day, time)];
+    return [app.fmt(day, { weekday: "long", day: "numeric", month: "short" }), [fromTo({ time, minutes }), app.time(minutes)].filter(Boolean).join(" · "), () => place(app, c, day, time)];
   }));
 }
 function place(app, c, day, time, id = app.uid()) {
@@ -82,7 +82,7 @@ export function openSession(app, b) {
   if (sport?.workout) { openSport(app, sport, b.date); return; }
   app.choose(b.title, [
     [sport ? tr("Training eintragen") : b.area === "sprachen" ? tr("Jetzt lernen") : tr("Jetzt lesen"), sport ? tr("Mit Vorschlag für heute") : null, () => startSession(app, b)],
-    [tr("Termin bearbeiten"), [b.time, app.time(b.minutes)].filter(Boolean).join(" · "), () => app.editBlock(b)],
+    [tr("Termin bearbeiten"), [fromTo(b), app.time(b.minutes)].filter(Boolean).join(" · "), () => app.editBlock(b)],
     goal && !b.done && [tr("Aus dem Plan nehmen"), tr("Die Karte wartet dann wieder in der Seitenleiste."), () => takeBack(app, b.id)]]);
 }
 const takeBack = (app, id) => settle(() => { app.state.blocks = app.state.blocks.filter((b) => b.id !== id); app.commit(); });
@@ -131,7 +131,7 @@ export function dragging(app, root, week) {
         over = { day: day.dataset.day, time: clock(at) };
         slot.style.top = `${(at / 1440) * 100}%`;
         slot.style.height = `${(Math.max(28, minutes) / 1440) * 100}%`;
-        slot.textContent = `${clock(at)} · ${app.time(minutes)}`;
+        slot.textContent = `${fromTo({ time: clock(at), minutes })} · ${app.time(minutes)}`;
         if (slot.parentNode !== day) day.append(slot);
       } else slot.remove();
     };

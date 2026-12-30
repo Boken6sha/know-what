@@ -18,6 +18,7 @@ import { dress } from "./welten.mjs";
 import { radio, soundRows } from "./radio.mjs";
 import { told } from "./spiel.mjs";
 import { openSport, sportName, sportPage, todayPanel } from "./sport.mjs";
+import { notesPage } from "./notizen.mjs";
 import { sportOn } from "./training.mjs";
 import { appOf, dragging, openSession, sportGoals, startSession, weekGoals, weekPad } from "./planer.mjs";
 import { tidy } from "./ziele.mjs";
@@ -183,7 +184,7 @@ function shortRound() {
 function commit() { dirty = true; tidy(state, today()); try { render(); } finally { flush(); } }
 /** Show what an agent has entered, but never while the user is typing. */
 async function refresh() {
-  const idle = () => !study && !moving && !openBook && !shelf && !$("typing") && !$("game") && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !$("quick2")?.value && !document.activeElement?.matches("main input[type=number]");
+  const idle = () => !study && !moving && !openBook && !shelf && !$("typing") && !$("game") && !boardBusy() && !dirty && !busy && !document.querySelector("dialog[open]") && !$("quick")?.value && !$("quick2")?.value && !document.activeElement?.matches("main input[type=number], #memo, #memo-title");
   if (!idle()) return;
   try {
     const res = await fetch("api/rev");
@@ -250,7 +251,7 @@ const NAMES = () => ({ plans: [tr("Plan"), tr("Pläne"), "planung"], ideas: [tr(
 /** Ask, then delete entries of a list and what hangs on them. The tick decides what goes, and all of it can come back.
     off: lists that are only offered. done() runs after a yes, before the page is drawn. */
 function remove(list, items, done, off = {}) {
-  const dlg = $("ask"), name = items.length === 1 && (items[0].title || items[0].front || (list === "workouts" && sportName(items[0])) || (list === "decks" ? deckName(items[0]) : ""));
+  const dlg = $("ask"), name = items.length === 1 && (items[0].title || items[0].front || (list === "memos" && (L.memoTitle(items[0]) || tr("Neue Notiz"))) || (list === "workouts" && sportName(items[0])) || (list === "decks" ? deckName(items[0]) : ""));
   const parts = [...Object.entries(L.linked(state, list, items)).map(([key, found]) => ({ key, found, on: true })), ...Object.entries(off).filter(([, found]) => found.length).map(([key, found]) => ({ key, found, on: false }))];
   const boxes = parts.map(({ key, found, on }) => {
     const [one, more, tileName] = NAMES()[key], titles = found.map((x) => x.title || x.front).filter(Boolean);
@@ -484,6 +485,7 @@ const views = {
   plan: ["Wochenplan", viewWeek],
   ideen: ["Ideen", viewIdeas],
   planung: ["Planung", viewPlanning],
+  notizen: ["Notizen", () => notesPage(notesApp)],
   sprachen: ["Sprachen", viewLanguages],
   tippen: ["Tippen", viewTyping],
   instrument: ["Instrument", viewPractice],
@@ -547,7 +549,7 @@ function render() {
     h("div", { class: "gap" }), radio(state.settings, (tuned) => { state.settings.radio = tuned; dirty = true; flush(); }, uses("sprachen") ? gameSound : null),
     entry("apps", "Apps", () => go("apps"), { "aria-current": here === "apps" ? "page" : null }), entry("einstellungen", "Einstellungen", () => settings()));
   $("nav").classList.toggle("arranging", arranging);
-  const onWall = !study && ((view === "planung" && byId(state.plans, openPlan)) || (view === "ideen" && onNotes("ideas"))), typing = document.activeElement?.id === "pad" && [$("pad").selectionStart, $("pad").selectionEnd, $("pad").scrollTop];
+  const onWall = !study && ((view === "planung" && byId(state.plans, openPlan)) || (view === "ideen" && onNotes("ideas"))), field = document.activeElement?.matches("#pad, #memo, #memo-title, #memo-search") && document.activeElement, typing = field && [field.selectionStart, field.selectionEnd, field.scrollTop];
   const onBook = !study && ((view === "instrument" && openBook) || (view === "buecher" && shelf));
   if (!onWall && !onBook && wide) setWide(false);
   showGoal();
@@ -558,11 +560,16 @@ function render() {
   if (onWall || onBook) $("main").classList.add("full");
   const page = (study ? viewStudy() : views[view][1]()).filter(Boolean);
   whileRedrawing(() => $("main").replaceChildren(...page));
-  if (typing && $("pad")) { $("pad").focus(); $("pad").setSelectionRange(typing[0], typing[1]); $("pad").scrollTop = typing[2]; }
+  const again = typing && $(field.id);
+  if (again) { again.focus(); again.setSelectionRange(typing[0], typing[1]); again.scrollTop = typing[2]; }
   back();
   glass($("nav"), $("dialog"), $("ask"), $("toast"), $("main").querySelector(".head"));
   if (study && !document.querySelector("dialog[open]")) ($("answer") || $("next"))?.focus();
 }
+
+// What the notes need from here (notizen.mjs)
+let notesTimer;
+const notesApp = { get state() { return state; }, today, uid, fmt, head, commit, remove, render, keep: () => { dirty = true; clearTimeout(notesTimer); notesTimer = setTimeout(flush, 700); } };
 
 // What the sport page needs from here (sport.mjs)
 const sportApp = { get state() { return state; }, today, uid, fmt, shortDay, time, many, head, panel, editBtn, menu, form, toast, commit, remove, render,
@@ -576,7 +583,7 @@ const sportApp = { get state() { return state; }, today, uid, fmt, shortDay, tim
   } };
 
 // ---- The apps: which are in the bar, and in which order ----
-const ABOUT = () => ({ heute: tr("Dein Tag auf einen Blick"), deadlines: tr("Was wann fertig sein muss"), todos: tr("Aufgaben auf Zetteln oder als Liste"), plan: tr("Termine und Kalender der Woche"), ideen: tr("Einfälle festhalten und ausbauen"), planung: tr("Vorhaben in Schritten auf einer Tafel"),
+const ABOUT = () => ({ heute: tr("Dein Tag auf einen Blick"), deadlines: tr("Was wann fertig sein muss"), todos: tr("Aufgaben auf Zetteln oder als Liste"), plan: tr("Termine und Kalender der Woche"), ideen: tr("Einfälle festhalten und ausbauen"), planung: tr("Vorhaben in Schritten auf einer Tafel"), notizen: tr("Aufschreiben und wiederfinden"),
   sprachen: tr("Wörter lernen mit Karten und Spiel"), tippen: tr("Schneller schreiben mit zehn Fingern"), instrument: tr("Stücke, Noten und Übungszeit"), buecher: tr("Was du liest und wie weit du bist"), einkauf: tr("Was du noch brauchst"), sport: tr("Gym, Joggen und Bouldern"), vorsaetze: tr("Was du dir fürs Jahr vornimmst") });
 const setBar = (keys) => { state.settings.bar = keys; commit(); };
 function takeOut(key) {
@@ -658,9 +665,9 @@ function viewApps() {
 }
 addEventListener("keydown", (e) => { if (e.key === "Escape" && arranging && !document.querySelector("dialog[open], .menu")) setArranging(false); });
 /** Someone new: nothing chosen and nothing entered yet. */
-const isNew = () => !state.settings.bar && ["deadlines", "blocks", "todos", "ideas", "cards", "decks", "books", "pieces", "shopping", "resolutions", "workouts", "training", "goals"].every((key) => !state[key].length);
+const isNew = () => !state.settings.bar && ["deadlines", "blocks", "todos", "ideas", "memos", "cards", "decks", "books", "pieces", "shopping", "resolutions", "workouts", "training", "goals"].every((key) => !state[key].length);
 const welcome = () => panel(tr("Wofür willst du Know What benutzen?"), hint(tr("Du siehst dann nur, was du brauchst. Unter „Apps“ kannst du es jederzeit ändern.")),
-  h("div", { class: "line" }, [[tr("Alltag und Planung"), ["heute", "todos", "plan", "deadlines", "ideen", "planung", "einkauf", "buecher", "sport", "vorsaetze"]], [tr("Lernen"), ["heute", "deadlines", "plan", "todos", "sprachen", "tippen", "instrument", "buecher"]], [tr("Alles"), APPS]].map(([name, keys]) => btn(name, () => setBar([...keys])))));
+  h("div", { class: "line" }, [[tr("Alltag und Planung"), ["heute", "todos", "plan", "deadlines", "ideen", "planung", "notizen", "einkauf", "buecher", "sport", "vorsaetze"]], [tr("Lernen"), ["heute", "deadlines", "plan", "todos", "notizen", "sprachen", "tippen", "instrument", "buecher"]], [tr("Alles"), APPS]].map(([name, keys]) => btn(name, () => setBar([...keys])))));
 
 /** Drawing makes all elements new. This remembers the half-typed line and the focus and gives both back. */
 let quickList = null;
@@ -694,7 +701,7 @@ function blockRow(b) {
   const goes = b.area && uses(appOf(b.area)) && !b.done;
   return h("div", { class: `row ${b.done ? "done" : ""}` },
     h("input", { type: "checkbox", checked: b.done, "aria-label": tr("{name} erledigt", { name: b.title }), onchange: (e) => { tickSession(b, e.target.checked); } }),
-    h("div", { class: "grow" }, h("h3", null, b.title), h("p", { class: "soft" }, [b.time, time(b.minutes)].filter(Boolean).join(" · ")), planChip(b)),
+    h("div", { class: "grow" }, h("h3", null, b.title), h("p", { class: "soft" }, [L.fromTo(b), time(b.minutes)].filter(Boolean).join(" · ")), planChip(b)),
     goes && btn({ sprachen: tr("Lernen"), buecher: tr("Lesen") }[b.area] || tr("Eintragen"), () => startSession(sportApp, b)),
     editBtn(b.title, () => editBlock(b)));
 }
@@ -1134,9 +1141,9 @@ function viewWeek() {
 function weekGrid(days) {
   const tickBlock = (b) => h("input", { type: "checkbox", checked: b.done, "aria-label": tr("{name} erledigt", { name: b.title }), onchange: (e) => tickSession(b, e.target.checked) });
   const name = (text, onclick) => h("button", { type: "button", onclick }, text);
-  const block = (b) => h("div", { class: `block ${b.area ? `goal c-${appOf(b.area)}` : ""} ${b.done ? "done" : ""}`, "data-block": b.id }, name(b.title, () => (b.area ? openSession(sportApp, b) : editBlock(b))), h("label", { class: "soft" }, tickBlock(b), [b.time, short(b.minutes)].filter(Boolean).join(" · ")));
+  const block = (b) => h("div", { class: `block ${b.area ? `goal c-${appOf(b.area)}` : ""} ${b.done ? "done" : ""}`, "data-block": b.id }, name(b.title, () => (b.area ? openSession(sportApp, b) : editBlock(b))), h("label", { class: "soft" }, tickBlock(b), L.fromTo(b) || short(b.minutes)));
   const event = (e) => h("div", { class: "block event" }, name(e.title, () => removeEvent(e)), h("div", { class: "soft" }, eventTime(e)));
-  const sport = (x) => h("div", { class: `block sport ${x.workout ? "done" : ""}` }, name(sportName(x), () => openSport(sportApp, x, x.date)), h("div", { class: "soft" }, [x.time, x.minutes && short(x.minutes)].filter(Boolean).join(" · ")));
+  const sport = (x) => h("div", { class: `block sport ${x.workout ? "done" : ""}` }, name(sportName(x), () => openSport(sportApp, x, x.date)), h("div", { class: "soft" }, L.fromTo(x) || (x.minutes ? short(x.minutes) : "")));
   const training = (day) => (uses("sport") ? sportOn(state, day).filter((x) => !x.block).map((x) => ({ ...x, date: day })) : []);
   const untimed = (x) => L.minuteOf(x.time) === null;
   const place = (el, top, bottom) => { el.style.top = `${(top / L.DAY) * 100}%`; el.style.height = `${((bottom - top) / L.DAY) * 100}%`; return el; };
@@ -1159,9 +1166,10 @@ function weekGrid(days) {
       editBlock(null, day, { time: `${String(Math.floor(at / 2)).padStart(2, "0")}:${at % 2 ? "30" : "00"}` });
     } },
       work && place(h("div", { class: "block work" }, h("b", null, tr("Arbeit")), h("div", { class: "soft num" }, workTime())), ...work),
+      day !== today() && days.includes(today()) && h("div", { class: "nowfaint", "aria-hidden": "true" }), // the line of today goes on through the week, behind the entries
       L.sideBySide(parts).map((p) => {
         const part = place(p.draw(p.x), p.top, p.bottom), inset = work && p.top < work[1] && p.bottom > work[0] ? 16 : 0;
-        part.title = [p.x.kind ? sportName(p.x) : p.x.title, p.x.time, p.x.minutes && short(p.x.minutes)].filter(Boolean).join(" · ");
+        part.title = [p.x.kind ? sportName(p.x) : p.x.title, L.fromTo(p.x), p.x.minutes && short(p.x.minutes)].filter(Boolean).join(" · ");
         part.classList.toggle("flat", p.bottom - p.top < 55);
         part.style.setProperty("--lines", Math.max(1, Math.floor((((p.bottom - p.top) / 60) * 46 - 26) / 17.6))); // the tick and the time below always keep their place
         part.classList.toggle("slim", p.lanes > 1);
@@ -1183,7 +1191,7 @@ function showNow(root = $("main")) {
   const d = new Date(), now = d.getHours() * 60 + d.getMinutes(), label = root.querySelector(".nowtime");
   if (!label) return;
   label.textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  for (const el of root.querySelectorAll(".now, .nowtime")) el.style.top = `${(now / L.DAY) * 100}%`;
+  for (const el of root.querySelectorAll(".now, .nowfaint, .nowtime")) el.style.top = `${(now / L.DAY) * 100}%`;
   for (const el of root.querySelectorAll("[data-minute]")) el.classList.toggle("hidden", Math.abs(el.dataset.minute - now) < 18);
 }
 /** Scroll the week so that the current time is in the upper middle. */
@@ -1198,7 +1206,7 @@ function scrollToNow() {
 
 // ---- Appointments from Apple Calendar ----
 const dayEvents = (day) => state.events.filter((e) => e.date === day).sort((a, b) => a.time.localeCompare(b.time));
-const eventTime = (e) => (e.time ? [e.time, e.minutes && short(e.minutes)].filter(Boolean).join(" · ") : tr("ganztägig"));
+const eventTime = (e) => (L.fromTo(e) || tr("ganztägig"));
 function removeEvent(e) {
   ask(tr("„{name}“ entfernen?", { name: e.title }), tr("Der Termin verschwindet nur hier. In deinem Apple Kalender bleibt er."), tr("Entfernen"), () => {
     state.events = state.events.filter((x) => x !== e);

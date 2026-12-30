@@ -87,6 +87,10 @@ export const TEXTS = [
   ["Paare um eine Seite verschieben", "Shift the pairs by one page", "Desplazar las parejas una página"], ["Seite {a} bis {b} von {n}", "Pages {a} to {b} of {n}", "Páginas {a} a {b} de {n}"],
   ["Nächste Seite", "Next page", "Página siguiente"], ["Vorherige Seite", "Previous page", "Página anterior"], ["Zu Seite {n}", "To page {n}", "A la página {n}"],
   ["Dieses Buch ist leer.", "This book is empty.", "Este libro está vacío."],
+  // Notes
+  ["Neue Notiz", "New note", "Nueva nota"], ["Noch keine Notizen.", "No notes yet.", "Aún no hay notas."], ["Keine Notiz gefunden.", "No note found.", "No se encontró ninguna nota."], ["Notizen durchsuchen", "Search notes", "Buscar en las notas"],
+  ["Überschrift", "Heading", "Título de sección"], ["Fett", "Bold", "Negrita"], ["Zum Abhaken", "Checkbox", "Casilla"], ["Mit einer Notiz verknüpfen", "Link to a note", "Enlazar con una nota"], ["Verlinkt von", "Linked from", "Enlazada desde"], ["Diese Notiz gibt es noch nicht. Ein Klick legt sie an.", "This note does not exist yet. Click to create it.", "Esta nota aún no existe. Haz clic para crearla."],
+  ["Oben anheften", "Pin to the top", "Fijar arriba"], ["Nicht mehr anheften", "Unpin", "Dejar de fijar"], ["Aufschreiben und wiederfinden", "Write things down and find them again", "Apunta y vuelve a encontrarlo"],
   // Sport
   ["Serien", "Sets", "Series"], ["Boulder", "boulders", "bloques"],
   ["Gym, Joggen und Bouldern", "Gym, running and bouldering", "Gimnasio, correr y búlder"], ["Wochenziel (Einheiten, 0 = aus)", "Weekly goal (sessions, 0 = off)", "Meta semanal (sesiones, 0 = no)"], ["Gym", "Gym", "Gimnasio"],
