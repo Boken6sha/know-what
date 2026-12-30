@@ -2,11 +2,20 @@
 
 So entstehen die fertigen Kurse. Vorbild ist [Chinesisch](chinesisch/README.md). Jede Sprache hat einen eigenen Ordner, die Rohdaten liegen in `quellen/` und kommen nicht ins Repo.
 
+## Umgang mit den Quellen
+
+Die Tabellen in den Sprachordnern nennen die Quellen der Häufigkeitsanalyse. Öffentlich zugängliche Texte können weiterhin geschützt sein. Die Lizenz des fertigen Kurses gilt nicht für die Ausgangstexte.
+
+- Vor dem Herunterladen den rechtmäßigen Zugang, die Nutzungsbedingungen und etwaige maschinenlesbare Vorbehalte gegen Text und Data Mining prüfen. Bei unklarer Grundlage die Quelle auslassen.
+- Rohtexte und Testdaten in den lokalen Ordnern `quellen/` belassen und nicht in Git, Archive oder Installationspakete übernehmen.
+- Bei einer Auswertung nach [§ 44b UrhG](https://www.gesetze-im-internet.de/urhg/__44b.html) die dafür angelegten Kopien löschen, sobald die Auswertung sie nicht mehr erfordert.
+- Für übernommene Wörterbuchdaten, Beispielsätze und Übersetzungen die Quellen und Lizenzen separat dokumentieren.
+
 ## Ablauf
 
 | Schritt | Ergebnis | Regel |
 |---|---|---|
-| 1. Zählen (`1_zaehlen.py`) | Häufigkeit je Quelle | Mindestens vier freie Quellen, darunter Filme, Alltagssätze und Vorträge. Jede wird für sich gezählt. |
+| 1. Zählen (`1_zaehlen.py`) | Häufigkeit je Quelle | Mindestens vier für die Auswertung zulässige Quellen, darunter Filme, Alltagssätze und Vorträge. Jede wird für sich gezählt. |
 | 2. Rangliste (`2_rangliste.py`) | `rangliste.tsv` | Ein Wort muss überall häufig sein. Gesprochenes zählt am meisten. Gezählt wird die Grundform. |
 | 3. Bedeutungen | `bedeutungen.txt`, `alltag_extra.txt` | Etwa 1.300 bis 1.500 Wörter. Jede Bedeutung auf Deutsch und Englisch, gegen ein freies Wörterbuch geprüft. Keine Namen, Wortreste und Schimpfwörter. |
 | 4. Ordnung | `themen.txt`, `wendungen.txt`, `muster.txt`, `formen.txt` | Jedes Wort gehört zu genau einem Thema. In Lektion 1 stehen Wörter für ein erstes Gespräch. |

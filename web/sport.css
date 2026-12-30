@@ -1,6 +1,6 @@
-/* Sport: painted pictures of the three kinds, the week, courses of the values and the forms. */
+/* Sport: geometric illustrations of the three kinds, the week, courses of the values and the forms. */
 .sporticon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; color: var(--k); background: color-mix(in srgb, var(--k) 18%, transparent); }
-.k-gym { --k: light-dark(#b8402c, #f08a70); --picture: url(sport-gym.webp); --card: 50%; --look: 46%; } .k-lauf { --k: light-dark(#11717a, #58c7ce); --picture: url(sport-lauf.webp); --card: 6%; --look: 4%; } .k-boulder { --k: light-dark(#56711c, #b0cf63); --picture: url(sport-boulder.webp); --card: 35%; --look: 24%; }
+.k-gym { --k: light-dark(#b8402c, #f08a70); --picture: url(sport-gym.webp); --card: 50%; --look: 34%; } .k-lauf { --k: light-dark(#11717a, #58c7ce); --picture: url(sport-lauf.webp); --card: 6%; --look: 39%; } .k-boulder { --k: light-dark(#56711c, #b0cf63); --picture: url(sport-boulder.webp); --card: 35%; --look: 35%; }
 
 .sportweek { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 34px; }
 .sportweek .count { flex: 1 1 220px; } .sportweek .count b { display: block; font-size: 32px; line-height: 1.15; letter-spacing: -.02em; } .sportweek.reached .count b { color: var(--ok); }

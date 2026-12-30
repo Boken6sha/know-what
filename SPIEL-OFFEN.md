@@ -24,7 +24,7 @@ Bis dahin zeigt das Spiel einfache Kulissen und Schattenrisse. Alle Texte zum Ei
 
 ## Musik
 
-Die sechs Lieder kommen aus Gemini (`web/spiel/lied-<Welt>-karte.ogg` und `-date.ogg`). Sie sind so geschnitten, dass das Ende in den Anfang übergeht. Die kurzen Klänge berechnet `web/klang.mjs` selbst.
+Die sechs Lieder kommen aus der Google Gemini App (siehe [Musikverzeichnis](MUSIK.md)) (`web/spiel/lied-<Welt>-karte.ogg` und `-date.ogg`). Sie sind so geschnitten, dass das Ende in den Anfang übergeht. Die kurzen Klänge berechnet `web/klang.mjs` selbst.
 
 - [x] Lieder mit Gemini machen und einbauen
 - [x] Je Welt ein ruhiges Stück für die Karte: Teehaus am Abend, Nachtmarkt nach dem Regen, Sternwarte bei Nacht
@@ -48,7 +48,8 @@ Gebaut ohne Schnittprogramm, alles aus Code (Quellen liegen auf dem PC im Ordner
 - [ ] Chinesische Sätze in `web/spiel.json` von jemandem lesen lassen, der gut Chinesisch kann. Claude hat sie durchgesehen und acht steife oder falsche Sätze verbessert, das ersetzt keinen Muttersprachler
 - [ ] Dasselbe für Japanisch und Italienisch. Die Sätze, bei denen es sich am meisten lohnt, stehen in `PRUEFUNG.md` im Ordner der Sprache
 - [ ] Unter Windows und mit echter Vorlesestimme testen
-- [x] Bedingungen von OpenAI, Picsart und Google gelesen (27.12.2026): Keiner beansprucht die erzeugten Bilder und Lieder. Von ElevenLabs ist nichts im Repo
+- [x] Herkunft der zwölf Musikdateien und Bearbeitungen in [MUSIK.md](MUSIK.md) dokumentiert.
+- [ ] Bei neuen Medien vor der Veröffentlichung Herkunft, Nutzungsbedingungen und Rechte an Vorlagen prüfen.
 
 ## Später
 

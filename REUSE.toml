@@ -10,12 +10,27 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Boken6sha"
 SPDX-License-Identifier = "MIT"
 
-# Pictures and songs of the game and of the lo-fi player, made with ChatGPT, Picsart and Gemini
+# Game and radio artwork
 [[annotations]]
-path = ["web/spiel/spiel-*.webp", "web/spiel/lied-*.ogg", "web/lofi/*"]
+path = ["web/spiel/spiel-*.webp", "web/lofi/lofi-bilder.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Boken6sha"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Recordings generated in the Google Gemini app. See MUSIK.md for credits and scope.
+[[annotations]]
+path = ["web/spiel/lied-*.ogg", "web/lofi/lofi-*.ogg"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Boken6sha"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Project contributions to the film, preview and original branding.
+# Third-party material visible in the film retains its own terms (README.md).
+[[annotations]]
+path = ["video/know-what.mp4", "video/vorschau.webp", "logo/*.png", "web/logo.png", "web/denker.ico", "web/figur.png", "web/kork.png"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Boken6sha"
+SPDX-License-Identifier = "MIT"
 
 # The app's icons, made with ChatGPT
 [[annotations]]
@@ -24,28 +39,9 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Boken6sha"
 SPDX-License-Identifier = "CC-BY-4.0"
 
-# Photos of the sport pages, from Unsplash
+# Original sport illustrations and design artwork
 [[annotations]]
-path = "web/sport/sport-gym.webp"
-precedence = "override"
-SPDX-FileCopyrightText = "Iain Robertson, https://unsplash.com/photos/GLTGWsD_yC0"
-SPDX-License-Identifier = "LicenseRef-Unsplash"
-
-[[annotations]]
-path = "web/sport/sport-lauf.webp"
-precedence = "override"
-SPDX-FileCopyrightText = "Mathias Reding, https://unsplash.com/photos/MiRyAuFhepg"
-SPDX-License-Identifier = "LicenseRef-Unsplash"
-
-[[annotations]]
-path = "web/sport/sport-boulder.webp"
-precedence = "override"
-SPDX-FileCopyrightText = "Nathan Cima, https://unsplash.com/photos/gH5mpNXWI8o"
-SPDX-License-Identifier = "LicenseRef-Unsplash"
-
-# Pictures of the app's designs, made with ChatGPT
-[[annotations]]
-path = ["web/designs/welt-*.webp", "web/designs/stoff-*.webp", "web/designs/zeichen-*.webp", "web/designs/rahmen-*.webp"]
+path = ["web/sport/sport-*.webp", "web/designs/welt-*.webp", "web/designs/stoff-*.webp", "web/designs/zeichen-*.webp", "web/designs/rahmen-*.webp"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Boken6sha"
 SPDX-License-Identifier = "CC-BY-4.0"

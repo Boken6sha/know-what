@@ -150,7 +150,7 @@ function block(app, b) {
   if (b.type === "quote") return h("blockquote", line, text());
   if (b.type === "text") return h("p", line, text());
   const tick = () => { const memo = find(app); if (!memo) return; memo.text = M.tickLine(memo.text, b.line); memo.changed = Date.now(); app.commit(); };
-  const el = h("div", { class: `item ${b.done ? "ticked" : ""}`, ...line }, b.type === "box" ? h("input", { type: "checkbox", checked: b.done, "aria-label": M.plainLines(b.text)[0] || tr("Zum Abhaken"), onchange: tick }) : h("span", { class: "mark" }, b.mark), h("div", { class: "grow" }, text()));
+  const el = h("div", { class: `item ${b.done ? "ticked" : ""}`, ...line }, b.type === "box" ? h("input", { type: "checkbox", checked: b.done, "aria-label": M.plainLines(b.text)[0] || tr("Zum Abhaken"), onchange: tick }) : h("span", { class: "memo-marker" }, b.mark), h("div", { class: "grow" }, text()));
   el.style.setProperty("--deep", b.deep);
   return el;
 }
@@ -179,7 +179,7 @@ function body(app) {
 }
 function acts(app) {
   const memo = find(app);
-  return memo ? [ui.writing ? iconBtn("check", tr("Fertig"), () => { document.activeElement?.blur(); left(app); }) : iconBtn("pen", tr("Bearbeiten"), () => edit(app)),
+  return memo ? [ui.writing ? btn([icon("check"), tr("Fertig")], () => { document.activeElement?.blur(); left(app); }, "main") : btn([icon("pen"), tr("Bearbeiten")], () => edit(app)),
     iconBtn("pin", memo.pinned ? tr("Nicht mehr anheften") : tr("Oben anheften"), () => { const now = find(app); if (now) { now.pinned = !now.pinned; app.commit(); } }, `quiet round ${memo.pinned ? "on" : ""}`),
     iconBtn("bin", tr("Löschen"), () => { const now = find(app); if (now) app.remove("memos", [now], () => { Object.assign(ui, { open: null, reading: false, writing: false, before: null }); }); })].map((el) => { el.addEventListener("pointerdown", hold.onpointerdown); return el; }) : [];
 }

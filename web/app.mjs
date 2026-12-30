@@ -521,6 +521,7 @@ function go(name) {
   shutBook();
   render();
   enter();
+  if (name === "einkauf") $("quick")?.focus({ preventScroll: true });
   $("nav").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
@@ -672,17 +673,18 @@ const welcome = () => panel(tr("Wofür willst du Know What benutzen?"), hint(tr(
 /** Drawing makes all elements new. This remembers the half-typed line and the focus and gives both back. */
 let quickList = null;
 function keepPlace() {
-  const typed = adding === quickList ? ["quick", "quick2"].map((id) => $(id)).filter(Boolean).map((el) => [el.id, el.value, el.type !== "text" ? null : [el.selectionStart, el.selectionEnd]]) : [];
+  const currentList = view === "einkauf" ? "shopping" : adding;
+  const typed = currentList === quickList ? ["quick", "quick2"].map((id) => $(id)).filter(Boolean).map((el) => [el.id, el.value, el.type !== "text" ? null : [el.selectionStart, el.selectionEnd]]) : [];
   const el = document.activeElement, same = () => [...$("main").querySelectorAll(el.tagName)].filter((x) => name(x) === name(el));
   const name = (x) => x.id || x.getAttribute("aria-label") || x.textContent;
   const at = $("main").contains(el) && el.matches("button, input, select, summary") ? same().indexOf(el) : -1;
-  quickList = adding;
+  quickList = currentList;
   const grid = $("main").querySelector(".week"), seen = grid && [grid.scrollLeft, grid.scrollTop], half = $("answer"), marked = half && [half.selectionStart, half.selectionEnd];
   return () => {
     if (half?.value && $("answer")?.dataset.card === half.dataset.card) { $("answer").value = half.value; $("answer").setSelectionRange(...marked); }
     const now = $("main").querySelector(".week");
     if (now && seen) [now.scrollLeft, now.scrollTop] = seen; else if (now) scrollToNow();
-    for (const [id, value, marked] of typed) if ($(id)) { $(id).value = value; if (marked) $(id).setSelectionRange(...marked); }
+    for (const [id, value, marked] of typed) if ($(id)) { $(id).value = value; if (currentList === "shopping") $(id).dispatchEvent(new Event("input")); if (marked) $(id).setSelectionRange(...marked); }
     if (at < 0 || document.activeElement !== document.body) return;
     const found = same();
     found[Math.min(at, found.length - 1)]?.focus({ preventScroll: true });
@@ -730,14 +732,35 @@ function plan(d) {
 }
 
 /** The thinker in the middle, with what makes his mood on both sides. */
-function stage() {
+function upcoming() {
+  const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+  for (const b of dayBlocks(today())) {
+    const start = L.minuteOf(b.time);
+    if (!b.done && start !== null && start + b.minutes > now)
+      return { b, label: start <= now ? tr("Jetzt") : tr("In {time}", { time: time(start - now) }) };
+  }
+}
+function refreshUpcoming() {
+  const banner = document.querySelector(".stage.s-fokus");
+  if (!uses("plan") || view !== "heute" || $("dialog").open) return;
+  if (!banner) {
+    const next = upcoming();
+    for (const row of document.querySelectorAll(".dayboard [data-session-id]"))
+      row.classList.toggle("upcoming", row.dataset.sessionId === next?.b.id);
+    return;
+  }
+  const next = upcoming();
+  if (banner.dataset.session !== (next?.b.id || "")) render();
+  else if (next) banner.querySelector(".when").textContent = next.label;
+}
+function stage(up) {
   const t = today(), open = uses("deadlines") ? openDeadlines() : [], blocks = uses("plan") ? dayBlocks(t) : [];
   const late = open.filter((d) => d.due < t), near = open.filter((d) => d.due >= t && d.due <= L.addDays(t, 2)), week = open.filter((d) => d.due >= t && d.due <= L.addDays(t, 7));
   const words = uses("sprachen"), music = uses("instrument"), waiting = words ? L.studyQueue(state, t).length : 0, answered = words ? state.reviews[t] || 0 : 0, played = music ? practiceToday() : 0;
   const finished = blocks.filter((b) => b.done).length + (uses("deadlines") ? state.deadlines.filter((d) => d.done === t).length : 0) + (answered && !waiting ? 1 : 0) + (played && played >= state.settings.practiceGoal ? 1 : 0) + (uses("sport") ? state.workouts.filter((w) => w.date === t && !w.blockId).length : 0);
   const day = L.dayMood({ late: late.length, near: near.length, week: week.length, finished, openTodos: uses("todos") ? openTodos().filter((x) => x.due && x.due <= t).length : 0, hour: new Date().getHours(),
     goals: [[sum(blocks.filter((b) => b.done), "minutes"), sum(blocks, "minutes")], [answered, answered + waiting], [played, music && (state.pieces.length || played) ? state.settings.practiceGoal : 0]] });
-  const first = late[0] || near[0] || week[0], next = blocks.find((b) => !b.done);
+  const first = late[0] || near[0] || week[0], next = up?.b || blocks.find((b) => !b.done && !b.time);
   const [name, text] = {
     legende: [tr("Legende"), tr("Alles für heute geschafft. Genieß es.")],
     lauf: [tr("Im Lauf"), tr("Mehr als die Hälfte ist geschafft. Zieh durch.")],
@@ -748,8 +771,10 @@ function stage() {
     nacht: [tr("Nachtwache"), tr("Es ist spät. Morgen geht es weiter.")],
   }[day.mood];
   const fact = (n, label, cls) => h("p", { class: cls }, h("b", { class: "num" }, String(n)), h("span", null, label));
-  return h("section", { class: `stage s-${day.mood}`, "aria-label": tr("So läuft dein Tag") },
-    h("div", { class: "say" }, h("h2", null, name), h("p", null, text), ["alarm", "druck"].includes(day.mood) && btn(tr("Deadlines ansehen"), () => go("deadlines")), day.mood === "fokus" && uses("plan") && btn(tr("Wochenplan"), () => go("plan"))),
+  const featured = day.mood === "fokus" && up;
+  return h("section", { "data-session": featured ? next.id : "", class: `stage s-${day.mood}`, "aria-label": tr("So läuft dein Tag") },
+    h("div", { class: "say" }, featured && h("div", { class: "focus-time" }, name, " · ", h("span", { class: "when" }, up.label)),
+      h("h2", null, featured ? L.fromTo(next) : name), h("p", null, featured ? next.title : text), ["alarm", "druck"].includes(day.mood) && btn(tr("Deadlines ansehen"), () => go("deadlines")), day.mood === "fokus" && uses("plan") && btn(tr("Wochenplan"), () => go("plan"))),
     figure(day, [...late.map(() => "late"), ...near.map(() => "near"), ...week.slice(near.length).map(() => "far")], name),
     h("div", { class: "facts" }, fact(`${Math.round(day.share * 100)} %`, tr("vom Tag geschafft")), fact(finished, tr("heute erledigt"), "good"), uses("deadlines") && fact(week.length, tr("fällig in 7 Tagen")), late.length > 0 && fact(late.length, tr("überfällig"), "bad")));
 }
@@ -769,6 +794,7 @@ function goalsPanel() {
   return goals.length > 0 && h("section", { class: "panel goals", "aria-label": tr("Tagesziele") }, rings(goals.map(([ring]) => ring)), h("div", { class: "list" }, goals.map(([, row]) => row())));
 }
 function viewToday() {
+  const up = uses("plan") && upcoming();
   const blocks = dayBlocks(today());
   const events = dayEvents(today()), works = L.worksOn(state.settings, today());
   const soon = openDeadlines().filter((d) => d.due <= L.addDays(today(), 7));
@@ -777,10 +803,15 @@ function viewToday() {
   return [
     head(capital(fmt(today(), { weekday: "long", day: "numeric", month: "long" })), uses("deadlines") && btn(tr("Deadline"), () => editDeadline()), uses("plan") && btn(tr("Neuer Termin"), () => editBlock(), "main")),
     isNew() && welcome(),
-    stage(),
+    stage(up),
     h("div", { class: "dayboard" },
       h("div", { class: "stack" }, uses("plan") && panel(tr("Dein Plan"), works && h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, tr("Arbeit")), h("p", { class: "soft num" }, workTime()))), events.map((e) => h("div", { class: "row" }, h("div", { class: "grow" }, h("h3", null, e.title), h("p", { class: "soft" }, `${tr("Kalender")} · ${eventTime(e)}`)))),
-        blocks.map(blockRow), !works && !blocks.length && !events.length && hint(tr("Für heute ist nichts eingeplant."))),
+        blocks.map((b) => {
+          const row = blockRow(b);
+          row.dataset.sessionId = b.id;
+          if (b === up?.b) row.classList.add("upcoming");
+          return row;
+        }), !works && !blocks.length && !events.length && hint(tr("Für heute ist nichts eingeplant."))),
         uses("sport") && todayPanel(sportApp)),
       h("div", { class: "stack" }, uses("todos") && panel(tr("To-dos"), todos.length ? todos.slice(0, 6).map(todoRow) : hint(tr("Nichts offen.")),
         todos.length > 6 && h("div", { class: "line" }, btn(tr("Alle {n} zeigen", { n: todos.length }), () => go("todos"))))),
@@ -820,25 +851,39 @@ let adding = null, popped = false; // the list whose line is open; popped plays 
 const openLine = (list) => { adding = adding === list ? null : list; popped = true; render(); popped = false; $("quick")?.focus(); };
 /** split: a comma separates several entries, as in "Milch, Brot". */
 function quickAdd(list, placeholder, split) {
-  const input = h("input", { id: "quick", placeholder, "aria-label": placeholder });
+  const input = h("input", { id: "quick", placeholder, "aria-label": split ? tr("Neuer Eintrag") : placeholder });
+  const entries = () => (split ? input.value.split(/(?<!\d),|,(?!\d)/) : [input.value]).map((x) => x.trim()).filter(Boolean);
+  const add = h("button", { class: "main" }, tr("Hinzufügen"));
+  if (split) {
+    const update = () => {
+      const n = entries().length;
+      add.disabled = !n;
+      add.textContent = n ? tr("{n} hinzufügen", { n }) : tr("Hinzufügen");
+    };
+    input.addEventListener("input", update);
+    update();
+  }
   const more = list === "todos" ? h("input", { id: "quick2", type: "date", min: FIRST_DAY, max: LAST_DAY, "aria-label": tr("Bis wann (optional)"), title: tr("Bis wann (optional)") }) : list === "resolutions" ? h("input", { id: "quick2", type: "number", min: 0, max: 9999, placeholder: tr("Wie oft? (optional)"), "aria-label": tr("Wie oft? (optional)"), title: tr("Wie oft? (optional)") }) : list === "ideas" && h("input", { id: "quick2", placeholder: tr("Notiz (optional)"), "aria-label": tr("Notiz (optional)") });
-  return h("form", { class: `quick ${popped ? "popped" : ""}`, onkeydown: (e) => { if (e.key === "Escape") openLine(list); }, onsubmit: (e) => {
+  return h("form", { class: `quick ${popped ? "popped" : ""}`, onkeydown: (e) => { if (e.key === "Escape") { if (split) input.blur(); else openLine(list); } }, onsubmit: (e) => {
     e.preventDefault();
-    const titles = (split ? input.value.split(/(?<!\d),|,(?!\d)/) : [input.value]).map((x) => x.trim()).filter(Boolean);
+    const titles = entries();
     if (!titles.length) return;
     state[list].push(...titles.map((title) => ({ id: uid(), title, done: false, ...(list === "todos" && { due: more.value }), ...(list === "ideas" && { note: more.value.trim(), plan: "" }), ...(list === "resolutions" && { year: shownYear(), goal: Math.round(Number(more.value)) || 0, count: 0, note: "" }) })));
     input.value = "";
     if (more) more.value = "";
     commit();
     $("quick").focus();
-  } }, input, more, h("button", { class: "main" }, tr("Hinzufügen")), iconBtn("cross", tr("Schließen"), () => openLine(list), "round"));
+  } }, input, more, add, !split && iconBtn("cross", tr("Schließen"), () => openLine(list), "round"));
 }
 function checklist(title, list, open, row, [action, placeholder], split, nothing = tr("Die Liste ist leer.")) { // to-dos and ideas also have a wall
   const done = state[list].filter((t) => t.done);
-  return [head(title, list !== "shopping" && viewSwitch(list), btn(action, () => openLine(list), "main", { "aria-expanded": String(adding === list) })), adding === list && quickAdd(list, placeholder, split),
+  return [head(title, list !== "shopping" && viewSwitch(list), !split && btn(action, () => openLine(list), "main", { "aria-expanded": String(adding === list) })),
+    split ? h("section", { class: "panel shop-add" }, h("h2", null, tr("Was brauchst du?")), quickAdd(list, placeholder, true),
+      h("p", { class: "soft" }, tr("Mehrere Artikel mit Kommas trennen."))) : adding === list && quickAdd(list, placeholder),
+    !split || open.length || done.length ?
     h("div", { class: list === "shopping" ? "two" : null }, panel(null, open.length ? open.map(row) : empty(view, nothing)),
       done.length > 0 && panel(tr("Erledigt"), done.map(row),
-        h("div", { class: "line" }, btn(tr("Erledigte entfernen"), () => remove(list, done)))))];
+        h("div", { class: "line" }, btn(tr("Erledigte entfernen"), () => remove(list, done))))) : null];
 }
 // ---- New Year's resolutions: one list per year. With a number they are counted, without one ticked off ----
 let pickedYear = null;
@@ -1138,6 +1183,7 @@ function viewWeek() {
   ];
 }
 /** The week over 24 hours: what has no time stands above, the rest where it happens. */
+let taskDay;
 function weekGrid(days) {
   const tickBlock = (b) => h("input", { type: "checkbox", checked: b.done, "aria-label": tr("{name} erledigt", { name: b.title }), onchange: (e) => tickSession(b, e.target.checked) });
   const name = (text, onclick) => h("button", { type: "button", onclick }, text);
@@ -1147,12 +1193,24 @@ function weekGrid(days) {
   const training = (day) => (uses("sport") ? sportOn(state, day).filter((x) => !x.block).map((x) => ({ ...x, date: day })) : []);
   const untimed = (x) => L.minuteOf(x.time) === null;
   const place = (el, top, bottom) => { el.style.top = `${(top / L.DAY) * 100}%`; el.style.height = `${((bottom - top) / L.DAY) * 100}%`; return el; };
+  const tasks = (day) => uses("todos") ? state.todos.filter((t) => t.due === day) : [];
+  const selected = taskDay === undefined ? today() : taskDay;
+  const strip = h("div", { class: "task-strip", id: "task-strip" });
+  const toggle = (day) => {
+    taskDay = selected === day ? null : day;
+    render();
+  };
+  if (days.includes(selected) && tasks(selected).length) strip.append(
+    h("b", null, shortDay(selected)),
+    ...tasks(selected).map((t) => h("div", { class: `block todo ${t.done ? "done" : ""}` }, tick(t), name(t.title, () => editTodo(t)))));
   const top = (day) => {
+    const items = tasks(day);
     const blocks = dayBlocks(day);
     return h("div", { class: `daytop ${day === today() ? "today" : ""}`, "data-day": day },
       h("header", null, h("span", { class: "soft" }, fmt(day, { weekday: "short" })), h("h2", { class: "num" }, String(Number(day.slice(8)))), h("span", { class: "soft sum num" }, blocks.length ? short(sum(blocks, "minutes")) : "")),
       h("div", { class: "untimed" }, state.deadlines.filter((d) => d.due === day && !d.done).map((d) => h("div", { class: "block due" }, name(tr("Fällig: {name}", { name: d.title }), () => editDeadline(d)))),
-        uses("todos") && state.todos.filter((t) => t.due === day).map((t) => h("div", { class: `block todo ${t.done ? "done" : ""}` }, tick(t), name(t.title, () => editTodo(t)))),
+        items.length > 0 && btn(many(items.length, "To-do", "To-dos"), () => toggle(day), "task-count", {
+          id: "tasks-" + day, "aria-controls": "task-strip", "aria-expanded": String(day === selected) }),
         uses("buecher") && state.books.filter((b) => b.target === day && b.status !== "fertig").map((b) => h("div", { class: "block book" }, name(tr("Fertig lesen: {name}", { name: b.title }), () => editBook(b)))),
         dayEvents(day).filter(untimed).map(event), training(day).filter(untimed).map(sport), blocks.filter(untimed).map(block)),
       iconBtn("plus", tr("Lerntermin am {day}", { day: shortDay(day) }), () => editBlock(null, day)));
@@ -1181,7 +1239,7 @@ function weekGrid(days) {
     return el;
   };
   const hours = Array.from({ length: 23 }, (_, i) => { const el = h("span", { "data-minute": (i + 1) * 60 }, `${String(i + 1).padStart(2, "0")}:00`); el.style.top = `${((i + 1) / 24) * 100}%`; return el; });
-  const grid = h("div", { class: "week", tabindex: "0", role: "region", "aria-label": tr("Wochenplan") }, h("div", { class: "weektop" }, h("div", { class: "corner" }), days.map(top)),
+  const grid = h("div", { class: "week", tabindex: "0", role: "region", "aria-label": tr("Wochenplan") }, h("div", { class: "weektop" }, h("div", { class: "corner" }), days.map(top), strip),
     h("div", { class: "hours num", "aria-hidden": "true" }, hours, days.includes(today()) && h("b", { class: "nowtime" })), days.map(column));
   showNow(grid);
   return grid;
@@ -1802,9 +1860,22 @@ function viewPractice() {
   const weekMin = sum(state.practice.filter((p) => p.date >= L.monday(today()) && p.date <= today()), "minutes");
   const log = [...state.practice].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15);
   const start = (pieceId) => { state.timer = { start: Date.now(), pieceId }; commit(); };
+  const setTempo = (value) => { bpm.value = metro.bpm = Math.min(300, Math.max(30, Math.round(value) || 80)); };
+  const taps = [];
+  const tap = () => {
+    const now = performance.now(), gap = now - taps.at(-1);
+    if (gap > 2200) taps.length = 0;
+    if (gap < 160) return;
+    taps.push(now);
+    if (taps.length > 5) taps.shift();
+    if (taps.length > 1) setTempo(60000 * (taps.length - 1) / (now - taps[0]));
+  };
   const bpm = h("input", { type: "number", min: 30, max: 300, value: metro.bpm, class: "tempo num", "aria-label": tr("Tempo in BPM"),
-    onchange: (e) => { metro.bpm = Math.min(300, Math.max(30, Number(e.target.value) || 80)); e.target.value = metro.bpm; } });
-  const bpmLine = h("div", { class: "line" }, bpm, h("span", { class: "soft" }, "BPM"));
+    onchange: () => setTempo(Number(bpm.value)) });
+  const bpmLine = h("div", { class: "line tempo-controls" },
+    h("div", { class: "tempo-step" }, btn("−", () => setTempo(metro.bpm - 1), "round", { "aria-label": "−1 BPM" }),
+      bpm, h("span", { class: "soft" }, "BPM"), btn("+", () => setTempo(metro.bpm + 1), "round", { "aria-label": "+1 BPM" })),
+    btn(tr("Takt tippen"), tap));
   return [head(tr("Instrument"), btn(tr("Übung eintragen"), () => logPractice(goal, "")), btn(tr("Neues Stück"), () => editPiece())),
     h("div", { class: "two" },
       panel(state.timer ? tr("Du übst: {name}", { name: byId(state.pieces, state.timer.pieceId)?.title || tr("Allgemein") }) : tr("Übungszeit"),
@@ -1814,7 +1885,7 @@ function viewPractice() {
           ? [btn(tr("Stopp und eintragen"), () => logPractice(Math.min(720, Math.max(1, Math.round(elapsed() / 60))), state.timer.pieceId, true), "main"),
             btn(tr("Verwerfen"), () => { state.timer = null; commit(); }, "quiet")]
           : btn(tr("Start"), () => start(""), "main"))),
-      panel(tr("Metronom"), bpmLine, h("p", { class: "soft" }, tr("Tippe auf die Zahl, um das Tempo zu ändern.")), h("div", { class: "line" }, btn(metro.timer ? tr("Stopp") : tr("Start"), metroToggle)))),
+      panel(tr("Metronom"), bpmLine, h("p", { class: "soft" }, tr("Tempo eingeben oder im Takt tippen.")), h("div", { class: "line" }, btn(metro.timer ? tr("Stopp") : tr("Metronom starten"), metroToggle)))),
     scoresPanel(),
     panel(tr("Stücke"), state.pieces.length ? state.pieces.map((p) => h("div", { class: "row" },
       h("div", { class: "grow" }, h("h3", null, p.title),
@@ -2135,10 +2206,9 @@ const sources = () => h("div", { class: "sources" }, h("h3", null, tr("Quellen u
   h("p", { class: "soft" }, h("b", null, tr("Japanisch-Kurs")), ": ", ...courseSources("japanisch")),
   h("p", { class: "soft" }, h("b", null, tr("Italienisch-Kurs")), ": ", ...courseSources("italienisch")),
   h("p", { class: "soft" }, h("b", null, tr("Lernbücher")), ": ", ...SCORES().flatMap((s, i) => [i ? " · " : "", `${s.title}, ${s.by} (`, away(s.licence, s.from), ")"])),
-  h("p", { class: "soft" }, h("b", null, tr("Icons, Bilder und Musik in Spiel, Designs und Lo-fi")), ": ", tr("mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini)"), ", ", away("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")),
-  h("p", { class: "soft" }, h("b", null, tr("Fotos im Sport")), ": ", away("Iain Robertson", "https://unsplash.com/photos/GLTGWsD_yC0"), ", ", away("Mathias Reding", "https://unsplash.com/photos/MiRyAuFhepg"), ", ", away("Nathan Cima", "https://unsplash.com/photos/gH5mpNXWI8o"), " (", away("Unsplash", "https://unsplash.com/license"), ")"),
+  h("p", { class: "soft" }, h("b", null, tr("Spielbilder, Designgrafiken, Sportillustrationen und neue App-Icons")), ": Know What, Boken6sha · ", away("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"), " · ", away("README", "https://github.com/Boken6sha/know-what#lizenz")),
+  h("p", { class: "soft" }, h("b", null, tr("Musik im Sprachspiel und Lo-fi-Spieler")), ": ", tr("Alle zwölf Stücke wurden mit der Google Gemini App erzeugt."), " Know What, Boken6sha · ", away("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"), " · ", away(tr("Titel und Quellen"), "https://github.com/Boken6sha/know-what/blob/main/MUSIK.md"), " ", tr("Die Lizenz gilt für die Rechte, die das Projekt einräumen kann.")),
   h("p", { class: "soft" }, h("b", null, tr("Schriften der Designs")), ": ", away("Chakra Petch", "https://fonts.google.com/specimen/Chakra+Petch"), " (Cadson Demak), ", away("Josefin Sans", "https://fonts.google.com/specimen/Josefin+Sans"), " (Santiago Orozco), OFL 1.1 · ", h("b", null, tr("Der Denker")), ": ", tr("nach der Skulptur von Auguste Rodin")),
-  h("p", { class: "soft" }, h("b", null, tr("Vorbilder der Designs")), ": ", tr("Silent Hill 2 (Konami), JoJo's Bizarre Adventure (Hirohiko Araki, Shueisha), Cyberpunk 2077 (CD PROJEKT RED) und Red Dead Redemption 2 (Rockstar Games). Es sind Hommagen ohne Material aus den Werken; mit den Rechteinhabern hat Know What nichts zu tun.")),
   h("p", { class: "soft" }, h("b", null, "Software"), ": pdf.js © Mozilla (", away("Apache 2.0", "https://github.com/mozilla/pdf.js"), ") · OpenJPEG (", away("BSD-2-Clause", "https://github.com/uclouvain/openjpeg"), ") · flag-icons (", away("MIT", "https://github.com/lipis/flag-icons"), ")"),
   h("p", { class: "soft" }, tr("Know What ist ein unabhängiges Projekt und nicht mit Apple, Anthropic, Google, Microsoft, Mozilla oder dem Internet Archive verbunden.")));
 
@@ -2200,8 +2270,8 @@ function settings(page = "") {
   };
   const [title, ...body] = pages[page]?.() ?? [tr(views[page][0]), group(...all[page].map(field)), page === "ideen" && h("p", { class: "soft lead" }, tr("{idee}, {notiz} und {id} werden ersetzt. Leer lassen für den Standard."))];
   dlg.replaceChildren(h("div", { class: "settings", onkeydown: (e) => { if (e.key === "Escape") document.activeElement.blur(); } }, // what is still being typed counts too
-    h("div", { class: "sethead" }, page && iconBtn("left", tr("Zurück"), () => settings()), h("h2", { id: "dialog-title" }, title)), ...body.filter(Boolean),
-    h("div", { class: "foot" }, h("span"), btn(tr("Fertig"), () => dlg.close(), "main"))));
+    h("div", { class: "sethead" }, page && iconBtn("left", tr("Zurück"), () => settings()), h("h2", { id: "dialog-title" }, title),
+      btn(tr("Fertig"), () => dlg.close(), "main")), ...body.filter(Boolean)));
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }
@@ -2248,6 +2318,7 @@ let shownDay = today();
 setInterval(() => {
   ping();
   showNow();
+  refreshUpcoming();
   if (shownDay !== today()) { if (week === L.monday(shownDay)) week = L.monday(today()); shownDay = today(); if (!$("dialog").open) render(); }
 }, 20000);
 addEventListener("pagehide", () => navigator.sendBeacon("api/bye"));

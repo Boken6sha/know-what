@@ -24,7 +24,7 @@ Eine kleine Windows-App für Studium und Alltag. Deine Daten liegen auf dem eige
 - **Apple Kalender:** Termine aus einer .ics-Datei oder einem iCloud-Link holen, eigenen Plan als .ics speichern
 - **Sprachen:** Sprache und Thema wählen und loslernen. Neue Wörter werden erst gezeigt, dann tippst du sie ein. Wiederholung in wachsenden Abständen, Vorlesen
 - **Neue Sprachen:** ein fertiger Prompt lässt eine KI den Grundwortschatz aus freien Texten auszählen, statistisch prüfen und nach Themen sortieren; das Ergebnis importierst du
-- **Chinesisch-Kurs:** 1.419 Wörter, nach 33 Themen oder in 95 Lektionen, aus 48 Millionen Wörtern freier Texte ausgezählt und [statistisch geprüft](sprachen/chinesisch/TEST.md), mit Aussprache, Satzbau, Beispielsätzen und Terminen für den Wochenplan
+- **Chinesisch-Kurs:** 1.419 Wörter, nach 33 Themen oder in 95 Lektionen, aus 48 Millionen Wörtern verschiedener Textsammlungen ausgezählt und [statistisch geprüft](sprachen/chinesisch/TEST.md), mit Aussprache, Satzbau, Beispielsätzen und Terminen für den Wochenplan
 - **Japanisch-Kurs:** 1.528 Wörter in 102 Lektionen, mit Rōmaji oder Kana und einem Trainer für Hiragana und Katakana ([Test](sprachen/japanisch/TEST.md))
 - **Italienisch-Kurs:** 1.477 Wörter in 98 Lektionen, mit Artikeln und Tabellen für die Verbformen ([Test](sprachen/italienisch/TEST.md))
 - **Spiel:** In „Sprachen“ von Karteikarten auf Spiel umschalten und dieselben Wörter auf gemalten Karten lernen. Eine Figur läuft von Level zu Level, zwei von drei Sternen öffnen das nächste, den dritten gibt es für Wörter, die du an einem anderen Tag noch weißt. Je Sprache drei Welten mit je 75 Wörtern: Chinesisch mit Mei, Ray und Yin, Japanisch mit Nagi, Hibiki und Akane, Italienisch mit Nina, Bianca und Livia (für Japanisch und Italienisch sind die Bilder noch Platzhalter). Zettel am Weg, Gespräche nur aus gelernten Wörtern und am Ende jeder Welt ein Date mit Steckbrief. Dazu ruhige Musik für jede Welt, abschaltbar. Alles läuft offline
@@ -133,7 +133,7 @@ Für diese Dienste gelten die Datenschutzregeln der Anbieter.
 
 ## Lizenz
 
-Alles in diesem Repo ist frei lizenziert oder gemeinfrei: Du darfst es kostenlos nutzen, ändern und weitergeben, auch kommerziell. Der eigene Code steht unter [MIT](LICENSE). Für die Teile in der Tabelle gelten die Lizenzen dort, auch wenn du die App weitergibst.
+Der eigene Quellcode steht unter der [MIT-Lizenz](LICENSE). Für Bilder, Musik, Schriften, Lernmaterialien und eingebundene Software gelten die jeweiligen Bedingungen in der Tabelle. Bei einer Weitergabe sind die zugehörigen Lizenztexte, Urheberangaben und Quellen zu erhalten. Die Lizenzangaben des Projekts gelten nur für Rechte, die es einräumen kann. Rechte an Namen, Marken und fremden Inhalten bleiben bei den jeweiligen Inhabern.
 
 Welche Datei welche Lizenz hat, steht maschinenlesbar in [REUSE.toml](REUSE.toml), die Lizenztexte liegen in [LICENSES](LICENSES). Prüfen: `uvx --from reuse[charset-normalizer] reuse lint`
 
@@ -145,12 +145,18 @@ Welche Datei welche Lizenz hat, steht maschinenlesbar in [REUSE.toml](REUSE.toml
 | Beispielsätze in den Kursen, von Tatoeba | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) | Autorinnen und Autoren: [Chinesisch](sprachen/chinesisch/tatoeba-autoren.tsv), [Japanisch](sprachen/japanisch/tatoeba-autoren.tsv), [Italienisch](sprachen/italienisch/tatoeba-autoren.tsv) |
 | Lernbücher (`web/noten/noten-*`) | je Buch: GNU FDL / CC BY 3.0 US, CC BY-SA 4.0 oder gemeinfrei | [noten/QUELLEN.md](noten/QUELLEN.md) |
 | pdf.js mit OpenJPEG (`web/pdf*.mjs`) | [Apache 2.0](noten/pdfjs-LICENSE), [BSD-2-Clause](noten/openjpeg-LICENSE) | [noten/QUELLEN.md](noten/QUELLEN.md) |
-| Gemalte Karten, Szenen, Figuren und Lieder im Spiel und im Lo-fi-Spieler (`web/spiel/spiel-*.webp`, `web/spiel/lied-*.ogg`, `web/lofi/*`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit KI-Werkzeugen erzeugt (ChatGPT, Picsart, Gemini); soweit daran Rechte bestehen |
+| Bilder im Spiel und Lo-fi-Spieler (`web/spiel/spiel-*.webp`, `web/lofi/lofi-bilder.webp`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), „Know What, Boken6sha“ | mit KI-Werkzeugen gestaltet, darunter ChatGPT und Picsart |
+| Musik im Sprachspiel und Lo-fi-Spieler | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), „Know What, Boken6sha“ | Alle zwölf Aufnahmen wurden mit der Google Gemini App erzeugt. [Titel, Dateien und Bearbeitungen](MUSIK.md) |
 | App-Icons (`web/icons/*`), nach der Skulptur von Auguste Rodin | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit ChatGPT erzeugt |
-| Fotos im Sport (`web/sport/*`), zugeschnitten: [Iain Robertson](https://unsplash.com/photos/GLTGWsD_yC0), [Mathias Reding](https://unsplash.com/photos/MiRyAuFhepg), [Nathan Cima](https://unsplash.com/photos/gH5mpNXWI8o) | [Unsplash-Lizenz](https://unsplash.com/license) | [LICENSES](LICENSES/LicenseRef-Unsplash.txt) |
-| Gemalte Welten, Materialien, Zeichen und Rahmen der Designs (`web/designs/welt-*.webp`, `web/designs/stoff-*.webp`, `web/designs/zeichen-*.webp`, `web/designs/rahmen-*.webp`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | mit ChatGPT erzeugt |
+| Sportillustrationen (`web/sport/sport-*.webp`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), „Know What, Boken6sha“ | Hantel, Laufbahn und Klettergriffe, aus geometrischen Formen gezeichnet |
+| Vorstellungsfilm und Vorschau (`video/`), bisherige Logos (`logo/`, `web/logo.png`, `web/denker.ico`), Figur und Korktextur (`web/figur.png`, `web/kork.png`) | [MIT](LICENSE) für die eigenen Beiträge | Im Film gezeigte Inhalte behalten ihre jeweiligen Lizenzen. Die Filmmusik wurde eigens programmiert. |
+| Gemalte Welten, Materialien, Zeichen und Rahmen der Designs (`web/designs/welt-*.webp`, `web/designs/stoff-*.webp`, `web/designs/zeichen-*.webp`, `web/designs/rahmen-*.webp`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Nennung: „Know What, Boken6sha“ | Mit ChatGPT gestaltet. Der Hintergrund von Bizarr zeigt eine grafisch gezeichnete Schwalbe. |
 | Schriften der Designs (`web/designs/schrift-*.woff2`): Chakra Petch von Cadson Demak und Josefin Sans von Santiago Orozco, gekürzt und umbenannt | [OFL 1.1](LICENSES/OFL-1.1.txt) | Urheber in [REUSE.toml](REUSE.toml) |
 | Zeichnung der saudischen Flagge aus [flag-icons](https://github.com/lipis/flag-icons) | [MIT](web/flags-LICENSE.txt) | |
+
+Die [Textsammlungen zur Häufigkeitsanalyse](sprachen/README.md) haben eigene Nutzungsbedingungen. Die Rohtexte gehören nicht zum Lieferumfang. Über die Buchsuche abgerufene Cover und selbst importierte Inhalte sind ebenfalls von den Lizenzangaben des Projekts ausgenommen.
+
+Ältere Stände des Projekts verwendeten Sportfotos von [Iain Robertson](https://unsplash.com/photos/GLTGWsD_yC0), [Mathias Reding](https://unsplash.com/photos/MiRyAuFhepg) und [Nathan Cima](https://unsplash.com/photos/gH5mpNXWI8o). Für diese Fotos gilt die [Unsplash-Lizenz](https://unsplash.com/license).
 
 ## Danke
 
@@ -161,6 +167,6 @@ Welche Datei welche Lizenz hat, steht maschinenlesbar in [REUSE.toml](REUSE.toml
 - **Schriften:** Cadson Demak und Santiago Orozco
 - **Der Denker:** nach der Skulptur von Auguste Rodin
 
-Vier Designs sind Hommagen an Silent Hill 2 (Konami), JoJo's Bizarre Adventure (Hirohiko Araki, Shueisha), Cyberpunk 2077 (CD PROJEKT RED) und Red Dead Redemption 2 (Rockstar Games). Sie enthalten kein Material aus diesen Werken.
-Know What ist ein unabhängiges Projekt. Es ist nicht mit Apple, Anthropic, Google, Microsoft, Mozilla, dem Internet Archive oder den Rechteinhabern dieser Werke verbunden und wird von ihnen nicht unterstützt.
+Die Designs greifen unter anderem Motive aus Nebellandschaften, Comics, futuristischen Städten und Western auf.
+Know What ist ein unabhängiges Projekt. Es ist nicht mit Apple, Anthropic, Google, Microsoft, Mozilla, dem Internet Archive oder anderen Markeninhabern verbunden und wird von ihnen nicht unterstützt.
 Apple, iCloud, iPhone und Mac sind Marken von Apple Inc. Andere Namen und Marken gehören ihren Inhabern und stehen hier nur, um zu sagen, womit die App zusammenarbeitet.

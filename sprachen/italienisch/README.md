@@ -1,6 +1,8 @@
 # Italienisch
 
-Aus rund 87 Millionen Wörtern freier Texte: die Wörter, die in Gesprächen am häufigsten vorkommen.
+Aus rund 87 Millionen Wörtern verschiedener Textsammlungen: die Wörter, die in Gesprächen am häufigsten vorkommen.
+
+[Hinweise zur Auswertung und Aufbewahrung der Rohdaten](../README.md#umgang-mit-den-quellen)
 
 | Quelle | Wörter | Gewicht | Lizenz |
 |---|--:|--:|---|

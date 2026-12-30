@@ -1,4 +1,4 @@
-/* Bizarre: the menu of a fighting manga. Diamonds and halftone dots, a hero in two colours, torn slabs of ink with the chosen one in magenta and a white star,
+/* Bizarre: the menu of a fighting manga. Diamonds and halftone dots, a swallow in flight, torn slabs of ink with the chosen one in magenta and a white star,
    crooked white titles, cream paper with a drawn outline. Pictures: welt-, stoff-, rahmen- and zeichen-bizarr*.webp. */
 :root[data-design=bizarr] {
   --wall: linear-gradient(#35116a59, #35116a59), url(stoff-bizarr-himmel.webp) 50% 50% / cover; color-scheme: light; --ink: #1b0f24; --gold: #ffcf2e; --pink: #e3218f; --stuff: linear-gradient(#f3e6be, #f3e6be); --face: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; --icons: url(zeichen-bizarr.webp); --deep: #35116a; --scene: url(welt-bizarr.webp);
